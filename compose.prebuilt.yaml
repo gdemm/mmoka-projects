@@ -1,0 +1,21 @@
+services:
+  backend:
+    image: aram-classic-eight-backend:0.1.0
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      ARAM_STATE_WORKER: '1'
+    expose:
+      - '3000'
+    init: true
+  web:
+    image: aram-classic-eight-web:0.1.0
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - '${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8080}:8080'

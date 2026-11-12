@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "supportedHeroes": [
+    "Ashe",
+    "Lux",
+    "Ahri",
+    "Ezreal",
+    "Garen",
+    "Jinx",
+    "Yasuo",
+    "Sett"
+  ],
+  "map": "Howling Abyss",
+  "server": "Node.js + WebSocket",
+  "unitTestsPassed": 11,
+  "browserHeroesPassed": 8,
+  "multiplayerPurchaseAndChatPassed": true,
+  "containerBrowserPassed": true,
+  "assetFiles": 8827,
+  "missingReferencedResources": 0,
+  "productionDependencyAuditIssues": 0,
+  "secretScanConfirmedCredentials": 0,
+  "scope": "Historical release adaptation; not a complete security review or physical-device performance certification."
+}

@@ -1,0 +1,23 @@
+services:
+  backend:
+    build:
+      context: .
+      target: backend
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      ARAM_STATE_WORKER: '1'
+    expose:
+      - '3000'
+    init: true
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - '${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8080}:8080'

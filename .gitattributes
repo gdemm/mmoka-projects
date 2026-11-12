@@ -1,0 +1,12 @@
+* text=auto eol=lf
+public/** -text
+*.png -text
+*.jpg -text
+*.webp -text
+*.glb -text
+*.gz -text
+*.mp3 -text
+*.ogg -text
+*.woff -text
+*.woff2 -text
+*.vfxpack -text
