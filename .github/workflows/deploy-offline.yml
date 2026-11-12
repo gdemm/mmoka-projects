@@ -1,0 +1,19 @@
+name: deploy-offline
+on:
+  push:
+    branches: [aram-offline]
+  workflow_dispatch:
+concurrency: deploy-offline
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run build && node scripts/build-offline.mjs
+      - run: find dist-offline -type f | wc -l && du -sh dist-offline
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          command: deploy --config wrangler.offline.toml
