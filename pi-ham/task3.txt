@@ -1,0 +1,8 @@
+index.html is a 900KB single-file game. DO NOT read the whole file; use grep and sed -n on specific lines only.
+Lines 1817-1840 contain two new functions, fishGame() and simonGame(), that were added but the 3rd <script> block now fails to parse with "SyntaxError: Unexpected token ')'". Check with:
+node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];m.forEach((x,i)=>{try{new Function(x[1])}catch(e){console.log(i,e.message)}});console.log(m.length)"
+(Tip: extract lines 1817-1840 into /tmp/t.js and run `node --check /tmp/t.js` to find the exact spot.)
+Fix the syntax error(s) in those two functions only. Also fix these logic bugs:
+- In simonGame, the inner functions (buttons, flash, playSeq, nextRound, onclick handlers, cleanup, finish) must run AFTER openM() renders the modal; the last line must call draw() once and then nextRound() (start first round after the modal exists) — make sure draw does not call itself recursively.
+- In simonGame, track every setTimeout id in the `timeouts` array so cleanup() can cancel them, and stop playback if !modal.classList.contains('on').
+Keep everything else unchanged. Re-run the check until all scripts parse, then reply with a short summary.

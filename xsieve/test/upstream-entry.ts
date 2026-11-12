@@ -1,0 +1,10 @@
+export * as detector from '../../feedsieve/packages/detector/src/index';
+export * as heur from '../../feedsieve/packages/detector/src/heuristics';
+export * as fp from '../../feedsieve/packages/detector/src/fingerprint';
+export * as metrics from '../../feedsieve/packages/metrics/src/index';
+export * as md from '../../feedsieve/apps/extension/src/lib/compose/markdown-article';
+export * as slots from '../../feedsieve/apps/extension/src/lib/compose/schedule-slots';
+export * as kw from '../../feedsieve/apps/extension/src/lib/detection/keyword-rules';
+export * as flavor from '../../feedsieve/packages/shared/src/ai-flavor/index';
+export * as evidence from '../../feedsieve/apps/community-api/src/ai-accounts/evidence';
+export * as cevidence from '../../feedsieve/apps/extension/src/lib/ai-check/evidence';

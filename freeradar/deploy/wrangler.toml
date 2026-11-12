@@ -1,0 +1,9 @@
+name = "freeradar"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+routes = [{ pattern = "free.mmoka.cc.cd", custom_domain = true }]
+[[rules]]
+type = "Text"
+globs = ["**/*.html", "**/*.txt"]
+fallthrough = true

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>贴吧免客户端 - 测试页</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            padding-bottom: 100px;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        h1 {
+            font-size: 18px;
+            color: #333;
+            border-bottom: 2px solid #07c160;
+            padding-bottom: 10px;
+        }
+        h2 {
+            font-size: 16px;
+            color: #666;
+            margin-top: 24px;
+        }
+        .test-section {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+        .test-section p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        .test-section code {
+            background: #e8e8e8;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        button {
+            background: #07c160;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 4px;
+        }
+        button:hover {
+            background: #06ad56;
+        }
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+        .log-container {
+            background: #1a1a1a;
+            color: #0f0;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+        .log-entry {
+            margin: 4px 0;
+            padding: 4px;
+            border-bottom: 1px solid #333;
+        }
+        .log-entry.error {
+            color: #f44336;
+        }
+        .log-entry.info {
+            color: #2196f3;
+        }
+
+        /* 测试固定底部横幅 */
+        #test-bottom-banner {
+            position: fixed !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.85)) !important;
+            color: white !important;
+            padding: 16px !important;
+            text-align: center !important;
+            z-index: 999999 !important;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.3) !important;
+        }
+        #test-bottom-banner button {
+            background: #07c160;
+            margin: 0 4px;
+        }
+
+        /* 测试全屏遮罩 */
+        #test-mask {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            background: rgba(0,0,0,0.7) !important;
+            z-index: 999998 !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+        }
+        #test-mask-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 280px;
+        }
+        #test-mask-content h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        #test-mask-content button {
+            background: #ff6b35;
+        }
+
+        /* 测试截断正文 */
+        .truncated-container {
+            max-height: 150px !important;
+            overflow: hidden !important;
+            border: 1px solid #ddd;
+            padding: 16px;
+            background: #fff;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+        .truncated-container p {
+            color: #333;
+            line-height: 1.6;
+        }
+        .expand-btn {
+            color: #07c160;
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px 0;
+            margin-top: 8px;
+        }
+
+        /* 测试隐藏的楼层 */
+        .floor-item {
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+        #hidden-floor-2 {
+            display: none !important;
+        }
+        #hidden-floor-3 {
+            visibility: hidden !important;
+        }
+
+        /* 测试图片模糊 */
+        .blur-image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .blur-image-container img {
+            filter: blur(8px);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+
+        /* 测试链接样式 */
+        .test-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .test-links a {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #e3f2fd;
+            color: #1976d2;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 13px;
+            border: 1px solid #bbdefb;
+        }
+
+        /* 结果显示 */
+        #result-display {
+            background: #263238;
+            color: #4caf50;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 贴吧免客户端 - 自动化测试页</h1>
+
+    <div class="info-box">
+        <strong>⚠️ 说明：</strong>本页面为脚本功能测试页，所有测试均为模拟，不访问外网。
+        请在 Via 浏览器中安装脚本后来此页面测试各项功能。
+    </div>
+
+    <!-- 测试1: 固定底部横幅 -->
+    <div class="test-section">
+        <h2>📌 测试1: 固定底部横幅（打开App）</h2>
+        <p>应该被隐藏的底部引导横幅：</p>
+        <div id="test-bottom-banner">
+            <span>打开App，畅享更多功能</span>
+            <button onclick="openAppViaJS()">立即打开</button>
+            <button onclick="hideBanner()">我知道了</button>
+        </div>
+    </div>
+
+    <!-- 测试2: 全屏遮罩 -->
+    <div class="test-section">
+        <h2>🔲 测试2: 全屏遮罩 + 锁定 body 滚动</h2>
+        <p>点击按钮显示全屏遮罩（应该隐藏并恢复滚动）：</p>
+        <button onclick="showMask()">显示遮罩</button>
+        <button onclick="hideMask()">隐藏遮罩</button>
+    </div>
+
+    <!-- 测试3: 截断正文 -->
+    <div class="test-section">
+        <h2>📄 测试3: 截断正文 + 展开全文</h2>
+        <div class="truncated-container" id="truncated-content">
+            <p>这是被截断的正文内容。这里应该显示完整的内容，但由于设置了 max-height 和 overflow:hidden，文字被截断了...</p>
+            <p>第二段文字应该完整显示，不被截断。</p>
+            <p>第三段测试内容，用来验证展开全文功能是否正常工作。</p><p>第4段：贴吧长帖正文，模拟被截断的内容。</p><p>第5段：贴吧长帖正文，模拟被截断的内容。</p><p>第6段：贴吧长帖正文，模拟被截断的内容。</p><p>第7段：贴吧长帖正文，模拟被截断的内容。</p><p>第8段：贴吧长帖正文，模拟被截断的内容。</p><p>第9段：贴吧长帖正文，模拟被截断的内容。</p><p>第10段：贴吧长帖正文，模拟被截断的内容。</p><p>第11段：贴吧长帖正文，模拟被截断的内容。</p><p>第12段：贴吧长帖正文，模拟被截断的内容。</p><p>第13段：贴吧长帖正文，模拟被截断的内容。</p><p>第14段：贴吧长帖正文，模拟被截断的内容。</p><p>第15段：贴吧长帖正文，模拟被截断的内容。</p>
+        </div>
+        <button class="expand-btn" onclick="expandContent()">展开全文 ▼</button>
+    </div>
+
+    <!-- 测试4: 隐藏的楼层 -->
+    <div class="test-section">
+        <h2>👥 测试4: 被隐藏的楼层</h2>
+        <p>以下楼层应该是隐藏的或 visibility:hidden 的：</p>
+        <div class="floor-item">楼层1: 这是正常的可见楼层</div>
+        <div class="floor-item" id="hidden-floor-2">楼层2: 这是 display:none 的楼层</div>
+        <div class="floor-item" id="hidden-floor-3">楼层3: 这是 visibility:hidden 的楼层</div>
+    </div>
+
+    <!-- 测试5: 图片模糊遮罩 -->
+    <div class="test-section">
+        <h2>🖼️ 测试5: 图片模糊遮罩</h2>
+        <div class="blur-image-container">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'%3E%3Crect fill='%23ddd' width='200' height='100'/%3E%3Ctext x='50%25' y='50%25' fill='%23999' text-anchor='middle' dy='.3em'%3E测试图片%3C/text%3E%3C/svg%3E" 
+                 alt="测试图片" 
+                 style="filter: blur(8px);">
+            <p style="font-size:12px;color:#666;">（上面图片应该去除模糊）</p>
+        </div>
+    </div>
+
+    <!-- 测试6: 唤起 App 链接 -->
+    <div class="test-section">
+        <h2>📱 测试6: 拦截 App 唤起链接</h2>
+        <p>点击这些链接应该被拦截并转为网页版跳转：</p>
+        <div class="test-links">
+            <a id="link-baiduboxapp" href="baiduboxapp://v7/vendor/ad/deeplink?params=%7B%22appUrl%22%3A%22com.baidu.tieba%3A%2F%2Funidispatch%2Fpb%3Ftid%3D123456%22%7D">baiduboxapp (帖子tid=123456)</a>
+            <a id="link-tieba-direct" href="com.baidu.tieba://unidispatch/pb?tid=789012">com.baidu.tieba (直接tid)</a>
+            <a id="link-intent" href="intent://tieba.baidu.com/p/345678#Intent;scheme=tieba;package=com.baidu.tieba;end">intent:// 链接</a>
+            <a id="link-kw" href="com.baidu.tieba://frs?kw=test_forum">com.baidu.tieba (吧名)</a>
+        </div>
+        <button onclick="testIframeOpen()">测试 iframe.src 唤起</button>
+        <button onclick="testLocationAssign()">测试 location.assign 唤起</button>
+        <button onclick="testWindowOpen()">测试 window.open 唤起</button>
+    </div>
+
+    <!-- 测试7: JS 动态调用 -->
+    <div class="test-section">
+        <h2>⚙️ 测试7: JS 动态调用拦截</h2>
+        <p>通过 JavaScript 动态设置 src 或调用方法触发拦截：</p>
+        <button onclick="testSetAttribute()">测试 setAttribute('src')</button>
+        <button onclick="testIframeSrc()">测试 iframe.src 赋值</button>
+    </div>
+
+    <!-- 结果显示 -->
+    <div class="test-section">
+        <h2>📊 拦截结果记录</h2>
+        <p>页面会记录所有的拦截尝试和跳转结果：</p>
+        <div id="result-display">
+            <div style="color:#888;">等待拦截测试结果...</div>
+        </div>
+        <button onclick="clearResults()" style="background:#9e9e9e;margin-top:8px;">清空记录</button>
+    </div>
+
+    <!-- 隐藏的遮罩 (用于测试) -->
+    <div id="test-mask">
+        <div id="test-mask-content">
+            <h3>打开贴吧App，查看完整内容</h3>
+            <p style="color:#666;">这是测试用的全屏遮罩，应该被隐藏并恢复页面滚动。</p>
+            <button onclick="hideMask()">关闭</button>
+        </div>
+    </div>
+
+    <!-- 隐藏的 iframe (用于测试) -->
+    <iframe id="test-iframe" style="display:none;width:0;height:0;border:none;" sandbox="allow-scripts"></iframe>
+
+    <script>
+        // ========== 记录跳转尝试 ==========
+        window.__results = window.__results || [];
+        
+        function logResult(type, url, action) {
+            var entry = {
+                time: new Date().toLocaleTimeString(),
+                type: type,
+                url: url,
+                action: action
+            };
+            window.__results.push(entry);
+            renderResults();
+            console.log('[Tieba Test]', entry);
+        }
+
+        function renderResults() {
+            var container = document.getElementById('result-display');
+            if (!container) return;
+
+            var html = '';
+            window.__results.forEach(function(r, i) {
+                var color = r.action === 'blocked' ? '#f44336' : 
+                           r.action === 'redirected' ? '#4caf50' : '#2196f3';
+                html += '<div class="log-entry" style="border-left:3px solid ' + color + ';">' +
+                        '[' + r.time + '] ' +
+                        '<strong>' + r.type + '</strong>: ' +
+                        r.url + ' → ' + r.action +
+                        '</div>';
+            });
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearResults() {
+            window.__results = [];
+            renderResults();
+        }
+
+        // ========== 拦截 location 跳转记录 ==========
+        (function() {
+            // 拦截 location.assign
+            var originalAssign = window.location.assign;
+            window.location.assign = function(url) {
+                logResult('location.assign', url, 'should_be_intercepted');
+                // originalAssign.call(window.location, url);
+            };
+
+            // 拦截 location.replace  
+            var originalReplace = window.location.replace;
+            window.location.replace = function(url) {
+                logResult('location.replace', url, 'should_be_intercepted');
+                // originalReplace.call(window.location, url);
+            };
+
+            // 拦截 window.open
+            var originalOpen = window.open;
+            window.open = function(url, name, specs) {
+                logResult('window.open', url || 'about:blank', 'should_be_intercepted');
+                // return originalOpen.call(window, url, name, specs);
+                return null;
+            };
+        })();
+
+        // ========== 测试函数 ==========
+        
+        function openAppViaJS() {
+            // 模拟触发 App 唤起
+            var appUrl = 'baiduboxapp://v7/vendor/ad/deeplink?params=' + 
+                        encodeURIComponent(JSON.stringify({
+                            appUrl: 'com.baidu.tieba://unidispatch/pb?tid=123456'
+                        }));
+            logResult('JS trigger', appUrl, 'simulated');
+            // 实际不会跳转，测试脚本拦截
+        }
+
+        function hideBanner() {
+            document.getElementById('test-bottom-banner').style.display = 'none';
+        }
+
+        function showMask() {
+            document.getElementById('test-mask').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+        }
+
+        function hideMask() {
+            document.getElementById('test-mask').style.display = 'none';
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+        }
+
+        function expandContent() {
+            var container = document.getElementById('truncated-content');
+            container.style.maxHeight = '';
+            container.style.overflow = '';
+            logResult('UI action', 'expand content', 'max-height removed');
+        }
+
+        function testIframeOpen() {
+            var iframe = document.getElementById('test-iframe');
+            // 通过动态设置 iframe.src 触发拦截
+            var appUrl = 'baiduboxapp://v7/vendor/ad/deeplink?params=' + 
+                        encodeURIComponent(JSON.stringify({
+                            appUrl: 'com.baidu.tieba://unidispatch/pb?tid=999888'
+                        }));
+            iframe.src = appUrl;
+            logResult('iframe.src', appUrl, 'set');
+        }
+
+        function testLocationAssign() {
+            window.location.assign('baiduboxapp://com.baidu.tieba/unidispatch?tid=111222');
+        }
+
+        function testWindowOpen() {
+            window.open('baiduboxapp://v1/tieba3?cmd=1');
+        }
+
+        function testSetAttribute() {
+            var div = document.createElement('div');
+            div.setAttribute('src', 'com.baidu.tieba://unidispatch/pb?tid=333444');
+            document.body.appendChild(div);
+            logResult('setAttribute', 'com.baidu.tieba://...', 'set');
+        }
+
+        function testIframeSrc() {
+            var iframe = document.createElement('iframe');
+            iframe.src = 'tiebaclient://some/action';
+            document.body.appendChild(iframe);
+            logResult('iframe create', 'tiebaclient://...', 'src set');
+        }
+
+        // ========== 页面加载时记录 ==========
+        window.addEventListener('DOMContentLoaded', function() {
+            logResult('Page', 'test.html loaded', 'ready');
+            
+            // 检测 body 是否被锁定
+            var checkBodyLocked = setInterval(function() {
+                var bodyStyle = window.getComputedStyle(document.body);
+                if (bodyStyle.overflow === 'hidden') {
+                    logResult('Body check', 'overflow:hidden detected', 'should_be_fixed');
+                }
+            }, 2000);
+        });
+
+        // ========== MutationObserver 检测 ==========
+        (function() {
+            var observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(m) {
+                    if (m.type === 'childList') {
+                        m.addedNodes.forEach(function(node) {
+                            if (node.nodeType === 1) {
+                                var style = window.getComputedStyle(node);
+                                if (style.position === 'fixed' || style.position === 'sticky') {
+                                    logResult('DOM inserted', 'fixed/sticky element: ' + node.className, 'detected');
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+        })();
+    </script>
+</body>
+</html>
+<div id="test-login-bar" style="position:fixed;bottom:60px;left:0;right:0;background:#333;color:#fff;padding:12px;z-index:9999">登录后查看更多楼层 <button>登录</button></div>
+<a id="link-login" href="https://wappass.baidu.com/passport/?login&u=https%3A%2F%2Ftieba.baidu.com%2Fp%2F555">登录</a>

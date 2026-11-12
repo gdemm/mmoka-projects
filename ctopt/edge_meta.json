@@ -1,0 +1,1 @@
+{"main_module": "heal_entry.js", "compatibility_date": "2026-10-08", "compatibility_flags": ["nodejs_compat"], "bindings": [{"name": "HOST", "text": "edge.mmoka.cc.cd", "type": "plain_text"}, {"name": "KV", "namespace_id": "370fda15f9214dbfaaf1e7e5bafc4bf6", "type": "kv_namespace"}], "keep_bindings": ["secret_text"]}

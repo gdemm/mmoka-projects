@@ -1,0 +1,26 @@
+// ==UserScript==
+// @name         X滤
+// @namespace    https://github.com/realchendahuang/feedsieve
+// @version      0.3.0
+// @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论。只读页面已加载的数据，不上传。
+// @match        https://x.com/*
+// @match        https://twitter.com/*
+// @run-at       document-start
+// @grant        unsafeWindow
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @connect      api.feedsieve.win
+// @inject-into  page
+// @sandbox      JavaScript
+// @license      MIT
+// @downloadURL  https://xs.mmoka.cc.cd/xsieve-lite.user.js
+// @updateURL    https://xs.mmoka.cc.cd/xsieve-lite.meta.js
+// ==/UserScript==
+/*
+ * X滤 — MIT License。
+ * 检测、指标、Markdown 转换、发帖节奏与 AI 味档位等算法移植自
+ * github.com/realchendahuang/feedsieve（MIT License, Copyright (c) 2026 FeedSieve contributors），
+ * 内置的关键词词库、变体映射表和评语也来自该仓库的开源数据。本脚本与原项目及其作者无关联。
+ * 源码与构建：src/{meta.txt,data.js,lib.js,app.js}，python3 build.py 生成本文件。
+ */

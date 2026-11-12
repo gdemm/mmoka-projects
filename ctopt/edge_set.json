@@ -1,0 +1,39 @@
+{
+  "result": {
+    "placement": {},
+    "compatibility_date": "2026-10-08",
+    "compatibility_flags": [
+      "nodejs_compat"
+    ],
+    "usage_model": "standard",
+    "tags": [],
+    "tail_consumers": [],
+    "logpush": false,
+    "annotations": {
+      "workers/triggered_by": "upload"
+    },
+    "bindings": [
+      {
+        "name": "ADMIN",
+        "type": "secret_text"
+      },
+      {
+        "name": "HOST",
+        "text": "edge.mmoka.cc.cd",
+        "type": "plain_text"
+      },
+      {
+        "name": "KV",
+        "namespace_id": "370fda15f9214dbfaaf1e7e5bafc4bf6",
+        "type": "kv_namespace"
+      },
+      {
+        "name": "UUID",
+        "type": "secret_text"
+      }
+    ]
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}

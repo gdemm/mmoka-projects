@@ -1,0 +1,18 @@
+index.html is a 900KB single-file canvas hamster game. NEVER read the whole file. Use grep -n and sed -n on specific lines; make precise edits with the edit tool.
+fac4_reference.js is a copy of the playground code (index.html lines 1744-1783) for you to read: fac4() lays out facilities (L.carou, L.sand, L.rock, L.train) and widens the world by W*2.5; drawCarou/drawTrain draw with canvas helpers (ell(c,x,y,rx,ry,color), rr(c,x,y,w,h,r) then c.fill(), pshadow(c,x,y,r), emoji via c.font=`${N*s}px ${EMO}`); FAC.push([...]) registers drawing with a y-sort key; FACX maps x; useXxx() uses goTo(x,y,cb) then startM(mode,seconds,endCb); upFac4(dt) moves the hamster (ham.x, ham.y, ham.z height, ham.dir) while ham.mode===mode, with p = progress 0..1; hitFac4 returns the use function when tapped. T is time in seconds, s is scale.
+
+TASK: add two new rides to the playground, editing index.html:
+1. In fac4(): change W*2.5 to W*3.6, and add L.ferris={x:X0+W*2.6,y:L.gy0+40*s,r:120*s} and L.bump={x:X0+W*3.25,y:gm+10*s,w:200*s,h:70*s,cars:[{x:-50,y:0,vx:40,vy:22,c:'#FF7A90'},{x:40,y:-15,vx:-35,vy:28,c:'#6FB7FF'},{x:10,y:20,vx:30,vy:-25,c:'#FFD36E'}]}.
+2. New function drawFerris(c): a ferris wheel. Two A-frame legs from the hub (x, y-r-20*s) to the ground (y), a big rim circle of radius r with 8 spokes, colorful light bulbs on the rim (blink with T), and 8 gondolas (small rounded rects in rainbow colors hanging below the rim points, always upright). Rotation angle = ham.mode==='ferris' ? L.ferris.a : T*.12 (store L.ferris.a). A sign '🎡 摩天轮' above.
+3. New function drawBump(c): a rounded-rect arena (w,h around x,y) with a gray floor, striped red/white border, and 3 bumper cars (rounded rects with a pole and spark '⚡' on top) at (x+car.x*s, y+car.y*s). A sign '🚗 碰碰车'.
+4. useFerris(): goTo(k.x, k.y+6*s, ()=>{ham.on='ferris';startM('ferris',9,()=>{ham.x=k.x;ham.y=k.y+8*s;ham.jump=1;hearts(5);add('happy',20);reward('play');ftext('看到好远！',ham.x,ham.y-hr()*2.4,'#7EB6FF')})}).
+   useBump(): goTo(k.x-k.w/2-10*s,k.y,...) startM('bump',7, end: hearts(4);add('happy',16);reward('play');ftext('砰砰砰！',...)).
+5. In upFac4 add: if m==='ferris': L.ferris.a = -Math.PI/2*0 + p*Math.PI*2 (one full turn); the hamster rides gondola 0: angle q=L.ferris.a+Math.PI/2, ham.x=k.x+Math.cos(q)*k.r, ham.y=k.y+1, ham.z=(k.r+20*s)+Math.sin(q)*k.r... (choose so the hamster starts at the bottom and goes over the top; hub height above ground is k.r+20*s). If m==='bump': the hamster drives car 0: set car0 position along a lively bouncing path inside the arena, ham.x=k.x+car.x*s, ham.y=k.y+car.y*s+1, ham.z=10*s, and play tone(180,.08,'square',0,.06) when a car bounces off a wall (throttle with ham.snd).
+   Also ALWAYS (every frame, any mode) move the bumper cars: x+=vx*dt, y+=vy*dt, bounce off |x|>w/2/s-20 and |y|>h/2/s-12 (reverse velocity).
+6. Register: FAC.push(['ferris',()=>L.ferris.y,drawFerris],['bump',()=>L.bump.y+L.bump.h/2,drawBump]); FACX.ferris=()=>L.ferris.x; FACX.bump=()=>L.bump.x; add useFerris,useBump to the Object.assign(window.__h,...) in that section.
+7. hitFac4: tapping inside ferris (|wx-x|<r+20*s and wy between y-2r-40*s and y+10*s) returns useFerris; inside bump arena returns useBump.
+8. STAMPS array (grep 'const STAMPS='): append ['ferris','🎡','摩天轮'],['bump','🚗','碰碰车'].
+9. Play menu (grep "['🚂','坐小火车',F1(useTrain)]"): add after it ,['🎡','摩天轮',F1(useFerris)],['🚗','碰碰车',F1(useBump)].
+After editing, verify with:
+node -e "const s=require('fs').readFileSync('index.html','utf8');const m=[...s.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];m.forEach((x,i)=>{try{new Function(x[1])}catch(e){console.log(i,e.message)}});console.log(m.length)"
+Fix any syntax error. Reply with a short summary.

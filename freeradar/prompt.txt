@@ -1,0 +1,14 @@
+Build a static single-page site "免费额度雷达｜AI 免费额度中心" in /workspace/work/freeradar/. Today is 2026-11-12 (Asia/Shanghai).
+
+Source snapshots (fetched 2026-11-12 08:50 CST) are in /workspace/work/freeradar/src/:
+1. lanmao.ai_zh_offers.md  (懒猫 AI, 341 rows, pipe table: 名字 | 免费额度 | 门槛 | 地区 | 核实日期 | 详情URL)
+2. aihot.news_free-tokens.txt (AIHot Token 羊毛, text dump of cards: title, 适用模型, tags, 额度, description, 有效期, "X月X日核实于厂商官方页面"; grouped 每天都能领 / weekly / monthly / one-off). Raw HTML also in aihot.news_free-tokens if you need links.
+3. jidan.si_c_credit.txt (赛博鸡蛋, list items: title, description, vendor, 客户端/API, 需绑卡, "至 YYYY-MM-DD"). NOTE: every item shows "已失效" in the static dump, which is probably a JS-rendered badge; do NOT trust it — derive status only from the 至 date vs today. Raw HTML in jidan.si_c_credit for links.
+4. baipiaoji.com_limits.json (白嫖计, .tools[] with slug,name,category,quota,wall,source,checked,page).
+
+Step A: write build_data.py (python3, stdlib only) that parses all four files into data.json. One entry per offer: id, title, vendor, category (one of: 大模型 API 免费额度 / AI 应用免费试用 / 云服务免费额度 / 开发工具免费 / 免费算力 — classify by keywords), description, quota (额度详情), threshold, region, source_name, source_url (the item's detail page on that source site), claim_url (official link if present in source, else the source detail page), verified_date, expires (YYYY-MM-DD or null), cost_note (成本说明: e.g. 免绑卡/需绑卡/需实名/需充值, derived from source text), risk_note, status ("已核实" if source gives a verify date within last 90 days, else "未核实"), new_today (verified_date == 2026-11-12 or 2026-11-11), expiring_soon (expires within 14 days and >= today). Drop entries whose expires < 2026-11-12 (过期即下架). Merge duplicates across sources by normalized vendor+title similarity, keeping all source links. NEVER invent quotas: quota text must come from source text verbatim or trimmed. Missing fields = "未核实".
+Scores: 7 metrics each 0-10 (额度大小, 平台可信度, 领取难度(easier=higher), 实用性, 适合用户群体(breadth), 稀缺性与紧迫性, 风险提示(lower risk=higher)), rule-based from the text (document the rules in a comment and on the page as "规则打分，仅供参考"), overall = average rounded to 1 decimal.
+Run it and confirm counts per source and per category.
+
+Step B: index.html — mobile-first, Chinese UI, loads data.json via fetch (also inline a copy as fallback in a <script type="application/json" id="data"> so file:// works). Sections: 今日新上, 即将过期, 分类情报 (5 tabs above). Keyword search across title/description/quota/vendor. Each card shows: 标题, 描述, 额度详情, 来源(link), 到期时间, 领取链接 button, 成本说明, 风险提示, 综合评分 with expandable 7-metric breakdown, status badge (已核实/未核实) and 核实日期. Header shows data date "数据快照 2026-11-12" and a footer note: "静态页，不会自动刷新；数据每天按四个源手动复核一次，过期即下架。只认厂商官方页和懒猫 AI、AIHot、赛博鸡蛋、白嫖计四个站，不确定的标未核实。" with links to the four sources. Sort by score desc within sections. No external CDN dependencies. Clean modern design.
+Do not touch any file outside /workspace/work/freeradar/.

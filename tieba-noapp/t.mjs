@@ -1,0 +1,23 @@
+import { chromium, devices } from '/workspace/tools/pw/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const js = fs.readFileSync('tieba-noapp.user.js','utf8'), html = fs.readFileSync('test.html','utf8');
+const b = await chromium.launch(); const ctx = await b.newContext({...devices['Pixel 7']});
+const nav=[]; const errs=[];
+await ctx.route('**/*', r => { const u=r.request().url(); if(u.startsWith('https://tieba.baidu.com/mock')) return r.fulfill({body:html,contentType:'text/html'}); nav.push(u); r.fulfill({body:'<p>nav</p>',contentType:'text/html'}); });
+await ctx.addInitScript(js);
+const p = await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('https://tieba.baidu.com/mock'); await p.waitForTimeout(1500);
+const st = await p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);if(!e)return 'missing';const s=getComputedStyle(e);return s.display+'/'+s.visibility+'/'+s.maxHeight};
+ return {ua:navigator.userAgent.slice(-25),banner:v('test-bottom-banner'),trunc:v('truncated-content'),f2:v('hidden-floor-2'),f3:v('hidden-floor-3'),bodyOv:getComputedStyle(document.body).overflow,btn:!!document.querySelector('[id*=noapp],[class*=noapp]')}});
+console.log(JSON.stringify(st));
+await p.screenshot({path:'shot.png'});
+for (const id of ['link-intent','link-baiduboxapp']) { await p.goto('https://tieba.baidu.com/mock'); await p.waitForTimeout(500); await p.click("#"+id,{timeout:5000}).catch(e=>errs.push("click "+id+" "+e.message.split("\n")[0])); await p.waitForTimeout(800); console.log(id,'->',p.url()); }
+await p.goto('https://tieba.baidu.com/mock'); await p.waitForTimeout(500);
+await p.evaluate(()=>{const f=document.createElement('iframe');document.body.appendChild(f);f.src='baiduboxapp://v7/vendor/ad/deeplink?params='+encodeURIComponent(JSON.stringify({appUrl:'com.baidu.tieba://unidispatch/pb?tid=999'}))}); await p.waitForTimeout(800);
+console.log('iframe ->',p.url()); console.log('nav',nav); console.log('errs',errs); await p.goto('https://tieba.baidu.com/mock'); await p.waitForTimeout(1500);
+console.log('loginbar', await p.evaluate(()=>getComputedStyle(document.getElementById('test-login-bar')).display));
+await p.click('#link-login',{timeout:5000}).catch(e=>errs.push('click login '+e.message.split('\n')[0])); await p.waitForTimeout(800);
+console.log('after login click', p.url());
+await p.goto('https://wappass.baidu.com/passport/?login&u=https%3A%2F%2Ftieba.baidu.com%2Fp%2F555'); await p.waitForTimeout(1500);
+console.log('mirror?', nav.includes('https://byokpg.smartapps.cn/pages/pb/pb?tid=555'), p.url());
+console.log('errs2', errs); await b.close();

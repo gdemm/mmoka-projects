@@ -1,0 +1,39 @@
+baseURL = "https://blog.mmoka.cc.cd/"
+locale = "zh-cn"
+defaultContentLanguage = "zh"
+hasCJKLanguage = true
+title = "bfmoka"
+theme = "PaperMod"
+enableRobotsTXT = true
+[pagination]
+  pagerSize = 10
+[params]
+  description = "bfmoka 的个人博客"
+  author = "bfmoka"
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowCodeCopyButtons = true
+  ShowToc = true
+  [params.homeInfoParams]
+    Title = "你好，我是 bfmoka 👋"
+    Content = "记录技术折腾、网络与生活。"
+[[menu.main]]
+  name = "文章"
+  url = "/posts/"
+  weight = 1
+[[menu.main]]
+  name = "归档"
+  url = "/archives/"
+  weight = 2
+[[menu.main]]
+  name = "搜索"
+  url = "/search/"
+  weight = 3
+[[menu.main]]
+  name = "关于"
+  url = "/about/"
+  weight = 4
+[outputs]
+  home = ["HTML", "RSS", "JSON"]

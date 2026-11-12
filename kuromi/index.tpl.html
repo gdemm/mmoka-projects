@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>库洛米的黄昏南瓜田</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6efe4;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{display:block;touch-action:none;cursor:crosshair}
+.ui{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.ui button,#del{border:0;border-radius:999px;padding:9px 14px;font-size:14px;color:#5d4a73;background:rgba(255,255,255,.78);box-shadow:0 3px 10px rgba(90,60,120,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+.ui2{top:calc(58px + env(safe-area-inset-top))}
+.ui button:active,#del:active{transform:scale(.95)}
+#count{position:fixed;top:calc(16px + env(safe-area-inset-top));left:14px;font-size:13px;color:#8a77a3;background:rgba(255,255,255,.6);padding:5px 11px;border-radius:999px}
+#hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#8a77a3;pointer-events:none;line-height:1.6}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-6px);background:rgba(93,74,115,.88);color:#fff;padding:9px 18px;border-radius:999px;font-size:15px;opacity:0;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#del{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none;transition:.2s;background:#f7a9c8;color:#fff}
+#del.show{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1)}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8a77a3;font-size:15px">库洛米正在赶来…</div>
+<div id="count">0 / 30</div>
+<div class="ui"><button id="left" title="向左转 45°">⟲ 45°</button><button id="right" title="向右转 45°">45° ⟳</button><button id="reset">复位</button></div><div class="ui ui2"><button id="zout" title="缩小">－</button><button id="zin" title="放大">＋</button></div>
+<button id="del">删除这只</button>
+<div id="toast"></div>
+<div id="hint">在草地上画个圈召唤库洛米 ✿ 拖空白处转视角 · 双指缩放</div>
+<script>window.onerror=function(m,s,l){var d=document.getElementById('loading');if(d){d.style.display='flex';d.textContent='出错了：'+m+' @'+l;}};</script>
+<script>/*SCENE*/</script>
+<script>/*MAIN*/</script>
+</body></html>
