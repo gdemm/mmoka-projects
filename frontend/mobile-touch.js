@@ -27,6 +27,13 @@ const CSS=`
 #mt .cx{position:absolute;pointer-events:none;color:#fff;font:700 13px system-ui;text-shadow:0 1px 2px #000;display:none}
 #mtPortrait{position:fixed;inset:0;z-index:99999;background:#07131e;color:#d2b879;display:none;place-items:center;align-content:center;gap:18px;font:700 22px system-ui;letter-spacing:2px;text-align:center}#mtPortrait button{font:700 18px system-ui;padding:12px 26px;border-radius:10px;border:1px solid #d2b879;background:#14324a;color:#f0e2b6}#mtPortrait button.alt{background:transparent;color:#9fb3c2;border-color:#4a6577;font-size:15px}
 @media (orientation:portrait){#mtPortrait.need{display:grid}}
+#mt .shop{position:absolute;pointer-events:auto;left:calc(8px + env(safe-area-inset-left));top:calc(162px + env(safe-area-inset-top));height:30px;min-width:92px;padding:0 10px 0 4px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
+ background:linear-gradient(#10232d,#06121a);box-shadow:inset 0 0 0 1px #c89b3c55;border:1px solid #785a28;border-radius:3px;color:#f0e6d2;font:700 14px 'LoL CN',system-ui,sans-serif;text-shadow:0 1px 2px #000;touch-action:none}
+#mt .shop i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b84a 45%,#8a5a12);box-shadow:0 0 0 1px #5b3c0c,0 0 4px #c89b3c99}#mt .shop.on{filter:brightness(1.4)}
+#mt .fsx{position:absolute;pointer-events:auto;top:calc(48px + env(safe-area-inset-top));left:calc(194px + env(safe-area-inset-left));padding:5px 10px;border:1px solid #785a28;border-radius:3px;background:#06121ad9;color:#f0e6d2;font:600 12px system-ui;display:none;touch-action:none}
+body.mt-touch .match-chat{top:calc(164px + env(safe-area-inset-top))!important;bottom:auto!important;left:calc(108px + env(safe-area-inset-left))!important;width:min(300px,38vw)!important}
+body.mt-touch .match-chat-heading>span{display:none!important}body.mt-touch .chat-open{font-size:0!important}body.mt-touch .chat-open::after{content:'聊天';font-size:12px}
+.mt-menu-btn{min-width:120px}
 html,body{overscroll-behavior:none;touch-action:none}
 body.mt-touch #minimap{top:calc(46px + env(safe-area-inset-top))!important;left:calc(8px + env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
 `;
@@ -102,25 +109,34 @@ export function installMobileTouch(br){
   if(br.controls.pending)br.controls.pointer(0,aim,target);
   return ok;}
 
- // ---- small buttons ----
- const small=(txt,css,fn)=>{const b=el('b sm',txt,css);b.addEventListener('pointerdown',e=>{e.preventDefault();fn();});return b;};
- small('商店',{left:'calc(12px + env(safe-area-inset-left))',bottom:B(190)},()=>br.shop());
- small('停',{left:'calc(64px + env(safe-area-inset-left))',bottom:B(190)},()=>br.on()&&br.controls.stop());
- const qb=small('画质',{left:'calc(116px + env(safe-area-inset-left))',bottom:B(190)},()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);localStorage.setItem('aram_quality_locked','1');br.applyQuality?.();qb.textContent={high:'高',mid:'中',low:'低'}[n];});
- qb.textContent={high:'高',mid:'中',low:'低'}[qualityLevel()];
+ // ---- shop (styled like the original gold/shop button), fullscreen exit; quality lives in the settings dialog ----
+ const shopB=el('shop');const gi=document.createElement('i');const gt=document.createElement('span');gt.textContent='0';shopB.append(gi,gt);shopB.setAttribute('aria-label','装备商店');
+ shopB.addEventListener('pointerdown',e=>{e.preventDefault();shopB.classList.add('on');br.shop();});const shopUp=()=>shopB.classList.remove('on');shopB.addEventListener('pointerup',shopUp);shopB.addEventListener('pointercancel',shopUp);
+ const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const exitFs=async()=>{try{screen.orientation?.unlock?.();}catch(e){}try{await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);}catch(e){}};
+ const enterFs=async()=>{try{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen)?.call(d,{navigationUI:'hide'});}catch(e){}try{await screen.orientation?.lock?.('landscape');}catch(e){}};
+ const fsx=el('fsx','退出全屏');fsx.addEventListener('pointerdown',e=>{e.preventDefault();exitFs();});
+ const qName={high:'高',mid:'中',low:'低'};let qBtn=null,fBtn=null;
+ const syncMenu=()=>{if(qBtn)qBtn.textContent='画质：'+qName[qualityLevel()];if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=fsOn()&&lastVis?'block':'none';};
+ function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
+  qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);localStorage.setItem('aram_quality_locked','1');br.applyQuality?.();syncMenu();};
+  fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';fBtn.onclick=()=>{fsOn()?exitFs():enterFs();};
+  box.prepend(qBtn,fBtn);syncMenu();}
+ document.addEventListener('fullscreenchange',syncMenu);document.addEventListener('webkitfullscreenchange',syncMenu);
 
  // ---- per-frame upkeep (cheap: only touches DOM when values change) ----
  let lastVis=null,fpsN=0,fpsT=performance.now(),slow=0,visSince=0;const upShown=[0,0,0,0],cdShown=['','','',''];
  function frame(){requestAnimationFrame(frame);
-  const vis=!!br.on();if(vis!==lastVis){root.classList.toggle('off',!vis);lastVis=vis;visSince=performance.now();fpsN=0;fpsT=visSince;slow=0;}
-  if(!vis)return;
+  const vis=!!br.on();if(vis!==lastVis){root.classList.toggle('off',!vis);lastVis=vis;syncMenu();visSince=performance.now();fpsN=0;fpsT=visSince;slow=0;}
+  if(!vis){fsx.style.display='none';return;}
+  if(!qBtn)addMenuButtons();
   tickJoy(false);
   if(atkHeld&&performance.now()-atkT>350){atkT=performance.now();doAttack();}
-  const p=me();if(p){const pts=br.skillPoints?.()??0;for(let i=0;i<4;i++){const s=pts>0&&br.canUpgrade(i)?1:0;if(s!==upShown[i]){upShown[i]=s;ups[i].style.display=s?'block':'none';}
+  const p=me();const gold=Math.floor(g()?.gold||0)+'';if(gold!==gt.textContent)gt.textContent=gold;if(p){const pts=br.skillPoints?.()??0;for(let i=0;i<4;i++){const s=pts>0&&br.canUpgrade(i)?1:0;if(s!==upShown[i]){upShown[i]=s;ups[i].style.display=s?'block':'none';}
    const cd=br.cooldown(i);const t=cd>0.05?(cd>=1?Math.ceil(cd)+'':cd.toFixed(1)):'';if(t!==cdShown[i]){cdShown[i]=t;cds[i].textContent=t;cds[i].style.display=t?'block':'none';}}}
   // auto downgrade: skip first 10s (shader/asset warmup), then 3 windows in a row (~9s) under 30fps -> one step down; manual choice locks it
   fpsN++;const now=performance.now();if(now-fpsT>=3000){const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;
-   if(now-visSince>10000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();qb.textContent={high:'高',mid:'中',low:'低'}[qualityLevel()];slow=0;}}else slow=0;}
+   if(now-visSince>10000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
  }
  requestAnimationFrame(frame);
 }

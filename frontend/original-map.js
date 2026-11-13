@@ -50,7 +50,7 @@ export class OriginalMap {
     const materials=Array.isArray(object.material)?object.material:[object.material];
     const restored=materials.map(material=>{
      if(material.name===grassDefinition.name)return grassMaterial;
-     const assoc=gltf.parser.associations.get(material);if(assoc?.materials!==undefined&&lights[assoc.materials]){material.lightMap=lights[assoc.materials];material.lightMapIntensity=2;material.needsUpdate=true;}material.side=THREE.DoubleSide;return material;
+     const assoc=gltf.parser.associations.get(material);if(assoc?.materials!==undefined&&lights[assoc.materials]){material.lightMap=lights[assoc.materials];material.lightMapIntensity=2;material.needsUpdate=true;}material.side=THREE.DoubleSide;/* the camera looks at the ground at a steep angle: without anisotropic filtering the floor smears into mush */if(material.map)material.map.anisotropy=matchMedia('(pointer:coarse)').matches?4:8;return material;
     });
     restored.forEach(brightenMapMaterial);object.material=Array.isArray(object.material)?restored:restored[0];
     object.frustumCulled=true;
