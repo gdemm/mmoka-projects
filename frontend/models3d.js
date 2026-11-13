@@ -52,7 +52,7 @@ export class OriginalModelRenderer {
   initialize() {
     if(this.renderer||this.error)return;
     try {
-      this.renderer = new THREE.WebGLRenderer({alpha:true,antialias:!matchMedia('(pointer:coarse)').matches,stencil:true,powerPreference:'high-performance'});
+      this.renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,stencil:true,powerPreference:'high-performance'});
       this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0,0); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
       this.scene = new THREE.Scene();this.scene.background=new THREE.Color(0x24394f);this.scene.fog=new THREE.Fog(0x24394f,9000,30000);this.world=new THREE.Group();this.world.scale.z=-1;this.scene.add(this.world);this.towerInstances=new TowerInstances(this.world);this.map=new OriginalMap(this.onStatus);this.vfx=new OriginalVfx(this,this.onStatus);this.targeting=new NativeTargeting(this); this.camera = new THREE.Camera();
       this.camera.matrixAutoUpdate = false; this.camera.matrixWorld.identity();
@@ -247,12 +247,13 @@ export class OriginalModelRenderer {
       this.records.clear();this.towerInstances.clear();this.lastGame=game;
     }
     if(this.size.w!==w||this.size.h!==h||this.size.dpr!==dpr){
-      this.renderer.setPixelRatio(Math.min(dpr,1.25));this.renderer.setSize(w,h,false);this.size={w,h,dpr};
+      this.renderer.setPixelRatio(dpr);this.renderer.setSize(w,h,false);this.size={w,h,dpr};
     }
     this.map.updateCamera({w,h,cam,zoom:cameraZoom},overview);this.camera=this.map.camera;this.map.update(dt,game);
     this.world.updateWorldMatrix(true,false);this.camera.updateMatrixWorld();
     this.viewFrustum??=new THREE.Frustum();this.frustumMatrix??=new THREE.Matrix4();this.cullSphere??=new THREE.Sphere();
     this.viewFrustum.setFromProjectionMatrix(this.frustumMatrix.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse));
+    if(!this.warmed&&this.records.size>0&&this.renderFrame>2){this.warmed=true;try{this.renderer.compile(this.world,this.camera);}catch{}}
     const retained=new Set();
     for(const unit of game.units){
       if(!unit.alive&&(unit.kind==='minion'||unit.kind==='tower'))continue;

@@ -7,7 +7,8 @@ export function qualityLevel(){
  if(q==='low'||q==='mid'||q==='high')return q;
  return isTouch()?'mid':'high';
 }
-export function qualityDpr(base){const q=qualityLevel();return q==='low'?Math.min(base,.75):q==='mid'?Math.min(base,1):base;}
+// touch: high=2x, mid=1.5x, low=1x device pixels (never below 1x: below that everything smears)
+export function qualityDpr(dev){if(!isTouch())return Math.min(dev,1.25);const q=qualityLevel();return Math.min(dev,q==='low'?1:q==='mid'?1.5:2);}
 
 const CSS=`
 #mt{position:fixed;inset:0;pointer-events:none;z-index:60;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -105,21 +106,21 @@ export function installMobileTouch(br){
  const small=(txt,css,fn)=>{const b=el('b sm',txt,css);b.addEventListener('pointerdown',e=>{e.preventDefault();fn();});return b;};
  small('商店',{left:'calc(12px + env(safe-area-inset-left))',bottom:B(190)},()=>br.shop());
  small('停',{left:'calc(64px + env(safe-area-inset-left))',bottom:B(190)},()=>br.on()&&br.controls.stop());
- const qb=small('画质',{left:'calc(116px + env(safe-area-inset-left))',bottom:B(190)},()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);br.applyQuality?.();qb.textContent={high:'高',mid:'中',low:'低'}[n];});
+ const qb=small('画质',{left:'calc(116px + env(safe-area-inset-left))',bottom:B(190)},()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);localStorage.setItem('aram_quality_locked','1');br.applyQuality?.();qb.textContent={high:'高',mid:'中',low:'低'}[n];});
  qb.textContent={high:'高',mid:'中',low:'低'}[qualityLevel()];
 
  // ---- per-frame upkeep (cheap: only touches DOM when values change) ----
- let lastVis=null,fpsN=0,fpsT=performance.now(),slow=0;const upShown=[0,0,0,0],cdShown=['','','',''];
+ let lastVis=null,fpsN=0,fpsT=performance.now(),slow=0,visSince=0;const upShown=[0,0,0,0],cdShown=['','','',''];
  function frame(){requestAnimationFrame(frame);
-  const vis=!!br.on();if(vis!==lastVis){root.classList.toggle('off',!vis);lastVis=vis;}
+  const vis=!!br.on();if(vis!==lastVis){root.classList.toggle('off',!vis);lastVis=vis;visSince=performance.now();fpsN=0;fpsT=visSince;slow=0;}
   if(!vis)return;
   tickJoy(false);
   if(atkHeld&&performance.now()-atkT>350){atkT=performance.now();doAttack();}
   const p=me();if(p){const pts=br.skillPoints?.()??0;for(let i=0;i<4;i++){const s=pts>0&&br.canUpgrade(i)?1:0;if(s!==upShown[i]){upShown[i]=s;ups[i].style.display=s?'block':'none';}
    const cd=br.cooldown(i);const t=cd>0.05?(cd>=1?Math.ceil(cd)+'':cd.toFixed(1)):'';if(t!==cdShown[i]){cdShown[i]=t;cds[i].textContent=t;cds[i].style.display=t?'block':'none';}}}
-  // auto downgrade: 3s average under 40fps on touch
+  // auto downgrade: skip first 10s (shader/asset warmup), then 3 windows in a row (~9s) under 30fps -> one step down; manual choice locks it
   fpsN++;const now=performance.now();if(now-fpsT>=3000){const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;
-   if(fps<40&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=1&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();qb.textContent={high:'高',mid:'中',low:'低'}[qualityLevel()];slow=0;}}else slow=0;}
+   if(now-visSince>10000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();qb.textContent={high:'高',mid:'中',low:'低'}[qualityLevel()];slow=0;}}else slow=0;}
  }
  requestAnimationFrame(frame);
 }
