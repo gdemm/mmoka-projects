@@ -369,6 +369,195 @@
   }
   .topbar .meta b { color: var(--text, inherit); font-size: 17px; }
   .topbar .meta .tm-money { color: #0a84ff; }
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .calendar-header span {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+  .calendar-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 52px;
+    padding: 4px 2px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--seg-bg);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    overflow: hidden;
+  }
+  .calendar-cell:active {
+    opacity: 0.7;
+  }
+  .calendar-cell.empty {
+    background: transparent;
+    cursor: default;
+    border-color: transparent;
+  }
+  .calendar-cell.empty:active {
+    opacity: 1;
+  }
+  .calendar-cell.today {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .calendar-cell .cal-day {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .calendar-cell.today .cal-day {
+    color: var(--primary);
+  }
+  .calendar-cell .cal-info {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    text-align: center;
+  }
+  .calendar-cell .cal-info.has-entry {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .calendar-cell .cal-wage {
+    font-size: 10px;
+    color: var(--primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    text-align: center;
+  }
+  .calendar-cell.t-workday { background: rgba(10, 132, 255, 0.08); }
+  .calendar-cell.t-restday { background: rgba(52, 199, 89, 0.08); }
+  .calendar-cell.t-holiday { background: rgba(255, 149, 0, 0.08); }
+  .calendar-cell.today.t-workday { background: var(--primary-soft); }
+  .calendar-cell.today.t-restday { background: var(--green-soft); }
+  .calendar-cell.today.t-holiday { background: var(--orange-soft); }
+  .action-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, .4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .action-sheet-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .action-sheet-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 201;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    background: var(--nav-bg);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, .15);
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.36, .66, .26, 1);
+  }
+  .action-sheet-panel.show {
+    transform: translateY(0);
+  }
+  .action-sheet-header {
+    text-align: center;
+    padding: 14px 12px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .action-sheet-header strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .action-sheet-header span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .action-sheet-note {
+    font-size: 12px;
+    color: var(--danger);
+    background: rgba(255, 59, 48, .1);
+    padding: 8px 12px;
+    margin: 8px 12px 0;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .action-sheet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+  }
+  .action-sheet-btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--seg-bg);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+  }
+  .action-sheet-btn:active {
+    opacity: 0.7;
+  }
+  .action-sheet-btn.disabled,
+  .action-sheet-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
+  }
+  .action-sheet-btn.selected {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .action-sheet-btn.cancel {
+    background: var(--card);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  @media (max-width: 360px) {
+    .calendar-grid { gap: 4px; }
+    .calendar-header span { font-size: 11px; }
+    .calendar-cell { min-height: 46px; padding: 3px 1px; }
+    .calendar-cell .cal-day { font-size: 13px; }
+    .calendar-cell .cal-info { font-size: 10px; }
+    .calendar-cell .cal-wage { font-size: 9px; }
+  }
 </style>
 </head>
 <body>
@@ -439,25 +628,32 @@
           <input type="month" id="statMonth">
           <button type="button" class="month-btn" id="statNext" aria-label="下个月">›</button>
         </div>
-        <label class="check-line">
-          <input type="checkbox" id="statOnlyFilled">
-          仅显示有记录的天
-        </label>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>日期</th>
-                <th>类型</th>
-                <th>工时</th>
-                <th>正常</th>
-                <th>加班</th>
-                <th>工资</th>
-              </tr>
-            </thead>
-            <tbody id="statBody"></tbody>
-          </table>
+        <div class="seg" id="statViewSeg">
+          <button type="button" class="seg-btn active" data-view="list">列表</button>
+          <button type="button" class="seg-btn" data-view="calendar">月历</button>
         </div>
+        <div id="statListView">
+          <label class="check-line">
+            <input type="checkbox" id="statOnlyFilled">
+            仅显示有记录的天
+          </label>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>类型</th>
+                  <th>工时</th>
+                  <th>正常</th>
+                  <th>加班</th>
+                  <th>工资</th>
+                </tr>
+              </thead>
+              <tbody id="statBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="statCalendarView" class="hidden"></div>
       </div>
       <div class="card" id="statSummary"></div>
     </section>
@@ -550,6 +746,16 @@
 </nav>
 
 <div class="toast" id="toast"></div>
+<div class="action-sheet-overlay" id="actionSheetOverlay"></div>
+<div class="action-sheet-panel" id="actionSheetPanel">
+  <div class="action-sheet-header">
+    <strong id="asTitle"></strong>
+    <span id="asSubtitle"></span>
+  </div>
+  <div class="action-sheet-note hidden" id="asNote"></div>
+  <div class="action-sheet-list" id="asList"></div>
+  <button type="button" class="action-sheet-btn cancel" id="asCancel">取消</button>
+</div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <script>
@@ -585,7 +791,8 @@
     multipliers: { workday: 1.5, restday: 2, holiday: 3 },
     restDays: [0, 6],
     holidays: null,
-    makeupWorkdays: []
+    makeupWorkdays: [],
+    extraRestDays: []
   };
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -594,6 +801,7 @@
     if (!isFinite(v)) return 0;
     return Math.round((v + (v >= 0 ? 1 : -1) * Number.EPSILON) * 100) / 100;
   }
+  function calMoney(n) { var v = round2(n || 0); return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : (v % 1 ? v.toFixed(1) : String(v)); }
   function money(n) { return '¥' + round2(n || 0).toFixed(2); }
   function hoursText(n) { return round2(n || 0).toFixed(2); }
 
@@ -686,9 +894,14 @@
           : (Array.isArray(s.workdays) ? s.workdays : null))
     );
     if (makeup === null) makeup = [];
+    var extraRestDays = Array.isArray(s.extraRestDays) ? s.extraRestDays
+      .map(function (d) { return String(d); })
+      .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }) : [];
 
     var payType = s.payType || s.mode || 'hourly';
     if (payType !== 'monthly') payType = 'hourly';
+    var statsView = s.statsView;
+    if (statsView !== 'list' && statsView !== 'calendar') statsView = 'list';
 
     return {
       payType: payType,
@@ -711,7 +924,9 @@
       },
       restDays: restDays,
       holidays: holidays,
-      makeupWorkdays: makeup
+      makeupWorkdays: makeup,
+      extraRestDays: extraRestDays,
+      statsView: statsView
     };
   }
 
@@ -751,6 +966,7 @@
   function determineDayType(dateStr, settings) {
     if (hasDate(settings.holidays, dateStr)) return 'holiday';
     if (hasDate(settings.makeupWorkdays, dateStr)) return 'workday';
+    if (hasDate(settings.extraRestDays ? settings.extraRestDays.map(function (d) { return { date: d }; }) : [], dateStr)) return 'restday';
     var d = parseDateStr(dateStr);
     if (!d) return 'workday';
     if (settings.restDays.indexOf(d.getDay()) !== -1) return 'restday';
@@ -844,6 +1060,7 @@
     recDate: todayStr(),
     statsMonth: todayStr().slice(0, 7),
     onlyFilled: false,
+    statsView: 'list',
     loadedDate: null
   };
 
@@ -1046,6 +1263,18 @@
     var monthPrefix = monthString(parts.y, parts.m);
     var daysInMonth = new Date(parts.y, parts.m, 0).getDate();
     var today = todayStr();
+    var isCalendar = state.statsView === 'calendar';
+
+    // Update view toggle buttons
+    var viewBtns = $('statViewSeg').querySelectorAll('.seg-btn');
+    for (var vi = 0; vi < viewBtns.length; vi++) {
+      viewBtns[vi].classList.toggle('active', viewBtns[vi].getAttribute('data-view') === state.statsView);
+    }
+
+    // Toggle list/calendar visibility
+    $('statListView').classList.toggle('hidden', isCalendar);
+    $('statCalendarView').classList.toggle('hidden', !isCalendar);
+
     var totals = {
       hours: 0, normalHours: 0, workdayOvertime: 0,
       restdayOvertime: 0, holidayOvertime: 0,
@@ -1100,6 +1329,45 @@
       bodyHtml = '<tr><td colspan="6"><div class="empty">本月暂无记录</div></td></tr>';
     }
     $('statBody').innerHTML = bodyHtml;
+
+    // Render calendar view
+    var calHtml = '<div class="calendar-header"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>';
+    calHtml += '<div class="calendar-grid">';
+    // Calculate first day of month and adjust for Monday start
+    var firstDay = new Date(parts.y, parts.m - 1, 1).getDay();
+    // Convert Sunday=0 to Monday=0 format (0=Mon, 1=Tue, ..., 6=Sun)
+    var mondayStart = firstDay === 0 ? 6 : firstDay - 1;
+    // Add empty cells for days before month starts
+    for (var ei = 0; ei < mondayStart; ei++) {
+      calHtml += '<div class="calendar-cell empty"></div>';
+    }
+    // Add day cells
+    for (var day2 = 1; day2 <= daysInMonth; day2++) {
+      var dateStr2 = monthPrefix + '-' + pad2(day2);
+      var entry2 = state.entries[dateStr2];
+      var hasEntry2 = !!(entry2 && typeof entry2 === 'object');
+      var type2 = hasEntry2 ? calcDay(entry2, state.settings).type : determineDayType(dateStr2, state.settings);
+      var isToday2 = dateStr2 === today;
+      var cellClass = 'calendar-cell';
+      if (hasEntry2) cellClass += ' has-entry';
+      if (isToday2) cellClass += ' today';
+      cellClass += ' t-' + type2;
+
+      var dayInfo = '';
+      var wageInfo = '';
+      if (hasEntry2) {
+        var r2 = calcDay(entry2, state.settings);
+        dayInfo = '<span class="cal-info has-entry">' + (+hoursText(r2.hours)) + 'h</span>';
+        wageInfo = '<span class="cal-wage">' + calMoney(r2.dayWage) + '</span>';
+      }
+
+      calHtml += '<div class="' + esc(cellClass) + '" data-date="' + esc(dateStr2) + '">' +
+        '<span class="cal-day">' + day2 + '</span>' +
+        dayInfo + wageInfo +
+        '</div>';
+    }
+    calHtml += '</div>';
+    $('statCalendarView').innerHTML = calHtml;
 
     var monthly = state.settings.payType === 'monthly';
     var base = monthly ? state.settings.monthlySalary : totals.normalPay;
@@ -1245,6 +1513,127 @@
     renderRecentRecords();
     renderStats();
     toast('已删除');
+  }
+
+  function hasDateInSimple(list, date) {
+    if (!Array.isArray(list)) return false;
+    for (var i = 0; i < list.length; i++) {
+      var d = typeof list[i] === 'object' ? list[i].date : list[i];
+      if (d === date) return true;
+    }
+    return false;
+  }
+
+  function removeDateFromList(list, date) {
+    if (!Array.isArray(list)) return list;
+    return list.filter(function (item) {
+      var d = typeof item === 'object' ? item.date : item;
+      return d !== date;
+    });
+  }
+
+  function showDayActionSheet(dateStr) {
+    var entry = state.entries[dateStr];
+    var hasOverride = entry && entry.typeOverride && TYPE_LABELS[entry.typeOverride];
+    var dayType = determineDayType(dateStr, state.settings);
+    var weekday = weekdayName(dateStr);
+
+    var overlay = $('actionSheetOverlay');
+    var panel = $('actionSheetPanel');
+
+    $('asTitle').textContent = dateStr;
+    $('asSubtitle').textContent = weekday + ' · ' + TYPE_LABELS[dayType];
+
+    var note = $('asNote');
+    if (hasOverride) {
+      note.textContent = '该天记录已手动指定类型，以记录为准';
+      note.classList.remove('hidden');
+    } else {
+      note.classList.add('hidden');
+    }
+
+    var actions = [
+      { label: '记录这天', value: 'record', current: false },
+      { label: '设为休息日', value: 'restday', current: dayType === 'restday' },
+      { label: '设为上班日', value: 'workday', current: dayType === 'workday' },
+      { label: '设为法定节假日', value: 'holiday', current: dayType === 'holiday' },
+      { label: '恢复默认', value: 'reset', current: false }
+    ];
+
+    var html = '';
+    actions.forEach(function (act) {
+      var cls = 'action-sheet-btn';
+      if (act.current) cls += ' selected disabled';
+      html += '<button type="button" class="' + cls + '" data-action="' + act.value + '"' + (act.current ? ' disabled' : '') + '>' + esc(act.label) + (act.current ? '（当前）' : '') + '</button>';
+    });
+    $('asList').innerHTML = html;
+
+    overlay.classList.add('show');
+    panel.classList.add('show');
+  }
+
+  function hideActionSheet() {
+    $('actionSheetOverlay').classList.remove('show');
+    $('actionSheetPanel').classList.remove('show');
+  }
+
+  function setDayToRestDay(dateStr) {
+    state.settings.holidays = removeDateFromList(state.settings.holidays, dateStr);
+    state.settings.makeupWorkdays = removeDateFromList(state.settings.makeupWorkdays, dateStr);
+    if (!hasDateInSimple(state.settings.extraRestDays, dateStr)) {
+      var d = parseDateStr(dateStr);
+      if (!d || state.settings.restDays.indexOf(d.getDay()) === -1) {
+        state.settings.extraRestDays.push(dateStr);
+      }
+    }
+    saveSettingsSoon();
+    renderStats();
+    renderSettings();
+    toast('已设为休息日');
+  }
+
+  function setDayToWorkday(dateStr) {
+    state.settings.holidays = removeDateFromList(state.settings.holidays, dateStr);
+    state.settings.extraRestDays = state.settings.extraRestDays.filter(function (d) { return d !== dateStr; });
+    var d = parseDateStr(dateStr);
+    if (d && state.settings.restDays.indexOf(d.getDay()) !== -1) {
+      if (!hasDateInSimple(state.settings.makeupWorkdays, dateStr)) {
+        state.settings.makeupWorkdays.push({ date: dateStr, name: '' });
+      }
+    }
+    saveSettingsSoon();
+    renderStats();
+    renderSettings();
+    toast('已设为上班日');
+  }
+
+  function setDayToHoliday(dateStr) {
+    state.settings.makeupWorkdays = removeDateFromList(state.settings.makeupWorkdays, dateStr);
+    state.settings.extraRestDays = state.settings.extraRestDays.filter(function (d) { return d !== dateStr; });
+    if (!hasDateInSimple(state.settings.holidays, dateStr)) {
+      state.settings.holidays.push({ date: dateStr, name: '' });
+    }
+    saveSettingsSoon();
+    renderStats();
+    renderSettings();
+    toast('已设为法定节假日');
+  }
+
+  function resetDayToDefault(dateStr) {
+    state.settings.holidays = removeDateFromList(state.settings.holidays, dateStr);
+    state.settings.makeupWorkdays = removeDateFromList(state.settings.makeupWorkdays, dateStr);
+    state.settings.extraRestDays = state.settings.extraRestDays.filter(function (d) { return d !== dateStr; });
+    saveSettingsSoon();
+    renderStats();
+    renderSettings();
+    toast('已恢复默认');
+  }
+
+  function openRecordForDate(dateStr) {
+    state.recDate = dateStr;
+    $('recDate').value = dateStr;
+    loadRecordForDate(dateStr);
+    switchView('records');
   }
   function download(filename, content, mime) {
     var blob = new Blob([content], { type: mime });
@@ -1430,6 +1819,25 @@
       renderStats();
     });
 
+    $('statViewSeg').addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      var view = btn.getAttribute('data-view');
+      if (view !== 'list' && view !== 'calendar') view = 'list';
+      state.statsView = view;
+      state.settings.statsView = view;
+      saveSettingsSoon();
+      renderStats();
+    });
+
+    $('statCalendarView').addEventListener('click', function (e) {
+      var cell = e.target.closest('.calendar-cell[data-date]');
+      if (!cell || cell.classList.contains('empty')) return;
+      var date = cell.getAttribute('data-date');
+      if (!date) return;
+      showDayActionSheet(date);
+    });
+
     $('payTypeSeg').addEventListener('click', function (e) {
       var btn = e.target.closest('.seg-btn');
       if (!btn) return;
@@ -1497,6 +1905,27 @@
       this.value = '';
     });
 
+    $('actionSheetOverlay').addEventListener('click', hideActionSheet);
+    $('asCancel').addEventListener('click', hideActionSheet);
+    $('asList').addEventListener('click', function (e) {
+      var btn = e.target.closest('.action-sheet-btn');
+      if (!btn || btn.disabled) return;
+      var action = btn.getAttribute('data-action');
+      var dateStr = $('asTitle').textContent;
+      hideActionSheet();
+      if (action === 'record') {
+        openRecordForDate(dateStr);
+      } else if (action === 'restday') {
+        setDayToRestDay(dateStr);
+      } else if (action === 'workday') {
+        setDayToWorkday(dateStr);
+      } else if (action === 'holiday') {
+        setDayToHoliday(dateStr);
+      } else if (action === 'reset') {
+        resetDayToDefault(dateStr);
+      }
+    });
+
     window.addEventListener('pagehide', function () {
       if (saveTimer) {
         clearTimeout(saveTimer);
@@ -1509,6 +1938,8 @@
   function init() {
     state.recDate = todayStr();
     state.statsMonth = state.recDate.slice(0, 7);
+    state.statsView = state.settings.statsView || 'list';
+    state.onlyFilled = false;
     $('recDate').value = state.recDate;
     $('statMonth').value = state.statsMonth;
     $('statOnlyFilled').checked = state.onlyFilled;
