@@ -23,6 +23,45 @@ const CSS=`
 #mt .ic>.kl{position:absolute;right:2px;bottom:0;font:800 10px system-ui;color:#f0e6d2;text-shadow:0 1px 2px #000;pointer-events:none}
 #mt .ic.cd{filter:grayscale(.7)}#mt .ic.cd.on{filter:grayscale(.7) brightness(1.4)}
 #mt .ic.flash{animation:mtReady .35s ease-out}@keyframes mtReady{0%{box-shadow:0 0 0 0 #fff,0 2px 8px #0008}100%{box-shadow:0 0 0 10px #fff0,0 2px 8px #0008}}
+/* ---- lobby / champion select on phones in landscape (fullscreen) ---- */
+body.mt-lobby #nativeGameHeader,body.mt-lobby #minimap,body.mt-lobby #classicEvolution,body.mt-lobby .native-minimap-controls,body.mt-lobby .native-ping-log{display:none!important}
+@media (max-height:540px) and (orientation:landscape){
+body.mt-lobby #lobby{inset:0!important;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:radial-gradient(ellipse at 50% -10%,#1a3c52e6,#030c15f5 72%);backdrop-filter:blur(6px)}
+body.mt-lobby .lobby-panel{width:100%!important;max-width:none!important;max-height:calc(100dvh - 30px)!important;border:1px solid #c8aa6e55;border-radius:10px;background:linear-gradient(180deg,#0d2333f5,#06121cf5);box-shadow:0 0 0 1px #000a,0 12px 40px #000d,inset 0 1px 0 #f0e6d21a}
+body.mt-lobby .lobby-top{padding:7px 16px!important;font-size:11px!important;letter-spacing:3px;background:linear-gradient(90deg,#c8aa6e1f,transparent 60%);border-bottom:1px solid #c8aa6e33!important}
+body.mt-lobby .lobby-mode-bar,body.mt-lobby .lobby-bottom{display:none!important}
+body.mt-lobby .lobby-flow-heading{padding:8px 16px 6px!important;min-height:0!important}
+body.mt-lobby #lobbyStepTitle{font-size:21px!important;line-height:1.15!important;margin:0!important;color:#f0e6d2;text-shadow:0 0 18px #c8aa6e55}
+body.mt-lobby #lobbyStepNote{font-size:11px!important;margin:3px 0 0!important;color:#8fa6b4}
+body.mt-lobby .disclaimer{font-size:9px!important;line-height:1.3;margin:4px 0 0!important;opacity:.55;white-space:nowrap}body.mt-lobby .disclaimer br{display:none}
+body.mt-lobby .online-actions{padding:8px 16px!important;gap:8px!important;background:linear-gradient(#06121c00,#06121cf5 30%)!important;border-top:1px solid #c8aa6e33}
+body.mt-lobby .online-actions button{min-height:34px;height:34px!important;padding:0 14px!important;font-size:13px!important;border-radius:4px}
+body.mt-lobby .lobby-panel input,body.mt-lobby .lobby-panel select{min-height:32px;font-size:14px!important}
+body.mt-lobby .lobby-panel label,body.mt-lobby .lobby-panel .online-row{font-size:13px}
+body.mt-lobby .lobby-top>span:last-child{visibility:hidden}
+body.mt-lobby #mtFsx{top:calc(13px + env(safe-area-inset-top))!important;right:calc(26px + env(safe-area-inset-right))!important;left:auto!important;padding:3px 10px!important;font-size:11px!important}
+/* champion select: art card left, hero grid right */
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-flow-heading{display:none!important}
+body.mt-lobby #lobby[data-online-stage="room"] .select-body{margin-top:10px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select{margin-top:10px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-panel{display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,1fr);grid-template-areas:"top top" "head head" "art grid" "load grid" "room room" "act act";column-gap:12px;align-content:start}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-top{grid-area:top}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-flow-heading{grid-area:head}
+body.mt-lobby #lobby[data-online-stage="room"] .select-body{grid-area:art;height:128px!important;margin:0 0 0 16px;border:1px solid #c8aa6e44;border-radius:8px}
+body.mt-lobby #lobby[data-online-stage="room"] .selected-copy{width:100%!important;padding:12px 14px!important}
+body.mt-lobby #lobby[data-online-stage="room"] #selectedName{font-size:26px!important;line-height:1.1!important;letter-spacing:3px!important;margin:0 0 4px!important;white-space:nowrap}
+body.mt-lobby #lobby[data-online-stage="room"] #selectedTitle{font-size:12px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-art{width:62%!important;right:0;left:auto}
+body.mt-lobby #lobby[data-online-stage="room"] #artName{display:none}
+body.mt-lobby #lobby[data-online-stage="room"] #random{bottom:8px!important;left:14px!important;right:auto!important;top:auto!important;font-size:11px}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select{grid-area:grid;align-self:stretch;max-height:178px;overflow:auto;padding:0 16px 4px 0!important;margin:10px 0 0!important;gap:6px!important;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important;align-content:start}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card{height:64px!important;border-radius:6px;border-color:#2e4652}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card.active{border-color:#e8c35a;box-shadow:0 0 0 1px #e8c35a,0 0 12px #e8c35a88}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout{grid-area:load;padding:8px 0 4px 16px!important;gap:8px;flex-wrap:wrap}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout>span{display:none}
+body.mt-lobby #lobby[data-online-stage="room"] .online-lobby{grid-area:room;padding:6px 16px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions{grid-area:act;position:sticky;bottom:0;z-index:3}
+}
 body.mt-touch #hud{display:none!important}
 #mt .me,#mt .inv{display:none!important}
 body.mt-touch #nativeGameHeader{pointer-events:auto!important}
@@ -183,6 +222,7 @@ export function installMobileTouch(br){
  // ---- per-frame upkeep (cheap: only touches DOM when values change) ----
  let lastVis=null,fpsN=0,fpsT=performance.now(),slow=0,visSince=0;const upShown=[0,0,0,0],cdShown=['','','',''];
  function frame(){requestAnimationFrame(frame);
+  if((frame._n=(frame._n||0)+1)%10===0||frame._lobby===undefined){const lb=document.getElementById('lobby'),on=!!lb&&lb.offsetParent!==null;if(on!==frame._lobby){frame._lobby=on;document.body.classList.toggle('mt-lobby',on);}}
   const vis=!!br.on();if(vis!==lastVis){root.classList.toggle('off',!vis);lastVis=vis;syncMenu();visSince=performance.now();fpsN=0;fpsT=visSince;slow=0;}
   if(!vis)return;
   if(!qBtn)addMenuButtons();
