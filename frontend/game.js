@@ -1,3 +1,4 @@
+import './fetch-retry.js';
 import {drawMinimapViewport} from './minimap-viewport.js';
 import {drawLaneMinimap} from './minimap-lane.js';
 import {installNativeMinimapControls} from './native-minimap-controls.js';

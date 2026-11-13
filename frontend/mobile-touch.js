@@ -30,7 +30,8 @@ const CSS=`
 #mt .shop{position:absolute;pointer-events:auto;left:calc(8px + env(safe-area-inset-left));top:calc(162px + env(safe-area-inset-top));height:30px;min-width:92px;padding:0 10px 0 4px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
  background:linear-gradient(#10232d,#06121a);box-shadow:inset 0 0 0 1px #c89b3c55;border:1px solid #785a28;border-radius:3px;color:#f0e6d2;font:700 14px 'LoL CN',system-ui,sans-serif;text-shadow:0 1px 2px #000;touch-action:none}
 #mt .shop i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b84a 45%,#8a5a12);box-shadow:0 0 0 1px #5b3c0c,0 0 4px #c89b3c99}#mt .shop.on{filter:brightness(1.4)}
-#mt .fsx{position:absolute;pointer-events:auto;top:calc(48px + env(safe-area-inset-top));left:calc(194px + env(safe-area-inset-left));padding:5px 10px;border:1px solid #785a28;border-radius:3px;background:#06121ad9;color:#f0e6d2;font:600 12px system-ui;display:none;touch-action:none}
+#mtFsx{position:fixed;z-index:10001;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:6px 12px;border:1px solid #785a28;border-radius:3px;background:#06121ae6;color:#f0e6d2;font:600 13px system-ui;display:none;touch-action:none;cursor:pointer}
+#mtFsx.ingame{top:calc(48px + env(safe-area-inset-top));right:auto;left:calc(194px + env(safe-area-inset-left));font-size:12px;padding:5px 10px}
 body.mt-touch .match-chat{top:calc(164px + env(safe-area-inset-top))!important;bottom:auto!important;left:calc(108px + env(safe-area-inset-left))!important;width:min(300px,38vw)!important}
 body.mt-touch .match-chat-heading>span{display:none!important}body.mt-touch .chat-open{font-size:0!important}body.mt-touch .chat-open::after{content:'聊天';font-size:12px}
 .mt-menu-btn{min-width:120px}
@@ -115,9 +116,9 @@ export function installMobileTouch(br){
  const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
  const exitFs=async()=>{try{screen.orientation?.unlock?.();}catch(e){}try{await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);}catch(e){}};
  const enterFs=async()=>{try{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen)?.call(d,{navigationUI:'hide'});}catch(e){}try{await screen.orientation?.lock?.('landscape');}catch(e){}};
- const fsx=el('fsx','退出全屏');fsx.addEventListener('pointerdown',e=>{e.preventDefault();exitFs();});
+ const fsx=document.createElement('div');fsx.id='mtFsx';fsx.textContent='退出全屏';document.body.append(fsx);fsx.addEventListener('pointerdown',e=>{e.preventDefault();exitFs();});
  const qName={high:'高',mid:'中',low:'低'};let qBtn=null,fBtn=null;
- const syncMenu=()=>{if(qBtn)qBtn.textContent='画质：'+qName[qualityLevel()];if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=fsOn()&&lastVis?'block':'none';};
+ const syncMenu=()=>{if(qBtn)qBtn.textContent='画质：'+qName[qualityLevel()];if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=fsOn()?'block':'none';fsx.classList.toggle('ingame',!!lastVis);};
  function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
   qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);localStorage.setItem('aram_quality_locked','1');br.applyQuality?.();syncMenu();};
   fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';fBtn.onclick=()=>{fsOn()?exitFs():enterFs();};
@@ -128,7 +129,7 @@ export function installMobileTouch(br){
  let lastVis=null,fpsN=0,fpsT=performance.now(),slow=0,visSince=0;const upShown=[0,0,0,0],cdShown=['','','',''];
  function frame(){requestAnimationFrame(frame);
   const vis=!!br.on();if(vis!==lastVis){root.classList.toggle('off',!vis);lastVis=vis;syncMenu();visSince=performance.now();fpsN=0;fpsT=visSince;slow=0;}
-  if(!vis){fsx.style.display='none';return;}
+  if(!vis)return;
   if(!qBtn)addMenuButtons();
   tickJoy(false);
   if(atkHeld&&performance.now()-atkT>350){atkT=performance.now();doAttack();}
