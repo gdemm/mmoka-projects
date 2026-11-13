@@ -990,3 +990,25 @@
     const verdict = replies.length < AI_MIN_REPLIES ? 'insufficient' : aiDecide(score, rhythm);
     return { handle, score, verdict, rhythm, features, flavor: flavorOf(score, verdict, rhythm, handle), replyCount: replies.length };
   }
+  /** 单条回复的 AI 味（0–1）：只看这一条文本的模板特征，短回复和口语回复不判，宁漏勿误。 */
+  const AI_LIST_MARK = /(首先|其次|再次|最后|第[一二三四]|^\s*\d[.、)]|\n\s*\d[.、)]|[•·]\s)/gm;
+  const AI_SUMUP = /——|一句话[:：]|总之|总的来说|综上|简单来说|简而言之|in short|in summary|tl;dr/i;
+  const AI_STOCK = /说得太对|值得一提|不得不说|非常有价值|很有价值|受益匪浅|深有同感|很有启发|学到了|干货满满|感谢分享|great insight|thanks for sharing|this is a great|couldn't agree more|spot on|game.?changer/i;
+  function aiReplyScore(text) {
+    const t = String(text || '').replace(LEADING_MENTIONS, '').replace(TCO, '').trim();
+    const len = [...t].length;
+    if (len < 20) return { score: 0, reasons: [] };
+    let s = 0; const why = [];
+    const head = AI_SKELETON_HEAD.test(t), body = AI_SKELETON_BODY.test(t);
+    if (head) { s += 0.3; why.push('先肯定再展开'); }
+    if (body) { s += 0.3; why.push(/不是.{1,24}而是|it's not/i.test(t) ? '不是…而是…句式' : '升华总结'); }
+    if (head && body) s += 0.1;
+    if (/[？?]\s*$/.test(t) && len >= 30) { s += 0.15; why.push('结尾反问'); }
+    if (/[。！.!]\s*$/.test(t) && len >= 40) { s += 0.1; why.push('工整长句'); }
+    const marks = (t.match(AI_LIST_MARK) || []).length;
+    if (marks >= 2 || (t.match(/[、]/g) || []).length >= 3) { s += 0.15; why.push('分点排比'); }
+    if (AI_SUMUP.test(t)) { s += 0.1; why.push('总结口吻'); }
+    if (AI_STOCK.test(t)) { s += 0.15; why.push('套话'); }
+    if (AI_CASUAL.test(t) || isPureEmojiText(t)) s *= 0.3;
+    return { score: Math.min(1, Math.max(0, s)), reasons: why };
+  }

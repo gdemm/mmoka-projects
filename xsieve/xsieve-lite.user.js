@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         X滤
 // @namespace    https://github.com/realchendahuang/feedsieve
-// @version      0.3.0
-// @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论。只读页面已加载的数据，不上传。
+// @version      0.4.0
+// @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论、折叠疑似 AI 评论。只读页面已加载的数据，不上传。
 // @match        https://x.com/*
 // @match        https://twitter.com/*
 // @run-at       document-start
@@ -1020,6 +1020,28 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
     const verdict = replies.length < AI_MIN_REPLIES ? 'insufficient' : aiDecide(score, rhythm);
     return { handle, score, verdict, rhythm, features, flavor: flavorOf(score, verdict, rhythm, handle), replyCount: replies.length };
   }
+  /** 单条回复的 AI 味（0–1）：只看这一条文本的模板特征，短回复和口语回复不判，宁漏勿误。 */
+  const AI_LIST_MARK = /(首先|其次|再次|最后|第[一二三四]|^\s*\d[.、)]|\n\s*\d[.、)]|[•·]\s)/gm;
+  const AI_SUMUP = /——|一句话[:：]|总之|总的来说|综上|简单来说|简而言之|in short|in summary|tl;dr/i;
+  const AI_STOCK = /说得太对|值得一提|不得不说|非常有价值|很有价值|受益匪浅|深有同感|很有启发|学到了|干货满满|感谢分享|great insight|thanks for sharing|this is a great|couldn't agree more|spot on|game.?changer/i;
+  function aiReplyScore(text) {
+    const t = String(text || '').replace(LEADING_MENTIONS, '').replace(TCO, '').trim();
+    const len = [...t].length;
+    if (len < 20) return { score: 0, reasons: [] };
+    let s = 0; const why = [];
+    const head = AI_SKELETON_HEAD.test(t), body = AI_SKELETON_BODY.test(t);
+    if (head) { s += 0.3; why.push('先肯定再展开'); }
+    if (body) { s += 0.3; why.push(/不是.{1,24}而是|it's not/i.test(t) ? '不是…而是…句式' : '升华总结'); }
+    if (head && body) s += 0.1;
+    if (/[？?]\s*$/.test(t) && len >= 30) { s += 0.15; why.push('结尾反问'); }
+    if (/[。！.!]\s*$/.test(t) && len >= 40) { s += 0.1; why.push('工整长句'); }
+    const marks = (t.match(AI_LIST_MARK) || []).length;
+    if (marks >= 2 || (t.match(/[、]/g) || []).length >= 3) { s += 0.15; why.push('分点排比'); }
+    if (AI_SUMUP.test(t)) { s += 0.1; why.push('总结口吻'); }
+    if (AI_STOCK.test(t)) { s += 0.15; why.push('套话'); }
+    if (AI_CASUAL.test(t) || isPureEmojiText(t)) s *= 0.3;
+    return { score: Math.min(1, Math.max(0, s)), reasons: why };
+  }
   // ======================================================================
   // 页面层：读取 X 自己的 GraphQL 响应 → 打标 / 指标 / 主页 / 发帖 / AI 味 / 浮动面板。
   // 原则：除用户主动点击的功能（补全、AI 味检测、拉黑、定时发帖）外，不滚动、不额外请求 X、不上传。
@@ -1046,7 +1068,7 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
   const OLD_DEFAULT_KW = ['看我主页', '主页有惊喜', '点我头像', '私信我', '加V', '加微', '约吗', '同城', '裸聊', '福利姬', '资源群', '空投', '带单', '稳赚', '翻倍', '上车', 'tg群', 'telegram', '日结', '兼职'];
   const cfg = Object.assign({
     packs: { adult_gray_traffic: true, crypto_giveaway_scams: true }, community: true, deepClean: false,
-    skipFollowing: true, badges: true, hideAds: true, foldSpam: true, articleHelper: true, fillOnly: false, hotSort: 'heat',
+    skipFollowing: true, badges: true, hideAds: true, foldSpam: true, foldAi: true, aiThreshold: 0.6, articleHelper: true, fillOnly: false, hotSort: 'heat',
   }, LS.get('cfg', {}));
   const saveCfg = () => { LS.set('cfg', cfg); bumpRev(); };
   // 0.1.x 的词库迁移成「自定义关键词」；原默认词误伤较多（上车/翻倍/兼职…），没改过的不再沿用
@@ -1253,6 +1275,7 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
   }
   // ---------------- 时间线广告 ----------------
   const adIds = new Set(); let adHidden = 0;
+  const aiFoldedIds = new Set();
   function markAd(o, d) {
     if (!o || typeof o !== 'object' || d > 12) return;
     if (o.rest_id && o.legacy && typeof o.legacy.full_text === 'string') { adIds.add(o.rest_id); if (adIds.size > 3000) adIds.delete(adIds.values().next().value); }
@@ -1405,7 +1428,7 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
 article.xs-spam{outline:2px solid #ffd400;outline-offset:-2px}
 article.xs-fold [data-testid="tweetText"],article.xs-fold [data-testid="tweetPhoto"],article.xs-fold [data-testid="card.wrapper"],article.xs-fold [data-testid="videoComponent"],article.xs-fold [aria-labelledby],article.xs-fold [role="group"]{display:none!important}
 .xs-ad{display:none!important}
-.xs-r{font-size:12px;color:#b58900;margin:4px 0}
+.xs-r{font-size:12px;color:#b58900;margin:4px 0}.xs-r.xs-ai{color:#8b5cf6}
 .xs-r button,.xs-btn{margin-left:8px;font-size:12px;cursor:pointer;border:1px solid #f4212e;color:#f4212e;background:none;border-radius:10px;padding:0 8px;line-height:18px}
 .xs-r button.ok,.xs-btn.ok{border-color:#8b98a5;color:#8b98a5}.xs-btn.blue{border-color:#1d9bf0;color:#1d9bf0}
 #xs-card{margin:10px 16px 4px;padding:8px 10px;border:1px solid rgba(139,152,165,.35);border-radius:12px;font-size:13px;line-height:1.6;color:inherit}
@@ -1503,6 +1526,30 @@ article.xs-fold [data-testid="tweetText"],article.xs-fold [data-testid="tweetPho
         }
         const tx = a.querySelector('[data-testid="tweetText"]');
         tx ? tx.before(d) : head?.after(d);
+      } else if (cfg.foldAi && t.inReplyTo && u && !blockedSet.has(u.uid)) {
+        const sn = u.sn.toLowerCase(), white = LS.get('white', []);
+        if (!(sn === myName() || (cfg.skipFollowing && u.following) || white.includes(u.uid) || white.includes(sn))) {
+          const acc = ai[sn]?.verdict === 'ai';
+          const sc = aiReplyScore(t.text);
+          if (acc || sc.score >= (cfg.aiThreshold || 0.6)) {
+            aiFoldedIds.add(id);
+            const label = acc ? '🤖 该账号 AI 味检测：AI' : `🤖 疑似 AI 评论 ${Math.round(sc.score * 100)}%` + (sc.reasons.length ? ' · ' + sc.reasons.slice(0, 2).join('、') : '');
+            const d = el('div', 'xs-r xs-x xs-ai', label);
+            if (a.dataset.xsopen !== id) {
+              a.classList.add('xs-fold');
+              const op = el('button', 'ok', '展开');
+              op.onclick = e => { e.preventDefault(); e.stopPropagation(); a.dataset.xsopen = id; a.dataset.xs = ''; schedule(); };
+              d.append(op);
+            }
+            const ok = el('button', 'ok', '误报');
+            ok.onclick = e => { e.preventDefault(); e.stopPropagation(); const w = LS.get('white', []); w.push(u.uid); LS.set('white', w); bumpRev(); };
+            const bb = el('button', '', '拉黑');
+            bb.onclick = async e => { e.preventDefault(); e.stopPropagation(); bb.disabled = true; try { await block(u.uid); bb.textContent = '已拉黑'; } catch (err) { bb.textContent = err.message; bb.disabled = false; } };
+            d.append(ok, bb);
+            const tx = a.querySelector('[data-testid="tweetText"]');
+            tx ? tx.before(d) : head?.after(d);
+          }
+        }
       }
     }
     renderProfileCard();
@@ -2079,6 +2126,8 @@ ${gmOk ? '' : '<div class="xs-warn">当前脚本管理器没提供 GM_xmlhttpReq
 <label><input type="checkbox" id="xs-bg" ${cfg.badges ? 'checked' : ''}> 在帖子上显示量级 / 流速 / 破圈 / 倍数</label><br>
 <label><input type="checkbox" id="xs-ad" ${cfg.hideAds ? 'checked' : ''}> 隐藏时间线和评论区的官方广告（推广帖）</label> <span class="xs-sm">本次已隐藏 ${adHidden} 条</span><br>
 <label><input type="checkbox" id="xs-fs" ${cfg.foldSpam ? 'checked' : ''}> 折叠评论区里打黄框的引流 / 广告回复（保留黄条，可点展开）</label><br>
+<label><input type="checkbox" id="xs-fa" ${cfg.foldAi ? 'checked' : ''}> 折叠评论区里疑似 AI 生成的回复（本地规则判断，可展开 / 标误报）</label> <span class="xs-sm">本次已折叠 ${aiFoldedIds.size} 条</span><br>
+<label class="xs-sm">AI 评论判定 <select id="xs-at"><option value="0.5" ${cfg.aiThreshold == 0.5 ? 'selected' : ''}>宽松（折得多）</option><option value="0.6" ${cfg.aiThreshold == 0.6 ? 'selected' : ''}>默认</option><option value="0.75" ${cfg.aiThreshold == 0.75 ? 'selected' : ''}>严格（只折很像的）</option></select></label><br>
 <div class="xs-sm">误报白名单 ${LS.get('white', []).length} 个 · 今日已拉黑 ${todayBlocks().length}/400</div><button class="xs-a gray" data-a="wc">清空误报白名单</button>
 <h4>关于</h4><div class="xs-note">X滤：只读 X 已返回的数据，除你点击的功能外不滚动、不额外请求 X、不上传任何内容。检测与指标算法移植自 MIT 开源项目 github.com/realchendahuang/feedsieve，本脚本与原项目及其作者无关联。</div>`;
     bd.querySelector('#xs-kw').value = LS.get('custom', []).join('\n');
@@ -2092,6 +2141,8 @@ ${gmOk ? '' : '<div class="xs-warn">当前脚本管理器没提供 GM_xmlhttpReq
     bd.querySelector('#xs-bg').onchange = e => { cfg.badges = e.target.checked; saveCfg(); };
     bd.querySelector('#xs-ad').onchange = e => { cfg.hideAds = e.target.checked; saveCfg(); };
     bd.querySelector('#xs-fs').onchange = e => { cfg.foldSpam = e.target.checked; saveCfg(); };
+    bd.querySelector('#xs-fa').onchange = e => { cfg.foldAi = e.target.checked; saveCfg(); };
+    bd.querySelector('#xs-at').onchange = e => { cfg.aiThreshold = +e.target.value; saveCfg(); };
     on(bd, '[data-a="wc"]', 'click', () => { LS.set('white', []); bumpRev(); refreshPanel(); });
   }
 
