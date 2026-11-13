@@ -9,5 +9,5 @@ await build({entryPoints:['frontend/offline/worker.js'],outfile:out+'/offline-wo
 let html=fs.readFileSync(out+'/index.html','utf8');
 html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"><style>#onlineRefresh,#lobbyModeOnline{display:none!important}</style></head>');
 fs.writeFileSync(out+'/index.html',html);
-fs.writeFileSync(out+'/_headers','/*\n  X-Robots-Tag: noindex, nofollow\n');
+fs.writeFileSync(out+'/_headers','/*\n  X-Robots-Tag: noindex, nofollow\n/assets/*\n  Cache-Control: public, max-age=2592000\n/cannon/*\n  Cache-Control: public, max-age=2592000\n');
 console.log('offline build ok');
