@@ -24,7 +24,7 @@ const CSS=`
 #mt .knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(200,170,110,.75);pointer-events:none}
 #mt .aim{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 3px #ff5a5a55;display:none;pointer-events:none}
 #mt .cx{position:absolute;pointer-events:none;color:#fff;font:700 13px system-ui;text-shadow:0 1px 2px #000;display:none}
-#mtPortrait{position:fixed;inset:0;z-index:99999;background:#07131e;color:#d2b879;display:none;place-items:center;font:700 24px system-ui;letter-spacing:3px}
+#mtPortrait{position:fixed;inset:0;z-index:99999;background:#07131e;color:#d2b879;display:none;place-items:center;align-content:center;gap:18px;font:700 22px system-ui;letter-spacing:2px;text-align:center}#mtPortrait button{font:700 18px system-ui;padding:12px 26px;border-radius:10px;border:1px solid #d2b879;background:#14324a;color:#f0e2b6}#mtPortrait button.alt{background:transparent;color:#9fb3c2;border-color:#4a6577;font-size:15px}
 @media (orientation:portrait){#mtPortrait.need{display:grid}}
 html,body{overscroll-behavior:none;touch-action:none}
 body.mt-touch #minimap{top:calc(46px + env(safe-area-inset-top))!important;left:calc(8px + env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
@@ -34,7 +34,9 @@ export function installMobileTouch(br){
  if(!isTouch()||globalThis.__mtInstalled)return;globalThis.__mtInstalled=true;globalThis.__mtDbg=()=>{const p=br.game()?.player;return p&&{x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,cd:[0,1,2,3].map(i=>p.skills?.[i]||0)};};
  document.body.classList.add('mt-touch');const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
  const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
- const pw=document.createElement('div');pw.id='mtPortrait';pw.className='need';pw.textContent='请横屏游玩';document.body.append(pw);
+ const pw=document.createElement('div');pw.id='mtPortrait';pw.className='need';pw.innerHTML='<div>横屏游玩效果最好</div><button id="mtLand">全屏横屏</button><button id="mtStay" class="alt">直接竖屏玩</button><div style="font-size:13px;color:#7f97a8;letter-spacing:0">打不开横屏？先关掉手机的方向锁定</div>';document.body.append(pw);
+  pw.querySelector('#mtLand').onclick=async()=>{try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}setTimeout(()=>{if(innerWidth<innerHeight)pw.querySelector('div').textContent='浏览器不支持自动横屏，请关方向锁后转屏，或直接竖屏玩';},600);};
+  pw.querySelector('#mtStay').onclick=()=>{pw.classList.remove('need');try{dispatchEvent(new Event('resize'));}catch(e){}};
  for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
  document.addEventListener('dblclick',e=>e.preventDefault());
 
