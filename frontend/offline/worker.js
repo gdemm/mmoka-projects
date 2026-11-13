@@ -1,7 +1,9 @@
 // Runs the authoritative arena inside a Web Worker so the game needs no server.
-import {AramArena} from '../../backend/server/arena.js';
+import {AramArena,setArenaNavigation} from '../../backend/server/arena.js';
+import {loadNavGrid} from './nav-grid.js';
 import {stateDelta} from '../../backend/dist/state-delta.js';
 const arena=new AramArena();
+loadNavGrid(new URL('assets/map/navigation.bin',self.location.href).href).then(setArenaNavigation).catch(e=>console.warn('real nav unavailable, using lane band',e));
 // The tick loop below broadcasts once per step batch; tick() must not broadcast too (it did: 2 full states per tick).
 arena.broadcastFromTick=false;
 // Same delta wire format the real server sends (client already supports it): ~5KB instead of ~45KB per frame.

@@ -42,6 +42,9 @@ const nav = {
   },
 };
 
+// Lets a host (the offline worker) swap in the real map walk grid; game.navigation keeps this same object.
+export function setArenaNavigation(real){if(real?.canWalk&&real?.snap){nav.canWalk=real.canWalk;nav.snap=real.snap;}}
+
 function safeText(value, fallback, max) {
   const text = String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
   return text || fallback;
