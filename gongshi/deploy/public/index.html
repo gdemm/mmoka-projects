@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>工时工资计算器</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --muted: #6b6b70;
+    --line: #e5e5ea;
+    --primary: #0a84ff;
+    --primary-soft: rgba(10, 132, 255, .14);
+    --danger: #ff3b30;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    --nav-bg: rgba(255, 255, 255, .92);
+    --seg-bg: #ececf1;
+    --green: #248a3d;
+    --green-soft: rgba(52, 199, 89, .16);
+    --orange: #c26a00;
+    --orange-soft: rgba(255, 149, 0, .16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --text: #f2f2f7;
+      --muted: #98989d;
+      --line: #2c2c2e;
+      --primary: #0a84ff;
+      --primary-soft: rgba(10, 132, 255, .2);
+      --danger: #ff453a;
+      --shadow: none;
+      --nav-bg: rgba(28, 28, 30, .92);
+      --seg-bg: #2c2c2e;
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, .18);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, .18);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  input:not([type="checkbox"]):not([type="radio"]), select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):focus, select:focus { border-color: var(--primary); }
+  select { padding-right: 32px; }
+  label { display: block; font-size: 14px; color: var(--muted); }
+  label > input, label > select { margin-top: 6px; color: var(--text); }
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(10px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px 12px;
+  }
+  .topbar h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  .meta { font-size: 13px; color: var(--muted); text-align: right; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .03em;
+  }
+  .hidden { display: none !important; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .stack > * + * { margin-top: 12px; }
+  .seg {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 8px 0 14px;
+    background: var(--seg-bg);
+    border-radius: 12px;
+  }
+  .seg-btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 8px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  }
+  .btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--seg-bg);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--primary); color: #ffffff; }
+  .btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn.small { width: auto; flex: 0 0 auto; min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+  .btn-row .btn { flex: 1; }
+  .btn-col { display: flex; flex-direction: column; gap: 10px; }
+  .type-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 12px;
+    background: var(--seg-bg);
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge.restday { background: var(--green-soft); color: var(--green); }
+  .badge.holiday { background: var(--orange-soft); color: var(--orange); }
+  .preview {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--seg-bg);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .preview strong { color: var(--text); font-size: 16px; }
+  .hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--seg-bg);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+  }
+  .list-item.static { cursor: default; }
+  .li-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .li-main b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .li-main small { font-size: 12px; color: var(--muted); }
+  .li-side { flex: 0 0 auto; font-size: 14px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .li-side b { color: var(--text); font-size: 15px; }
+  .del-btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--danger);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .empty { padding: 14px; text-align: center; font-size: 14px; color: var(--muted); }
+  .add-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 10px; }
+  .add-row > * { min-width: 0; }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day-check { position: relative; }
+  .day-check input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .day-check span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--seg-bg);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .day-check input:checked + span {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .month-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .month-row input { flex: 1; text-align: center; }
+  .month-btn {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--seg-bg);
+    color: var(--text);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .check-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 12px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .check-line input { width: 20px; height: 20px; min-height: 0; margin: 0; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  thead th:first-child, tbody td:first-child { text-align: left; }
+  thead th:nth-child(2), tbody td:nth-child(2) { text-align: left; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.blank-row td { color: var(--muted); }
+  tbody tr.today-row td { background: var(--primary-soft); }
+  .day-num { font-weight: 600; }
+  .week-num { font-size: 10px; color: var(--muted); }
+  .t-workday { color: var(--primary); }
+  .t-restday { color: var(--green); }
+  .t-holiday { color: var(--orange); }
+  .money { font-weight: 600; }
+  .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sum-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--seg-bg);
+  }
+  .sum-item span { font-size: 12px; color: var(--muted); }
+  .sum-item b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .total-row span { font-size: 15px; color: var(--muted); }
+  .total-row strong { color: var(--primary); font-size: 28px; font-variant-numeric: tabular-nums; }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--nav-bg);
+    border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .tabbar-inner { display: flex; gap: 6px; max-width: 720px; margin: 0 auto; }
+  .tab {
+    flex: 1;
+    min-height: 50px;
+    padding: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--primary-soft); color: var(--primary); }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(90px + env(safe-area-inset-bottom));
+    z-index: 100;
+    max-width: 80vw;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .84);
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 12px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 360px) {
+    .app { padding-left: 8px; padding-right: 8px; }
+    .card { padding: 14px; }
+    table { font-size: 12px; }
+    .sum-item b { font-size: 16px; }
+  }
+  .topbar .meta b { color: var(--text, inherit); font-size: 17px; }
+  .topbar .meta .tm-money { color: #0a84ff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <h1>工时工资</h1>
+    <span class="meta" id="topMeta"></span>
+  </header>
+
+  <main>
+    <section class="view" id="view-records">
+      <div class="card stack">
+        <label>日期
+          <input type="date" id="recDate">
+        </label>
+        <div class="type-row">
+          <span>日类型</span>
+          <span class="badge" id="recTypeBadge">工作日</span>
+        </div>
+        <label>手动指定类型
+          <select id="recTypeOverride">
+            <option value="">自动判断</option>
+            <option value="workday">工作日</option>
+            <option value="restday">休息日</option>
+            <option value="holiday">法定节假日</option>
+          </select>
+        </label>
+        <div class="seg" id="recModeSeg">
+          <button type="button" class="seg-btn active" data-mode="time">按时间</button>
+          <button type="button" class="seg-btn" data-mode="hours">按工时</button>
+        </div>
+        <div id="recTimeFields" class="stack">
+          <div class="grid2">
+            <label>上班时间
+              <input type="time" id="recStart" value="09:00">
+            </label>
+            <label>下班时间
+              <input type="time" id="recEnd" value="18:00">
+            </label>
+          </div>
+          <label>休息扣除（分钟）
+            <input type="number" id="recBreak" min="0" step="1" inputmode="numeric" value="60">
+          </label>
+          <p class="hint">下班时间早于上班时间时，按跨午夜计算。</p>
+        </div>
+        <div id="recHourFields" class="hidden">
+          <label>工时（小时）
+            <input type="number" id="recHours" min="0" step="0.5" inputmode="decimal" placeholder="例如 8">
+          </label>
+        </div>
+        <div class="preview" id="recPreview"></div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="recSave">保存记录</button>
+          <button type="button" class="btn danger hidden" id="recDelete">删除记录</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>最近记录</h2>
+        <div class="list" id="recList"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-stats">
+      <div class="card">
+        <div class="month-row">
+          <button type="button" class="month-btn" id="statPrev" aria-label="上个月">‹</button>
+          <input type="month" id="statMonth">
+          <button type="button" class="month-btn" id="statNext" aria-label="下个月">›</button>
+        </div>
+        <label class="check-line">
+          <input type="checkbox" id="statOnlyFilled">
+          仅显示有记录的天
+        </label>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>类型</th>
+                <th>工时</th>
+                <th>正常</th>
+                <th>加班</th>
+                <th>工资</th>
+              </tr>
+            </thead>
+            <tbody id="statBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" id="statSummary"></div>
+    </section>
+
+    <section class="view hidden" id="view-settings">
+      <div class="card">
+        <h2>计薪方式</h2>
+        <div class="seg" id="payTypeSeg">
+          <button type="button" class="seg-btn active" data-pay="hourly">时薪</button>
+          <button type="button" class="seg-btn" data-pay="monthly">月薪</button>
+        </div>
+        <div id="hourlyField">
+          <label>时薪（元/小时）
+            <input type="number" id="setHourly" min="0" step="0.01" inputmode="decimal">
+          </label>
+        </div>
+        <div id="monthlyField" class="hidden stack">
+          <label>月薪（元/月）
+            <input type="number" id="setMonthly" min="0" step="1" inputmode="decimal">
+          </label>
+          <p class="hint" id="monthlyConvert"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>工时与倍率</h2>
+        <label>每日标准工时（小时）
+          <input type="number" id="setStdHours" min="0.5" step="0.5" inputmode="decimal">
+        </label>
+        <div class="grid3" style="margin-top:12px">
+          <label>工作日加班
+            <input type="number" id="setWdMul" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <label>休息日
+            <input type="number" id="setRestMul" min="0" step="0.1" inputmode="decimal">
+          </label>
+          <label>法定节假日
+            <input type="number" id="setHolMul" min="0" step="0.1" inputmode="decimal">
+          </label>
+        </div>
+        <p class="hint">工作日超过标准工时的部分按工作日倍率计算。</p>
+      </div>
+
+      <div class="card">
+        <h2>休息日</h2>
+        <div class="weekdays" id="restDayChecks"></div>
+        <p class="hint">勾选的星期按休息日计算全部工时。</p>
+      </div>
+
+      <div class="card">
+        <h2>法定节假日</h2>
+        <div class="add-row">
+          <input type="date" id="holidayDate" aria-label="节假日日期">
+          <input type="text" id="holidayName" maxlength="20" placeholder="名称（可选）" aria-label="节假日名称">
+          <button type="button" class="btn small" id="addHoliday">添加</button>
+        </div>
+        <div class="list" id="holidayList"></div>
+      </div>
+
+      <div class="card">
+        <h2>调休上班日</h2>
+        <div class="add-row">
+          <input type="date" id="makeupDate" aria-label="调休上班日期">
+          <input type="text" id="makeupName" maxlength="20" placeholder="名称（可选）" aria-label="调休名称">
+          <button type="button" class="btn small" id="addMakeup">添加</button>
+        </div>
+        <div class="list" id="makeupList"></div>
+        <p class="hint">同一天既是法定节假日又是调休上班日时，按法定节假日计算。</p>
+      </div>
+
+      <div class="card">
+        <h2>数据</h2>
+        <div class="btn-col">
+          <button type="button" class="btn" id="exportJson">导出 JSON</button>
+          <button type="button" class="btn" id="importBtn">导入 JSON</button>
+          <button type="button" class="btn" id="exportCsv">导出统计月份 CSV</button>
+        </div>
+        <p class="hint">所有数据只保存在本机浏览器中，不会联网。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar">
+  <div class="tabbar-inner">
+    <button type="button" class="tab active" data-view="records">记录</button>
+    <button type="button" class="tab" data-view="stats">统计</button>
+    <button type="button" class="tab" data-view="settings">设置</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  var SETTINGS_KEY = 'gongshi.settings.v1';
+  var ENTRIES_KEY = 'gongshi.entries.v1';
+  var TYPE_LABELS = { workday: '工作日', restday: '休息日', holiday: '法定节假日' };
+  var TYPE_SHORT = { workday: '工作日', restday: '休息日', holiday: '节假日' };
+  var WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  var PRESET_HOLIDAYS = [
+    { date: '2026-01-01', name: '元旦' },
+    { date: '2026-02-17', name: '春节' },
+    { date: '2026-02-18', name: '春节' },
+    { date: '2026-02-19', name: '春节' },
+    { date: '2026-04-05', name: '清明' },
+    { date: '2026-05-01', name: '劳动节' },
+    { date: '2026-06-19', name: '端午' },
+    { date: '2026-09-25', name: '中秋' },
+    { date: '2026-10-01', name: '国庆' },
+    { date: '2026-10-02', name: '国庆' },
+    { date: '2026-10-03', name: '国庆' }
+  ];
+  var PAY_DAYS_PER_MONTH = 21.75;
+  var HOURS_PER_DAY = 8;
+
+  var DEFAULT_SETTINGS = {
+    payType: 'hourly',
+    hourlyRate: 30,
+    monthlySalary: 6000,
+    standardHours: 8,
+    multipliers: { workday: 1.5, restday: 2, holiday: 3 },
+    restDays: [0, 6],
+    holidays: null,
+    makeupWorkdays: []
+  };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function round2(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return 0;
+    return Math.round((v + (v >= 0 ? 1 : -1) * Number.EPSILON) * 100) / 100;
+  }
+  function money(n) { return '¥' + round2(n || 0).toFixed(2); }
+  function hoursText(n) { return round2(n || 0).toFixed(2); }
+
+  function toNumber(v, fallback) {
+    if (v === undefined || v === null || v === '') return fallback;
+    var n = Number(v);
+    return isFinite(n) ? n : fallback;
+  }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function formatDate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function todayStr() { return formatDate(new Date()); }
+
+  function parseDateStr(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+    if (!m) return null;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function weekdayName(dateStr) {
+    var d = parseDateStr(dateStr);
+    return d ? WEEK_NAMES[d.getDay()] : '';
+  }
+
+  function parseMonth(str) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(str || ''));
+    if (!m) {
+      var d = new Date();
+      return { y: d.getFullYear(), m: d.getMonth() + 1 };
+    }
+    return { y: Number(m[1]), m: Number(m[2]) };
+  }
+  function monthString(y, m) { return y + '-' + pad2(m); }
+  function prevMonthString(str) {
+    var p = parseMonth(str);
+    p.m -= 1;
+    if (p.m < 1) { p.m = 12; p.y -= 1; }
+    return monthString(p.y, p.m);
+  }
+  function nextMonthString(str) {
+    var p = parseMonth(str);
+    p.m += 1;
+    if (p.m > 12) { p.m = 1; p.y += 1; }
+    return monthString(p.y, p.m);
+  }
+
+  function cloneHolidays(list) {
+    return list.map(function (h) { return { date: h.date, name: h.name || '' }; });
+  }
+
+  function normalizeHolidayList(raw) {
+    if (!Array.isArray(raw)) return null;
+    var out = [];
+    raw.forEach(function (item) {
+      if (typeof item === 'string') {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(item)) out.push({ date: item, name: '' });
+      } else if (item && typeof item === 'object' && item.date) {
+        var date = String(item.date);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          out.push({ date: date, name: item.name ? String(item.name) : '' });
+        }
+      }
+    });
+    out.sort(function (a, b) { return a.date.localeCompare(b.date); });
+    return out;
+  }
+
+  function normalizeSettings(raw) {
+    var s = raw && typeof raw === 'object' ? raw : {};
+    var m = s.multipliers && typeof s.multipliers === 'object' ? s.multipliers : {};
+    var restRaw = Array.isArray(s.restDays) ? s.restDays : (Array.isArray(s.restDay) ? s.restDay : null);
+    var restDays = restRaw
+      ? restRaw.map(Number).filter(function (n) { return n >= 0 && n <= 6; })
+      : DEFAULT_SETTINGS.restDays.slice();
+    var holidays = normalizeHolidayList(
+      Array.isArray(s.holidays) ? s.holidays : (Array.isArray(s.holidayDates) ? s.holidayDates : null)
+    );
+    if (holidays === null) holidays = cloneHolidays(PRESET_HOLIDAYS);
+    var makeup = normalizeHolidayList(
+      Array.isArray(s.makeupWorkdays) ? s.makeupWorkdays
+        : (Array.isArray(s.makeupWorkDates) ? s.makeupWorkDates
+          : (Array.isArray(s.workdays) ? s.workdays : null))
+    );
+    if (makeup === null) makeup = [];
+
+    var payType = s.payType || s.mode || 'hourly';
+    if (payType !== 'monthly') payType = 'hourly';
+
+    return {
+      payType: payType,
+      hourlyRate: Math.max(0, toNumber(s.hourlyRate !== undefined ? s.hourlyRate
+        : (s.hourlyWage !== undefined ? s.hourlyWage : s.rate), 0)),
+      monthlySalary: Math.max(0, toNumber(s.monthlySalary !== undefined ? s.monthlySalary : s.salary, 0)),
+      standardHours: (function () {
+        var v = toNumber(s.standardHours !== undefined ? s.standardHours
+          : (s.standardDailyHours !== undefined ? s.standardDailyHours : s.dailyHours), 8);
+        return v > 0 ? v : 8;
+      })(),
+      multipliers: {
+        workday: Math.max(0, toNumber(m.workday !== undefined ? m.workday
+          : (s.workdayMultiplier !== undefined ? s.workdayMultiplier : s.workdayRate), 1.5)),
+        restday: Math.max(0, toNumber(m.restday !== undefined ? m.restday
+          : (m.restDay !== undefined ? m.restDay
+            : (s.restdayMultiplier !== undefined ? s.restdayMultiplier : s.restDayMultiplier)), 2)),
+        holiday: Math.max(0, toNumber(m.holiday !== undefined ? m.holiday
+          : (s.holidayMultiplier !== undefined ? s.holidayMultiplier : s.holidayRate), 3))
+      },
+      restDays: restDays,
+      holidays: holidays,
+      makeupWorkdays: makeup
+    };
+  }
+
+  function normalizeEntry(raw, fallbackDate) {
+    var e = raw && typeof raw === 'object' ? raw : {};
+    var date = String(e.date || fallbackDate || todayStr());
+    var override = e.typeOverride || e.forcedType || '';
+    if (!override && (e.type === 'workday' || e.type === 'restday' || e.type === 'holiday')) {
+      override = e.type;
+    }
+    return {
+      date: date,
+      start: e.start !== undefined ? e.start : (e.startTime !== undefined ? e.startTime : ''),
+      end: e.end !== undefined ? e.end : (e.endTime !== undefined ? e.endTime : ''),
+      breakMinutes: toNumber(e.breakMinutes !== undefined ? e.breakMinutes
+        : (e.break !== undefined ? e.break : e.breakMin), 60),
+      hours: e.hours !== undefined ? e.hours : (e.workHours !== undefined ? e.workHours : ''),
+      mode: e.mode,
+      typeOverride: override
+    };
+  }
+
+  function getHourlyRate(settings) {
+    if (settings.payType === 'monthly') {
+      return settings.monthlySalary / PAY_DAYS_PER_MONTH / HOURS_PER_DAY;
+    }
+    return settings.hourlyRate;
+  }
+
+  function hasDate(list, date) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].date === date) return true;
+    }
+    return false;
+  }
+
+  function determineDayType(dateStr, settings) {
+    if (hasDate(settings.holidays, dateStr)) return 'holiday';
+    if (hasDate(settings.makeupWorkdays, dateStr)) return 'workday';
+    var d = parseDateStr(dateStr);
+    if (!d) return 'workday';
+    if (settings.restDays.indexOf(d.getDay()) !== -1) return 'restday';
+    return 'workday';
+  }
+
+  function timeToMinutes(value) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(value || ''));
+    if (!m) return null;
+    var h = Number(m[1]);
+    var min = Number(m[2]);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  function calculateHours(entry) {
+    if (entry.hours !== undefined && entry.hours !== null && entry.hours !== '') {
+      var direct = Number(entry.hours);
+      return isFinite(direct) && direct > 0 ? direct : 0;
+    }
+    var start = timeToMinutes(entry.start);
+    var end = timeToMinutes(entry.end);
+    if (start === null || end === null) return 0;
+    var diff = end - start;
+    if (diff < 0) diff += 24 * 60;
+    var breakMin = Number(entry.breakMinutes);
+    if (!isFinite(breakMin) || breakMin < 0) breakMin = 0;
+    var result = (diff - breakMin) / 60;
+    return result > 0 ? result : 0;
+  }
+
+  function calcDay(entry, settings) {
+    var s = normalizeSettings(settings);
+    var e = normalizeEntry(entry);
+    var rate = getHourlyRate(s);
+    var type = e.typeOverride && TYPE_LABELS[e.typeOverride]
+      ? e.typeOverride
+      : determineDayType(e.date, s);
+    var hours = calculateHours(e);
+    var normalHours = 0;
+    var workdayOvertime = 0;
+    var restdayOvertime = 0;
+    var holidayOvertime = 0;
+    var normalPay = 0;
+    var overtimePay = 0;
+    var standard = s.standardHours > 0 ? s.standardHours : HOURS_PER_DAY;
+
+    if (type === 'workday') {
+      normalHours = Math.min(hours, standard);
+      workdayOvertime = Math.max(0, hours - standard);
+      normalPay = normalHours * rate;
+      overtimePay = workdayOvertime * rate * s.multipliers.workday;
+    } else if (type === 'restday') {
+      restdayOvertime = hours;
+      overtimePay = hours * rate * s.multipliers.restday;
+    } else {
+      holidayOvertime = hours;
+      overtimePay = hours * rate * s.multipliers.holiday;
+    }
+
+    var overtimeHours = workdayOvertime + restdayOvertime + holidayOvertime;
+    var dayWage = normalPay + overtimePay;
+
+    return {
+      date: e.date,
+      type: type,
+      typeLabel: TYPE_LABELS[type],
+      hours: round2(hours),
+      normalHours: round2(normalHours),
+      workdayOvertimeHours: round2(workdayOvertime),
+      restdayOvertimeHours: round2(restdayOvertime),
+      holidayOvertimeHours: round2(holidayOvertime),
+      overtimeHours: round2(overtimeHours),
+      hourlyRate: round2(rate),
+      normalPay: round2(normalPay),
+      overtimePay: round2(overtimePay),
+      dayWage: round2(dayWage),
+      wage: round2(dayWage),
+      total: round2(dayWage)
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.calcDay = calcDay;
+  }
+  var state = {
+    settings: normalizeSettings(loadStoredSettings() || DEFAULT_SETTINGS),
+    entries: loadStoredEntries(),
+    activeView: 'records',
+    recMode: 'time',
+    recDate: todayStr(),
+    statsMonth: todayStr().slice(0, 7),
+    onlyFilled: false,
+    loadedDate: null
+  };
+
+  function loadStoredSettings() {
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function loadStoredEntries() {
+    try {
+      var raw = localStorage.getItem(ENTRIES_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  var saveTimer = null;
+  function persistSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch (err) {}
+  }
+  function saveSettingsSoon() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTimer = null; persistSettings(); }, 250);
+  }
+  function persistEntries() {
+    try { localStorage.setItem(ENTRIES_KEY, JSON.stringify(state.entries)); } catch (err) {}
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  var toastTimer = null;
+  function toast(message) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+      toastTimer = null;
+    }, 1800);
+  }
+
+  function currentFormEntry() {
+    var entry = {
+      date: state.recDate || todayStr(),
+      typeOverride: $('recTypeOverride').value || '',
+      mode: state.recMode
+    };
+    if (state.recMode === 'hours') {
+      entry.hours = $('recHours').value;
+    } else {
+      entry.start = $('recStart').value;
+      entry.end = $('recEnd').value;
+      entry.breakMinutes = $('recBreak').value;
+    }
+    return entry;
+  }
+
+  function applyRecModeUI() {
+    var isTime = state.recMode !== 'hours';
+    $('recTimeFields').classList.toggle('hidden', !isTime);
+    $('recHourFields').classList.toggle('hidden', isTime);
+    var buttons = $('recModeSeg').querySelectorAll('.seg-btn');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.toggle('active', buttons[i].getAttribute('data-mode') === (isTime ? 'time' : 'hours'));
+    }
+  }
+
+  function updateRecordPreview() {
+    var entry = currentFormEntry();
+    var r = calcDay(entry, state.settings);
+    var badge = $('recTypeBadge');
+    badge.className = 'badge ' + r.type;
+    badge.textContent = r.typeLabel + (entry.typeOverride ? ' · 手动' : '');
+    $('recPreview').innerHTML =
+      '工时 <strong>' + hoursText(r.hours) + '</strong> 小时 · 正常 ' + hoursText(r.normalHours) +
+      ' · 加班 ' + hoursText(r.overtimeHours) + '<br>预计当天工资 <strong>' + money(r.dayWage) + '</strong>';
+  }
+
+  function loadRecordForDate(date) {
+    var entry = date ? state.entries[date] : null;
+    var override = $('recTypeOverride');
+    if (entry) {
+      override.value = entry.typeOverride || '';
+      var hoursMode = entry.mode === 'hours' ||
+        (!entry.mode && entry.hours !== undefined && entry.hours !== null && entry.hours !== '' &&
+          (!entry.start || !entry.end));
+      if (hoursMode) {
+        state.recMode = 'hours';
+        $('recHours').value = entry.hours !== undefined && entry.hours !== null ? entry.hours : '';
+      } else {
+        state.recMode = 'time';
+        $('recStart').value = entry.start || '09:00';
+        $('recEnd').value = entry.end || '18:00';
+        $('recBreak').value = entry.breakMinutes !== undefined && entry.breakMinutes !== null ? entry.breakMinutes : 60;
+      }
+      $('recDelete').classList.remove('hidden');
+      state.loadedDate = date;
+    } else {
+      override.value = '';
+      state.recMode = 'time';
+      $('recStart').value = '09:00';
+      $('recEnd').value = '18:00';
+      $('recBreak').value = '60';
+      $('recHours').value = '';
+      $('recDelete').classList.add('hidden');
+      state.loadedDate = null;
+    }
+    applyRecModeUI();
+    updateRecordPreview();
+  }
+
+  function renderRecentRecords() {
+    try { updateTopMeta(); } catch (e) {}
+    var dates = Object.keys(state.entries).filter(function (d) {
+      return state.entries[d] && typeof state.entries[d] === 'object';
+    }).sort(function (a, b) { return b.localeCompare(a); }).slice(0, 10);
+    var container = $('recList');
+    if (!dates.length) {
+      container.innerHTML = '<div class="empty">还没有记录</div>';
+      return;
+    }
+    var html = '';
+    dates.forEach(function (date) {
+      var r = calcDay(state.entries[date], state.settings);
+      html += '<button type="button" class="list-item" data-date="' + esc(date) + '">' +
+        '<span class="li-main"><b>' + esc(date.slice(5)) + ' ' + weekdayName(date) + '</b>' +
+        '<small>' + TYPE_LABELS[r.type] + '</small></span>' +
+        '<span class="li-side"><b>' + hoursText(r.hours) + ' h</b><br>' + money(r.dayWage) + '</span>' +
+        '</button>';
+    });
+    container.innerHTML = html;
+  }
+
+  function saveRecord() {
+    var date = state.recDate;
+    if (!date) { toast('请选择日期'); return; }
+    var entry = { date: date, mode: state.recMode, typeOverride: $('recTypeOverride').value || '' };
+    if (state.recMode === 'hours') {
+      var raw = $('recHours').value;
+      if (String(raw).trim() === '') { toast('请输入工时'); return; }
+      var h = Number(raw);
+      if (!isFinite(h) || h < 0) { toast('工时无效'); return; }
+      entry.hours = h;
+    } else {
+      if (!$('recStart').value || !$('recEnd').value) { toast('请填写上下班时间'); return; }
+      entry.start = $('recStart').value;
+      entry.end = $('recEnd').value;
+      entry.breakMinutes = Math.max(0, toNumber($('recBreak').value, 60));
+    }
+    state.entries[date] = entry;
+    persistEntries();
+    state.loadedDate = date;
+    $('recDelete').classList.remove('hidden');
+    renderRecentRecords();
+    renderStats();
+    toast('已保存');
+  }
+
+  function deleteRecord() {
+    var date = state.recDate;
+    if (!date || !state.entries[date]) return;
+    if (!window.confirm('删除 ' + date + ' 的记录？')) return;
+    delete state.entries[date];
+    persistEntries();
+    loadRecordForDate(date);
+    renderRecentRecords();
+    renderStats();
+    toast('已删除');
+  }
+
+  function switchView(view) {
+    state.activeView = view;
+    var views = document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.toggle('hidden', views[i].id !== 'view-' + view);
+    }
+    var tabs = document.querySelectorAll('.tab');
+    for (var j = 0; j < tabs.length; j++) {
+      tabs[j].classList.toggle('active', tabs[j].getAttribute('data-view') === view);
+    }
+    if (view === 'stats') renderStats();
+    if (view === 'settings') renderSettings();
+    if (view === 'records') {
+      renderRecentRecords();
+      updateRecordPreview();
+    }
+  }
+  function renderStats() {
+    var parts = parseMonth(state.statsMonth);
+    var monthPrefix = monthString(parts.y, parts.m);
+    var daysInMonth = new Date(parts.y, parts.m, 0).getDate();
+    var today = todayStr();
+    var totals = {
+      hours: 0, normalHours: 0, workdayOvertime: 0,
+      restdayOvertime: 0, holidayOvertime: 0,
+      normalPay: 0, overtimePay: 0, dayWage: 0
+    };
+    var filledCount = 0;
+    var bodyHtml = '';
+
+    for (var day = 1; day <= daysInMonth; day++) {
+      var dateStr = monthPrefix + '-' + pad2(day);
+      var entry = state.entries[dateStr];
+      var hasEntry = !!(entry && typeof entry === 'object');
+      if (!hasEntry && state.onlyFilled) continue;
+
+      var type;
+      var hoursCell = '—';
+      var normalCell = '—';
+      var overtimeCell = '—';
+      var wageCell = '—';
+      if (hasEntry) {
+        var r = calcDay(entry, state.settings);
+        type = r.type;
+        filledCount++;
+        totals.hours += r.hours;
+        totals.normalHours += r.normalHours;
+        totals.workdayOvertime += r.workdayOvertimeHours;
+        totals.restdayOvertime += r.restdayOvertimeHours;
+        totals.holidayOvertime += r.holidayOvertimeHours;
+        totals.normalPay += r.normalPay;
+        totals.overtimePay += r.overtimePay;
+        totals.dayWage += r.dayWage;
+        hoursCell = hoursText(r.hours);
+        normalCell = hoursText(r.normalHours);
+        overtimeCell = hoursText(r.overtimeHours);
+        wageCell = money(r.dayWage);
+      } else {
+        type = determineDayType(dateStr, state.settings);
+      }
+
+      bodyHtml += '<tr class="' + (hasEntry ? 'filled-row' : 'blank-row') +
+        (dateStr === today ? ' today-row' : '') + '">' +
+        '<td><div class="day-num">' + pad2(day) + '</div><div class="week-num">' + weekdayName(dateStr) + '</div></td>' +
+        '<td class="t-' + type + '">' + TYPE_SHORT[type] + '</td>' +
+        '<td>' + hoursCell + '</td>' +
+        '<td>' + normalCell + '</td>' +
+        '<td>' + overtimeCell + '</td>' +
+        '<td class="money">' + wageCell + '</td>' +
+        '</tr>';
+    }
+
+    if (!bodyHtml) {
+      bodyHtml = '<tr><td colspan="6"><div class="empty">本月暂无记录</div></td></tr>';
+    }
+    $('statBody').innerHTML = bodyHtml;
+
+    var monthly = state.settings.payType === 'monthly';
+    var base = monthly ? state.settings.monthlySalary : totals.normalPay;
+    var total = monthly ? state.settings.monthlySalary + totals.overtimePay : totals.dayWage;
+    var rate = getHourlyRate(state.settings);
+
+    $('statSummary').innerHTML =
+      '<h2>月度汇总</h2>' +
+      '<div class="sum-grid">' +
+        '<div class="sum-item"><span>总工时</span><b>' + hoursText(totals.hours) + ' h</b></div>' +
+        '<div class="sum-item"><span>正常工时</span><b>' + hoursText(totals.normalHours) + ' h</b></div>' +
+        '<div class="sum-item"><span>工作日加班</span><b>' + hoursText(totals.workdayOvertime) + ' h</b></div>' +
+        '<div class="sum-item"><span>休息日加班</span><b>' + hoursText(totals.restdayOvertime) + ' h</b></div>' +
+        '<div class="sum-item"><span>节假日加班</span><b>' + hoursText(totals.holidayOvertime) + ' h</b></div>' +
+        '<div class="sum-item"><span>加班费</span><b>' + money(totals.overtimePay) + '</b></div>' +
+        '<div class="sum-item"><span>' + (monthly ? '基本月薪' : '正常工资') + '</span><b>' + money(base) + '</b></div>' +
+        '<div class="sum-item"><span>记录天数</span><b>' + filledCount + ' 天</b></div>' +
+      '</div>' +
+      '<div class="total-row"><span>合计工资</span><strong>' + money(total) + '</strong></div>' +
+      '<p class="hint">时薪 ' + money(rate) + ' / 小时' +
+        (monthly ? '（月薪 ÷ 21.75 ÷ 8）；合计 = 基本月薪 + 加班费' : '') + '</p>';
+  }
+
+  function renderRestDays() {
+    var days = [['周一', 1], ['周二', 2], ['周三', 3], ['周四', 4], ['周五', 5], ['周六', 6], ['周日', 0]];
+    var html = '';
+    days.forEach(function (item) {
+      var checked = state.settings.restDays.indexOf(item[1]) !== -1;
+      html += '<label class="day-check">' +
+        '<input type="checkbox" value="' + item[1] + '"' + (checked ? ' checked' : '') + '>' +
+        '<span>' + item[0] + '</span></label>';
+    });
+    $('restDayChecks').innerHTML = html;
+  }
+
+  function renderHolidayLists() {
+    function build(list, kind) {
+      if (!list.length) return '<div class="empty">暂无</div>';
+      var html = '';
+      list.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).forEach(function (item) {
+        html += '<div class="list-item static">' +
+          '<span class="li-main"><b>' + esc(item.date) +
+          (item.name ? ' · ' + esc(item.name) : '') + '</b></span>' +
+          '<button type="button" class="del-btn" data-del-kind="' + kind +
+          '" data-del-date="' + esc(item.date) + '">删除</button>' +
+          '</div>';
+      });
+      return html;
+    }
+    $('holidayList').innerHTML = build(state.settings.holidays, 'holiday');
+    $('makeupList').innerHTML = build(state.settings.makeupWorkdays, 'makeup');
+  }
+
+  function updateMonthlyHint() {
+    var hourly = state.settings.monthlySalary / PAY_DAYS_PER_MONTH / HOURS_PER_DAY;
+    $('monthlyConvert').textContent = '折合时薪 ' + money(hourly) + ' / 小时（月薪 ÷ 21.75 ÷ 8）';
+  }
+
+  function currentMonthTotals() {
+    var t = todayStr().slice(0, 7), hours = 0, overtimePay = 0, dayWage = 0;
+    for (var d in state.entries) {
+      if (d.slice(0, 7) !== t || !state.entries[d] || typeof state.entries[d] !== 'object') continue;
+      var r = calcDay(state.entries[d], state.settings);
+      hours += r.hours; overtimePay += r.overtimePay; dayWage += r.dayWage;
+    }
+    var total = state.settings.payType === 'monthly' ? state.settings.monthlySalary + overtimePay : dayWage;
+    return { month: Number(t.slice(5, 7)), hours: hours, total: total };
+  }
+
+  function updateTopMeta() {
+    var m = currentMonthTotals();
+    $('topMeta').innerHTML = '<span class="tm-label">' + m.month + '月</span> <b>' + hoursText(m.hours) +
+      ' h</b> · <b class="tm-money">' + money(m.total) + '</b>';
+  }
+
+  function renderSettings() {
+    var monthly = state.settings.payType === 'monthly';
+    var payButtons = $('payTypeSeg').querySelectorAll('.seg-btn');
+    for (var i = 0; i < payButtons.length; i++) {
+      payButtons[i].classList.toggle('active', payButtons[i].getAttribute('data-pay') === state.settings.payType);
+    }
+    $('hourlyField').classList.toggle('hidden', monthly);
+    $('monthlyField').classList.toggle('hidden', !monthly);
+    $('setHourly').value = state.settings.hourlyRate;
+    $('setMonthly').value = state.settings.monthlySalary;
+    $('setStdHours').value = state.settings.standardHours;
+    $('setWdMul').value = state.settings.multipliers.workday;
+    $('setRestMul').value = state.settings.multipliers.restday;
+    $('setHolMul').value = state.settings.multipliers.holiday;
+    renderRestDays();
+    renderHolidayLists();
+    updateMonthlyHint();
+    updateTopMeta();
+  }
+
+  function markSettingsChanged() {
+    saveSettingsSoon();
+    updateMonthlyHint();
+    updateTopMeta();
+    updateRecordPreview();
+    renderRecentRecords();
+    renderStats();
+  }
+
+  function addHoliday(kind) {
+    var holiday = kind === 'holiday';
+    var dateEl = holiday ? $('holidayDate') : $('makeupDate');
+    var nameEl = holiday ? $('holidayName') : $('makeupName');
+    var date = dateEl.value;
+    var name = nameEl.value.trim();
+    if (!date) { toast('请选择日期'); return; }
+    var list = holiday ? state.settings.holidays : state.settings.makeupWorkdays;
+    var existing = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].date === date) { existing = list[i]; break; }
+    }
+    if (existing) {
+      if (name) existing.name = name;
+    } else {
+      list.push({ date: date, name: name });
+    }
+    list.sort(function (a, b) { return a.date.localeCompare(b.date); });
+    dateEl.value = '';
+    nameEl.value = '';
+    saveSettingsSoon();
+    renderHolidayLists();
+    updateRecordPreview();
+    renderRecentRecords();
+    renderStats();
+    toast(existing ? '已更新 ' + date : '已添加 ' + date);
+  }
+
+  function removeHoliday(kind, date) {
+    if (!window.confirm('删除 ' + date + '？')) return;
+    if (kind === 'holiday') {
+      state.settings.holidays = state.settings.holidays.filter(function (x) { return x.date !== date; });
+    } else {
+      state.settings.makeupWorkdays = state.settings.makeupWorkdays.filter(function (x) { return x.date !== date; });
+    }
+    saveSettingsSoon();
+    renderHolidayLists();
+    updateRecordPreview();
+    renderRecentRecords();
+    renderStats();
+    toast('已删除');
+  }
+  function download(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function exportJson() {
+    var payload = {
+      app: 'gongshi',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: state.settings,
+      entries: state.entries
+    };
+    download('gongshi-data-' + todayStr() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    toast('已导出 JSON');
+  }
+
+  function csvCell(value) {
+    var s = String(value === undefined || value === null ? '' : value);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCsv() {
+    var monthPrefix = state.statsMonth;
+    var keys = Object.keys(state.entries).filter(function (d) {
+      return d.slice(0, 7) === monthPrefix;
+    }).sort();
+    if (!keys.length) { toast('该月暂无记录'); return; }
+    var rows = [['日期', '类型', '工时', '正常工时', '加班工时', '当天工资']];
+    keys.forEach(function (date) {
+      var r = calcDay(state.entries[date], state.settings);
+      rows.push([
+        date,
+        TYPE_LABELS[r.type],
+        hoursText(r.hours),
+        hoursText(r.normalHours),
+        hoursText(r.overtimeHours),
+        round2(r.dayWage).toFixed(2)
+      ]);
+    });
+    var csv = '\ufeff' + rows.map(function (row) {
+      return row.map(csvCell).join(',');
+    }).join('\r\n');
+    download('gongshi-' + monthPrefix + '.csv', csv, 'text/csv;charset=utf-8');
+    toast('已导出 CSV');
+  }
+
+  function applyImport(data) {
+    var settings = normalizeSettings(data.settings || {});
+    var rawEntries = data.entries;
+    var entries = {};
+    if (Array.isArray(rawEntries)) {
+      rawEntries.forEach(function (e) {
+        if (e && typeof e === 'object' && e.date) entries[String(e.date)] = e;
+      });
+    } else if (rawEntries && typeof rawEntries === 'object') {
+      Object.keys(rawEntries).forEach(function (key) {
+        var e = rawEntries[key];
+        if (e && typeof e === 'object') {
+          var date = String(e.date || key);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            e.date = date;
+            entries[date] = e;
+          }
+        }
+      });
+    } else {
+      throw new Error('缺少记录数据');
+    }
+
+    state.settings = settings;
+    state.entries = entries;
+    persistSettings();
+    persistEntries();
+    state.recDate = todayStr();
+    state.statsMonth = state.recDate.slice(0, 7);
+    state.onlyFilled = false;
+    $('recDate').value = state.recDate;
+    $('statMonth').value = state.statsMonth;
+    $('statOnlyFilled').checked = false;
+    renderSettings();
+    loadRecordForDate(state.recDate);
+    renderRecentRecords();
+    renderStats();
+    toast('导入成功');
+  }
+
+  function importJsonFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        if (!data || typeof data !== 'object' || (!data.entries && !data.settings)) {
+          throw new Error('不是有效的备份文件');
+        }
+        if (!window.confirm('导入将覆盖当前所有数据，确定继续？')) return;
+        applyImport(data);
+      } catch (err) {
+        toast('导入失败：' + (err && err.message ? err.message : '文件无效'));
+      }
+    };
+    reader.onerror = function () { toast('读取文件失败'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function bindNumber(id, setter) {
+    var el = $(id);
+    el.addEventListener('input', function () {
+      var raw = el.value.trim();
+      if (raw === '') return;
+      var n = Number(raw);
+      if (!isFinite(n)) return;
+      if (setter(n) === false) return;
+      markSettingsChanged();
+    });
+  }
+
+  function bindEvents() {
+    $('recDate').addEventListener('change', function () {
+      state.recDate = this.value;
+      loadRecordForDate(state.recDate);
+    });
+    $('recTypeOverride').addEventListener('change', updateRecordPreview);
+    $('recStart').addEventListener('input', updateRecordPreview);
+    $('recEnd').addEventListener('input', updateRecordPreview);
+    $('recBreak').addEventListener('input', updateRecordPreview);
+    $('recHours').addEventListener('input', updateRecordPreview);
+    $('recSave').addEventListener('click', saveRecord);
+    $('recDelete').addEventListener('click', deleteRecord);
+
+    $('recModeSeg').addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      state.recMode = btn.getAttribute('data-mode') === 'hours' ? 'hours' : 'time';
+      applyRecModeUI();
+      updateRecordPreview();
+    });
+
+    $('recList').addEventListener('click', function (e) {
+      var btn = e.target.closest('.list-item');
+      if (!btn) return;
+      var date = btn.getAttribute('data-date');
+      if (!date) return;
+      state.recDate = date;
+      $('recDate').value = date;
+      loadRecordForDate(date);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        switchView(this.getAttribute('data-view'));
+      });
+    }
+
+    $('statPrev').addEventListener('click', function () {
+      state.statsMonth = prevMonthString(state.statsMonth);
+      $('statMonth').value = state.statsMonth;
+      renderStats();
+    });
+    $('statNext').addEventListener('click', function () {
+      state.statsMonth = nextMonthString(state.statsMonth);
+      $('statMonth').value = state.statsMonth;
+      renderStats();
+    });
+    $('statMonth').addEventListener('change', function () {
+      state.statsMonth = this.value || todayStr().slice(0, 7);
+      this.value = state.statsMonth;
+      renderStats();
+    });
+    $('statOnlyFilled').addEventListener('change', function () {
+      state.onlyFilled = this.checked;
+      renderStats();
+    });
+
+    $('payTypeSeg').addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      state.settings.payType = btn.getAttribute('data-pay') === 'monthly' ? 'monthly' : 'hourly';
+      renderSettings();
+      markSettingsChanged();
+    });
+
+    bindNumber('setHourly', function (n) {
+      if (n < 0) return false;
+      state.settings.hourlyRate = n;
+    });
+    bindNumber('setMonthly', function (n) {
+      if (n < 0) return false;
+      state.settings.monthlySalary = n;
+    });
+    bindNumber('setStdHours', function (n) {
+      if (n <= 0) return false;
+      state.settings.standardHours = n;
+    });
+    bindNumber('setWdMul', function (n) {
+      if (n < 0) return false;
+      state.settings.multipliers.workday = n;
+    });
+    bindNumber('setRestMul', function (n) {
+      if (n < 0) return false;
+      state.settings.multipliers.restday = n;
+    });
+    bindNumber('setHolMul', function (n) {
+      if (n < 0) return false;
+      state.settings.multipliers.holiday = n;
+    });
+
+    $('restDayChecks').addEventListener('change', function () {
+      var checks = this.querySelectorAll('input[type="checkbox"]');
+      var values = [];
+      for (var k = 0; k < checks.length; k++) {
+        if (checks[k].checked) values.push(Number(checks[k].value));
+      }
+      state.settings.restDays = values;
+      markSettingsChanged();
+    });
+
+    $('addHoliday').addEventListener('click', function () { addHoliday('holiday'); });
+    $('addMakeup').addEventListener('click', function () { addHoliday('makeup'); });
+
+    $('holidayList').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-del-kind]');
+      if (!btn) return;
+      removeHoliday(btn.getAttribute('data-del-kind'), btn.getAttribute('data-del-date'));
+    });
+    $('makeupList').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-del-kind]');
+      if (!btn) return;
+      removeHoliday(btn.getAttribute('data-del-kind'), btn.getAttribute('data-del-date'));
+    });
+
+    $('exportJson').addEventListener('click', exportJson);
+    $('exportCsv').addEventListener('click', exportCsv);
+    $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+    $('importFile').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      importJsonFile(file);
+      this.value = '';
+    });
+
+    window.addEventListener('pagehide', function () {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      persistSettings();
+    });
+  }
+
+  function init() {
+    state.recDate = todayStr();
+    state.statsMonth = state.recDate.slice(0, 7);
+    $('recDate').value = state.recDate;
+    $('statMonth').value = state.statsMonth;
+    $('statOnlyFilled').checked = state.onlyFilled;
+    bindEvents();
+    renderSettings();
+    loadRecordForDate(state.recDate);
+    renderRecentRecords();
+    renderStats();
+    switchView('records');
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  }
+})();
+</script>
+</body>
+</html>
