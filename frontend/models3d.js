@@ -17,6 +17,8 @@ import {NativeTargeting} from './native-targeting.js?v=move-click-1';
 import {OriginalVfx} from './original-vfx.js?v=shop-missiles-1';
 import {OriginalMap,MAP_CONFIG,gameToNative,HEIGHT_UNIT} from './original-map.js?v=grass-1';
 import * as THREE from 'three';
+/* perf: three.js renders every transparent DoubleSide material in two passes (back, then front) and flips material.side with needsUpdate=true each time, bumping material.version twice per object per frame. That forced a full program lookup (getParameters + cache key) for ~800 draws a frame - the top JS hotspot - and doubled those draw calls. Our transparent double-sided things are flat quads/ribbons, so default every material to single pass. A material can opt back in with forceSinglePass=false explicitly after construction is NOT supported; set userData.twoPass=true instead. */
+if(!Object.getOwnPropertyDescriptor(THREE.Material.prototype,'forceSinglePass'))Object.defineProperty(THREE.Material.prototype,'forceSinglePass',{configurable:true,get(){return !this.userData?.twoPass;},set(){}});
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { clone as cloneSkeleton } from './vendor/SkeletonUtils.js';
 
@@ -246,6 +248,8 @@ export class OriginalModelRenderer {
       for(const record of this.records.values()){this.world.remove(record.root);record.mixer.stopAllAction();}
       this.records.clear();this.towerInstances.clear();this.lastGame=game;
     }
+    /* perf: dynamic resolution on touch devices. Phones were GPU fill-bound at full DPR. Track a smoothed frame interval; every 1.5s step render scale down 10% when slower than ~26fps, back up when faster than ~40fps. Floor 60% of the quality-level DPR (never under 0.75). */
+    if(this.coarse??=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)){const now=performance.now(),d=now-(this.lastRenderAt||now);this.lastRenderAt=now;if(d>0&&d<250)this.ftEma=this.ftEma?this.ftEma*.9+d*.1:d;this.dynScale??=1;if(this.ftEma&&now-(this.dynAt||0)>1500){this.dynAt=now;if(this.ftEma>38)this.dynScale=Math.max(.6,this.dynScale-.1);else if(this.ftEma<25)this.dynScale=Math.min(1,this.dynScale+.1);}dpr=Math.max(Math.min(dpr,.75),Math.round(dpr*this.dynScale*20)/20);}
     if(this.size.w!==w||this.size.h!==h||this.size.dpr!==dpr){
       this.renderer.setPixelRatio(dpr);this.renderer.setSize(w,h,false);this.size={w,h,dpr};
     }
