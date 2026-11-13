@@ -16,6 +16,24 @@ const CSS=`
 #mt .b{position:absolute;pointer-events:auto;border-radius:50%;display:grid;place-items:center;color:#f0e6d2;font-weight:800;
  background:radial-gradient(circle at 40% 35%,rgba(40,70,90,.85),rgba(8,20,30,.85));border:2px solid #c8aa6e;box-shadow:0 2px 8px #0008;touch-action:none}
 #mt .b.on{filter:brightness(1.5)}
+#mt .ic{background-size:cover;background-position:center;overflow:hidden}
+#mt .ic>.rad{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(0,0,0,.68) calc(var(--p,0)*1turn),transparent 0);display:none}
+#mt .ic>.cdt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 18px system-ui;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none}
+#mt .sm.ic>.cdt{font-size:14px}
+#mt .ic>.kl{position:absolute;right:2px;bottom:0;font:800 10px system-ui;color:#f0e6d2;text-shadow:0 1px 2px #000;pointer-events:none}
+#mt .ic.cd{filter:grayscale(.7)}#mt .ic.cd.on{filter:grayscale(.7) brightness(1.4)}
+#mt .ic.flash{animation:mtReady .35s ease-out}@keyframes mtReady{0%{box-shadow:0 0 0 0 #fff,0 2px 8px #0008}100%{box-shadow:0 0 0 10px #fff0,0 2px 8px #0008}}
+body.mt-touch #hud{display:none!important}
+#mt .me{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(44px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;pointer-events:none}
+#mt .me img{width:44px;height:44px;border-radius:50%;border:2px solid #c8aa6e;box-shadow:0 2px 6px #0008;object-fit:cover;background:#06121a}
+#mt .me .lv{position:absolute;left:30px;top:30px;min-width:18px;height:18px;border-radius:9px;background:#06121a;border:1px solid #c8aa6e;color:#f0e6d2;font:800 11px/16px system-ui;text-align:center}
+#mt .me .bars{width:132px;display:grid;gap:3px}#mt .me .bar{position:relative;height:11px;background:#000a;border:1px solid #0009;border-radius:2px;overflow:hidden}
+#mt .me .bar>i{position:absolute;inset:0 auto 0 0;width:100%}#mt .me .hp>i{background:linear-gradient(#5fd35a,#2f8f2a)}#mt .me .mp>i{background:linear-gradient(#4aa3ff,#1f5fc2)}
+#mt .me .bar>b{position:relative;display:block;font:700 9px/11px system-ui;color:#fff;text-align:center;text-shadow:0 1px 1px #000}
+#mt .inv{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(96px + env(safe-area-inset-top));display:flex;gap:3px;pointer-events:auto}
+#mt .inv>div{position:relative;width:26px;height:26px;border:1px solid #785a28;border-radius:3px;background:#06121acc center/cover no-repeat;touch-action:none}
+#mt .inv>div>span{position:absolute;inset:0;display:grid;place-items:center;background:#000a;color:#fff;font:800 11px system-ui;text-shadow:0 1px 2px #000}
+#mt .inv>div.act{border-color:#e8c35a}#mt .inv>div.on{filter:brightness(1.4)}
 #mt .atk{width:84px;height:84px;right:calc(28px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));font-size:15px}
 #mt .sk{width:58px;height:58px;font-size:20px}
 #mt .sm{width:44px;height:44px;font-size:14px;border-width:1px}
@@ -27,20 +45,20 @@ const CSS=`
 #mt .cx{position:absolute;pointer-events:none;color:#fff;font:700 13px system-ui;text-shadow:0 1px 2px #000;display:none}
 #mtPortrait{position:fixed;inset:0;z-index:99999;background:#07131e;color:#d2b879;display:none;place-items:center;align-content:center;gap:18px;font:700 22px system-ui;letter-spacing:2px;text-align:center}#mtPortrait button{font:700 18px system-ui;padding:12px 26px;border-radius:10px;border:1px solid #d2b879;background:#14324a;color:#f0e2b6}#mtPortrait button.alt{background:transparent;color:#9fb3c2;border-color:#4a6577;font-size:15px}
 @media (orientation:portrait){#mtPortrait.need{display:grid}}
-#mt .shop{position:absolute;pointer-events:auto;left:calc(8px + env(safe-area-inset-left));top:calc(162px + env(safe-area-inset-top));height:30px;min-width:92px;padding:0 10px 0 4px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
+#mt .shop{position:absolute;pointer-events:auto;left:calc(8px + env(safe-area-inset-left));top:calc(128px + env(safe-area-inset-top));height:30px;min-width:92px;padding:0 10px 0 4px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
  background:linear-gradient(#10232d,#06121a);box-shadow:inset 0 0 0 1px #c89b3c55;border:1px solid #785a28;border-radius:3px;color:#f0e6d2;font:700 14px 'LoL CN',system-ui,sans-serif;text-shadow:0 1px 2px #000;touch-action:none}
 #mt .shop i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b84a 45%,#8a5a12);box-shadow:0 0 0 1px #5b3c0c,0 0 4px #c89b3c99}#mt .shop.on{filter:brightness(1.4)}
 #mtFsx{position:fixed;z-index:10001;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:6px 12px;border:1px solid #785a28;border-radius:3px;background:#06121ae6;color:#f0e6d2;font:600 13px system-ui;display:none;touch-action:none;cursor:pointer}
-#mtFsx.ingame{top:calc(48px + env(safe-area-inset-top));right:auto;left:calc(194px + env(safe-area-inset-left));font-size:12px;padding:5px 10px}
+#mtFsx.ingame{top:calc(182px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));left:auto;font-size:12px;padding:5px 10px}
 body.mt-touch .match-chat{top:calc(164px + env(safe-area-inset-top))!important;bottom:auto!important;left:calc(108px + env(safe-area-inset-left))!important;width:min(300px,38vw)!important}
 body.mt-touch .match-chat-heading>span{display:none!important}body.mt-touch .chat-open{font-size:0!important}body.mt-touch .chat-open::after{content:'聊天';font-size:12px}
 .mt-menu-btn{min-width:120px}
 html,body{overscroll-behavior:none;touch-action:none}
-body.mt-touch #minimap{top:calc(46px + env(safe-area-inset-top))!important;left:calc(8px + env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
+body.mt-touch #minimap{top:calc(64px + env(safe-area-inset-top))!important;right:calc(8px + env(safe-area-inset-right))!important;left:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
 `;
 
 export function installMobileTouch(br){
- if(!isTouch()||globalThis.__mtInstalled)return;globalThis.__mtInstalled=true;globalThis.__mtDbg=()=>{const p=br.game()?.player;return p&&{x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,cd:[0,1,2,3].map(i=>p.skills?.[i]||0)};};
+ if(!isTouch()||globalThis.__mtInstalled)return;globalThis.__mtInstalled=true;try{if(localStorage.getItem('aram_debug'))globalThis.__mtBr=br;}catch{}globalThis.__mtDbg=()=>{const p=br.game()?.player;return p&&{x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,cd:[0,1,2,3].map(i=>p.skills?.[i]||0)};};
  document.body.classList.add('mt-touch');const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
  const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
  const pw=document.createElement('div');pw.id='mtPortrait';pw.className='need';pw.innerHTML='<div>横屏游玩效果最好</div><button id="mtLand">全屏横屏</button><button id="mtStay" class="alt">直接竖屏玩</button><div style="font-size:13px;color:#7f97a8;letter-spacing:0">打不开横屏？先关掉手机的方向锁定</div>';document.body.append(pw);
@@ -86,11 +104,19 @@ export function installMobileTouch(br){
  // ---- skills QWER (ring around attack), D F ----
  const aimDot=el('aim');
  const pos=[[118,20],[104,104],[22,122],[176,150]];// [right,bottom] offsets for Q W E R
- const keys=['Q','W','E','R'];const ups=[];const cds=[];
+ const keys=['Q','W','E','R'];const ups=[];const cds=[];const skBtns=[];
  keys.forEach((k,i)=>{const b=el('b sk',k,{right:R(pos[i][0]+28),bottom:B(pos[i][1]+26)});bindSkill(b,i,300);
   const u=el('up','+',{right:R(pos[i][0]+28-4),bottom:B(pos[i][1]+26+42)});u.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();br.upgrade(i);});ups.push(u);
-  const c=el('cx','',{right:R(pos[i][0]+28+18),bottom:B(pos[i][1]+26-16)});cds.push(c);});
- const dB=el('b sm','D',{right:R(250),bottom:B(30)}),fB=el('b sm','F',{right:R(250),bottom:B(84)});bindSkill(dB,4,0);bindSkill(fB,5,0);
+  skBtns.push(b);});
+ const dB=el('b sm','D',{right:R(250),bottom:B(30)}),fB=el('b sm','F',{right:R(250),bottom:B(84)});bindSkill(dB,4,0);bindSkill(fB,5,0);skBtns.push(dB,fB);
+ // Skill buttons wear the same icon as the skill (taken from the HUD's own icon) with a radial cooldown sweep and seconds.
+ skBtns.forEach((b,i)=>{b.textContent='';b.classList.add('ic');const rad=document.createElement('i');rad.className='rad';const t=document.createElement('span');t.className='cdt';const kl=document.createElement('span');kl.className='kl';kl.textContent='QWERDF'[i];b.append(rad,t,kl);cds.push({b,rad,t,icon:'',max:0,shown:''});});
+ function syncSkillButtons(){for(let i=0;i<6;i++){const c=cds[i];const im=document.querySelector('#abilities [data-skill="'+i+'"] img.nh-icon');const src=im?.src||'';
+   if(src&&src!==c.icon){c.icon=src;c.b.style.backgroundImage='url("'+src+'")';}
+   const cd=br.cooldown(i);if(cd>c.max+0.05||cd<=0.05&&c.max)c.max=cd>0.05?cd:0;
+   const t=cd>0.05?(cd>=1?Math.ceil(cd)+'':cd.toFixed(1)):'';
+   if(t!==c.shown){const was=c.shown;c.shown=t;c.t.textContent=t;c.b.classList.toggle('cd',!!t);c.rad.style.display=t?'block':'none';if(was&&!t){c.b.classList.remove('flash');void c.b.offsetWidth;c.b.classList.add('flash');}}
+   if(t&&c.max>0)c.rad.style.setProperty('--p',Math.min(1,cd/c.max).toFixed(3));}}
 
  function bindSkill(btn,i,aimScale){let id=null,sx=0,sy=0,drag=false;
   btn.addEventListener('pointerdown',e=>{e.preventDefault();if(!br.on())return;id=e.pointerId;btn.setPointerCapture(id);sx=e.clientX;sy=e.clientY;drag=false;btn.classList.add('on');});
@@ -113,6 +139,28 @@ export function installMobileTouch(br){
  // ---- shop (styled like the original gold/shop button), fullscreen exit; quality lives in the settings dialog ----
  const shopB=el('shop');const gi=document.createElement('i');const gt=document.createElement('span');gt.textContent='0';shopB.append(gi,gt);shopB.setAttribute('aria-label','装备商店');
  shopB.addEventListener('pointerdown',e=>{e.preventDefault();shopB.classList.add('on');br.shop();});const shopUp=()=>shopB.classList.remove('on');shopB.addEventListener('pointerup',shopUp);shopB.addEventListener('pointercancel',shopUp);
+ // ---- portrait + HP/MP + 6 item slots (the bottom HUD is hidden on touch; this replaces it, mirroring its DOM) ----
+ const mePanel=el('me');const meImg=document.createElement('img');meImg.alt='';const lv=document.createElement('span');lv.className='lv';const bars=document.createElement('div');bars.className='bars';
+ const mkBar=c=>{const d=document.createElement('div');d.className='bar '+c;const f=document.createElement('i'),t=document.createElement('b');d.append(f,t);bars.append(d);return{d,f,t,w:'',s:''};};
+ const hpB=mkBar('hp'),mpB=mkBar('mp');mePanel.append(meImg,lv,bars);
+ const inv=el('inv');const invSlots=[];for(let i=0;i<6;i++){const d=document.createElement('div');const t=document.createElement('span');t.style.display='none';d.append(t);inv.append(d);
+  d.addEventListener('pointerdown',e=>{e.preventDefault();d.classList.add('on');document.querySelectorAll('#equipmentSlots .equipment-slot')[i]?.click();});const off=()=>d.classList.remove('on');d.addEventListener('pointerup',off);d.addEventListener('pointercancel',off);
+  invSlots.push({d,t,src:'',cd:''});}
+ // Active items get their own buttons left of D/F, like the mobile game's item-active slot (icon, radial cooldown, seconds).
+ const actBtns=[0,1].map(k=>{const b=el('b sm ic','',{right:R(304),bottom:B(30+k*54),display:'none'});const rad=document.createElement('i');rad.className='rad';const t=document.createElement('span');t.className='cdt';b.append(rad,t);
+  const o={b,rad,t,slot:-1,src:'',max:0,shown:''};b.addEventListener('pointerdown',e=>{e.preventDefault();if(!br.on()||o.slot<0)return;b.classList.add('on');document.querySelectorAll('#equipmentSlots .equipment-slot')[o.slot]?.click();});
+  const off=()=>b.classList.remove('on');b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);return o;});
+ function syncActives(){const list=[];const seen=new Set();invSlots.forEach((s,i)=>{if(s.src&&s.d.classList.contains('act')&&!seen.has(s.src)){seen.add(s.src);list.push(i);}});
+  actBtns.forEach((o,k)=>{const i=list[k]??-1;if(i!==o.slot){o.slot=i;o.max=0;o.b.style.display=i<0?'none':'grid';}if(i<0)return;const s=invSlots[i];if(s.src!==o.src){o.src=s.src;o.b.style.backgroundImage='url("'+s.src+'")';}
+   const cd=parseFloat(s.cd)||0;if(cd>o.max)o.max=cd;if(!cd)o.max=0;const t=s.cd;
+   if(t!==o.shown){const was=o.shown;o.shown=t;o.t.textContent=t;o.b.classList.toggle('cd',!!t);o.rad.style.display=t?'block':'none';if(was&&!t){o.b.classList.remove('flash');void o.b.offsetWidth;o.b.classList.add('flash');}}
+   if(t&&o.max>0)o.rad.style.setProperty('--p',Math.min(1,cd/o.max).toFixed(3));});}
+ const setBar=(b,frac,txt)=>{const w=(Math.max(0,Math.min(1,frac))*100).toFixed(1)+'%';if(w!==b.w){b.w=w;b.f.style.width=w;}if(txt!==b.s){b.s=txt;b.t.textContent=txt;}};
+ function syncMePanel(p){const ps=document.getElementById('portrait')?.src||'';if(ps&&meImg.src!==ps)meImg.src=ps;const l=String(p.level??'');if(lv.textContent!==l)lv.textContent=l;
+  setBar(hpB,p.maxHp?p.hp/p.maxHp:0,Math.max(0,Math.ceil(p.hp||0))+' / '+Math.round(p.maxHp||0));
+  const mt=document.getElementById('mpText')?.textContent||'';mpB.d.style.display=mt?'':'none';if(mt){const m=mt.match(/([\d.]+)\s*\/\s*([\d.]+)/);setBar(mpB,m?+m[1]/+m[2]:1,mt);}
+  const btns=document.querySelectorAll('#equipmentSlots .equipment-slot');invSlots.forEach((s,i)=>{const b=btns[i],src=b?.querySelector('img.nh-icon')?.src||'';if(src!==s.src){s.src=src;s.d.style.backgroundImage=src?'url("'+src+'")':'';s.d.classList.toggle('act',!!b&&/主动/.test(b.title||''));}
+   const c=b?.querySelector('.nh-item-cd')?.textContent||'';if(c!==s.cd){s.cd=c;s.t.textContent=c;s.t.style.display=c?'grid':'none';}});}
  const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
  const exitFs=async()=>{try{screen.orientation?.unlock?.();}catch(e){}try{await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);}catch(e){}};
  const enterFs=async()=>{try{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen)?.call(d,{navigationUI:'hide'});}catch(e){}try{await screen.orientation?.lock?.('landscape');}catch(e){}};
@@ -134,7 +182,7 @@ export function installMobileTouch(br){
   tickJoy(false);
   if(atkHeld&&performance.now()-atkT>350){atkT=performance.now();doAttack();}
   const p=me();const gold=Math.floor(g()?.gold||0)+'';if(gold!==gt.textContent)gt.textContent=gold;if(p){const pts=br.skillPoints?.()??0;for(let i=0;i<4;i++){const s=pts>0&&br.canUpgrade(i)?1:0;if(s!==upShown[i]){upShown[i]=s;ups[i].style.display=s?'block':'none';}
-   const cd=br.cooldown(i);const t=cd>0.05?(cd>=1?Math.ceil(cd)+'':cd.toFixed(1)):'';if(t!==cdShown[i]){cdShown[i]=t;cds[i].textContent=t;cds[i].style.display=t?'block':'none';}}}
+   }syncSkillButtons();syncMePanel(p);syncActives();}
   // auto downgrade: skip first 10s (shader/asset warmup), then 3 windows in a row (~9s) under 30fps -> one step down; manual choice locks it
   fpsN++;const now=performance.now();if(now-fpsT>=3000){const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;
    if(now-visSince>10000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
