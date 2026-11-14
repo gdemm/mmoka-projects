@@ -68,6 +68,9 @@
   }
   input:not([type="checkbox"]):not([type="radio"]):focus, select:focus { border-color: var(--primary); }
   select { padding-right: 32px; }
+  .time24 { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--text); }
+  .time24 select { flex: 1; min-width: 0; padding: 12px 8px; text-align: center; text-align-last: center; }
+  .time24 b { font-weight: 600; }
   label { display: block; font-size: 14px; color: var(--muted); }
   label > input, label > select { margin-top: 6px; color: var(--text); }
   .app {
@@ -592,10 +595,10 @@
         <div id="recTimeFields" class="stack">
           <div class="grid2">
             <label>上班时间
-              <input type="time" id="recStart" value="09:00">
+              <div class="time24" id="recStart" data-value="09:00"></div>
             </label>
             <label>下班时间
-              <input type="time" id="recEnd" value="18:00">
+              <div class="time24" id="recEnd" data-value="18:00"></div>
             </label>
           </div>
           <label>休息扣除（分钟）
@@ -704,10 +707,10 @@
         </label>
         <div class="grid3" style="margin-top:12px;grid-template-columns:1fr 1fr">
           <label>夜班开始
-            <input type="time" id="setNightStart">
+            <div class="time24" id="setNightStart" data-value=""></div>
           </label>
           <label>夜班结束
-            <input type="time" id="setNightEnd">
+            <div class="time24" id="setNightEnd" data-value=""></div>
           </label>
         </div>
         <p class="hint">上下班时间落在夜班时段内的工时，每小时额外加补助（不乘加班倍率；夜班工时最多不超过当天总工时）。只填总工时、没填上下班时间的天不算夜班。补助填 0 即关闭。</p>
@@ -787,6 +790,28 @@
 </div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
+<script>
+// 24 小时制时间选择：两个下拉框（时 00-23、分 00-59），对外仍是 .value = "HH:MM"
+(function () {
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function opts(max) { var h = ''; for (var i = 0; i < max; i++) h += '<option value="' + p2(i) + '">' + p2(i) + '</option>'; return h; }
+  var H = opts(24), M = opts(60);
+  Array.prototype.forEach.call(document.querySelectorAll('.time24'), function (el) {
+    el.innerHTML = '<select aria-label="时">' + H + '</select><b>:</b><select aria-label="分">' + M + '</select>';
+    var hs = el.children[0], ms = el.children[2];
+    Object.defineProperty(el, 'value', {
+      get: function () { return hs.value + ':' + ms.value; },
+      set: function (v) {
+        var m = /^(\d{1,2}):(\d{2})/.exec(String(v || ''));
+        if (!m) return;
+        var h = Math.min(23, +m[1]), mi = Math.min(59, +m[2]);
+        hs.value = p2(h); ms.value = p2(mi);
+      }
+    });
+    el.value = el.getAttribute('data-value') || '00:00';
+  });
+})();
+</script>
 <script>
 (function () {
   'use strict';
