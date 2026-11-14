@@ -1802,6 +1802,7 @@
     switchView('records');
   }
   function download(filename, content, mime) {
+    if (window.AndroidBridge && window.AndroidBridge.saveFile) { window.AndroidBridge.saveFile(filename, String(content), mime); return; }
     var blob = new Blob([content], { type: mime });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
