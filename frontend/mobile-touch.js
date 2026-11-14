@@ -149,8 +149,14 @@ export function installMobileTouch(br){
   if(Math.hypot(jv.x,jv.y)<.15)return;const p=me();if(!p)return;const off=worldFromDrag(jv.x,jv.y,48);const L=Math.hypot(off.x,off.y)||1,ux=off.x/L,uy=off.y/L;
   // Walk the ray out from the hero and stop at the first wall: a far target inside a wall gets snapped
   // to some other walkable spot, which sent the hero sideways or backwards near walls and relics.
-  const nav=g()?.navigation;let d=420;if(nav?.canWalk){d=36;for(let s=36;s<=420;s+=12){if(!nav.canWalk(p.x+ux*s,p.y+uy*s))break;d=s;}}
-  br.controls.pointer(2,{x:p.x+ux*d,y:p.y+uy*d},null);}
+  const nav=g()?.navigation;let tx=p.x+ux*420,ty=p.y+uy*420;
+  if(nav?.canWalk){const free=(ax,ay)=>{let d=0;for(let s=12;s<=420;s+=12){if(!nav.canWalk(p.x+ax*s,p.y+ay*s))break;d=s;}return d;};
+   let bx=ux,by=uy,bd=free(ux,uy);
+   // Blocked close ahead (tower base, wall corner): slide along the obstacle by trying directions
+   // fanned out from the stick, nearest angle first, so the hero walks around instead of stopping.
+   if(bd<150){for(const deg of[15,-15,30,-30,45,-45,60,-60,75,-75,90,-90]){const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),rx=ux*c-uy*sn,ry=ux*sn+uy*c,rd=free(rx,ry);if(rd>=150){bx=rx;by=ry;bd=rd;break;}if(rd>bd+24){bx=rx;by=ry;bd=rd;}}}
+   const d=Math.max(bd,12);tx=p.x+bx*d;ty=p.y+by*d;}
+  br.controls.pointer(2,{x:tx,y:ty},null);}
 
  // ---- attack ----
  const atk=el('b atk');atk.innerHTML='<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H20.5V9.5L9 21 3 15Z" fill="#f0e6d233"/><path d="M5 13l6 6M4 20l3-3"/></svg>';atk.setAttribute('aria-label','攻击');
