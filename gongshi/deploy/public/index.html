@@ -747,7 +747,20 @@
           <button type="button" class="btn" id="importBtn">导入 JSON</button>
           <button type="button" class="btn" id="exportCsv">导出统计月份 CSV</button>
         </div>
-        <p class="hint">所有数据只保存在本机浏览器中，不会联网。</p>
+        <p class="hint">数据保存在本机浏览器；开启下面的云同步后会同时存一份到云端。</p>
+      </div>
+
+      <div class="card">
+        <h2>云同步</h2>
+        <input type="text" id="syncCode" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="同步码（12 位以上字母或数字）" aria-label="同步码" style="width:100%;box-sizing:border-box;margin-bottom:10px">
+        <div class="btn-col">
+          <button type="button" class="btn" id="syncGen">生成新同步码</button>
+          <button type="button" class="btn" id="syncLink">使用这个同步码</button>
+          <button type="button" class="btn" id="syncNowBtn">立即同步</button>
+          <button type="button" class="btn" id="syncOff">关闭云同步</button>
+        </div>
+        <p class="hint" id="syncStatus">未开启。</p>
+        <p class="hint">在一台设备上生成同步码，到另一台设备输入同一个码，两边数据就会自动同步。同步码相当于密码，别发给别人。</p>
       </div>
     </section>
   </main>
@@ -1137,6 +1150,7 @@
   var saveTimer = null;
   function persistSettings() {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch (err) {}
+    markDirty();
   }
   function saveSettingsSoon() {
     if (saveTimer) clearTimeout(saveTimer);
@@ -1144,6 +1158,100 @@
   }
   function persistEntries() {
     try { localStorage.setItem(ENTRIES_KEY, JSON.stringify(state.entries)); } catch (err) {}
+    markDirty();
+  }
+
+  // ---- 云同步：按同步码把整份数据存到云端，较新的一方覆盖较旧的一方 ----
+  var SYNC_KEY = 'gongshi.sync.v1';
+  var UPDATED_KEY = 'gongshi.updatedAt.v1';
+  var applyingRemote = false, pushTimer = null, syncing = false;
+  function syncCode() { try { return (JSON.parse(localStorage.getItem(SYNC_KEY) || '{}').code) || ''; } catch (e) { return ''; } }
+  function setSyncCode(code) { try { if (code) localStorage.setItem(SYNC_KEY, JSON.stringify({ code: code })); else localStorage.removeItem(SYNC_KEY); } catch (e) {} }
+  function localUpdated() { return Number(localStorage.getItem(UPDATED_KEY)) || 0; }
+  function setLocalUpdated(t) { try { localStorage.setItem(UPDATED_KEY, String(t)); } catch (e) {} }
+  function syncStatus(msg) { var el = document.getElementById('syncStatus'); if (el) el.textContent = msg; }
+  function timeText(t) { var d = new Date(t); function z(n) { return (n < 10 ? '0' : '') + n; } return (d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function markDirty() {
+    if (applyingRemote) return;
+    setLocalUpdated(Date.now());
+    if (!syncCode()) return;
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () { pushTimer = null; syncNow(); }, 1500);
+  }
+  function syncUrl(code) { return '/api/sync/' + encodeURIComponent(code); }
+  function pushData(code, force) {
+    var t = localUpdated() || Date.now();
+    return fetch(syncUrl(code) + (force ? '?force=1' : ''), {
+      method: 'PUT', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ settings: state.settings, entries: state.entries, updatedAt: t })
+    }).then(function (r) { if (r.status === 409) return 'stale'; if (!r.ok) throw new Error('HTTP ' + r.status); setLocalUpdated(t); return 'pushed'; });
+  }
+  function pullData(code) {
+    return fetch(syncUrl(code), { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+    });
+  }
+  function applyRemote(remote) {
+    applyingRemote = true;
+    try { applyImport(remote, true); } finally { applyingRemote = false; }
+    setLocalUpdated(remote.updatedAt);
+  }
+  function syncNow(manual) {
+    var code = syncCode();
+    if (!code) { if (manual) toast('先设置同步码'); return Promise.resolve(); }
+    if (syncing) return Promise.resolve();
+    syncing = true; syncStatus('同步中…');
+    return pullData(code).then(function (remote) {
+      if (remote && remote.updatedAt > localUpdated()) { applyRemote(remote); return 'pulled'; }
+      if (remote && remote.updatedAt === localUpdated()) return 'same';
+      return pushData(code).then(function (res) {
+        if (res === 'stale') return pullData(code).then(function (r2) { if (r2) applyRemote(r2); return 'pulled'; });
+        return res;
+      });
+    }).then(function (res) {
+      syncStatus('已开启，上次同步 ' + timeText(Date.now()) + (res === 'pulled' ? '（已取回云端数据）' : ''));
+      if (manual) toast(res === 'pulled' ? '已取回云端数据' : '已同步');
+    }).catch(function (err) {
+      syncStatus('同步失败：' + (err && err.message || err) + '，联网后会再试');
+      if (manual) toast('同步失败');
+    }).then(function () { syncing = false; });
+  }
+  function linkSyncCode(code) {
+    code = String(code || '').trim();
+    if (!/^[A-Za-z0-9]{12,64}$/.test(code)) { toast('同步码需 12 位以上字母或数字'); return; }
+    syncStatus('连接中…');
+    pullData(code).then(function (remote) {
+      var hasLocal = Object.keys(state.entries).length > 0;
+      if (remote && hasLocal) {
+        if (confirm('云端已有这个同步码的数据。\n确定：用云端数据覆盖本机\n取消：用本机数据覆盖云端')) { setSyncCode(code); applyRemote(remote); return 'pulled'; }
+        setSyncCode(code); setLocalUpdated(Date.now()); return pushData(code, true);
+      }
+      setSyncCode(code);
+      if (remote) { applyRemote(remote); return 'pulled'; }
+      if (!localUpdated()) setLocalUpdated(Date.now());
+      return pushData(code, true);
+    }).then(function (res) {
+      $('syncCode').value = code;
+      syncStatus('已开启，上次同步 ' + timeText(Date.now()));
+      toast(res === 'pulled' ? '已取回云端数据' : '云同步已开启');
+    }).catch(function (err) { syncStatus('连接失败：' + (err && err.message || err)); toast('连接失败'); });
+  }
+  function genSyncCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', a = new Uint32Array(16), out = '';
+    crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) out += chars[a[i] % chars.length];
+    return out;
+  }
+  function bindSync() {
+    var code = syncCode();
+    $('syncCode').value = code;
+    syncStatus(code ? '已开启' : '未开启。');
+    $('syncGen').addEventListener('click', function () { var c = genSyncCode(); $('syncCode').value = c; linkSyncCode(c); });
+    $('syncLink').addEventListener('click', function () { linkSyncCode($('syncCode').value); });
+    $('syncNowBtn').addEventListener('click', function () { syncNow(true); });
+    $('syncOff').addEventListener('click', function () { setSyncCode(''); syncStatus('未开启。本机数据保留，云端数据保留。'); toast('已关闭云同步'); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncNow(); });
+    window.addEventListener('online', function () { syncNow(); });
+    if (code) syncNow();
   }
 
   function $(id) { return document.getElementById(id); }
@@ -1750,7 +1858,7 @@
     toast('已导出 CSV');
   }
 
-  function applyImport(data) {
+  function applyImport(data, silent) {
     var settings = normalizeSettings(data.settings || {});
     var rawEntries = data.entries;
     var entries = {};
@@ -1787,7 +1895,7 @@
     loadRecordForDate(state.recDate);
     renderRecentRecords();
     renderStats();
-    toast('导入成功');
+    if (!silent) toast('导入成功');
   }
 
   function importJsonFile(file) {
@@ -2020,6 +2128,7 @@
     renderRecentRecords();
     renderStats();
     switchView('records');
+    bindSync();
   }
 
   if (typeof document !== 'undefined') {
