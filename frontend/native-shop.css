@@ -80,3 +80,6 @@
 .native-shop .ns-search-list{overflow-x:hidden}
 
 .native-shop .ns-upgrade-back{border-style:solid;border-width:28px 0 54px;border-image-slice:28 0 54 fill;border-image-width:28px 0 54px;border-image-repeat:stretch;pointer-events:none}
+
+.native-shop .ns-autobuild{z-index:4;box-sizing:border-box;border:1px solid #c8aa6e;border-radius:3px;background:linear-gradient(#1e2328,#0a1418);color:#f0e6d2;font:14px "LoL CN",sans-serif;cursor:pointer;letter-spacing:1px}
+.native-shop .ns-autobuild.is-on{background:linear-gradient(#785a28,#3c2c14);color:#fff3c8;box-shadow:0 0 8px #c8aa6e88}

@@ -39,7 +39,8 @@ body.mt-lobby .online-actions button{min-height:34px;height:34px!important;paddi
 body.mt-lobby .lobby-panel input,body.mt-lobby .lobby-panel select{min-height:32px;font-size:14px!important}
 body.mt-lobby .lobby-panel label,body.mt-lobby .lobby-panel .online-row{font-size:13px}
 body.mt-lobby .lobby-top>span:last-child{visibility:hidden}
-body.mt-lobby #mtFsx{top:calc(13px + env(safe-area-inset-top))!important;right:calc(26px + env(safe-area-inset-right))!important;left:auto!important;padding:3px 10px!important;font-size:11px!important}
+#matchScoreboard.match-scoreboard{position:fixed!important;inset:0!important;z-index:9000!important;background:rgba(6,10,18,.94)!important;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))!important;overflow:auto!important;border-radius:0!important}
+body.mt-lobby #mtFsx,#mtFsx:not(.ingame){display:none!important}
 /* champion select: art card left, hero grid right */
 body.mt-lobby #lobby[data-online-stage="room"] .lobby-flow-heading{display:none!important}
 body.mt-lobby #lobby[data-online-stage="room"] .select-body{margin-top:10px!important}
@@ -64,7 +65,8 @@ body.mt-lobby #lobby[data-online-stage="room"] .online-actions{grid-area:act;pos
 }
 body.mt-touch #hud{display:none!important}
 #mt .me,#mt .inv{display:none!important}
-body.mt-touch #nativeGameHeader{pointer-events:auto!important}
+body.mt-touch.native-game-header-active:not(.mt-lobby)::after{content:'';position:fixed;top:0;right:0;width:calc(35px + env(safe-area-inset-right));height:30px;background:linear-gradient(#0a1f21,#09201f);border-bottom:1px solid #10373a;z-index:7;pointer-events:none}
+body.mt-touch #nativeGameHeader{pointer-events:auto!important;transform:scale(.84)!important;right:calc(34px + env(safe-area-inset-right))!important}
 #mt .me{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(44px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;pointer-events:none}
 #mt .me img{width:44px;height:44px;border-radius:50%;border:2px solid #c8aa6e;box-shadow:0 2px 6px #0008;object-fit:cover;background:#06121a}
 #mt .me .lv{position:absolute;left:30px;top:30px;min-width:18px;height:18px;border-radius:9px;background:#06121a;border:1px solid #c8aa6e;color:#f0e6d2;font:800 11px/16px system-ui;text-align:center}
@@ -86,16 +88,18 @@ body.mt-touch #nativeGameHeader{pointer-events:auto!important}
 #mt .cx{position:absolute;pointer-events:none;color:#fff;font:700 13px system-ui;text-shadow:0 1px 2px #000;display:none}
 #mtPortrait{position:fixed;inset:0;z-index:99999;background:#07131e;color:#d2b879;display:none;place-items:center;align-content:center;gap:18px;font:700 22px system-ui;letter-spacing:2px;text-align:center}#mtPortrait button{font:700 18px system-ui;padding:12px 26px;border-radius:10px;border:1px solid #d2b879;background:#14324a;color:#f0e2b6}#mtPortrait button.alt{background:transparent;color:#9fb3c2;border-color:#4a6577;font-size:15px}
 @media (orientation:portrait){#mtPortrait.need{display:grid}}
-#mt .shop{position:absolute;pointer-events:auto;left:calc(8px + env(safe-area-inset-left));top:calc(162px + env(safe-area-inset-top));height:30px;min-width:92px;padding:0 10px 0 4px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
- background:linear-gradient(#10232d,#06121a);box-shadow:inset 0 0 0 1px #c89b3c55;border:1px solid #785a28;border-radius:3px;color:#f0e6d2;font:700 14px 'LoL CN',system-ui,sans-serif;text-shadow:0 1px 2px #000;touch-action:none}
-#mt .shop i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b84a 45%,#8a5a12);box-shadow:0 0 0 1px #5b3c0c,0 0 4px #c89b3c99}#mt .shop.on{filter:brightness(1.4)}
-#mtFsx{position:fixed;z-index:10001;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:6px 12px;border:1px solid #785a28;border-radius:3px;background:#06121ae6;color:#f0e6d2;font:600 13px system-ui;display:none;touch-action:none;cursor:pointer}
-#mtFsx.ingame{top:calc(48px + env(safe-area-inset-top));right:auto;left:calc(194px + env(safe-area-inset-left));font-size:12px;padding:5px 10px}
-body.mt-touch .match-chat{top:calc(164px + env(safe-area-inset-top))!important;bottom:auto!important;left:calc(108px + env(safe-area-inset-left))!important;width:min(300px,38vw)!important}
-body.mt-touch .match-chat-heading>span{display:none!important}body.mt-touch .chat-open{font-size:0!important}body.mt-touch .chat-open::after{content:'聊天';font-size:12px}
+#mt .shop{position:absolute;pointer-events:auto;left:calc(8px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));height:24px;min-width:68px;padding:0 7px 0 3px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
+ background:linear-gradient(#10232d,#06121a);box-shadow:inset 0 0 0 1px #c89b3c55;border:1px solid #785a28;border-radius:3px;color:#f0e6d2;font:700 12px 'LoL CN',system-ui,sans-serif;text-shadow:0 1px 2px #000;touch-action:none}
+#mt .shop i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b84a 45%,#8a5a12);box-shadow:0 0 0 1px #5b3c0c,0 0 4px #c89b3c99}#mt .shop.on{filter:brightness(1.4)}
+#mtFsx{position:fixed;z-index:10001;top:calc(2px + env(safe-area-inset-top));right:calc(5px + env(safe-area-inset-right));width:26px;height:26px;box-sizing:border-box;display:none;align-items:center;justify-content:center;border:1.5px solid #c8aa6e;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1d3a4c,#06121a);box-shadow:0 0 0 2px #000a,0 2px 8px #000c;touch-action:none;cursor:pointer}#mtFsx:active{transform:scale(.92);border-color:#f0e6d2}
+
+body.mt-touch .match-chat{top:calc(118px + env(safe-area-inset-top))!important;bottom:auto!important;left:calc(86px + env(safe-area-inset-left))!important;width:min(300px,38vw)!important}
+body.mt-touch .match-chat-heading>span{display:none!important}body.mt-touch .chat-open{font-size:0!important;width:30px!important;height:24px!important;min-width:0!important;padding:0!important;background:linear-gradient(#10232d,#06121a) !important;border:1px solid #785a28!important;border-radius:3px!important;display:grid!important;place-items:center!important}body.mt-touch .chat-open::after{content:'';width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f0e6d2%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205h16v11H10l-5%204v-4H4z%22/%3E%3Cpath%20d%3D%22M8%2010.5h.01M12%2010.5h.01M16%2010.5h.01%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%222.6%22/%3E%3C/svg%3E") center/contain no-repeat}
 .mt-menu-btn{min-width:120px}
+body.mt-touch .native-shop .ns-tooltip{display:none!important}
+body.mt-touch .purchase-hint:not([hidden]){display:flex!important;align-items:center;gap:8px;width:auto!important;max-width:calc(100vw - 260px);top:calc(66px + env(safe-area-inset-top))!important;padding:5px 6px 5px 10px!important;font-size:12px!important;border-radius:4px!important}body.mt-touch .purchase-hint>p{display:none}body.mt-touch .purchase-hint>strong{white-space:nowrap}body.mt-touch .purchase-hint>div{gap:6px!important}body.mt-touch .purchase-hint button{padding:3px 8px!important;font-size:12px!important;white-space:nowrap}
 html,body{overscroll-behavior:none;touch-action:none}
-body.mt-touch #minimap{top:calc(46px + env(safe-area-inset-top))!important;left:calc(8px + env(safe-area-inset-left))!important;right:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
+body.mt-touch #minimap{top:env(safe-area-inset-top)!important;left:env(safe-area-inset-left)!important;right:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
 `;
 
 export function installMobileTouch(br){
@@ -136,11 +140,21 @@ export function installMobileTouch(br){
   br.controls.pointer(2,{x:p.x+off.x*k,y:p.y+off.y*k},null);}
 
  // ---- attack ----
- const atk=el('b atk','攻击');
+ const atk=el('b atk');atk.innerHTML='<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H20.5V9.5L9 21 3 15Z" fill="#f0e6d233"/><path d="M5 13l6 6M4 20l3-3"/></svg>';atk.setAttribute('aria-label','攻击');
  let atkHeld=false,atkT=0;
  function doAttack(){if(!br.on())return;const t=nearest(1400);if(t)br.controls.pointer(2,{x:t.x,y:t.y},t);else{const p=me();if(p)br.controls.attackMove&&(br.controls.attackMove(),br.controls.pointer(0,{x:p.x,y:p.y},null));}}
  atk.addEventListener('pointerdown',e=>{e.preventDefault();atkHeld=true;atk.classList.add('on');doAttack();atkT=performance.now();});
  const atkUp=()=>{atkHeld=false;atk.classList.remove('on');};atk.addEventListener('pointerup',atkUp);atk.addEventListener('pointercancel',atkUp);
+ // ---- last-hit minion / hit tower (like mobile MOBAs: small buttons beside attack) ----
+ const pickMinion=()=>{const p=me();if(!p)return null;const ad=p.ad??p.attackDamage??p.damage??60;let best=null,bs=1e18;for(const u of enemies()){if(u.kind!=='minion')continue;const d=dist(u,p);if(d>1000)continue;if(br.canHit&&!br.canHit(u))continue;const sc=(u.hp<=ad*1.1?0:1e6)+u.hp+d*.2;if(sc<bs){bs=sc;best=u;}}return best;};
+ const pickTower=()=>{const p=me();if(!p)return null;let best=null,bd=1e18;for(const u of enemies()){if(!/^(tower|inhibitor|nexus)$/.test(u.kind))continue;const d=dist(u,p);if(d>1400)continue;if(br.canHit&&!br.canHit(u))continue;if(d<bd){bd=d;best=u;}}return best;};
+ function holdBtn(b,pick){let held=false,t=0;const go=()=>{if(!br.on())return;const u=pick();if(u)br.controls.pointer(2,{x:u.x,y:u.y},u);};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();held=true;b.classList.add('on');go();t=performance.now();});const up=()=>{held=false;b.classList.remove('on');};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  return ()=>{if(held&&performance.now()-t>350){t=performance.now();go();}};}
+ const lhB=el('b sm lh',null,{right:R(114),bottom:B(2)});lhB.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5" fill="#f0e6d233"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/><path d="M9 3l1.5 2M15 3l-1.5 2"/></svg>';lhB.setAttribute('aria-label','补兵');
+ const twB=el('b sm tw',null,{right:R(4),bottom:B(114)});twB.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V9h10v12M5 9h14M7 9V4h2v2h2V4h2v2h2V4h2v5M10 21v-4a2 2 0 0 1 4 0v4" fill="#f0e6d233"/></svg>';twB.setAttribute('aria-label','推塔');
+ const lhTick=holdBtn(lhB,pickMinion),twTick=holdBtn(twB,pickTower);
+
 
  // ---- skills QWER (ring around attack), D F ----
  const aimDot=el('aim');
@@ -159,11 +173,14 @@ export function installMobileTouch(br){
    if(t!==c.shown){const was=c.shown;c.shown=t;c.t.textContent=t;c.b.classList.toggle('cd',!!t);c.rad.style.display=t?'block':'none';if(was&&!t){c.b.classList.remove('flash');void c.b.offsetWidth;c.b.classList.add('flash');}}
    if(t&&c.max>0)c.rad.style.setProperty('--p',Math.min(1,cd/c.max).toFixed(3));}}
 
+ let previewTimer=0;
  function bindSkill(btn,i,aimScale){let id=null,sx=0,sy=0,drag=false;
-  btn.addEventListener('pointerdown',e=>{e.preventDefault();if(!br.on())return;id=e.pointerId;btn.setPointerCapture(id);sx=e.clientX;sy=e.clientY;drag=false;btn.classList.add('on');});
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();if(!br.on())return;id=e.pointerId;btn.setPointerCapture(id);sx=e.clientX;sy=e.clientY;drag=false;btn.classList.add('on');clearTimeout(previewTimer);
+   // Wild Rift style: pressing a skill shows its indicator at once, aimed at the auto target.
+   const p=me();if(p&&aimScale){const t=nearest(1600),f=p.facing||{x:1,y:0},aim=t?{x:t.x,y:t.y}:{x:p.x+(f.x||1)*300,y:p.y+(f.y||0)*300};br.setMouse(aim);window.__mtAimPreview={kind:'skill',index:i};}});
   btn.addEventListener('pointermove',e=>{if(e.pointerId!==id||!aimScale)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>18)drag=true;
-   if(drag){const p=me();if(!p)return;aimDot.style.display='block';aimDot.style.left=(innerWidth/2+dx*2.2)+'px';aimDot.style.top=(innerHeight/2+dy*2.2)+'px';}});
-  const end=e=>{if(e.pointerId!==id)return;id=null;btn.classList.remove('on');aimDot.style.display='none';
+   if(drag){const p=me();if(!p)return;const off=worldFromDrag(dx,dy,2.2);br.setMouse({x:p.x+off.x,y:p.y+off.y});window.__mtAimPreview={kind:'skill',index:i};aimDot.style.display='block';aimDot.style.left=(innerWidth/2+dx*2.2)+'px';aimDot.style.top=(innerHeight/2+dy*2.2)+'px';}});
+  const end=e=>{if(e.pointerId!==id)return;id=null;const keep=window.__mtAimPreview&&e.type!=='pointercancel'&&!(drag&&Math.hypot(e.clientX-sx,e.clientY-sy)<14);if(!keep)window.__mtAimPreview=null;else previewTimer=setTimeout(()=>{window.__mtAimPreview=null;},220);btn.classList.remove('on');aimDot.style.display='none';
    if(e.type==='pointercancel')return;const dx=e.clientX-sx,dy=e.clientY-sy;
    if(drag&&Math.hypot(dx,dy)<14)return;// dragged back to centre = cancel
    castAt(i,drag?{dx,dy,scale:aimScale}:null);};
@@ -210,9 +227,9 @@ export function installMobileTouch(br){
  const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
  const exitFs=async()=>{try{screen.orientation?.unlock?.();}catch(e){}try{await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);}catch(e){}};
  const enterFs=async()=>{try{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen)?.call(d,{navigationUI:'hide'});}catch(e){}try{await screen.orientation?.lock?.('landscape');}catch(e){}};
- const fsx=document.createElement('div');fsx.id='mtFsx';fsx.textContent='退出全屏';document.body.append(fsx);fsx.addEventListener('pointerdown',e=>{e.preventDefault();exitFs();});
+ const fsx=document.createElement('div');fsx.id='mtFsx';fsx.setAttribute('role','button');fsx.setAttribute('aria-label','退出游戏');fsx.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f0e6d2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>';document.body.append(fsx);fsx.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!fsx.classList.contains('ingame'))return;if(!confirm('退出本局游戏？'))return;const b=document.getElementById('backLobby');if(b)b.click();});
  const qName={high:'高',mid:'中',low:'低'};let qBtn=null,fBtn=null;
- const syncMenu=()=>{if(qBtn)qBtn.textContent='画质：'+qName[qualityLevel()];if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=fsOn()?'block':'none';fsx.classList.toggle('ingame',!!lastVis);};
+ const syncMenu=()=>{if(qBtn)qBtn.textContent='画质：'+qName[qualityLevel()];if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=lastVis?'flex':'none';fsx.classList.toggle('ingame',!!lastVis);};
  function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
   qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);localStorage.setItem('aram_quality_locked','1');br.applyQuality?.();syncMenu();};
   fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';fBtn.onclick=()=>{fsOn()?exitFs():enterFs();};
@@ -227,13 +244,13 @@ export function installMobileTouch(br){
   if(!vis)return;
   if(!qBtn)addMenuButtons();
   tickJoy(false);
-  if(atkHeld&&performance.now()-atkT>350){atkT=performance.now();doAttack();}
+  if(atkHeld&&performance.now()-atkT>350){atkT=performance.now();doAttack();}lhTick();twTick();
   const p=me();const gold=Math.floor(g()?.gold||0)+'';if(gold!==gt.textContent)gt.textContent=gold;if(p){const pts=br.skillPoints?.()??0;for(let i=0;i<4;i++){const s=pts>0&&br.canUpgrade(i)?1:0;if(s!==upShown[i]){upShown[i]=s;ups[i].style.display=s?'block':'none';}
    }syncSkillButtons();syncMePanel(p);syncActives();}
   {const bd=document.getElementById('matchScoreboard'),open=!!bd&&!bd.hidden;if(open!==root._board){root._board=open;root.style.visibility=open?'hidden':'';}}
   // auto downgrade: skip first 10s (shader/asset warmup), then 3 windows in a row (~9s) under 30fps -> one step down; manual choice locks it
   fpsN++;const now=performance.now();if(now-fpsT>=3000){const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;
-   if(now-visSince>10000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
+   if(now-visSince>8000&&fps<40&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=2&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
  }
  requestAnimationFrame(frame);
 }

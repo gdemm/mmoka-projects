@@ -6,7 +6,9 @@ import {itemById} from './client-shop-query.js';
 import {NATIVE_SHOP} from './native-shop-data.js';
 import {RECOMMENDED} from './shop-recommendations.js?v=shop-icons-heartsteel-1';
 export {RECOMMENDED};
-export const recommendedForHero=hero=>{const rec=RECOMMENDED[hero]||RECOMMENDED.Ashe;return {...rec,mythic:['4403',...rec.mythic.slice(1)]};};
+import {autoBuild} from './auto-build.js';
+import {BUILD_SOURCE} from './shop-recommendations.js?v=shop-icons-heartsteel-1';
+export const recommendedForHero=hero=>RECOMMENDED[hero]||RECOMMENDED.Ashe;
 const D=NATIVE_SHOP.entries,H=NATIVE_SHOP.hud,O=NATIVE_SHOP.origin;
 const GROUPS=[['starter','初始装备'],['basic','基础装备'],['epic','史诗装备'],['legendary','传说装备'],['mythic','神话装备'],['boots','鞋子'],['consumable','消耗品']];
 const TIER=Object.fromEntries(GROUPS);
@@ -107,11 +109,12 @@ export class MythicShop{
   const rec=recommendedForHero(this.hero||this.getGame().player.hero.id);
   if(this.tab==='recommended'){
    add(this.results,textAt('{0beda263}','推荐物品'));rec.mythic.map(itemById).filter(Boolean).forEach((item,i)=>this.results.append(this.recommendation(item,i)));
-   add(this.results,textAt('{14ac4280}','常用装备'));
-   const items=[...rec.starter,...rec.legendary,...rec.mythic].map(itemById).filter(Boolean);
+   const ab=at(el('button','ns-autobuild'+(autoBuild.enabled?' is-on':'')),[730,306,170,32]);Object.assign(ab.style,{zIndex:4,boxSizing:'border-box',border:'1px solid #c8aa6e',borderRadius:'3px',background:autoBuild.enabled?'linear-gradient(#785a28,#3c2c14)':'linear-gradient(#1e2328,#0a1418)',color:autoBuild.enabled?'#fff3c8':'#f0e6d2',font:'15px "LoL CN",sans-serif',cursor:'pointer',boxShadow:autoBuild.enabled?'0 0 8px #c8aa6e88':'none'});ab.type='button';ab.textContent=autoBuild.enabled?'一键出装：已开启':'一键出装';ab.title='按推荐顺序有钱自动购买（来源：'+BUILD_SOURCE+'）';ab.onclick=()=>{const on=autoBuild.toggle();this.message(on?'已开启一键出装，回泉水或阵亡时自动按顺序购买':'已关闭一键出装');this.renderList();};this.results.append(ab);
+   add(this.results,textAt('{14ac4280}','出装顺序 · '+BUILD_SOURCE));
+   const items=[...(rec.plan||[]),'2003'].map(itemById).filter(Boolean);
    items.forEach((item,i)=>{const r=rect(H.RecItemCommonlyBuiltSlotDefinition[i]);this.placeIcon(this.results,item,[r[0]+6,r[1]+6,40,40],H.CommonlyBuiltIconDefinition);});return;
   }
-  if(this.tab==='sets'){add(this.results,textAt('{0beda263}','当前英雄 · 默认配装方案'));this.renderGroups([['初始装备',rec.starter.map(itemById)],['推荐神话装备',rec.mythic.map(itemById)],['后续装备',rec.legendary.map(itemById)]],true);return;}
+  if(this.tab==='sets'){add(this.results,textAt('{0beda263}','当前英雄 · 默认配装方案'));this.renderGroups([['出装顺序（'+BUILD_SOURCE+'）',(rec.plan||[]).map(itemById)],['消耗品',['2003'].map(itemById)]],true);return;}
   const items=SHOP_ITEMS.filter(i=>this.matches(i)).sort((a,b)=>a.price-b.price);
   let groups=GROUPS.map(([tier,label])=>[label,items.filter(i=>i.tier===tier)]);if(this.invert)groups.reverse();this.renderGroups(groups);
  }

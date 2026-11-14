@@ -192,6 +192,14 @@ export class OriginalModelRenderer {
     this.previewRecord=record;this.previewScene.add(record.root);this.play(record,'idle',0);
   }
 
+  // Particles are frustumCulled=false (shader billboards); skip drawing the ones whose emitter is off-screen.
+  cullParticles(){
+    const out=[],f=this.viewFrustum,sph=this._pSphere??=new THREE.Sphere(),v=this._pScale??=new THREE.Vector3();if(!f)return out;
+    for(const p of this.vfx.particles){const o=p.object;if(!o||!o.visible||p.attached||p.animated||p.ribbon||o.isLine)continue;const g=o.geometry;if(!o.isSprite&&!(g?.attributes?.position?.count<=8))continue;
+      const e=o.matrixWorld.elements;v.setFromMatrixScale(o.matrixWorld);sph.center.set(e[12],e[13],e[14]);sph.radius=Math.max(400,v.x,v.y,v.z)*1.5;
+      if(!f.intersectsSphere(sph)){o.visible=false;out.push(o);}}
+    return out;
+  }
   renderPreview(dt,visible) {
     if(!visible||!this.previewRecord)return;
     const w=Math.max(1,this.previewCanvas.clientWidth),h=Math.max(1,this.previewCanvas.clientHeight);
@@ -300,7 +308,7 @@ export class OriginalModelRenderer {
       record.lastX=unit.x;record.lastY=unit.y;
     }
     for(const [id,record] of this.records){if(!retained.has(id)){record.mixer.stopAllAction();this.world.remove(record.root);this.records.delete(id);}}
-    this.classicScene.update(game,dt);this.resolvingVfxSockets=true;try{this.vfx.update(game,dt);}finally{this.resolvingVfxSockets=false;}this.targeting.update(game,this.controlState?.pending,this.controlState?.aim||game.player,dt);this.towerInstances.update(this.records,this.templates);this.vfx.distortion.render(this.renderer,this.scene,this.camera,this.vfx.particles);
+    this.classicScene.update(game,dt);this.resolvingVfxSockets=true;try{this.vfx.update(game,dt);}finally{this.resolvingVfxSockets=false;}this.targeting.update(game,this.controlState?.pending,this.controlState?.aim||game.player,dt);this.towerInstances.update(this.records,this.templates);const culled=this.cullParticles();try{this.vfx.distortion.render(this.renderer,this.scene,this.camera,this.vfx.particles);}finally{for(const o of culled)o.visible=true;}
     return this.renderer.domElement;
   }
 }
