@@ -4,7 +4,6 @@
 
 - brawl：荒野小队（brawl.mmoka.cc.cd）
 - hamster：仓鼠游戏（hamster.mmoka.cc.cd）
-- aram：极地大乱斗（aram.mmoka.cc.cd）
 - freeradar：免费额度雷达（free.mmoka.cc.cd）
 - perkradar / perkcf：PerkRadar（perk.mmoka.cc.cd）
 - xsieve / feedsieve：X滤 userscript
