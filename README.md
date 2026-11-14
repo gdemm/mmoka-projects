@@ -2,7 +2,6 @@
 
 个人项目源码（私有）。线上运行在 Cloudflare（Workers / Pages），这里存源码和改动历史。
 
-- brawl：荒野小队（brawl.mmoka.cc.cd）
 - hamster：仓鼠游戏（hamster.mmoka.cc.cd）
 - freeradar：免费额度雷达（free.mmoka.cc.cd）
 - perkradar / perkcf：PerkRadar（perk.mmoka.cc.cd）
