@@ -2,6 +2,6 @@ name = "gongshi"
 account_id = "24ff8b96267678ac0930727f5f9bc558"
 compatibility_date = "2024-11-01"
 workers_dev = false
-routes = [{ pattern = "gongshi.mmoka.cc.cd", custom_domain = true }]
+routes = [{ pattern = "gongshi.mmoka.cc.cd", custom_domain = true }, { pattern = "gongshi.mokaa.ccwu.cc", custom_domain = true }]
 [assets]
 directory = "./public"
