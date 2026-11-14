@@ -4,7 +4,6 @@
 
 - hamster：仓鼠游戏（hamster.mmoka.cc.cd）
 - freeradar：免费额度雷达（free.mmoka.cc.cd）
-- perkradar / perkcf：PerkRadar（perk.mmoka.cc.cd）
 - xsieve / feedsieve：X滤 userscript
 - tieba-noapp：贴吧免客户端 Via 脚本
 - 其他：chiji、blog、cloudmail 等
