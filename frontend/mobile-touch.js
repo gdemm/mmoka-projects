@@ -146,8 +146,11 @@ export function installMobileTouch(br){
  const joyEnd=e=>{if(e.pointerId!==jid)return;jid=null;jv={x:0,y:0};knob.style.transform='';if(br.on())br.controls.stop();};
  joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);addEventListener('pointerup',joyEnd,true);addEventListener('pointercancel',joyEnd,true);addEventListener('touchend',e=>{if(jid!==null&&![...e.touches].some(t=>{const r=joy.getBoundingClientRect();return t.clientX<r.right+80&&t.clientY>r.top-80;}))joyEnd({pointerId:jid});},true);
  function tickJoy(force){if(jid===null||!br.on())return;const now=performance.now();if(!force&&now-jt<110)return;jt=now;
-  if(Math.hypot(jv.x,jv.y)<.15)return;const p=me();if(!p)return;const off=worldFromDrag(jv.x,jv.y,260);const L=Math.hypot(off.x,off.y)||1;const k=420/L;
-  br.controls.pointer(2,{x:p.x+off.x*k,y:p.y+off.y*k},null);}
+  if(Math.hypot(jv.x,jv.y)<.15)return;const p=me();if(!p)return;const off=worldFromDrag(jv.x,jv.y,48);const L=Math.hypot(off.x,off.y)||1,ux=off.x/L,uy=off.y/L;
+  // Walk the ray out from the hero and stop at the first wall: a far target inside a wall gets snapped
+  // to some other walkable spot, which sent the hero sideways or backwards near walls and relics.
+  const nav=g()?.navigation;let d=420;if(nav?.canWalk){d=36;for(let s=36;s<=420;s+=12){if(!nav.canWalk(p.x+ux*s,p.y+uy*s))break;d=s;}}
+  br.controls.pointer(2,{x:p.x+ux*d,y:p.y+uy*d},null);}
 
  // ---- attack ----
  const atk=el('b atk');atk.innerHTML='<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H20.5V9.5L9 21 3 15Z" fill="#f0e6d233"/><path d="M5 13l6 6M4 20l3-3"/></svg>';atk.setAttribute('aria-label','攻击');
