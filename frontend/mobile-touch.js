@@ -2,8 +2,11 @@
 // Only runs on touch devices. Talks to game.js through the small bridge it passes in.
 export const isTouch=()=>matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 
+// Auto downgrades live only for this session (sessionStorage) and never go below 'mid'; a manual pick is kept in localStorage.
+// Old builds persisted auto downgrades to 'low', which left landscape blurry forever: drop those once.
+try{if(!localStorage.getItem('aram_quality_locked'))localStorage.removeItem('aram_quality');}catch{}
 export function qualityLevel(){
- const q=localStorage.getItem('aram_quality');
+ const q=(localStorage.getItem('aram_quality_locked')&&localStorage.getItem('aram_quality'))||sessionStorage.getItem('aram_quality_auto');
  if(q==='low'||q==='mid'||q==='high')return q;
  return isTouch()?'mid':'high';
 }
@@ -99,6 +102,12 @@ body.mt-touch .match-chat-heading>span{display:none!important}body.mt-touch .cha
 .mt-menu-btn{min-width:120px}
 body.mt-touch .native-shop .ns-tooltip{display:none!important}
 body.mt-touch .purchase-hint:not([hidden]){display:flex!important;align-items:center;gap:8px;width:auto!important;max-width:calc(100vw - 260px);top:calc(66px + env(safe-area-inset-top))!important;padding:5px 6px 5px 10px!important;font-size:12px!important;border-radius:4px!important}body.mt-touch .purchase-hint>p{display:none}body.mt-touch .purchase-hint>strong{white-space:nowrap}body.mt-touch .purchase-hint>div{gap:6px!important}body.mt-touch .purchase-hint button{padding:3px 8px!important;font-size:12px!important;white-space:nowrap}
+/* ---- portrait: header spans the top, the minimap cluster sits under it ---- */
+body.mt-port #nativeGameHeader{left:0!important;right:auto!important;transform-origin:0 0!important;transform:scale(var(--mt-hs,.84))!important}
+body.mt-port.mt-touch .chat-open{translate:64px calc(var(--mt-top,0px) + 2px)}
+body.mt-port #minimap,body.mt-port #qhItems,body.mt-port #mt .shop{translate:0 var(--mt-top,0px)}
+body.mt-port.mt-touch .purchase-hint:not([hidden]){left:calc(8px + env(safe-area-inset-left))!important;right:calc(8px + env(safe-area-inset-right))!important;transform:none!important;max-width:none!important;top:calc(var(--mt-top,0px) + 154px + env(safe-area-inset-top))!important;flex-wrap:wrap;justify-content:center}
+body.mt-port #mt .atk{width:80px;height:80px}
 html,body{overscroll-behavior:none;touch-action:none}
 body.mt-touch #minimap{top:env(safe-area-inset-top)!important;left:env(safe-area-inset-left)!important;right:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
 `;
@@ -165,6 +174,14 @@ export function installMobileTouch(br){
   const u=el('up','+',{right:R(pos[i][0]+28-4),bottom:B(pos[i][1]+26+42)});u.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();br.upgrade(i);});ups.push(u);
   skBtns.push(b);});
  const dB=el('b sm','D',{right:R(250),bottom:B(30)}),fB=el('b sm','F',{right:R(250),bottom:B(84)});bindSkill(dB,4,0);bindSkill(fB,5,0);skBtns.push(dB,fB);
+ // ---- portrait layout: same buttons, re-seated so nothing overlaps the joystick; landscape keeps the original ring ----
+ const LAND={atk:[28,26],sk:pos.map(([r,b])=>[r+28,b+26]),d:[250,30],f:[250,84],lh:[114,2],tw:[4,114]};
+ const PORT={atk:[16,22],sk:[[112,20],[104,104],[22,122],[172,176]],d:[30,196],f:[84,214],lh:[170,4],tw:[8,256]};
+ const seat=(b,[r,bt])=>{b.style.right=R(r);b.style.bottom=B(bt);};
+ function layout(){const port=innerHeight>innerWidth;document.body.classList.toggle('mt-port',port);const L=port?PORT:LAND;
+  seat(atk,L.atk);skBtns.slice(0,4).forEach((b,i)=>{seat(b,L.sk[i]);seat(ups[i],[L.sk[i][0]-4,L.sk[i][1]+42]);});seat(dB,L.d);seat(fB,L.f);seat(lhB,L.lh);seat(twB,L.tw);
+  const hw=document.getElementById('nativeGameHeader')?.offsetWidth||475;const hs=port?Math.min(1,(innerWidth-36)/hw):.84;document.documentElement.style.setProperty('--mt-hs',hs.toFixed(3));document.documentElement.style.setProperty('--mt-top',port?Math.round(51*hs)+'px':'0px');}
+ layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
  // Skill buttons wear the same icon as the skill (taken from the HUD's own icon) with a radial cooldown sweep and seconds.
  skBtns.forEach((b,i)=>{b.textContent='';b.classList.add('ic');const rad=document.createElement('i');rad.className='rad';const t=document.createElement('span');t.className='cdt';const kl=document.createElement('span');kl.className='kl';kl.textContent='QWERDF'[i];b.append(rad,t,kl);cds.push({b,rad,t,icon:'',max:0,shown:''});});
  function syncSkillButtons(){for(let i=0;i<6;i++){const c=cds[i];const im=document.querySelector('#abilities [data-skill="'+i+'"] img.nh-icon');const src=im?.src||'';
@@ -250,8 +267,8 @@ export function installMobileTouch(br){
    }syncSkillButtons();syncMePanel(p);syncActives();}
   {const bd=document.getElementById('matchScoreboard'),open=!!bd&&!bd.hidden;if(open!==root._board){root._board=open;root.style.visibility=open?'hidden':'';}}
   // auto downgrade: skip first 10s (shader/asset warmup), then 3 windows in a row (~9s) under 30fps -> one step down; manual choice locks it
-  fpsN++;const now=performance.now();if(now-fpsT>=3000){const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;
-   if(now-visSince>8000&&fps<40&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=2&&q!=='low'){localStorage.setItem('aram_quality',q==='high'?'mid':'low');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
+  fpsN++;const now=performance.now();if(now-fpsT>=3000){layout();const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;
+   if(now-visSince>8000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q==='high'){sessionStorage.setItem('aram_quality_auto','mid');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
  }
  requestAnimationFrame(frame);
 }

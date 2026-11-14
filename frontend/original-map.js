@@ -56,7 +56,7 @@ export class OriginalMap {
     restored.forEach(brightenMapMaterial);object.material=Array.isArray(object.material)?restored:restored[0];
     object.frustumCulled=true;
    });
-   try{this.mergeStats=mergeStaticMap(gltf.scene,grassMaterial);}catch(e){this.mergeStats={error:String(e)};console.warn('map merge skipped',e);}globalThis.__mapMerge=this.mergeStats;
+   try{this.mergeStats=/[?&]nomerge/.test(location.search)?{skipped:true}:mergeStaticMap(gltf.scene,grassMaterial);}catch(e){this.mergeStats={error:String(e)};console.warn('map merge skipped',e);}globalThis.__mapMerge=this.mergeStats;
    this.terrain=gltf.scene;parent.add(gltf.scene);
    const glow=await new THREE.TextureLoader().loadAsync(base+'health-relic-glow.png');glow.colorSpace=THREE.SRGBColorSpace;
    for(const relic of MAP_CONFIG.relics){const p=gameToNative(relic.x,relic.y);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:0x70ffd0,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));sprite.position.set(p.x,this.navigation.height(relic.x,relic.y)+60,p.z);sprite.scale.set(200,150,1);parent.add(sprite);this.relicSprites.push(sprite);}

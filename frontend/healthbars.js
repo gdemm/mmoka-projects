@@ -9,7 +9,7 @@ export function healthbarName(u){const nickname=typeof u.playerName==='string'?u
 const SELF_SLOT={frameY:0,frameH:33,x:26,w:107,hpY:7,hpH:12,mpY:21,mpH:5,levelY:14};
 const NEUTRAL_SLOT={frameY:2,frameH:29,x:26,w:107,hpY:7,hpH:13,mpY:21,mpH:5,levelY:16};
 // LoL draws the 137px bar at 1080p screen height; keep that share of screen height, with a floor so phones stay legible.
-export function healthbarScale(ctx,small=false){const h=(ctx.canvas?.clientHeight||ctx.canvas?.height||1080);return Math.max(small?.5:.55,Math.min(1,h/1080*1.25));}
+export function healthbarScale(ctx,small=false){const c=ctx.canvas,h=Math.min(c?.clientHeight||c?.height||1080,c?.clientWidth||c?.width||1920);return Math.max(small?.5:.55,Math.min(1,h/1080*1.25));}
 // Original floating-health-bar sprites from spotlighthealthbaratlas.tex.
 export class NativeHealthbars {
  constructor(){this.images={};this.history=new WeakMap();for(const name of ['frame-neutral','frame-self','fill-self','fill-enemy','fill-ally','fill-mana','fill-shield','stun']){const im=new Image();im.src=`assets/healthbars/${name}.png`;this.images[name]=im;}}

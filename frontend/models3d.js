@@ -54,7 +54,7 @@ export class OriginalModelRenderer {
   initialize() {
     if(this.renderer||this.error)return;
     try {
-      this.renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,stencil:true,powerPreference:'high-performance'});
+      this.renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,stencil:true,powerPreference:'high-performance'});globalThis.__r3=this.renderer;
       this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0,0); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
       this.scene = new THREE.Scene();this.scene.background=new THREE.Color(0x24394f);this.scene.fog=new THREE.Fog(0x24394f,9000,30000);this.world=new THREE.Group();this.world.scale.z=-1;this.scene.add(this.world);this.towerInstances=new TowerInstances(this.world);this.map=new OriginalMap(this.onStatus);this.vfx=new OriginalVfx(this,this.onStatus);this.targeting=new NativeTargeting(this); this.camera = new THREE.Camera();
       this.camera.matrixAutoUpdate = false; this.camera.matrixWorld.identity();
@@ -257,7 +257,7 @@ export class OriginalModelRenderer {
       this.records.clear();this.towerInstances.clear();this.lastGame=game;
     }
     /* perf: dynamic resolution on touch devices. Phones were GPU fill-bound at full DPR. Track a smoothed frame interval; every 1.5s step render scale down 10% when slower than ~26fps, back up when faster than ~40fps. Floor 60% of the quality-level DPR (never under 0.75). */
-    if(this.coarse??=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)){const now=performance.now(),d=now-(this.lastRenderAt||now);this.lastRenderAt=now;if(d>0&&d<250)this.ftEma=this.ftEma?this.ftEma*.9+d*.1:d;this.dynScale??=1;if(this.ftEma&&now-(this.dynAt||0)>1500){this.dynAt=now;if(this.ftEma>38)this.dynScale=Math.max(.6,this.dynScale-.1);else if(this.ftEma<25)this.dynScale=Math.min(1,this.dynScale+.1);}dpr=Math.max(Math.min(dpr,.75),Math.round(dpr*this.dynScale*20)/20);}
+    if(this.coarse??=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)){const now=performance.now(),d=now-(this.lastRenderAt||now);this.lastRenderAt=now;if(d>0&&d<250)this.ftEma=this.ftEma?this.ftEma*.9+d*.1:d;this.dynScale??=1;if(this.ftEma&&now-(this.dynAt||0)>1500){this.dynAt=now;if(this.ftEma>40)this.dynScale=Math.max(.6,this.dynScale-.1);else if(this.ftEma<28)this.dynScale=Math.min(1,this.dynScale+.1);}/* never below 1 device-independent pixel: under 1x the whole scene smears (the landscape blur) */dpr=Math.max(Math.min(dpr,1),Math.round(dpr*this.dynScale*20)/20);}
     if(this.size.w!==w||this.size.h!==h||this.size.dpr!==dpr){
       this.renderer.setPixelRatio(dpr);this.renderer.setSize(w,h,false);this.size={w,h,dpr};
     }
