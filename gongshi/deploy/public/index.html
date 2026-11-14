@@ -698,6 +698,22 @@
       </div>
 
       <div class="card">
+        <h2>夜班补助</h2>
+        <label>夜班补助（元/小时）
+          <input type="number" id="setNightPay" min="0" step="0.5" inputmode="decimal">
+        </label>
+        <div class="grid3" style="margin-top:12px;grid-template-columns:1fr 1fr">
+          <label>夜班开始
+            <input type="time" id="setNightStart">
+          </label>
+          <label>夜班结束
+            <input type="time" id="setNightEnd">
+          </label>
+        </div>
+        <p class="hint">上下班时间落在夜班时段内的工时，每小时额外加补助（不乘加班倍率；夜班工时最多不超过当天总工时）。只填总工时、没填上下班时间的天不算夜班。补助填 0 即关闭。</p>
+      </div>
+
+      <div class="card">
         <h2>休息日</h2>
         <div class="weekdays" id="restDayChecks"></div>
         <p class="hint">勾选的星期按休息日计算全部工时。</p>
@@ -792,7 +808,10 @@
     restDays: [0, 6],
     holidays: null,
     makeupWorkdays: [],
-    extraRestDays: []
+    extraRestDays: [],
+    nightAllowance: 0,
+    nightStart: '00:00',
+    nightEnd: '08:00'
   };
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -926,6 +945,9 @@
       holidays: holidays,
       makeupWorkdays: makeup,
       extraRestDays: extraRestDays,
+      nightAllowance: Math.max(0, toNumber(s.nightAllowance, 0)),
+      nightStart: /^\d{1,2}:\d{2}$/.test(String(s.nightStart || '')) ? String(s.nightStart) : '00:00',
+      nightEnd: /^\d{1,2}:\d{2}$/.test(String(s.nightEnd || '')) ? String(s.nightEnd) : '08:00',
       statsView: statsView
     };
   }
@@ -998,6 +1020,29 @@
     return result > 0 ? result : 0;
   }
 
+  function calculateNightHours(entry, settings) {
+    if (entry.hours !== undefined && entry.hours !== null && entry.hours !== '') return 0;
+    var start = timeToMinutes(entry.start);
+    var end = timeToMinutes(entry.end);
+    var ns = timeToMinutes(settings.nightStart);
+    var ne = timeToMinutes(settings.nightEnd);
+    if (start === null || end === null || ns === null || ne === null || ns === ne) return 0;
+    if (end <= start) end += 24 * 60;
+    var span = end - start;
+    if (span <= 0) return 0;
+    var win = ne > ns ? [[ns, ne]] : [[ns, 24 * 60], [0, ne]];
+    var night = 0;
+    for (var d = 0; d <= 1; d++) {
+      for (var w = 0; w < win.length; w++) {
+        var a = Math.max(start, win[w][0] + d * 1440);
+        var b = Math.min(end, win[w][1] + d * 1440);
+        if (b > a) night += b - a;
+      }
+    }
+    var worked = calculateHours(entry);
+    return Math.min(worked, night / 60);
+  }
+
   function calcDay(entry, settings) {
     var s = normalizeSettings(settings);
     var e = normalizeEntry(entry);
@@ -1028,7 +1073,9 @@
     }
 
     var overtimeHours = workdayOvertime + restdayOvertime + holidayOvertime;
-    var dayWage = normalPay + overtimePay;
+    var nightHours = s.nightAllowance > 0 ? calculateNightHours(e, s) : 0;
+    var nightPay = nightHours * s.nightAllowance;
+    var dayWage = normalPay + overtimePay + nightPay;
 
     return {
       date: e.date,
@@ -1043,6 +1090,8 @@
       hourlyRate: round2(rate),
       normalPay: round2(normalPay),
       overtimePay: round2(overtimePay),
+      nightHours: round2(nightHours),
+      nightPay: round2(nightPay),
       dayWage: round2(dayWage),
       wage: round2(dayWage),
       total: round2(dayWage)
@@ -1146,7 +1195,8 @@
     badge.textContent = r.typeLabel + (entry.typeOverride ? ' · 手动' : '');
     $('recPreview').innerHTML =
       '工时 <strong>' + hoursText(r.hours) + '</strong> 小时 · 正常 ' + hoursText(r.normalHours) +
-      ' · 加班 ' + hoursText(r.overtimeHours) + '<br>预计当天工资 <strong>' + money(r.dayWage) + '</strong>';
+      ' · 加班 ' + hoursText(r.overtimeHours) +
+      (r.nightHours > 0 ? ' · 夜班 ' + hoursText(r.nightHours) + '（补助 ' + money(r.nightPay) + '）' : '') + '<br>预计当天工资 <strong>' + money(r.dayWage) + '</strong>';
   }
 
   function loadRecordForDate(date) {
@@ -1278,7 +1328,7 @@
     var totals = {
       hours: 0, normalHours: 0, workdayOvertime: 0,
       restdayOvertime: 0, holidayOvertime: 0,
-      normalPay: 0, overtimePay: 0, dayWage: 0
+      normalPay: 0, overtimePay: 0, nightHours: 0, nightPay: 0, dayWage: 0
     };
     var filledCount = 0;
     var bodyHtml = '';
@@ -1305,6 +1355,8 @@
         totals.holidayOvertime += r.holidayOvertimeHours;
         totals.normalPay += r.normalPay;
         totals.overtimePay += r.overtimePay;
+        totals.nightHours += r.nightHours;
+        totals.nightPay += r.nightPay;
         totals.dayWage += r.dayWage;
         hoursCell = hoursText(r.hours);
         normalCell = hoursText(r.normalHours);
@@ -1371,7 +1423,7 @@
 
     var monthly = state.settings.payType === 'monthly';
     var base = monthly ? state.settings.monthlySalary : totals.normalPay;
-    var total = monthly ? state.settings.monthlySalary + totals.overtimePay : totals.dayWage;
+    var total = monthly ? state.settings.monthlySalary + totals.overtimePay + totals.nightPay : totals.dayWage;
     var rate = getHourlyRate(state.settings);
 
     $('statSummary').innerHTML =
@@ -1383,12 +1435,15 @@
         '<div class="sum-item"><span>休息日加班</span><b>' + hoursText(totals.restdayOvertime) + ' h</b></div>' +
         '<div class="sum-item"><span>节假日加班</span><b>' + hoursText(totals.holidayOvertime) + ' h</b></div>' +
         '<div class="sum-item"><span>加班费</span><b>' + money(totals.overtimePay) + '</b></div>' +
+        (totals.nightHours > 0 || state.settings.nightAllowance > 0 ?
+          '<div class="sum-item"><span>夜班工时</span><b>' + hoursText(totals.nightHours) + ' h</b></div>' +
+          '<div class="sum-item"><span>夜班补助</span><b>' + money(totals.nightPay) + '</b></div>' : '') +
         '<div class="sum-item"><span>' + (monthly ? '基本月薪' : '正常工资') + '</span><b>' + money(base) + '</b></div>' +
         '<div class="sum-item"><span>记录天数</span><b>' + filledCount + ' 天</b></div>' +
       '</div>' +
       '<div class="total-row"><span>合计工资</span><strong>' + money(total) + '</strong></div>' +
       '<p class="hint">时薪 ' + money(rate) + ' / 小时' +
-        (monthly ? '（月薪 ÷ 21.75 ÷ 8）；合计 = 基本月薪 + 加班费' : '') + '</p>';
+        (monthly ? '（月薪 ÷ 21.75 ÷ 8）；合计 = 基本月薪 + 加班费' + (totals.nightPay > 0 ? ' + 夜班补助' : '') : '') + '</p>';
   }
 
   function renderRestDays() {
@@ -1427,13 +1482,13 @@
   }
 
   function currentMonthTotals() {
-    var t = todayStr().slice(0, 7), hours = 0, overtimePay = 0, dayWage = 0;
+    var t = todayStr().slice(0, 7), hours = 0, overtimePay = 0, nightPay = 0, dayWage = 0;
     for (var d in state.entries) {
       if (d.slice(0, 7) !== t || !state.entries[d] || typeof state.entries[d] !== 'object') continue;
       var r = calcDay(state.entries[d], state.settings);
-      hours += r.hours; overtimePay += r.overtimePay; dayWage += r.dayWage;
+      hours += r.hours; overtimePay += r.overtimePay; nightPay += r.nightPay; dayWage += r.dayWage;
     }
-    var total = state.settings.payType === 'monthly' ? state.settings.monthlySalary + overtimePay : dayWage;
+    var total = state.settings.payType === 'monthly' ? state.settings.monthlySalary + overtimePay + nightPay : dayWage;
     return { month: Number(t.slice(5, 7)), hours: hours, total: total };
   }
 
@@ -1457,6 +1512,9 @@
     $('setWdMul').value = state.settings.multipliers.workday;
     $('setRestMul').value = state.settings.multipliers.restday;
     $('setHolMul').value = state.settings.multipliers.holiday;
+    $('setNightPay').value = state.settings.nightAllowance;
+    $('setNightStart').value = state.settings.nightStart.length === 4 ? '0' + state.settings.nightStart : state.settings.nightStart;
+    $('setNightEnd').value = state.settings.nightEnd.length === 4 ? '0' + state.settings.nightEnd : state.settings.nightEnd;
     renderRestDays();
     renderHolidayLists();
     updateMonthlyHint();
@@ -1671,7 +1729,7 @@
       return d.slice(0, 7) === monthPrefix;
     }).sort();
     if (!keys.length) { toast('该月暂无记录'); return; }
-    var rows = [['日期', '类型', '工时', '正常工时', '加班工时', '当天工资']];
+    var rows = [['日期', '类型', '工时', '正常工时', '加班工时', '夜班工时', '夜班补助', '当天工资']];
     keys.forEach(function (date) {
       var r = calcDay(state.entries[date], state.settings);
       rows.push([
@@ -1680,6 +1738,8 @@
         hoursText(r.hours),
         hoursText(r.normalHours),
         hoursText(r.overtimeHours),
+        hoursText(r.nightHours),
+        round2(r.nightPay).toFixed(2),
         round2(r.dayWage).toFixed(2)
       ]);
     });
@@ -1869,6 +1929,17 @@
     bindNumber('setHolMul', function (n) {
       if (n < 0) return false;
       state.settings.multipliers.holiday = n;
+    });
+    bindNumber('setNightPay', function (n) {
+      if (n < 0) return false;
+      state.settings.nightAllowance = n;
+    });
+    ['setNightStart', 'setNightEnd'].forEach(function (id) {
+      $(id).addEventListener('change', function () {
+        if (!/^\d{1,2}:\d{2}$/.test(this.value)) return;
+        state.settings[id === 'setNightStart' ? 'nightStart' : 'nightEnd'] = this.value;
+        markSettingsChanged();
+      });
     });
 
     $('restDayChecks').addEventListener('change', function () {
