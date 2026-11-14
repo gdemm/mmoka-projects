@@ -23,7 +23,7 @@ export function aimProfile(player,pending){
   if(targeting(player,pending.index).startsWith('Self'))return{shape:'range',range};
   if(targeting(player,pending.index)==='Unit')return {shape:'range',range};
   if(aoe)return {shape:'area',range,radius:(source.castRadius?.[1]||100)*scale,texture:aoe.textureRadiusOverrideName?.split('/').pop()?.replace('.tex','')};
-  if(lines.length){const line=lines[0],width=(line.lineWidth?.mPerLevelValues?.[0]||source.mLineWidth||80)*scale;return {shape:'line',range,width,global:!!line.useGlobalLineIndicator,minimap:definitions.some(d=>d.__type==='TargeterDefinitionMinimap'),angles:lines.map(d=>d.endLocator?.angleOffsetRadian||0),textureBase:line.textureBaseOverrideName?.split('/').pop()?.replace('.tex','')||(line.useGlobalLineIndicator?'locallinemissilebase':undefined),textureTarget:line.textureTargetOverrideName?.split('/').pop()?.replace('.tex','')||(line.useGlobalLineIndicator?'globallinemissiletarget':undefined)};}
+  if(lines.length){const line=lines[0],width=(line.lineWidth?.mPerLevelValues?.[0]||source.mLineWidth||80)*scale;return {shape:'line',range,width,global:!!line.useGlobalLineIndicator,minimap:!!line.useGlobalLineIndicator||definitions.some(d=>d.__type==='TargeterDefinitionMinimap'),angles:lines.map(d=>d.endLocator?.angleOffsetRadian||0),textureBase:line.textureBaseOverrideName?.split('/').pop()?.replace('.tex','')||(line.useGlobalLineIndicator?'locallinemissilebase':undefined),textureTarget:line.textureTargetOverrideName?.split('/').pop()?.replace('.tex','')||(line.useGlobalLineIndicator?'globallinemissiletarget':undefined)};}
   return {shape:'area',range,radius:(player.hero.id==='Ezreal'?35:source.castRadius?.[1]||100)*scale};
  }
  // Synthetic test fixtures only.
