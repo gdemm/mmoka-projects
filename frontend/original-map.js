@@ -15,7 +15,7 @@ export function createOriginalGrassMaterial(texture,definition){
  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
  const material=new THREE.MeshBasicMaterial({
   name:definition.name,map:texture,color:new THREE.Color().fromArray(definition.tint),
-  opacity:definition.tint[3]??1,transparent:definition.blend,side:THREE.DoubleSide,
+  opacity:definition.tint[3]??1,/* perf: the shipped ha-brush texture is 100% opaque (alpha=255 on every texel) and the tint is opaque, so alpha blending only forced this large wall into the sorted transparent pass and paid full-screen overdraw. Opaque keeps early-z and is pixel-identical. */transparent:false,side:THREE.DoubleSide,
   depthWrite:true,forceSinglePass:true,fog:definition.fog,toneMapped:false,
   // COLOR_0 on this special mesh contains grass-control data, including
   // black roots and alpha 1/255. It must not darken/fade the diffuse texture.

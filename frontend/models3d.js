@@ -54,16 +54,12 @@ export class OriginalModelRenderer {
   initialize() {
     if(this.renderer||this.error)return;
     try {
-      this.renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,stencil:true,powerPreference:'high-performance'});globalThis.__r3=this.renderer;
-      this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0,0); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+      /* perf: the battle scene always covers the viewport with an opaque sky colour, so an alpha:true canvas only forces the phone compositor to blend the whole WebGL surface with the page underneath every frame. Keep the canvas opaque. */
+      this.renderer = new THREE.WebGLRenderer({alpha:false,antialias:true,stencil:true,powerPreference:'high-performance'});globalThis.__r3=this.renderer;
+      this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0x24394f,1); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
       this.scene = new THREE.Scene();this.scene.background=new THREE.Color(0x24394f);this.scene.fog=new THREE.Fog(0x24394f,9000,30000);this.world=new THREE.Group();this.world.scale.z=-1;this.scene.add(this.world);this.towerInstances=new TowerInstances(this.world);this.map=new OriginalMap(this.onStatus);this.vfx=new OriginalVfx(this,this.onStatus);this.targeting=new NativeTargeting(this); this.camera = new THREE.Camera();
       this.camera.matrixAutoUpdate = false; this.camera.matrixWorld.identity();
       this.camera.matrixWorldInverse.identity();
-      this.previewRenderer = new THREE.WebGLRenderer({canvas:this.previewCanvas,alpha:true,antialias:true});
-      this.previewRenderer.localClippingEnabled=true;this.previewRenderer.setClearColor(0,0); this.previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
-      this.previewScene = new THREE.Scene();
-      this.previewCamera = new THREE.OrthographicCamera(-90,90,130,-20,1,1000);
-      this.previewCamera.position.set(160,95,270); this.previewCamera.lookAt(0,58,0);
       this.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();this.ready=false;this.onStatus('3D 显示暂不可用，请刷新页面。',true);});
     } catch(error) { this.error=error; this.onStatus('当前设备不支持 WebGL，无法加载 3D 场景。',true); }
   }
@@ -183,9 +179,22 @@ export class OriginalModelRenderer {
     record.current=action;record.state=actual;record.serial=serial;
   }
 
+  /* perf: the preview canvas is hidden for the whole battle. Creating its second WebGL context up front costs a context, VRAM and driver state on phones for a canvas that is never drawn. Build it only when the lobby actually shows a preview. */
+  ensurePreview() {
+    if(this.previewRenderer)return true;
+    try {
+      this.previewRenderer = new THREE.WebGLRenderer({canvas:this.previewCanvas,alpha:true,antialias:true});
+      this.previewRenderer.localClippingEnabled=true;this.previewRenderer.setClearColor(0,0); this.previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
+      this.previewScene = new THREE.Scene();
+      this.previewCamera = new THREE.OrthographicCamera(-90,90,130,-20,1,1000);
+      this.previewCamera.position.set(160,95,270); this.previewCamera.lookAt(0,58,0);
+      return true;
+    } catch { return false; }
+  }
+
   selectPreview(name) {
     this.previewName=name;
-    if(!this.templates.has(name))return;
+    if(!this.templates.has(name)||!this.ensurePreview())return;
     if(this.previewRecord){this.previewScene.remove(this.previewRecord.root);this.previewRecord.mixer.stopAllAction();}
     const record=this.create(name);
     record.root.rotation.y=-.25;
@@ -201,7 +210,7 @@ export class OriginalModelRenderer {
     return out;
   }
   renderPreview(dt,visible) {
-    if(!visible||!this.previewRecord)return;
+    if(!visible||!this.previewRecord||!this.ensurePreview())return;
     const w=Math.max(1,this.previewCanvas.clientWidth),h=Math.max(1,this.previewCanvas.clientHeight);
     const dpr=Math.min(window.devicePixelRatio||1,1.7);
     if(this.previewCanvas.width!==Math.round(w*dpr)||this.previewCanvas.height!==Math.round(h*dpr)){
