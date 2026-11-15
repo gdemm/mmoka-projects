@@ -15,6 +15,9 @@ const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in wind
 // ---------------- 设置 ----------------
 const cfg = Object.assign({ sens: 1.2, aim: 2, q: 2 }, JSON.parse(localStorage.getItem('xb_cfg') || '{}'));
 const qParam = location.search.match(/[?&]q=(\d)/); if (qParam) cfg.q = +qParam[1];
+let ROT = false;
+const VW = () => ROT ? innerHeight : innerWidth, VH = () => ROT ? innerWidth : innerHeight;
+const tx = t => ROT ? t.clientY : t.clientX, ty = t => ROT ? innerWidth - t.clientX : t.clientY;
 const saveCfg = () => localStorage.setItem('xb_cfg', JSON.stringify(cfg));
 
 // ---------------- 渲染器 / 场景 ----------------
@@ -30,10 +33,17 @@ function applyQuality() {
   post?.setQuality(cfg.q); fx?.setQuality(cfg.q);
   resize();
 }
+function applyRot() {
+  ROT = cfg.rot === 1 && innerHeight > innerWidth;
+  document.body.classList.toggle('rot', ROT);
+  const st = document.body.style; st.setProperty('--lw', innerHeight + 'px'); st.setProperty('--lh', innerWidth + 'px'); st.setProperty('--sw', innerWidth + 'px');
+  const rs = document.documentElement.style; rs.setProperty('--vw', VW() / 100 + 'px'); rs.setProperty('--vh', VH() / 100 + 'px');
+}
 function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  post?.setSize(innerWidth, innerHeight);
+  applyRot();
+  renderer.setSize(VW(), VH(), false);
+  camera.aspect = VW() / VH(); camera.updateProjectionMatrix();
+  post?.setSize(VW(), VH());
 }
 addEventListener('resize', resize);
 
@@ -48,7 +58,7 @@ const inp = { mx: 0, mz: 0, keys: {}, look: { dx: 0, dy: 0 }, fireHeld: false, f
 let joyId = null, fireId = null, aimId = null, joyUpT = 0;
 const lookIds = new Map();
 const joy = $('joy'), knob = $('knob');
-function joyCenter() { const r = joy.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width / 2 }; }
+function joyCenter() { const r = joy.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; return ROT ? { x: cy, y: innerWidth - cx, R: r.width / 2 } : { x: cx, y: cy, R: r.width / 2 }; }
 function setJoy(x, y) {
   const c = joyCenter(); let dx = x - c.x, dy = y - c.y; const d = Math.hypot(dx, dy), m = c.R * .8;
   if (d > m) { dx *= m / d; dy *= m / d; }
@@ -63,8 +73,8 @@ touchEl.addEventListener('touchstart', e => {
     const b = btnAt(t.clientX, t.clientY);
     if (b) {
       b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120);
-      if (b.id === 'bFire') { fireId = t.identifier; inp.fireHeld = true; inp.firePressed = true; lookIds.set(t.identifier, { x: t.clientX, y: t.clientY }); }
-      else if (b.id === 'bAim') { aimId = t.identifier; P.aimHeld = true; lookIds.set(t.identifier, { x: t.clientX, y: t.clientY }); }
+      if (b.id === 'bFire') { fireId = t.identifier; inp.fireHeld = true; inp.firePressed = true; lookIds.set(t.identifier, { x: tx(t), y: ty(t) }); }
+      else if (b.id === 'bAim') { aimId = t.identifier; P.aimHeld = true; lookIds.set(t.identifier, { x: tx(t), y: ty(t) }); }
       else if (b.id === 'bDE') toggleDeadeye();
       else if (b.id === 'bRel') reload();
       else if (b.id === 'bJump') jump();
@@ -74,12 +84,12 @@ touchEl.addEventListener('touchstart', e => {
       else if (b.id === 'bMute') { audio.setMuted(!audio.muted); b.textContent = audio.muted ? '🔇' : '🔊'; }
       continue;
     }
-    if (t.clientX < innerWidth * .42 && joyId === null) {
-      joyId = t.identifier; setJoy(t.clientX, t.clientY);
+    if (tx(t) < VW() * .42 && joyId === null) {
+      joyId = t.identifier; setJoy(tx(t), ty(t));
       if (S.time - joyUpT < .3 && P.riding) inp.gallop = true;     // 双击摇杆 = 疾驰
     } else {
-      lookIds.set(t.identifier, { x: t.clientX, y: t.clientY });
-      if (S.deadeye) markAt(t.clientX, t.clientY);
+      lookIds.set(t.identifier, { x: tx(t), y: ty(t) });
+      if (S.deadeye) markAt(tx(t), ty(t));
       if (S.mode === 'duel') inp.firePressed = true;
     }
   }
@@ -87,9 +97,9 @@ touchEl.addEventListener('touchstart', e => {
 touchEl.addEventListener('touchmove', e => {
   e.preventDefault();
   for (const t of e.changedTouches) {
-    if (t.identifier === joyId) setJoy(t.clientX, t.clientY);
+    if (t.identifier === joyId) setJoy(tx(t), ty(t));
     const l = lookIds.get(t.identifier);
-    if (l) { inp.look.dx += t.clientX - l.x; inp.look.dy += t.clientY - l.y; l.x = t.clientX; l.y = t.clientY; }
+    if (l) { inp.look.dx += tx(t) - l.x; inp.look.dy += ty(t) - l.y; l.x = tx(t); l.y = ty(t); }
   }
 }, { passive: false });
 const tEnd = e => {
@@ -114,7 +124,7 @@ canvas.addEventListener('mousedown', e => {
   if (S.mode !== 'play' && S.mode !== 'duel') return;
   if (document.pointerLockElement !== canvas) { canvas.requestPointerLock?.(); return; }
   if (e.button === 2) { P.aimHeld = true; return; }
-  if (S.deadeye) markAt(innerWidth / 2, innerHeight / 2); else { inp.fireHeld = true; inp.firePressed = true; }
+  if (S.deadeye) markAt(VW() / 2, VH() / 2); else { inp.fireHeld = true; inp.firePressed = true; }
 });
 addEventListener('mouseup', e => { if (isTouch) return; if (e.button === 2) P.aimHeld = false; else inp.fireHeld = false; });
 addEventListener('mousemove', e => { if (document.pointerLockElement === canvas) { inp.look.dx += e.movementX; inp.look.dy += e.movementY; } });
@@ -361,7 +371,7 @@ function toggleDeadeye() {
 }
 function markAt(x, y) {
   if (!S.deadeye || marks.length >= P.ammo) return;
-  const ndc = new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+  const ndc = new THREE.Vector2(x / VW() * 2 - 1, -(y / VH()) * 2 + 1);
   const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera);
   const o = rc.ray.origin.clone(), d = rc.ray.direction.clone();
   const a = assistTarget(o, d, 6) || (() => { const t = traceEnemies(o, d); return t.e ? t : null; })();
@@ -382,7 +392,7 @@ function renderMarks() {
   for (const m of marks) {
     const p = enemyParts(m.e)[m.head ? 'head' : 'body'].clone().project(camera);
     const d = document.createElement('div'); d.className = 'mk'; d.textContent = '✕';
-    d.style.left = (p.x * .5 + .5) * innerWidth + 'px'; d.style.top = (-p.y * .5 + .5) * innerHeight + 'px'; box.appendChild(d);
+    d.style.left = (p.x * .5 + .5) * VW() + 'px'; d.style.top = (-p.y * .5 + .5) * VH() + 'px'; box.appendChild(d);
   }
 }
 
@@ -467,10 +477,16 @@ function twistSpine(ch, ang) {
   ch.root.updateMatrixWorld(true);
   for (const b of bs) {
     if (!b) continue;
+    // 动画没覆盖这块骨头时（静止瞄准/开枪姿势），先还原上一帧扭转前的姿态，避免逐帧叠加导致上半身一直转圈
+    const u = b.userData;
+    if (u.tw && u.tw.equals(b.quaternion)) b.quaternion.copy(u.pre); else u.pre = (u.pre || new THREE.Quaternion());
+    u.pre.copy(b.quaternion);
+    b.parent.updateMatrixWorld(true);
     b.parent.getWorldQuaternion(_qa);
     const inv = _qa.clone().invert();
     b.quaternion.premultiply(inv.multiply(new THREE.Quaternion().setFromAxisAngle(_up, ang / bs.length)).multiply(_qa));
     b.updateMatrixWorld(true);
+    (u.tw || (u.tw = new THREE.Quaternion())).copy(b.quaternion);
   }
 }
 function updatePlayer(dt, rdt) {
@@ -523,14 +539,20 @@ function updatePlayer(dt, rdt) {
           if (Math.abs(d) > Math.PI * .6) { d = Math.atan2(Math.sin(d + Math.PI), Math.cos(d + Math.PI)); signed = -vlen; }   // 倒退
           target = camYawBody + THREE.MathUtils.clamp(d, -1.2, 1.2);
         }
-        P.body = angLerp(P.body, target, damp(14, rdt));
+        // 只开枪（没按瞄准）：腿不动，上半身扭过去；超过 70° 才让脚慢慢跟上，避免整个人原地猛转
+        if (!P.aimHeld && !S.deadeye) {
+          if (vlen > .3) target = Math.atan2(P.vel.x, P.vel.z), signed = vlen;
+          const off = Math.atan2(Math.sin(camYawBody - P.body), Math.cos(camYawBody - P.body)), lim = 1.2;
+          if (vlen > .3) P.body = angLerp(P.body, target, damp(9, dt));
+          else if (Math.abs(off) > lim) P.body = angLerp(P.body, camYawBody - Math.sign(off) * lim, damp(8, rdt));
+        } else P.body = angLerp(P.body, target, damp(8, rdt));
       } else if (vlen > .3) P.body = angLerp(P.body, Math.atan2(P.vel.x, P.vel.z), damp(9, dt));
     }
     P.an.setLocomotion(P.onGround ? signed : 0);
     P.an.setAim(aiming); P.an.setAimPitch(P.pitch);
     P.an.update(S.deadeye ? rdt * .6 : dt);   // 死神之眼里主角动作不慢下来，举枪更跟手
     P.ch.root.position.copy(P.pos); P.ch.root.rotation.set(0, P.body, 0);
-    if (aiming && !P.dead) { const d = Math.atan2(Math.sin(camYawBody - P.body), Math.cos(camYawBody - P.body)); if (Math.abs(d) > .02) twistSpine(P.ch, d); }
+    if (aiming && !P.dead) { let d = Math.atan2(Math.sin(camYawBody - P.body), Math.cos(camYawBody - P.body)); d = THREE.MathUtils.clamp(d, -1.5, 1.5); if (Math.abs(d) > .02) twistSpine(P.ch, d); }
   }
   updateCamera(rdt, aiming);
   P.fireCD -= dt; P.aimT -= rdt;
@@ -616,7 +638,7 @@ function loop() {
   if (S.paused || S.mode === 'load') { renderer.info.reset(); if (post) post.render(0); else renderer.render(scene, camera); return; }
   const dt = rdt * S.timeScale; S.time += rdt;
   if (S.mode === 'play' || S.mode === 'duel' || S.mode === 'end') {
-    if (S.mode === 'play' && inp.firePressed) { inp.firePressed = false; if (!S.deadeye) fire(); else markAt(innerWidth / 2, innerHeight / 2); }
+    if (S.mode === 'play' && inp.firePressed) { inp.firePressed = false; if (!S.deadeye) fire(); else markAt(VW() / 2, VH() / 2); }
     if (S.mode === 'play' && inp.fireHeld && !S.deadeye && !isTouch) fire();
     if (H && !P.riding) updateHorse(H, dt, { mx: 0, mz: 0, gallop: false, camYaw: P.yaw }, fx);
     updatePlayer(dt, rdt);
@@ -649,14 +671,17 @@ function guardedNext() { if (S._busy) return; S._busy = true; setTimeout(() => {
 
 // ---------------- 开始 / 设置 ----------------
 function syncSettingsUI() {
-  $('sSens').value = cfg.sens; $('vSens').textContent = (+cfg.sens).toFixed(1); $('sAim').value = cfg.aim; $('sQ').value = cfg.q;
+  $('sSens').value = cfg.sens; $('vSens').textContent = (+cfg.sens).toFixed(1); $('sAim').value = cfg.aim; $('sQ').value = cfg.q; $('sRot').value = cfg.rot || 0;
 }
 $('sSens').oninput = e => { cfg.sens = +e.target.value; $('vSens').textContent = cfg.sens.toFixed(1); saveCfg(); };
 $('sAim').onchange = e => { cfg.aim = +e.target.value; saveCfg(); };
+$('sRot').onchange = e => { cfg.rot = +e.target.value; saveCfg(); resize(); };
+$('forceRot').onclick = () => { cfg.rot = 1; saveCfg(); syncSettingsUI(); resize(); };
+$('quit').onclick = () => { try { document.fullscreenElement && document.exitFullscreen(); } catch {} location.reload(); };
 $('sQ').onchange = e => { cfg.q = +e.target.value; saveCfg(); perf.checked = true; applyQuality(); };
 function openSettings() {
   S.paused = true; document.exitPointerLock?.();
-  $('go').classList.add('hidden'); $('resume').classList.remove('hidden'); $('start').classList.remove('hidden');
+  $('go').classList.add('hidden'); $('resume').classList.remove('hidden'); $('quit').classList.remove('hidden'); $('start').classList.add('pz'); $('start').classList.remove('hidden');
 }
 $('resume').onclick = () => { $('start').classList.add('hidden'); S.paused = false; clock.getDelta(); };
 $('go').onclick = () => { audio.unlock(); startGame(); };

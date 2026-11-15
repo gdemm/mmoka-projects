@@ -126,7 +126,7 @@ export function createFx(scene, camera, quality) {
     update(dt, rdt) {
       dMat.uniforms.uTime.value += rdt;
       dMat.uniforms.uCam.value.copy(camera.position);
-      dMat.uniforms.uPx.value = Math.min(2, (window.devicePixelRatio || 1)) * (innerHeight / 420);
+      dMat.uniforms.uPx.value = Math.min(2, (window.devicePixelRatio || 1)) * (Math.min(innerWidth, innerHeight) / 420);
       // 火光
       if (mT > 0) { mT -= rdt; const k = Math.max(0, mT / .06); mSpr.material.opacity = k; mLight.intensity = 40 * k; if (mT <= 0) { mSpr.material.opacity = 0; mLight.intensity = 0; } }
       // 烟团
