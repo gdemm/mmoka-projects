@@ -297,9 +297,9 @@ setInterval(sync,1500);})();
   const nav=g()?.navigation;let tx=p.x+ux*420,ty=p.y+uy*420;
   if(nav?.canWalk){const free=(ax,ay)=>{let d=0;for(let s=12;s<=420;s+=12){if(!nav.canWalk(p.x+ax*s,p.y+ay*s))break;d=s;}return d;};
    let bx=ux,by=uy,bd=free(ux,uy);
-   // Blocked close ahead (tower base, wall corner): slide along the obstacle by trying directions
+   // Only when blocked right ahead (tower base, wall corner; <60) slide along; a larger threshold steered the hero away from brush tucked against walls. Slide along the obstacle by trying directions
    // fanned out from the stick, nearest angle first, so the hero walks around instead of stopping.
-   if(bd<150){for(const deg of[15,-15,30,-30,45,-45,60,-60,75,-75,90,-90]){const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),rx=ux*c-uy*sn,ry=ux*sn+uy*c,rd=free(rx,ry);if(rd>=150){bx=rx;by=ry;bd=rd;break;}if(rd>bd+24){bx=rx;by=ry;bd=rd;}}}
+   if(bd<60){for(const deg of[15,-15,30,-30,45,-45,60,-60,75,-75,90,-90]){const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),rx=ux*c-uy*sn,ry=ux*sn+uy*c,rd=free(rx,ry);if(rd>=150){bx=rx;by=ry;bd=rd;break;}if(rd>bd+24){bx=rx;by=ry;bd=rd;}}}
    const d=Math.max(bd,12);tx=p.x+bx*d;ty=p.y+by*d;}
   br.controls.pointer(2,{x:tx,y:ty},null);}
 
