@@ -896,7 +896,7 @@ async function boot() {
   await loadAll(p => $('loading').textContent = `正在登岛… ${Math.round(p * 100)}%`);
   sunGlow = setupSky(renderer, scene);
   buildTerrain(scene);
-  buildWorld(scene);
+  buildWorld(scene, cfg.q);
   post = createPost(renderer, scene, camera, cfg.q);
   fx = createFx(scene, camera, cfg.q); fx.setSun(SUN_DIR.clone().negate());
   applyQuality();

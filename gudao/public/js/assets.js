@@ -11,7 +11,9 @@ export const T = {};   // 贴图
 const LIST = ['crate', 'cowboy', 'anims', 'pine_tall', 'pine_medium', 'round_large', 'round_medium', 'birch', 'bush', 'rock_large', 'rock_mossy', 'dead_tree',
   'suv', 'pickup', 'Rifle_Assault_West', 'Sniper_Rifle_West', 'Shotgun_Pump_West', 'SMG_Full_West', 'Pistol_Full_West'];
 const TEX = { sky: 'sky.jpg', grass: 'aerial_grass_rock_col.jpg', grassN: 'aerial_grass_rock_nor.jpg', concrete: 'concrete_wall_008_col.jpg', concreteN: 'concrete_wall_008_nor.jpg',
-  iron: 'corrugated_iron_col.jpg', ironN: 'corrugated_iron_nor.jpg', plaster: 'plastered_wall_04_col.jpg', plasterN: 'plastered_wall_04_nor.jpg' };
+  iron: 'corrugated_iron_col.jpg', ironN: 'corrugated_iron_nor.jpg', plaster: 'plastered_wall_04_col.jpg', plasterN: 'plastered_wall_04_nor.jpg',
+  brick: 'red_brick_03_col.jpg', brickN: 'red_brick_03_nor.jpg', roof: 'clay_roof_tiles_02_col.jpg', roofN: 'clay_roof_tiles_02_nor.jpg',
+  asphalt: 'worn_asphalt_col.jpg', asphaltN: 'worn_asphalt_nor.jpg', dirt: 'dirt_col.jpg', dirtN: 'dirt_nor.jpg', bark: 'pine_bark_col.jpg', barkN: 'pine_bark_nor.jpg' };
 export const CLIPS = {};      // 人物动作（UAL1），名字去掉 _Loop 后缀：Idle Walk Jog_Fwd Sprint Pistol_Idle ...
 
 export function loadAll(onProg) {
@@ -27,8 +29,8 @@ export function loadAll(onProg) {
   }));
   return Promise.all([...models, ...texs]).then(() => {
     if (A.anims) for (const c of A.anims.animations) CLIPS[c.name.replace(/_Loop$/, '')] = c;
-    for (const k of ['grass', 'concrete', 'iron', 'plaster', 'sky']) if (T[k]) T[k].colorSpace = THREE.SRGBColorSpace;
-    for (const k of ['grass', 'grassN', 'concrete', 'concreteN', 'iron', 'ironN', 'plaster', 'plasterN']) if (T[k]) { T[k].wrapS = T[k].wrapT = THREE.RepeatWrapping; T[k].anisotropy = 4; }
+    for (const k of ['grass', 'concrete', 'iron', 'plaster', 'sky', 'brick', 'roof', 'asphalt', 'dirt', 'bark']) if (T[k]) T[k].colorSpace = THREE.SRGBColorSpace;
+    for (const k of ['grass', 'grassN', 'concrete', 'concreteN', 'iron', 'ironN', 'plaster', 'plasterN', 'brick', 'brickN', 'roof', 'roofN', 'asphalt', 'asphaltN', 'dirt', 'dirtN', 'bark', 'barkN']) if (T[k]) { T[k].wrapS = T[k].wrapT = THREE.RepeatWrapping; T[k].anisotropy = 4; }
   });
 }
 
@@ -319,7 +321,7 @@ export function character(kind = 'bandit') {
   root.updateMatrixWorld(true);
   // ---- 帽子（在绑定姿势下按世界坐标放好，再挂到头骨上）----
   const hat = o.helmet ? makeHelmet(o.hat) : makeHat(o.hat, o.band);
-  if (o.helmet) { hat.position.set(0, 1.70, -0.005); hat.rotation.x = -0.06; }
+  if (o.helmet) { hat.position.set(0, 1.712, -0.01); hat.rotation.x = -0.06; hat.scale.setScalar(1.16); }
   else { hat.position.set(0, 1.735, -0.012); hat.rotation.x = -0.10; }
   if (o.helmet || o.mask) hat.visible = !!o.helmet;
   if (kind === 'boss') hat.scale.setScalar(1.06);
@@ -378,6 +380,7 @@ function gunGeometry(key = 'rifle') {
   let box = new THREE.Box3().setFromBufferAttribute(gg.attributes.position), sz = box.getSize(new THREE.Vector3());
   // 统一成：枪管沿 +X（与原来校准过的手枪约定一致）
   if (sz.z > sz.x && sz.z > sz.y) gg.rotateY(GUN_AXIS_FIX); else if (sz.y > sz.x) gg.rotateZ(-Math.PI / 2);
+  gg.rotateY(Math.PI);   // West 枪包的枪管在 -X：掉头，让枪管朝前（用户反馈枪拿反了）
   box = new THREE.Box3().setFromBufferAttribute(gg.attributes.position); sz = box.getSize(new THREE.Vector3());
   const c = box.getCenter(new THREE.Vector3()); gg.translate(-c.x + sz.x * GUN_FWD_SHIFT, 0, -c.z);
   const k = GUN_LEN[key] / sz.x; gg.scale(k, k, k);

@@ -10,3 +10,7 @@
 | pine_tall / pine_medium / round_large / round_medium / birch / bush / rock_large / rock_mossy / dead_tree .glb | Low-poly Forest Kit 1.0（toolbenchdev.com） | Toolbench | CC0 |
 | aerial_grass_rock / concrete_wall_008 / corrugated_iron / plastered_wall_04 贴图（1k） | Poly Haven | Poly Haven | CC0 |
 | sky.jpg | Poly Haven HDRI「Kloofendal 48d Partly Cloudy (Pure Sky)」tonemapped JPG，缩到 2048×1024 | Poly Haven | CC0 |
+
+## 2026-11-16 写实风改动
+- Poly Haven (CC0): red_brick_03, clay_roof_tiles_02, worn_asphalt, dirt, pine_bark（512px 压缩）
+- 云杉/白桦/草的叶片贴图为代码程序生成，无第三方素材

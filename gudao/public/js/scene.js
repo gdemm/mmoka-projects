@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { A, T, fit, instanced, merged } from './assets.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
+import { planRoads, buildRoads, buildForest, buildGrass, roadDist } from './nature.js';
 
 export const TOWN = new THREE.Vector3(0, 0, 0);
 // 落点（地面在这些地方压平）
@@ -75,14 +76,15 @@ export function setupSky(renderer, scene) {
 export function buildTerrain(scene) {
   const geo = new THREE.PlaneGeometry(1200, 1200, 200, 200); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
-  const a = new THREE.Color(0.86, 0.95, 0.78), b = new THREE.Color(0.72, 0.78, 0.55), dry = new THREE.Color(0.95, 0.88, 0.7);
+  planRoads(POIS);
+  const a = new THREE.Color(0.56, 0.74, 0.44), b = new THREE.Color(0.50, 0.62, 0.36), dry = new THREE.Color(0.80, 0.74, 0.60);
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), y = terrainH(x, z);
     pos.setY(i, y);
     const n = (Math.sin(x * .031) * Math.sin(z * .027) + Math.sin(x * .007 + z * .011)) * .25 + .5;
     c.copy(a).lerp(b, n);
     let flat = 1; for (const p of POIS) flat = Math.min(flat, THREE.MathUtils.smoothstep(Math.hypot(x - p.x, z - p.z), p.r * .9, p.r + 10));
-    c.lerp(dry, (1 - flat) * .55);
+    c.lerp(dry, (1 - flat) * .55 + (1 - THREE.MathUtils.smoothstep(roadDist(x, z), 0, 4)) * .35);
     col.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -201,12 +203,35 @@ function house(x, z, w, d, h, ry, wallMat, roofMat) {
     }
   };
   wall('z+', W); wall('z-', W); wall('x+', D - t); wall('x-', D - t);
-  solidBox(roofMat, W + .5, .22, D + .5, x, h + .11, z, 0, 3, false);
+  solidBox(roofMat.flat || roofMat, W + .3, .22, D + .3, x, h + .11, z, 0, 3, false);
+  if (roofMat.gable) gable(x, z, W, D, h + .22, roofMat.gable, wallMat);
   // 屋顶挡射线
   const rb = new THREE.Box3(new THREE.Vector3(x - W / 2, h, z - D / 2), new THREE.Vector3(x + W / 2, h + .22, z + D / 2));
   boxes.push({ minX: rb.min.x, maxX: rb.max.x, minZ: rb.min.z, maxZ: rb.max.z, minY: rb.min.y, maxY: rb.max.y, b: rb });
   // 室内地面
   solidBox(texMat('concrete', 0x9a958c), W - .1, .06, D - .1, x, .03, z, 0, 2, false);
+}
+// 坡屋顶：屋脊沿长边，两片斜屋面 + 两端山墙
+function gable(x, z, W, D, y0, roofMat, wallMat) {
+  const alongX = W >= D, span = alongX ? D : W, len = (alongX ? W : D) + .7, rh = span * .36;
+  const half = span / 2 + .35, slope = Math.atan2(rh, span / 2), sl = Math.hypot(half, rh * half / (span / 2));
+  for (const sd of [-1, 1]) {
+    const g = new THREE.BoxGeometry(alongX ? len : sl, .14, alongX ? sl : len);
+    const uv = g.attributes.uv, p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (alongX ? p.getX(i) : p.getZ(i)) / 2.2, (alongX ? p.getZ(i) : p.getX(i)) / 2.2);
+    if (alongX) g.rotateX(sd * slope); else g.rotateZ(-sd * slope);
+    g.translate(alongX ? x : x + sd * sl * Math.cos(slope) / 2, y0 + rh / 2 - .05, alongX ? z + sd * sl * Math.cos(slope) / 2 : z);
+    pushGeo(roofMat, g.toNonIndexed());
+  }
+  for (const sd of [-1, 1]) {   // 山墙三角
+    const sh = new THREE.Shape(); sh.moveTo(-span / 2, 0); sh.lineTo(span / 2, 0); sh.lineTo(0, rh); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: .25, bevelEnabled: false });
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.5, uv.getY(i) / 2.5);
+    g.translate(0, 0, -.125); if (alongX) g.rotateY(Math.PI / 2);
+    const L = (alongX ? W : D) / 2 - .125;
+    g.translate(alongX ? x + sd * L : x, y0, alongX ? z : z + sd * L);
+    pushGeo(wallMat, g.toNonIndexed());
+  }
 }
 // 集装箱：不可进入的实心箱
 function container(x, z, ry, color, y = 0) {
@@ -231,10 +256,13 @@ function warehouse(x, z, w, d, h) {
 // 沙袋 / 矮墙掩体
 function lowWall(x, z, len, ry) { const rot = Math.abs(Math.sin(ry)) > .5; solidBox(texMat('concrete', 0xb0aba0), rot ? .5 : len, 1.1, rot ? len : .5, x, .55, z, 0, 2); }
 
-export function buildWorld(scene) {
+export function buildWorld(scene, q = 1) {
   const R = (a, b) => a + Math.random() * (b - a);
   const plaster = [texMat('plaster', 0xe8e0d0), texMat('plaster', 0xd8c8b0), texMat('plaster', 0xc8d0d4), texMat('concrete', 0xc0bab0)];
-  const roofs = [texMat('concrete', 0x7a756e), texMat('iron', 0x7a4a3a, 1, .7), texMat('iron', 0x4a5a6a, 1, .7)];
+  const flatRoof = texMat('concrete', 0x7a756e);
+  const tile = c => ({ flat: flatRoof, gable: texMat('roof', c, 1, .85) });
+  const roofs = [tile(0xb06a50), tile(0x8a5a48), tile(0x6a6a70)];
+  const brick = [texMat('brick', 0xd8c8c0), texMat('brick', 0xc0a090), texMat('plaster', 0xe0d8c8)];
   const CCOL = [0x9a3a2a, 0x2a5a8a, 0x3a6a3a, 0xa08030, 0x6a6a6a, 0xc06020];
   for (const p of POIS) {
     const { x, z } = p;
@@ -243,18 +271,18 @@ export function buildWorld(scene) {
       warehouse(x + 16, z + 12, 14, 10, 6);
       for (let i = 0; i < 6; i++) container(x + R(-p.r * .7, p.r * .7), z + R(-p.r * .7, p.r * .7), Math.random() < .5 ? 0 : Math.PI / 2, CCOL[i % CCOL.length]);
       container(x + 22, z - 18, 0, CCOL[1]); container(x + 22, z - 18, 0, CCOL[3], 2.6);
-      house(x - 18, z + 18, 8, 6, 3.2, 0, plaster[3], roofs[0]);
+      house(x - 18, z + 18, 8, 6, 3.2, 0, plaster[3], flatRoof);
       for (let i = 0; i < 5; i++) lowWall(x + R(-p.r * .8, p.r * .8), z + R(-p.r * .8, p.r * .8), R(2.5, 4.5), Math.random() < .5 ? 0 : Math.PI / 2);
     } else if (p.kind === 'town') {
       const n = p.r > 35 ? 8 : 6;
       for (let i = 0; i < n; i++) {
         const row = i % 2 ? 1 : -1, col = (i >> 1) - (n / 4 - .5);
-        house(x + col * 15 + R(-1.5, 1.5), z + row * 11, R(7, 10), R(6, 8), R(3, 3.4), row > 0 ? Math.PI : 0, plaster[i % 3], roofs[i % 3]);
+        house(x + col * 15 + R(-1.5, 1.5), z + row * 11, R(7, 10), R(6, 8), R(3, 3.4), row > 0 ? Math.PI : 0, brick[i % 3], roofs[i % 3]);
       }
       for (let i = 0; i < 3; i++) lowWall(x + R(-p.r * .7, p.r * .7), z + R(-3, 3), R(2.5, 4), 0);
     } else if (p.kind === 'farm') {
-      house(x - 8, z - 6, 9, 7, 3.2, 0, plaster[1], roofs[1]);
-      house(x + 10, z + 8, 7, 6, 3, Math.PI, plaster[0], roofs[0]);
+      house(x - 8, z - 6, 9, 7, 3.2, 0, brick[0], roofs[1]);
+      house(x + 10, z + 8, 7, 6, 3, Math.PI, brick[2], roofs[0]);
       warehouse(x + 12, z - 12, 12, 9, 5.5);
       for (let i = 0; i < 4; i++) lowWall(x + R(-p.r, p.r), z + R(-p.r, p.r), R(3, 5), Math.random() < .5 ? 0 : Math.PI / 2);
     } else if (p.kind === 'port') {
@@ -269,29 +297,21 @@ export function buildWorld(scene) {
   }
   _wallGeos.clear();
 
-  // 植被：低多边形树（CC0），实例化
+  // 植被：写实风云杉/白桦林（程序贴图）+ 跟镜头走的草；道路
   const scatter = (n, avoid = 8) => {
     const out = [];
     let guard = 0;
     while (out.length < n && guard++ < n * 20) {
       const x = R(-285, 285), z = R(-285, 285);
-      if (POIS.some(p => Math.hypot(x - p.x, z - p.z) < p.r + avoid)) continue;
+      if (POIS.some(p => Math.hypot(x - p.x, z - p.z) < p.r + avoid) || roadDist(x, z) < 2) continue;
       out.push({ x, z, y: terrainH(x, z) - .05, r: Math.random() * 6.28 });
     }
     return out;
   };
   const ns = { shadow: false };
-  const trees = scatter(260);
-  const kinds = [['pine_tall', 9, .5], ['pine_medium', 6, .4], ['round_large', 6.5, .45], ['round_medium', 4.5, .35], ['birch', 6.6, .25]];
-  const per = Math.ceil(trees.length / kinds.length);
-  kinds.forEach(([k, h, tr], i) => {
-    const list = trees.slice(i * per, (i + 1) * per).map(t => ({ ...t, s: R(.8, 1.3) }));
-    const ims = instanced(k, list, h, scene, ns);
-    for (const t of list) boxes.push({ minX: t.x - tr, maxX: t.x + tr, minZ: t.z - tr, maxZ: t.z + tr, minY: t.y, maxY: t.y + 4, b: new THREE.Box3(new THREE.Vector3(t.x - tr, t.y, t.z - tr), new THREE.Vector3(t.x + tr, t.y + 4, t.z + tr)) });
-    solidMeshes.push(...ims);
-  });
-  instanced('bush', scatter(220, 2).map(t => ({ ...t, s: R(1, 2.2) })), .7, scene, ns);
+  buildRoads(scene, terrainH);
+  buildForest(scene, { POIS, terrainH, boxes, solidMeshes, q });
+  buildGrass(scene, { POIS, terrainH, q });
   instanced('rock_large', scatter(50).map(t => ({ ...t, s: R(.8, 2.2) })), 1.3, scene, ns);
   instanced('rock_mossy', scatter(50).map(t => ({ ...t, s: R(.8, 1.6) })), .85, scene, ns);
-  instanced('dead_tree', scatter(20).map(t => ({ ...t, s: R(.9, 1.2) })), 4.5, scene, ns);
 }
