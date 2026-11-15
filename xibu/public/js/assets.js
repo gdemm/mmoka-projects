@@ -105,11 +105,16 @@ const OUTFITS = {
     band: 0x111111, sleeves: 0.70, vest_on: 1, mask: 1, neckerchief: 0, gloves: 0, hair: 0, beard: 1 },
   boss: { shirt: 0x1c1a1a, vest: 0x4a1612, pants: 0x262321, boots: 0x140e0a, belt: 0x0e0a08, scarf: 0x101010, hat: 0x0f0d0c,
     band: 0x5a1a10, sleeves: 0.70, vest_on: 1, mask: 0, neckerchief: 1, gloves: 1, hair: 0, beard: 1 },
+  townsfolk: { shirt: 0x9a8a7a, vest: 0x5a4a3a, pants: 0x6a7a8a, boots: 0x4a3a2a, belt: 0x3a2a1a, scarf: 0x8a9a7a, hat: 0x7a6a5a,
+    band: 0x4a3a2a, sleeves: 0.65, vest_on: 1, mask: 0, neckerchief: 0, gloves: 0, hair: 1, beard: 0 },
 };
 const BANDIT_SHIRTS = [0x5e4a3a, 0x6b5a45, 0x4a3b32, 0x7a6a55, 0x3f3a36, 0x6e3f2c];
 const BANDIT_SCARF = [0x8c1d14, 0x1c1c1c, 0x6a2a18, 0x2b3550];
 const BANDIT_HATS = [0x2a221c, 0x3b2c20, 0x1a1714, 0x5a4632, 0x4a4038];
 const BANDIT_PANTS = [0x3e3a33, 0x4b4434, 0x2e3440, 0x55493a];
+const TOWNSFOLK_SHIRTS = [0xc4a882, 0xa8c4a8, 0xd4c4b0, 0xb8a0a0, 0xd0c0a0, 0x90a8c0];
+const TOWNSFOLK_HATS = [0x8b7355, 0xa09070, 0x7a6550, 0x9a8565, 0x6a5a4a];
+const TOWNSFOLK_PANTS = [0x5a6a5a, 0x8a7a6a, 0x4a5a4a, 0x7a6a5a, 0x6a706a];
 
 function outfitFor(kind) {
   const o = { ...OUTFITS[kind] || OUTFITS.bandit };
@@ -117,6 +122,10 @@ function outfitFor(kind) {
     const r = a => a[Math.random() * a.length | 0];
     o.shirt = r(BANDIT_SHIRTS); o.scarf = r(BANDIT_SCARF); o.hat = r(BANDIT_HATS); o.pants = r(BANDIT_PANTS);
     o.vest_on = Math.random() < .7 ? 1 : 0; o.beard = Math.random() < .6 ? 1 : 0; o.sleeves = Math.random() < .5 ? .70 : .52;
+  } else if (kind === 'townsfolk') {
+    const r = a => a[Math.random() * a.length | 0];
+    o.shirt = r(TOWNSFOLK_SHIRTS); o.hat = r(TOWNSFOLK_HATS); o.pants = r(TOWNSFOLK_PANTS);
+    o.vest_on = Math.random() < .5 ? 1 : 0; o.beard = Math.random() < .4 ? 1 : 0; o.sleeves = Math.random() < .5 ? .70 : .52;
   }
   return o;
 }

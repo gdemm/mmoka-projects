@@ -61,6 +61,9 @@ body.rot{position:fixed;top:0;left:0;width:var(--lw);height:var(--lh);transform-
 #bMute{right:166px;top:12px;width:38px;height:38px;font-size:16px}
 .tb.on{background:rgba(240,190,60,.6)}
 #bAim{right:calc(calc(var(--vw) * 5) + min(110px,calc(var(--vh) * 25)) + min(70px,calc(var(--vh) * 16)) + 22px);bottom:calc(calc(var(--vh) * 9) + min(110px,calc(var(--vh) * 25)) - 6px);width:min(66px,calc(var(--vh) * 15));height:min(66px,calc(var(--vh) * 15));font-size:13px;background:rgba(60,40,20,.5)}
+#bAct{right:calc(calc(var(--vw) * 5) + min(110px,calc(var(--vh) * 25)) + min(58px,calc(var(--vh) * 14)) + 26px);bottom:calc(calc(var(--vh) * 4) + min(58px,calc(var(--vh) * 14)) + 12px);width:min(64px,calc(var(--vh) * 15));height:min(64px,calc(var(--vh) * 15));font-size:14px;background:rgba(200,150,50,.6)}
+#actHint{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:20;background:rgba(30,16,8,.7);padding:6px 16px;border-radius:6px;font-size:16px}
+#shop .btn{display:block;margin:8px auto;min-width:220px}
 #bHorse{right:calc(calc(var(--vw) * 5) + min(110px,calc(var(--vh) * 25)) + min(58px,calc(var(--vh) * 14)) + 26px);bottom:calc(var(--vh) * 4);width:min(58px,calc(var(--vh) * 14));height:min(58px,calc(var(--vh) * 14));font-size:13px;background:rgba(90,60,25,.55)}
 #bGallop{left:calc(calc(var(--vw) * 4) + min(190px,calc(var(--vh) * 42)) + 12px);bottom:calc(var(--vh) * 6);width:min(62px,calc(var(--vh) * 15));height:min(62px,calc(var(--vh) * 15));font-size:13px;background:rgba(120,70,20,.55)}
 #cross{transition:opacity .15s,transform .15s}
@@ -89,6 +92,7 @@ body.rot{position:fixed;top:0;left:0;width:var(--lw);height:var(--lh);transform-
   <div class="tb" id="bRel">换弹</div>
   <div class="tb" id="bJump">跳</div>
   <div class="tb" id="bAim">瞄准</div>
+  <div class="tb hidden" id="bAct">互动</div>
   <div class="tb" id="bHorse">唤马</div>
   <div class="tb" id="bGallop">疾驰</div>
   <div class="tb" id="bSet">⚙</div>
@@ -97,8 +101,8 @@ body.rot{position:fixed;top:0;left:0;width:var(--lw);height:var(--lh);transform-
 
 <div id="start" class="screen hidden"><div class="poster">
   <h2>悬 赏</h2><h1>秃鹫帮</h1><h2>赏金 $500 · 死活不论</h2>
-  <p>红石镇被秃鹫帮盯上了。清掉三波匪徒，再在大街上和头目「独眼杰克」决斗。</p>
-  <p>左边摇杆走路（推到底奔跑），右半屏拖动转视角，按住「瞄准」越肩瞄准，开火键也能拖动瞄准。<br>「唤马」吹口哨叫马，靠近后「上马」，骑马时摇杆控制方向，推到底跑起来，「疾驰」或双击摇杆全速。<br>死神之眼：时间变慢，点敌人打标记，再按一次连发。电脑：WASD / 鼠标 / 右键瞄准 / F 上下马 / H 唤马 / Shift 疾驰。</p>
+  <p>红石镇是开放的：逛街、去杂货铺买补给、在酒馆喝一杯；到警长告示板接下秃鹫帮的悬赏就开打。</p>
+  <p>左边摇杆走路（推到底奔跑），右半屏拖动转视角，按住「瞄准」越肩瞄准，开火键也能拖动瞄准。<br>「唤马」吹口哨叫马，靠近后「上马」，骑马时摇杆控制方向，推到底跑起来，「疾驰」或双击摇杆全速。<br>死神之眼：时间变慢，点敌人打标记，再按一次连发。电脑：WASD / 鼠标 / 右键瞄准 / F 上下马 / H 唤马 / Shift 疾驰 / T 互动。走到发光圆圈里按「互动」。</p>
   <div class="set">
     <span>视角灵敏度</span><input type="range" id="sSens" min="0.3" max="3" step="0.1"><span id="vSens"></span>
     <span>辅助瞄准</span><select id="sAim"><option value="2">强</option><option value="1">弱</option><option value="0">关</option></select><span></span>
@@ -108,9 +112,12 @@ body.rot{position:fixed;top:0;left:0;width:var(--lw);height:var(--lh);transform-
   <button class="btn" id="go">开 始</button><button class="btn alt hidden" id="resume">继 续</button><button class="btn exit hidden" id="quit">退出到主菜单</button>
 </div></div>
 
+<div id="shop" class="screen hidden"><div class="poster"><h1 id="shopT"></h1><div id="shopBody"></div><button class="btn exit" id="shopX">离 开</button></div></div>
+<div id="actHint" class="hidden"></div>
+
 <div id="end" class="screen hidden"><div class="poster">
   <h1 id="endT">你倒下了</h1><p id="endS"></p>
-  <button class="btn" id="again">再来一局</button>
+  <button class="btn" id="again">再来一局</button><button class="btn alt hidden" id="roam">回镇上逛逛</button>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>

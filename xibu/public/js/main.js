@@ -6,6 +6,7 @@ import { createScene, setupSky, buildTerrain, buildWorld, TOWN, SUN_DIR, terrain
 import { createPost } from './post.js';
 import { createFx } from './fx.js';
 import { makeAnimator } from './anim.js';
+import { createTown, SPOTS as TOWN_SPOTS } from './town.js';
 import { createHorse, callHorse, canMount, updateHorse, seatRider, mount, dismount, updateReins } from './ride.js';
 
 const $ = id => document.getElementById(id);
@@ -48,10 +49,11 @@ function resize() {
 addEventListener('resize', resize);
 
 // ---------------- 状态 ----------------
-const S = { mode: 'load', wave: 0, bounty: 0, shots: 0, hits: 0, heads: 0, kills: 0, t0: 0, paused: false, timeScale: 1, time: 0, deW: 0, slowW: 0, hurtW: 0 };
+const S = { mode: 'load', free: true, mission: false, honor: 0, wave: 0, bounty: 40, shots: 0, hits: 0, heads: 0, kills: 0, t0: 0, paused: false, timeScale: 1, time: 0, deW: 0, slowW: 0, hurtW: 0 };
 const P = { pos: new THREE.Vector3(-4, 0, 7), vel: new THREE.Vector3(), vy: 0, yaw: -Math.PI / 2, pitch: -0.05, body: Math.PI / 2, hp: 100, de: 40, ammo: 6, reserve: 36,
   reloadT: 0, fireCD: 0, lastHurt: -99, onGround: true, ch: null, an: null, sprint: false, aimT: 0, aimHeld: false, dead: false, riding: false };
 let H = null;   // 马
+let town = null; // 镇民与互动点
 
 // ---------------- 输入 ----------------
 const inp = { mx: 0, mz: 0, keys: {}, look: { dx: 0, dy: 0 }, fireHeld: false, firePressed: false, gallop: false };
@@ -81,6 +83,7 @@ touchEl.addEventListener('touchstart', e => {
       else if (b.id === 'bHorse') horseAction();
       else if (b.id === 'bGallop') { inp.gallop = true; b.dataset.tid = t.identifier; }
       else if (b.id === 'bSet') openSettings();
+      else if (b.id === 'bAct') interact();
       else if (b.id === 'bMute') { audio.setMuted(!audio.muted); b.textContent = audio.muted ? '🔇' : '🔊'; }
       continue;
     }
@@ -115,7 +118,7 @@ touchEl.addEventListener('touchend', tEnd); touchEl.addEventListener('touchcance
 addEventListener('keydown', e => {
   inp.keys[e.code] = true;
   if (e.code === 'KeyR') reload(); if (e.code === 'Space') jump(); if (e.code === 'KeyE' || e.code === 'KeyQ') toggleDeadeye();
-  if (e.code === 'KeyF') horseAction(); if (e.code === 'KeyH') whistle();
+  if (e.code === 'KeyF') horseAction(); if (e.code === 'KeyH') whistle(); if (e.code === 'KeyT') interact();
 });
 addEventListener('keyup', e => inp.keys[e.code] = false);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -288,7 +291,14 @@ function fire(forceTarget) {
   const muzzle = muzzlePos(P.ch, new THREE.Vector3());
   const wh = worldRay(o, d, 200), tw = wh ? wh.distance : 200, tg = groundRayDist(o, d, 200), te = traceEnemies(o, d);
   const tWall = Math.min(tw, tg);
-  if (te.e && te.t < tWall) {
+  town?.onGunshot(P.pos);
+  const tn = town && !forceTarget ? town.hitTest(o, d) : { t: Infinity };
+  if (tn.n && tn.t < tWall && tn.t < te.t) {
+    const hitP = o.clone().addScaledVector(d, tn.t);
+    fx.muzzle(muzzle, hitP.clone().sub(muzzle).normalize()); fx.tracer(muzzle, hitP); fx.blood(hitP, d);
+    town.kill(tn.n, d); S.honor -= 20; S.bounty = Math.max(0, S.bounty - 50);
+    banner('你打死了无辜镇民 · 荣誉 -20 · 罚 $50', 2200);
+  } else if (te.e && te.t < tWall) {
     const hitP = o.clone().addScaledVector(d, te.t);
     fx.muzzle(muzzle, hitP.clone().sub(muzzle).normalize());
     fx.tracer(muzzle, hitP); fx.blood(hitP, d);
@@ -460,6 +470,7 @@ function win() { S.mode = 'end'; showEnd(true); }
 function showEnd(won) {
   S.mode = 'end'; document.exitPointerLock?.();
   $('endT').textContent = won ? '赏金到手' : '你倒下了';
+  $('roam').classList.toggle('hidden', !won);
   const acc = S.shots ? Math.round(S.hits / S.shots * 100) : 0, tm = Math.round((S.time - S.t0));
   $('endS').innerHTML = `赏金 $${S.bounty} · 击倒 ${S.kills} · 爆头 ${S.heads}<br>命中率 ${acc}% · 用时 ${Math.floor(tm / 60)} 分 ${tm % 60} 秒`;
   $('end').classList.remove('hidden'); $('hud').classList.add('hidden'); $('touch').classList.add('hidden');
@@ -611,9 +622,12 @@ function updateHud(dt) {
   hudT -= dt; if (hudT > 0) return; hudT = .08;
   $('hp').firstChild.style.width = Math.max(0, P.hp) + '%';
   $('de').firstChild.style.width = P.de + '%';
-  $('bounty').textContent = '赏金 $' + S.bounty;
-  $('wavei').textContent = S.mode === 'duel' ? '决斗' : `第 ${Math.max(1, S.wave)} 波`;
-  $('left').textContent = '剩 ' + enemies.filter(e => !e.dead).length;
+  $('bounty').textContent = '$' + S.bounty;
+  if (S.free && S.mode === 'play') { $('wavei').textContent = '自由漫游 · 荣誉 ' + S.honor; $('left').style.display = 'none'; }
+  else { $('wavei').textContent = S.mode === 'duel' ? '决斗' : `第 ${Math.max(1, S.wave)} 波`; $('left').style.display = ''; $('left').textContent = '剩 ' + enemies.filter(e => !e.dead).length; }
+  const spot = town && S.mode === 'play' && !P.riding && !P.dead ? town.nearSpot(P.pos) : null;
+  $('bAct').classList.toggle('hidden', !spot); $('actHint').classList.toggle('hidden', !spot || isTouch);
+  if (spot) $('actHint').textContent = `按 T 进入${spot.name}`;
   let h = ''; for (let i = 0; i < 6; i++) h += `<b class="${i < P.ammo ? '' : 'e'}"></b>`;
   $('ammo').innerHTML = h + `<span style="margin-left:8px">${P.reloadT > 0 ? '装弹中…' : '× ' + P.reserve}</span>`;
   if (S.mode === 'play') $('bDE').style.opacity = P.de >= 25 || S.deadeye ? 1 : .45;
@@ -623,6 +637,12 @@ function updateHud(dt) {
   c.fillStyle = 'rgba(120,80,40,.6)';
   for (const b of boxes) { if (b.maxY < 2.5) continue; const x = (b.minX - P.pos.x) * 1.6, z = (b.minZ - P.pos.z) * 1.6; if (Math.abs(x) > 110 || Math.abs(z) > 110) continue; c.fillRect(x, z, (b.maxX - b.minX) * 1.6, (b.maxZ - b.minZ) * 1.6); }
   for (const e of enemies) { if (e.dead) continue; let x = (e.pos.x - P.pos.x) * 1.6, z = (e.pos.z - P.pos.z) * 1.6; const d = Math.hypot(x, z); if (d > 88) { x *= 88 / d; z *= 88 / d; } c.fillStyle = '#e8321e'; c.beginPath(); c.arc(x, z, 6, 0, 7); c.fill(); }
+  if (town) {
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    for (const n of town.npcs) { if (n.dead) continue; const x = (n.pos.x - P.pos.x) * 1.6, z = (n.pos.z - P.pos.z) * 1.6; if (Math.hypot(x, z) > 90) continue; c.beginPath(); c.arc(x, z, 3, 0, 7); c.fill(); }
+    c.fillStyle = '#ffc860';
+    for (const sp of TOWN_SPOTS) { let x = (sp.x - P.pos.x) * 1.6, z = (sp.z - P.pos.z) * 1.6; const d = Math.hypot(x, z); if (d > 88) { x *= 88 / d; z *= 88 / d; } c.beginPath(); c.arc(x, z, 5, 0, 7); c.fill(); }
+  }
   if (H && !P.riding) { let x = (H.pos.x - P.pos.x) * 1.6, z = (H.pos.z - P.pos.z) * 1.6; const d = Math.hypot(x, z); if (d > 88) { x *= 88 / d; z *= 88 / d; } c.fillStyle = '#f0d9a0'; c.fillRect(x - 5, z - 5, 10, 10); }
   c.restore();
   c.fillStyle = '#ffe6b0'; c.beginPath(); c.moveTo(W / 2, W / 2 - 10); c.lineTo(W / 2 - 7, W / 2 + 7); c.lineTo(W / 2 + 7, W / 2 + 7); c.fill();
@@ -643,6 +663,7 @@ function loop() {
     if (H && !P.riding) updateHorse(H, dt, { mx: 0, mz: 0, gallop: false, camYaw: P.yaw }, fx);
     updatePlayer(dt, rdt);
     if (S.mode === 'duel') updateDuel(dt, rdt); else updateEnemies(dt);
+    if (town) town.update(dt, camera.position, S.mode !== 'play');
     updatePickups(dt);
     if (S.deadeye) { S.deT -= rdt; renderMarks(); if (S.deT <= 0) endDeadeye(); }
   }
@@ -669,6 +690,47 @@ function loop() {
 const _nw = nextWave;
 function guardedNext() { if (S._busy) return; S._busy = true; setTimeout(() => { S._busy = false; }, 4000); _nw(); }
 
+// ---------------- 镇上互动 ----------------
+function interact() {
+  if (!town || S.mode !== 'play' || P.riding || P.dead || S.paused) return;
+  const sp = town.nearSpot(P.pos); if (!sp) return;
+  S.paused = true; document.exitPointerLock?.(); P.an.interact?.();
+  renderShop(sp);
+  $('shop').classList.remove('hidden');
+}
+function renderShop(sp) {
+  const money = S.bounty, box = $('shopBody'); $('shopT').textContent = sp.name;
+  const item = (id, txt, cost) => `<button class="btn" data-buy="${id}" ${cost > money ? 'disabled style="opacity:.45"' : ''}>${txt}${cost ? ` · $${cost}` : ''}</button>`;
+  let h = `<p>身上有 $${money} · 荣誉 ${S.honor}</p>`;
+  if (sp.id === 'board') h += S.mission ? '<p>秃鹫帮的悬赏已经接下了，去把他们找出来。</p>'
+    : '<p>【悬赏 $500】秃鹫帮在镇外作乱。清掉三波匪徒，再在大街上击败头目「独眼杰克」。</p>' + item('mission', '接下悬赏', 0);
+  if (sp.id === 'store') h += '<p>老板擦着柜台：要点什么？</p>' + item('ammo', '子弹 ×12', 20) + item('med', '药水（回 50 血）', 30);
+  if (sp.id === 'saloon') h += '<p>钢琴在角落里叮叮当当地响。</p>' + item('whisky', '威士忌（死神之眼回满）', 5);
+  box.innerHTML = h;
+  box.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buy(b.dataset.buy, sp));
+}
+function closeShop() { $('shop').classList.add('hidden'); S.paused = false; clock.getDelta(); if (!isTouch && S.mode === 'play') canvas.requestPointerLock?.(); }
+function buy(id, sp) {
+  const cost = { ammo: 20, med: 30, whisky: 5, mission: 0 }[id];
+  if (cost > S.bounty) return;
+  S.bounty -= cost; audio.unlock();
+  if (id === 'ammo') P.reserve += 12;
+  if (id === 'med') P.hp = Math.min(100, P.hp + 50);
+  if (id === 'whisky') P.de = 100;
+  if (id === 'mission') { closeShop(); S.mission = true; S.free = false; S.wave = 0; guardedNext(); return; }
+  renderShop(sp);
+}
+$('shopX').onclick = closeShop;
+$('roam').onclick = () => {
+  $('end').classList.add('hidden'); $('hud').classList.remove('hidden'); if (isTouch) $('touch').classList.remove('hidden');
+  $('touch').querySelectorAll('.tb').forEach(b => b.style.opacity = '');
+  for (const e of enemies) scene.remove(e.ch.root); enemies.length = 0; S.boss = null;
+  S.mode = 'play'; S.free = true; S.mission = false; S.wave = 0; S.timeScale = 1; $('duel').textContent = '';
+  P.pos.set(-4, floorAt(-4, 7), 7); P.vel.set(0, 0, 0);
+  if (!isTouch) canvas.requestPointerLock?.();
+  banner('回到红石镇', 1500);
+};
+
 // ---------------- 开始 / 设置 ----------------
 function syncSettingsUI() {
   $('sSens').value = cfg.sens; $('vSens').textContent = (+cfg.sens).toFixed(1); $('sAim').value = cfg.aim; $('sQ').value = cfg.q; $('sRot').value = cfg.rot || 0;
@@ -691,10 +753,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && (S.
 function startGame() {
   $('start').classList.add('hidden'); $('hud').classList.remove('hidden');
   if (isTouch) $('touch').classList.remove('hidden');
-  S.mode = 'play'; S.t0 = S.time; S.wave = 0;
+  S.mode = 'play'; S.t0 = S.time; S.wave = 0; S.bounty = 40; S.free = true; S.mission = false; S.honor = 0;
   if (!isTouch) canvas.requestPointerLock?.();
   try { if (isTouch && document.documentElement.requestFullscreen && !TEST) document.documentElement.requestFullscreen().catch(() => {}); } catch {}
-  setTimeout(guardedNext, 1200);
+  banner('红石镇 · 自由漫游', 2000);
 }
 
 async function boot() {
@@ -708,6 +770,7 @@ async function boot() {
   applyQuality();
   P.ch = character('player'); P.an = makeAnimator(P.ch); scene.add(P.ch.root);
   P.pos.y = floorAt(P.pos.x, P.pos.z);
+  town = createTown(scene);
   if (A.horse) H = createHorse(scene, new THREE.Vector3(-9, 0, 3.2));
   if (H) { H.yaw = Math.PI / 2; }
   $('loading').classList.add('hidden');
@@ -716,10 +779,10 @@ async function boot() {
   if (TEST) startGame(); else $('start').classList.remove('hidden');
 }
 setInterval(() => {
-  if (S.mode === 'play' && S.wave > 0 && !S._busy && !enemies.some(e => !e.dead) && !(S.pend > 0)) guardedNext();
+  if (S.mission && S.mode === 'play' && S.wave > 0 && !S._busy && !enemies.some(e => !e.dead) && !(S.pend > 0)) guardedNext();
 }, 500);
 window.__xb = {
   S, P, enemies, cfg, scene, camera, renderer, fire, spawnEnemy, startDuel, toggleDeadeye, boxes,
-  get post() { return post; }, get fx() { return fx; }, get horse() { return H; }, horseAction, whistle, endDeadeye, markAt, inp,
+  get post() { return post; }, get fx() { return fx; }, get horse() { return H; }, get town() { return town; }, interact, horseAction, whistle, endDeadeye, markAt, inp,
 };
 loop(); boot();
