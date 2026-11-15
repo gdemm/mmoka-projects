@@ -840,7 +840,7 @@
     hourlyRate: 30,
     monthlySalary: 6000,
     standardHours: 8,
-    multipliers: { workday: 1.5, restday: 2, holiday: 3 },
+    multipliers: { workday: 0, restday: 0, holiday: 3 },
     restDays: [0, 6],
     holidays: null,
     makeupWorkdays: [],
@@ -959,6 +959,7 @@
     if (statsView !== 'list' && statsView !== 'calendar') statsView = 'list';
 
     return {
+      mulDefaultsV2: true,
       payType: payType,
       hourlyRate: Math.max(0, toNumber(s.hourlyRate !== undefined ? s.hourlyRate
         : (s.hourlyWage !== undefined ? s.hourlyWage : s.rate), 0)),
@@ -970,10 +971,10 @@
       })(),
       multipliers: {
         workday: Math.max(0, toNumber(m.workday !== undefined ? m.workday
-          : (s.workdayMultiplier !== undefined ? s.workdayMultiplier : s.workdayRate), 1.5)),
+          : (s.workdayMultiplier !== undefined ? s.workdayMultiplier : s.workdayRate), 0)),
         restday: Math.max(0, toNumber(m.restday !== undefined ? m.restday
           : (m.restDay !== undefined ? m.restDay
-            : (s.restdayMultiplier !== undefined ? s.restdayMultiplier : s.restDayMultiplier)), 2)),
+            : (s.restdayMultiplier !== undefined ? s.restdayMultiplier : s.restDayMultiplier)), 0)),
         holiday: Math.max(0, toNumber(m.holiday !== undefined ? m.holiday
           : (s.holidayMultiplier !== undefined ? s.holidayMultiplier : s.holidayRate), 3))
       },
@@ -1151,7 +1152,17 @@
     try {
       var raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return null;
-      return JSON.parse(raw);
+      var st = JSON.parse(raw);
+      // 2026-11-15：工作日/休息日加班默认改为 0 倍；从未改过旧默认值（1.5/2）的本机设置一次性迁移
+      if (st && !st.mulDefaultsV2) {
+        var mm = st.multipliers || {};
+        if (Number(mm.workday) === 1.5) mm.workday = 0;
+        if (Number(mm.restday) === 2) mm.restday = 0;
+        st.multipliers = mm;
+        st.mulDefaultsV2 = true;
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+      return st;
     } catch (err) {
       return null;
     }
