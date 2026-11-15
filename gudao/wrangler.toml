@@ -1,0 +1,7 @@
+name = "gudao-chiji"
+account_id = "24ff8b96267678ac0930727f5f9bc558"
+compatibility_date = "2024-11-01"
+workers_dev = false
+routes = [{ pattern = "chiji.mokaa.ccwu.cc", custom_domain = true }]
+[assets]
+directory = "./public"

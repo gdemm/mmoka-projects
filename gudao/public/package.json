@@ -1,0 +1,19 @@
+{
+  "name": "chiji",
+  "version": "1.0.0",
+  "description": "浏览器里的大逃杀：跳伞/搜物资/开镜/缩圈，1 v 23 AI。Three.js + 原生 ES Modules，零构建",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "keywords": ["threejs", "battle-royale", "game", "browser-game"],
+  "author": "zexadev",
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.1",
+  "type": "module",
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.1.0"
+  }
+}
