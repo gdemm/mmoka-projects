@@ -677,7 +677,7 @@
       </div>
 
       <div class="card">
-        <h2>工时与倍率</h2>
+        <h2>工时与加班额外倍数</h2>
         <label>每日标准工时（小时）
           <input type="number" id="setStdHours" min="0.5" step="0.5" inputmode="decimal">
         </label>
@@ -692,7 +692,7 @@
             <input type="number" id="setHolMul" min="0" step="0.1" inputmode="decimal">
           </label>
         </div>
-        <p class="hint">工作日超过标准工时的部分按工作日倍率计算。</p>
+        <p class="hint">填额外倍数：加班工资 = 正常时薪 ×（1 + 额外倍数），填 0 就按正常时薪算。工作日超过标准工时的部分算工作日加班，休息日、节假日全天算加班。</p>
       </div>
 
       <div class="card">
@@ -815,7 +815,7 @@
     hourlyRate: 30,
     monthlySalary: 6000,
     standardHours: 8,
-    multipliers: { workday: 0, restday: 0, holiday: 3 },
+    multipliers: { workday: 0, restday: 0, holiday: 2 },
     restDays: [0, 6],
     holidays: null,
     makeupWorkdays: [],
@@ -935,6 +935,7 @@
 
     return {
       mulDefaultsV2: true,
+      mulExtraV3: true,
       payType: payType,
       hourlyRate: Math.max(0, toNumber(s.hourlyRate !== undefined ? s.hourlyRate
         : (s.hourlyWage !== undefined ? s.hourlyWage : s.rate), 0)),
@@ -951,7 +952,7 @@
           : (m.restDay !== undefined ? m.restDay
             : (s.restdayMultiplier !== undefined ? s.restdayMultiplier : s.restDayMultiplier)), 0)),
         holiday: Math.max(0, toNumber(m.holiday !== undefined ? m.holiday
-          : (s.holidayMultiplier !== undefined ? s.holidayMultiplier : s.holidayRate), 3))
+          : (s.holidayMultiplier !== undefined ? s.holidayMultiplier : s.holidayRate), 2))
       },
       restDays: restDays,
       holidays: holidays,
@@ -1073,13 +1074,13 @@
       normalHours = Math.min(hours, standard);
       workdayOvertime = Math.max(0, hours - standard);
       normalPay = normalHours * rate;
-      overtimePay = workdayOvertime * rate * s.multipliers.workday;
+      overtimePay = workdayOvertime * rate * (1 + s.multipliers.workday);
     } else if (type === 'restday') {
       restdayOvertime = hours;
-      overtimePay = hours * rate * s.multipliers.restday;
+      overtimePay = hours * rate * (1 + s.multipliers.restday);
     } else {
       holidayOvertime = hours;
-      overtimePay = hours * rate * s.multipliers.holiday;
+      overtimePay = hours * rate * (1 + s.multipliers.holiday);
     }
 
     var overtimeHours = workdayOvertime + restdayOvertime + holidayOvertime;
@@ -1135,6 +1136,16 @@
         if (Number(mm.restday) === 2) mm.restday = 0;
         st.multipliers = mm;
         st.mulDefaultsV2 = true;
+      }
+      // 2026-11-15：倍率改为「额外倍数」，加班工资 = 正常时薪 ×(1+额外倍数)；旧的总倍数一次性减 1
+      if (st && !st.mulExtraV3) {
+        var mx = st.multipliers || {};
+        ['workday', 'restday', 'holiday'].forEach(function (k) {
+          var v = Number(mx[k]);
+          if (isFinite(v)) mx[k] = Math.max(0, Math.round((v - 1) * 100) / 100);
+        });
+        st.multipliers = mx;
+        st.mulExtraV3 = true;
         try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(st)); } catch (e) {}
       }
       return st;
