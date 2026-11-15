@@ -221,6 +221,11 @@
       else t.latest = { views, at };
     }
     tweets.set(t.id, t);
+    if (u && t.inReplyTo && !t.isRT) { // 同页复读：多个账号在评论区发同一句话
+      const sk = replySkeleton(t.text);
+      if (sk.length >= 8) { let g = repeatGroups.get(sk); if (!g) { g = new Set(); repeatGroups.set(sk, g); } if (!g.has(u.uid)) { g.add(u.uid); if (g.size === REPEAT_MIN) bumpRev(); } }
+      if (repeatGroups.size > 5000) repeatGroups.clear();
+    }
     if (u && !t.isRT) {
       const sn = u.sn.toLowerCase();
       let m = catalog.get(sn);
@@ -229,6 +234,7 @@
       catalogDirty = true;
     }
   }
+  const repeatGroups = new Map(); const REPEAT_MIN = 3;
   // ---------------- 时间线广告 ----------------
   const adIds = new Set(); let adHidden = 0;
   const aiFoldedIds = new Set();
@@ -324,8 +330,12 @@
       r = detectSpam({
         handle: u.sn, uid: u.uid, displayName: u.name, text: t.text, bio: u.bio,
         author: { followers: u.fol, following: u.fing, tweets: u.tweets, createdAt: u.createdAt, defaultAvatar },
-        observedAt: Date.now(),
+        observedAt: Date.now(), replyTo: t.inReplyToSn,
       }, { whitelist: WHITE, list: cfg.community ? CL_INDEX : null, fp: FP_INDEX, deepClean: cfg.deepClean, keywords: KEYWORDS, adult: !!cfg.packs.adult_gray_traffic });
+      if (!r && t.inReplyTo && !u.following) {
+        const g = repeatGroups.get(replySkeleton(t.text));
+        if (g && g.size >= REPEAT_MIN) r = { source: 'heuristic', ruleId: 'page-repeat', reason: `启发式：同页 ${g.size} 个账号复读同一句话` };
+      }
     }
     detCache.set(key, r);
     if (detCache.size > 6000) detCache.clear();

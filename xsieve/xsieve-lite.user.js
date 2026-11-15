@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X滤
 // @namespace    https://github.com/realchendahuang/feedsieve
-// @version      0.4.0
+// @version      0.4.1
 // @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论、折叠疑似 AI 评论。只读页面已加载的数据，不上传。
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -480,7 +480,26 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
     if ((spaced && (name || hype)) || (name && hype >= 1 && /《|叫|(?<!热)搜/.test(t)) || (name && hype >= 2)) return '站外平台引流（推博主/作品' + (spaced ? '，平台名拆字躲审核' : '') + '）';
     return null;
   } };
-  const RUNTIME_HEURISTICS = [H.weakSignalCombo, H.freshAccountCombo, H.contactNumberBait, H.offsiteDrain];
+  // 评论区 @第三方 引流模板（例：「比她好看的没她听话，比她听话的没她好看 @ChangRosy382152」）
+  const MENTION_RE = /(?<![a-z0-9_@])@([a-z0-9_]{1,15})(?![a-z0-9_])/gi;
+  const replySkeleton = t => String(t || '').normalize('NFKC').replace(URL_STRIP_RE, ' ').replace(MENTION_RE, ' ').replace(/[\p{P}\p{S}\p{Cf}\s\p{Extended_Pictographic}]/gu, '').toLowerCase();
+  const isNameDigitsHandle = h => /^[a-z]{4,15}\d{4,8}$/.test(normalizeHandle(h));
+  const COMPARE_TEMPLATE_RE = /比(?:她|他|我|你)[\p{L}]{1,6}的没(?:她|他|我|你)[\p{L}]{1,6}/u;
+  const PRAISE_LURE_RE = /(?:她|他|这个|这位|这妹|姐姐|妹妹|宝宝)[\p{L}]{0,6}(?:好看|漂亮|好美|真美|乖|听话|身材|骚|涩|色|可爱|顶|绝)/u;
+  H.mentionTemplate = { id: 'mention-template', check(input) {
+    const raw = input.text;
+    if (!raw || raw.length > 200) return null;
+    const t = raw.normalize('NFKC');
+    const self = String(input.handle || '').toLowerCase();
+    const all = [...t.matchAll(MENTION_RE)].map(m => m[1].toLowerCase());
+    const others = all.filter(h => h !== self && h !== String(input.replyTo || '').toLowerCase());
+    const body = replySkeleton(t);
+    if (!body || body.length > 40 || DRAIN_SKIP_RE.test(body)) return null;
+    if (COMPARE_TEMPLATE_RE.test(body) && (others.length || all.includes(self))) return '评论区 @第三方账号 引流模板（「比她…的没她…」）';
+    if (others.length && isNameDigitsHandle(input.handle) && body.length <= 24 && PRAISE_LURE_RE.test(body)) return '批量号（名字+数字）+ 夸人短句 @第三方账号 引流';
+    return null;
+  } };
+  const RUNTIME_HEURISTICS = [H.weakSignalCombo, H.freshAccountCombo, H.contactNumberBait, H.offsiteDrain, H.mentionTemplate];
   const HOT_LIST_HEURISTICS = [H.pornBaitZh, H.contactNumberBait];
 
   // --- 社区指纹（fingerprint.ts / simhash.ts） ---
@@ -1265,6 +1284,11 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
       else t.latest = { views, at };
     }
     tweets.set(t.id, t);
+    if (u && t.inReplyTo && !t.isRT) { // 同页复读：多个账号在评论区发同一句话
+      const sk = replySkeleton(t.text);
+      if (sk.length >= 8) { let g = repeatGroups.get(sk); if (!g) { g = new Set(); repeatGroups.set(sk, g); } if (!g.has(u.uid)) { g.add(u.uid); if (g.size === REPEAT_MIN) bumpRev(); } }
+      if (repeatGroups.size > 5000) repeatGroups.clear();
+    }
     if (u && !t.isRT) {
       const sn = u.sn.toLowerCase();
       let m = catalog.get(sn);
@@ -1273,6 +1297,7 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
       catalogDirty = true;
     }
   }
+  const repeatGroups = new Map(); const REPEAT_MIN = 3;
   // ---------------- 时间线广告 ----------------
   const adIds = new Set(); let adHidden = 0;
   const aiFoldedIds = new Set();
@@ -1368,8 +1393,12 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
       r = detectSpam({
         handle: u.sn, uid: u.uid, displayName: u.name, text: t.text, bio: u.bio,
         author: { followers: u.fol, following: u.fing, tweets: u.tweets, createdAt: u.createdAt, defaultAvatar },
-        observedAt: Date.now(),
+        observedAt: Date.now(), replyTo: t.inReplyToSn,
       }, { whitelist: WHITE, list: cfg.community ? CL_INDEX : null, fp: FP_INDEX, deepClean: cfg.deepClean, keywords: KEYWORDS, adult: !!cfg.packs.adult_gray_traffic });
+      if (!r && t.inReplyTo && !u.following) {
+        const g = repeatGroups.get(replySkeleton(t.text));
+        if (g && g.size >= REPEAT_MIN) r = { source: 'heuristic', ruleId: 'page-repeat', reason: `启发式：同页 ${g.size} 个账号复读同一句话` };
+      }
     }
     detCache.set(key, r);
     if (detCache.size > 6000) detCache.clear();
