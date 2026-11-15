@@ -110,11 +110,156 @@ body.mt-port.mt-touch .purchase-hint:not([hidden]){left:calc(8px + env(safe-area
 body.mt-port #mt .atk{width:80px;height:80px}
 html,body{overscroll-behavior:none;touch-action:none}
 body.mt-touch #minimap{top:env(safe-area-inset-top)!important;left:env(safe-area-inset-left)!important;right:auto!important;bottom:auto!important;width:112px!important;height:112px!important}
+/* 选英雄界面按手机横/竖屏压缩到一屏 */
+body.mt-lobby #lobby[data-online-stage="room"] .team-roster{padding:6px 10px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-roster h3{margin:0 0 2px!important;font-size:11px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-bot-actions{margin:4px 0 4px!important;padding-bottom:4px!important;gap:6px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-bot-actions button{min-height:26px!important;padding:2px 8px!important;font-size:12px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-player{padding:2px 0!important;font-size:11px!important;line-height:1.3!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-empty{padding:2px 0!important;font-size:11px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-room-meta{display:none!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-roster{gap:8px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions{padding:6px 16px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions button{min-height:30px!important;height:30px!important}
+@media (max-height:540px) and (orientation:landscape){
+body.mt-lobby .lobby-panel{max-height:calc(100dvh - 22px)!important}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-top{padding:4px 16px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .select-body{height:min(128px,27vh)!important;margin-top:8px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select{margin-top:8px!important;max-height:min(178px,40vh)!important;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card{height:min(64px,13vh)!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout{padding:6px 0 2px 16px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout select{height:30px!important;min-height:30px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-lobby{padding:4px 16px!important}
+}
+@media (orientation:portrait){
+body.mt-lobby #lobby{padding-top:calc(6px + env(safe-area-inset-top))!important}
+body.mt-lobby .lobby-panel{max-height:calc(100dvh - 34px)!important}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-flow-heading{padding:6px 14px 4px!important}
+body.mt-lobby #lobby[data-online-stage="room"] #lobbyResourceStatus{display:none!important}
+body.mt-lobby #lobby[data-online-stage="room"] #lobbyStepTitle{font-size:18px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .select-body{height:min(150px,18vh)!important;margin:6px 14px 0!important}
+body.mt-lobby #lobby[data-online-stage="room"] #selectedName{font-size:26px!important;margin:0 0 4px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .selected-copy{padding:12px 14px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select{padding:8px 14px 4px!important;gap:6px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select button{height:min(76px,9vh)!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout{padding:4px 14px 6px!important;gap:10px!important;flex-wrap:nowrap!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout>span{display:none!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout select{height:32px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-lobby{padding:6px 14px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-roster{grid-template-columns:1fr 1fr!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions{padding:6px 14px!important;flex-wrap:wrap!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions button{flex:1 1 auto!important;padding:0 10px!important}
+body.mt-lobby #lobby[data-online-stage="room"] #onlineStart{flex:1 1 100%!important;order:-1}
+}
+/* 选英雄界面：参照原版客户端的海克斯金配色 */
+body.mt-lobby #lobby[data-online-stage="room"]{background:#010a13!important}
+body.mt-lobby #lobby[data-online-stage="room"]::before{content:'';position:absolute;inset:0;background:var(--hs-splash,none) center 20%/cover no-repeat;opacity:.32;filter:saturate(1.1);pointer-events:none}
+body.mt-lobby #lobby[data-online-stage="room"]::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#010a1300 0,#010a13cc 70%,#010a13 100%);pointer-events:none}
+body.mt-lobby #lobby[data-online-stage="room"]>*{position:relative;z-index:1}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-panel{background:linear-gradient(180deg,#010a13d9,#0a1428e6)!important;border:1px solid #785a28!important;border-radius:2px!important;box-shadow:0 0 0 1px #010a13,0 0 24px #000a,inset 0 0 0 1px #c8aa6e22!important}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-top{background:linear-gradient(90deg,#c8aa6e00,#c8aa6e26 50%,#c8aa6e00)!important;border-bottom:1px solid #785a2899!important;justify-content:center!important;font-family:"LoL CN",serif;color:#f0e6d2!important;letter-spacing:6px!important;text-shadow:0 0 10px #c8aa6e66}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-top>span:first-child::after{content:' · 选择你的英雄';color:#c8aa6e}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-top>span:last-child{display:none}
+body.mt-lobby #lobby[data-online-stage="room"] #lobbyStepTitle{font-family:"LoL CN",serif;color:#f0e6d2!important;letter-spacing:2px}
+body.mt-lobby #lobby[data-online-stage="room"] .select-body{border:1px solid #785a28!important;border-radius:2px!important;box-shadow:inset 0 0 0 1px #010a13,inset 0 0 30px #000c;background:#010a13}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-art{opacity:.85!important}
+body.mt-lobby #lobby[data-online-stage="room"] .art-shade{background:linear-gradient(90deg,#010a13 0,#010a13cc 25%,#010a1300 70%)!important}
+body.mt-lobby #lobby[data-online-stage="room"] #selectedName{font-family:"LoL CN",serif;background:linear-gradient(180deg,#f0e6d2 30%,#c8aa6e 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 2px #000c)}
+body.mt-lobby #lobby[data-online-stage="room"] #selectedTitle{color:#a09b8c!important;letter-spacing:2px}
+body.mt-lobby #lobby[data-online-stage="room"] #selectedTitle span{border:1px solid #785a28!important;color:#c8aa6e!important;background:#1e2328cc!important;border-radius:0!important}
+body.mt-lobby #lobby[data-online-stage="room"] #random{color:#cdbe91!important;background:#1e2328cc!important;border:1px solid #785a28!important;border-radius:0!important;padding:3px 8px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select button.hero-card{position:relative;height:auto!important;aspect-ratio:auto;display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:0 0 2px!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card img{display:none!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card::before{content:'';display:block;width:min(52px,100%);aspect-ratio:1;background:var(--hs-icon) center/112% no-repeat #010a13;border:1px solid #463714;box-shadow:inset 0 0 0 1px #010a13;transition:transform .12s,border-color .12s,filter .12s;filter:saturate(.9) brightness(.9)}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card span{position:static!important;background:none!important;padding:0!important;font-size:11px!important;color:#a09b8c!important;text-shadow:none!important;white-space:nowrap;line-height:1.2}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card:active::before{transform:scale(.94)}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card.active::before{border:2px solid #c8aa6e;box-shadow:0 0 0 1px #785a28,0 0 12px #c8aa6eaa,inset 0 0 0 1px #010a13;filter:none}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card.active span{color:#f0e6d2!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout label{display:flex;align-items:center;gap:5px;color:#785a28;font-weight:700}
+body.mt-lobby #lobby[data-online-stage="room"] .hs-spell{width:30px;height:30px;border:1px solid #c8aa6e;box-shadow:0 0 0 1px #010a13,0 0 6px #c8aa6e55;object-fit:cover;background:#010a13}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout select{background:#1e2328!important;border:1px solid #785a28!important;border-radius:0!important;color:#cdbe91!important;height:30px!important;min-height:30px!important;padding:0 6px!important;font-size:13px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-lobby{background:none!important;border-top:1px solid #785a2866!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-roster{background:linear-gradient(90deg,#0ac8b91a,#010a1300 60%)!important;border:0!important;border-left:2px solid #0ac8b9!important;border-radius:0!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-roster.red{background:linear-gradient(90deg,#be1e371f,#010a1300 60%)!important;border-left-color:#be1e37!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-roster h3{color:#0ac8b9!important;letter-spacing:2px}
+body.mt-lobby #lobby[data-online-stage="room"] .team-roster.red h3{color:#e0465f!important}
+body.mt-lobby #lobby[data-online-stage="room"] .team-bot-actions{border-bottom-color:#785a2855!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-player-name{color:#f0e6d2}
+body.mt-lobby #lobby[data-online-stage="room"] .online-player-detail{color:#a09b8c!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions{background:linear-gradient(#010a1300,#010a13f2 35%)!important;border-top:1px solid #785a2899!important}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions button,body.mt-lobby #lobby[data-online-stage="room"] .team-bot-actions button{background:#1e2328!important;border:1px solid #785a28!important;border-radius:0!important;color:#cdbe91!important;letter-spacing:1px}
+body.mt-lobby #lobby[data-online-stage="room"] .online-actions button:disabled,body.mt-lobby #lobby[data-online-stage="room"] .team-bot-actions button:disabled{color:#5b5a56!important;border-color:#3c3c41!important}
+body.mt-lobby #lobby[data-online-stage="room"] #onlineLeave{border-color:transparent!important;background:none!important;color:#a09b8c!important}
+body.mt-lobby #lobby[data-online-stage="room"] #onlineStart{background:linear-gradient(180deg,#1e2328,#0a1428)!important;border:2px solid #c8aa6e!important;color:#f0e6d2!important;font-family:"LoL CN",serif;font-size:15px!important;letter-spacing:4px;box-shadow:0 0 0 1px #785a28,0 0 14px #c8aa6e66,inset 0 0 12px #0ac8b933!important;text-shadow:0 0 8px #c8aa6e}
+body.mt-lobby #lobby[data-online-stage="room"] #onlineStart:disabled{border-color:#5b5a56!important;color:#5b5a56!important;box-shadow:none!important;text-shadow:none}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-bottom{display:none!important}
+body.mt-lobby #lobby[data-online-stage="room"]~.disclaimer,body.mt-lobby #lobby[data-online-stage="room"] .disclaimer{color:#5b5a56}
+@media (orientation:portrait){body.mt-lobby #lobby[data-online-stage="room"] .online-player{flex-direction:column!important;gap:0!important}body.mt-lobby #lobby[data-online-stage="room"] .online-player-detail{white-space:normal!important}}
+@media (max-height:540px) and (orientation:landscape){
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-panel{grid-template-columns:minmax(0,36%) minmax(0,1fr)!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout{gap:6px!important;flex-wrap:nowrap!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout select{width:84px!important;font-size:12px!important}
+body.mt-lobby #lobby[data-online-stage="room"] #selectedName{font-size:22px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .lobby-panel{column-gap:18px!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select{grid-template-columns:repeat(4,minmax(0,1fr))!important;align-self:center!important;align-content:center!important;justify-items:center;row-gap:6px!important;column-gap:4px!important;max-height:none!important;overflow:visible!important;margin:8px 16px 0 0!important;padding:8px 6px!important;border:1px solid #463714;background:linear-gradient(180deg,#010a1366,#0a142899);box-shadow:inset 0 0 0 1px #010a13}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-card::before{width:54px!important;flex:none}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select button.hero-card{width:100%!important}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout{justify-content:space-between}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout select{flex:1;width:auto!important;min-width:0}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout label{flex:1;min-width:0}
+body.mt-lobby #lobby[data-online-stage="room"] .select-body{height:auto!important;min-height:110px;align-self:stretch}
+body.mt-lobby #lobby[data-online-stage="room"] .summoner-loadout{align-self:end;padding-bottom:0!important}
+body.mt-lobby #lobby[data-online-stage="room"] .hero-select{grid-template-columns:repeat(4,72px)!important;justify-content:center!important;column-gap:10px!important;row-gap:4px!important}
+}
+/* 大厅/创建页：同款海克斯金风格 */
+body.mt-lobby #lobby:not([data-online-stage="room"]){background:#010a13!important}
+body.mt-lobby #lobby:not([data-online-stage="room"])::before{content:'';position:absolute;inset:0;background:var(--hs-splash,none) center 20%/cover no-repeat;opacity:.3;pointer-events:none}
+body.mt-lobby #lobby:not([data-online-stage="room"])::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#010a1300 0,#010a13cc 70%,#010a13 100%);pointer-events:none}
+body.mt-lobby #lobby:not([data-online-stage="room"])>*{position:relative;z-index:1}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .lobby-panel{background:linear-gradient(180deg,#010a13e0,#0a1428ee)!important;border:1px solid #785a28!important;border-radius:2px!important;box-shadow:0 0 0 1px #010a13,0 0 24px #000a,inset 0 0 0 1px #c8aa6e22!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .lobby-top{background:linear-gradient(90deg,#c8aa6e00,#c8aa6e26 50%,#c8aa6e00)!important;border-bottom:1px solid #785a2899!important;justify-content:center!important;font-family:"LoL CN",serif;color:#f0e6d2!important;letter-spacing:6px!important;text-shadow:0 0 10px #c8aa6e66}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .lobby-top>span:first-child::after{content:' · 召唤师大厅';color:#c8aa6e}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .lobby-top>span:last-child,body.mt-lobby #lobby:not([data-online-stage="room"]) #lobbyResourceStatus{display:none!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .lobby-flow-heading{border-bottom:1px solid #785a2866!important;text-align:center}
+body.mt-lobby #lobby:not([data-online-stage="room"]) #lobbyStepTitle{font-family:"LoL CN",serif;letter-spacing:4px;background:linear-gradient(180deg,#f0e6d2 30%,#c8aa6e);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 2px 2px #000c)}
+body.mt-lobby #lobby:not([data-online-stage="room"]) #lobbyStepNote{color:#a09b8c!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-lobby{background:none!important;border-top:0!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-step-label{color:#c8aa6e!important;letter-spacing:2px!important;font-weight:700}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-step-label::before{content:'◆ ';color:#785a28;font-size:.8em}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-row input,body.mt-lobby #lobby:not([data-online-stage="room"]) .online-row select,body.mt-lobby #lobby:not([data-online-stage="room"]) .online-cap{background:#1e2328!important;border:1px solid #785a28!important;border-radius:0!important;color:#f0e6d2!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-cap{color:#a09b8c!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-cap select{border:0!important;color:#c8aa6e!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-cap input[type=checkbox]{accent-color:#c8aa6e}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-row input:focus{outline:1px solid #c8aa6e!important;border-color:#c8aa6e!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-row button{background:#1e2328!important;border:1px solid #785a28!important;border-radius:0!important;color:#cdbe91!important;letter-spacing:1px}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-row button.accent:not(:disabled){background:linear-gradient(180deg,#1e2328,#0a1428)!important;border:2px solid #c8aa6e!important;color:#f0e6d2!important;font-family:"LoL CN",serif;letter-spacing:3px;box-shadow:0 0 0 1px #785a28,0 0 12px #c8aa6e55,inset 0 0 10px #0ac8b926!important;text-shadow:0 0 6px #c8aa6e}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-row button:disabled{color:#5b5a56!important;border-color:#3c3c41!important;opacity:1!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-list{flex-direction:column;align-items:stretch!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) #onlineRooms{box-sizing:border-box;width:100%;border:1px solid #463714;background:#010a1399;min-height:64px}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-empty{color:#5b5a56!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-card{background:linear-gradient(90deg,#1e2328,#010a13)!important;border:1px solid #785a28!important;border-radius:0!important;color:#cdbe91!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-meta{color:#a09b8c!important;border-top:1px solid #785a2844;padding-top:6px}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .lobby-bottom{background:none!important;border-top:1px solid #785a2866!important;color:#5b5a56!important}
+@media (orientation:portrait){
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-step{flex-wrap:wrap!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-step #onlineRoomName{flex:1 1 100%!important;width:100%!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-step #onlineCreate{flex:1 1 100%!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-list{flex-wrap:nowrap!important;flex-direction:column!important}
+body.mt-lobby #lobby:not([data-online-stage="room"]) .online-room-list #onlineRooms{flex:1 1 100%!important;width:100%!important;box-sizing:border-box;margin:0!important}
+}
 `;
 
 export function installMobileTouch(br){
  if(!isTouch()||globalThis.__mtInstalled)return;globalThis.__mtInstalled=true;try{if(localStorage.getItem('aram_debug'))globalThis.__mtBr=br;}catch{}globalThis.__mtDbg=()=>{const p=br.game()?.player;return p&&{x:Math.round(p.x),y:Math.round(p.y),hp:p.hp,cd:[0,1,2,3].map(i=>p.skills?.[i]||0)};};
  document.body.classList.add('mt-touch');const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
+ // 选英雄界面美化：背景原画、方形头像、召唤师技能图标
+ (()=>{const lobby=document.getElementById('lobby'),art=document.getElementById('selectedArt');if(!lobby)return;
+const ICON={flash:'assets/ui/flash.png',heal:'assets/ui/heal.png',mark:'assets/ui/mark.png'};
+const sync=()=>{const s=art?.dataset.src||art?.getAttribute('src');if(s)lobby.style.setProperty('--hs-splash',`url("${s}")`);
+ for(const b of document.querySelectorAll('#heroSelect .hero-card'))if(!b.style.getPropertyValue('--hs-icon'))b.style.setProperty('--hs-icon',`url("assets/${b.dataset.hero}.png")`);
+ for(const id of['summonerD','summonerF']){const sel=document.getElementById(id);if(!sel)continue;let im=sel.parentElement.querySelector('.hs-spell');if(!im){im=document.createElement('img');im.className='hs-spell';im.alt='';sel.before(im);sel.addEventListener('change',sync);}const want=ICON[sel.value]||'';if(im.getAttribute('src')!==want)im.src=want;}};
+sync();if(art)new MutationObserver(sync).observe(art,{attributes:true,attributeFilter:['src','data-src']});new MutationObserver(sync).observe(document.getElementById('heroSelect')||lobby,{childList:true});
+setInterval(sync,1500);})();
  const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
  const pw=document.createElement('div');pw.id='mtPortrait';pw.className='need';pw.innerHTML='<div>横屏游玩效果最好</div><button id="mtLand">全屏横屏</button><button id="mtStay" class="alt">直接竖屏玩</button><div style="font-size:13px;color:#7f97a8;letter-spacing:0">打不开横屏？先关掉手机的方向锁定</div>';document.body.append(pw);
   pw.querySelector('#mtLand').onclick=async()=>{try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}setTimeout(()=>{if(innerWidth<innerHeight)pw.querySelector('div').textContent='浏览器不支持自动横屏，请关方向锁后转屏，或直接竖屏玩';},600);};
