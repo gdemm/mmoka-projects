@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { A, T, fit, instanced, merged } from './assets.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 import { planRoads, buildRoads, buildForest, buildGrass, roadDist } from './nature.js';
+export { setNatureQuality } from './nature.js';
 
 export const TOWN = new THREE.Vector3(0, 0, 0);
 // 落点（地面在这些地方压平）
@@ -42,7 +43,7 @@ export function createScene(canvas) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0xb8c4cc, 0.0026);
-  const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1500);
+  const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 650);
 
   const hemi = new THREE.HemisphereLight(0xcfdcec, 0x6a7050, 0.5); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff0dc, 3.0);

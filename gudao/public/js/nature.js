@@ -4,6 +4,12 @@ import { T } from './assets.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
+// 画质切换时调整：树影、草的数量和范围
+const NQ = { trees: [], grass: null, U: null };
+export function setNatureQuality(q) {
+  for (const m of NQ.trees) m.castShadow = q >= 2;
+  if (NQ.grass) { NQ.grass.count = q >= 2 ? 9000 : q >= 1 ? 5500 : 2600; NQ.grass.receiveShadow = q >= 2; NQ.U.uField.value = q >= 2 ? 56 : q >= 1 ? 44 : 32; }
+}
 const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 // ---------------- 程序贴图 ----------------
@@ -142,7 +148,7 @@ function plant(scene, geo, mats, list, boxes, solidMeshes) {
   for (const [g, mat] of [[geo.trunk, mats.bark], [geo.crown, mats.leaf]]) {
     const im = new THREE.InstancedMesh(g, mat, list.length);
     list.forEach((t, i) => { q.setFromAxisAngle(up, t.r); s.setScalar(t.s); p.set(t.x, t.y, t.z); m4.compose(p, q, s); im.setMatrixAt(i, m4); });
-    im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere();
+    im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); NQ.trees.push(im);
     scene.add(im); solidMeshes.push(im);
   }
   for (const t of list) {
@@ -243,7 +249,7 @@ export function buildGrass(scene, { POIS, terrainH, q = 1 }) {
     data[(j * N + i) * 2] = terrainH(x, z); data[(j * N + i) * 2 + 1] = m;
   }
   const hm = new THREE.DataTexture(data, N, N, THREE.RGFormat, THREE.FloatType); hm.needsUpdate = true;
-  const count = q >= 2 ? 14000 : q >= 1 ? 9000 : 5000, FIELD = q >= 2 ? 60 : 46;
+  const count = 9000, FIELD = 56;
   const blade = [];
   for (let k = 0; k < 3; k++) { const g = new THREE.PlaneGeometry(1.1, .55); g.translate(0, .275, 0); g.rotateY(k * Math.PI / 3); blade.push(g.toNonIndexed()); }
   const geo = mergeGeometries(blade, false);
@@ -278,5 +284,6 @@ export function buildGrass(scene, { POIS, terrainH, q = 1 }) {
   im.frustumCulled = false; im.receiveShadow = true; im.castShadow = false;
   im.onBeforeRender = () => { U.uTime.value = performance.now() / 1000; };
   scene.add(im);
+  NQ.grass = im; NQ.U = U; setNatureQuality(q);
   return im;
 }

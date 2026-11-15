@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { A, loadAll, fit, character } from './assets.js';
 import { AudioSys } from './audio.js';
-import { createScene, setupSky, buildTerrain, buildWorld, POIS, TOWN, SUN_DIR, SKY_SUN_DIR, terrainH, floorAt, collide, boxRayDist, worldRay, worldRayDist, groundRayDist, boxes, tumbleweeds } from './scene.js';
+import { createScene, setupSky, buildTerrain, buildWorld, setNatureQuality, POIS, TOWN, SUN_DIR, SKY_SUN_DIR, terrainH, floorAt, collide, boxRayDist, worldRay, worldRayDist, groundRayDist, boxes, tumbleweeds } from './scene.js';
 import { createPost } from './post.js';
 import { createFx } from './fx.js';
 import { makeAnimator } from './anim.js';
@@ -15,7 +15,9 @@ const TEST = /[?&]test=1/.test(location.search);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 
 // ---------------- 设置 ----------------
-const cfg = Object.assign({ sens: 1.2, aim: 2, q: 2 }, JSON.parse(localStorage.getItem('xb_cfg') || '{}'));
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const cfg = Object.assign({ sens: 1.2, aim: 2, q: IS_TOUCH ? 1 : 2 }, JSON.parse(localStorage.getItem('xb_cfg') || '{}'));
+if (cfg.v !== 2) { if (IS_TOUCH && cfg.q > 1) cfg.q = 1; cfg.v = 2; localStorage.setItem('xb_cfg', JSON.stringify(cfg)); }   // 手机默认中画质
 const qParam = location.search.match(/[?&]q=(\d)/); if (qParam) cfg.q = +qParam[1];
 let ROT = false;
 const VW = () => ROT ? innerHeight : innerWidth, VH = () => ROT ? innerWidth : innerHeight;
@@ -28,7 +30,8 @@ const { renderer, scene, camera, sun } = createScene(canvas);
 renderer.info.autoReset = false;
 let post = null, fx = null, sunGlow = null;
 function applyQuality() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, cfg.q >= 2 ? 2 : cfg.q >= 1 ? 1.4 : 1));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, cfg.q >= 2 ? 1.75 : cfg.q >= 1 ? 1.25 : 1));
+  setNatureQuality(cfg.q);
   const sz = cfg.q >= 2 ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   sun.shadow.radius = cfg.q >= 2 ? 4 : 2;
@@ -749,7 +752,10 @@ function updateHud(dt) {
 // ---------------- 主循环 ----------------
 const clock = new THREE.Clock();
 const SKY_SUN = SKY_SUN_DIR;   // 天空图里太阳的方向
-const perf = { t: 0, n: 0, checked: false };
+const perf = { t: 0, n: 0, checked: false, ft: 0, fc: 0, worst: 0, last: 0 };
+const fpsEl = Object.assign(document.createElement('div'), { id: 'fps' });
+fpsEl.style.cssText = 'position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:46px;z-index:30;font:600 11px/1.2 ui-monospace,monospace;color:#8f8;text-shadow:0 1px 2px #000;pointer-events:none';
+document.body.appendChild(fpsEl);
 function loop() {
   requestAnimationFrame(loop);
   const rdt = Math.min(clock.getDelta(), 1 / 20);
@@ -785,10 +791,21 @@ function loop() {
   fx.update(dt, rdt); updateHud(rdt);
   renderer.info.reset();
   post.render(rdt);
-  // 自动降画质：开局 6 秒平均帧率 < 28
+  // 帧率 / 帧耗时显示（每 0.5 秒刷新）
+  { const now = performance.now(), ft = now - (perf.last || now); perf.last = now;
+    perf.ft += ft; perf.fc++; perf.worst = Math.max(perf.worst, ft);
+    if (perf.ft >= 500) {
+      const fps = perf.fc * 1000 / perf.ft, ms = perf.ft / perf.fc;
+      fpsEl.textContent = `${fps.toFixed(0)} FPS · ${ms.toFixed(1)}ms · 最慢 ${perf.worst.toFixed(0)}ms · ${['低', '中', '高'][cfg.q]}`;
+      fpsEl.style.color = fps >= 50 ? '#8f8' : fps >= 30 ? '#fd6' : '#f77';
+      perf.ft = 0; perf.fc = 0; perf.worst = 0;
+    } }
+  // 自动降画质：对局中每 5 秒看一次，平均 < 30 帧就降一档（手动改过画质后不再自动）
   if (S.mode === 'play' && !perf.checked && !TEST) {
     perf.t += rdt; perf.n++;
-    if (perf.t > 6) { perf.checked = true; const fps = perf.n / perf.t; if (fps < 28 && cfg.q > 0) { cfg.q--; saveCfg(); syncSettingsUI(); applyQuality(); banner('已自动降低画质', 1500); } }
+    if (perf.t > 5) { const fps = perf.n / perf.t; perf.t = 0; perf.n = 0;
+      if (fps < 30 && cfg.q > 0) { cfg.q--; saveCfg(); syncSettingsUI(); applyQuality(); banner('帧率偏低，已自动降到' + ['低', '中', '高'][cfg.q] + '画质', 1500); }
+      else if (cfg.q === 0 || fps >= 45) perf.checked = true; }
   }
 }
 const _nw = nextWave;
