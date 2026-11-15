@@ -124,15 +124,8 @@ internal object PackageCommands {
     private fun read(packageName: String, permissionManager: PackageManager? = null): PackageReading {
         // Lighter dumpsys path first: "pm dump" also triggers a full ActivityManager dump on some ROMs,
         // which can stall system_server and take Shizuku down with it.
-        val fallback = readDump(packageName, permissionManager) { PackageBinder.dump(packageName) }
-        if (fallback !is PackageReading.Unavailable) return fallback
-        val direct = readDump(packageName, permissionManager) { PackageBinder.execute(listOf("dump", packageName)) }
-        if (direct !is PackageReading.Unavailable) return direct
-        return when {
-            direct.issue == PackageScanIssue.PERMISSION_DENIED -> direct
-            fallback.issue == PackageScanIssue.UNRECOGNIZED_RESPONSE -> direct
-            else -> fallback
-        }
+        // "pm dump" is no longer used at all (it can take system_server and Shizuku down).
+        return readDump(packageName, permissionManager) { PackageBinder.dump(packageName) }
     }
 
     /** Converts Binder transport failures to a reason before parsing the package response. */

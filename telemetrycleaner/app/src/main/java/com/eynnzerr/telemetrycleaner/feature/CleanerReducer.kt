@@ -122,11 +122,9 @@ internal object CleanerReducer {
         if (state.connection == status) return CleanerTransition(state)
         val connectedState = state.copy(connection = status)
         if (status == ShizukuStatus.READY) {
-            return if (state.activity == CleanerActivity.CHANGING) {
-                CleanerTransition(connectedState)
-            } else {
-                startScan(connectedState)
-            }
+            // Do not scan automatically right after authorization: on some vivo/OriginOS builds
+            // the system kills Shizuku when it is used immediately. The user starts the scan with Refresh.
+            return CleanerTransition(connectedState)
         }
 
         val withoutConfirmation = connectedState.copy(panel = connectedState.panel.withoutConfirmation())

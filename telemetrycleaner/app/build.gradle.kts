@@ -33,8 +33,8 @@ android {
         applicationId = "com.eynnzerr.telemetrycleaner.ai"
         minSdk = 29
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3-ai2"
+        versionCode = 5
+        versionName = "1.3-ai3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
