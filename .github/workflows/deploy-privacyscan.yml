@@ -1,0 +1,16 @@
+name: deploy-privacyscan
+on:
+  push:
+    branches: [main]
+    paths: ["privacyscan/**", "!privacyscan/**/*.md"]
+  workflow_dispatch:
+concurrency: deploy-privacyscan
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: privacyscan
