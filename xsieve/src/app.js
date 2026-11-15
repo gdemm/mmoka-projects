@@ -1115,21 +1115,8 @@ ${gmOk ? '' : '<div class="xs-warn">当前脚本管理器没提供 GM_xmlhttpReq
   // ---------------- 启动 ----------------
   function ui() {
     const st = el('style'); st.textContent = css; document.head.appendChild(st);
-    const fab = el('button', '', 'X'); fab.id = 'xs-fab'; fab.title = 'X滤';
-    const fp = LS.get('fab', null); if (fp) { fab.style.left = Math.max(0, Math.min(innerWidth - 48, fp.left)) + 'px'; fab.style.top = Math.max(0, Math.min(innerHeight - 48, fp.top)) + 'px'; fab.style.bottom = 'auto'; }
-    let moved = false;
-    fab.addEventListener('pointerdown', e => {
-      if (e.button > 0) return;
-      moved = false; e.preventDefault();
-      const sx = e.clientX - fab.offsetLeft, sy = e.clientY - fab.offsetTop, sz = fab.offsetWidth;
-      try { fab.setPointerCapture(e.pointerId); } catch {}
-      const mv = ev => { if (Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 6) moved = true; if (!moved) return; ev.preventDefault(); fab.style.left = Math.max(0, Math.min(innerWidth - sz, ev.clientX - sx)) + 'px'; fab.style.top = Math.max(0, Math.min(innerHeight - sz, ev.clientY - sy)) + 'px'; fab.style.bottom = 'auto'; };
-      const up = ev => { fab.removeEventListener('pointermove', mv); fab.removeEventListener('pointerup', up); fab.removeEventListener('pointercancel', up); try { fab.releasePointerCapture(e.pointerId); } catch {} if (moved) LS.set('fab', { left: fab.offsetLeft, top: fab.offsetTop }); else if (ev.type === 'pointerup' && e.pointerType !== 'mouse') { moved = true; toggle(); setTimeout(() => moved = false, 400); } };
-      fab.addEventListener('pointermove', mv, { passive: false }); fab.addEventListener('pointerup', up); fab.addEventListener('pointercancel', up);
-    }, { passive: false });
     const toggle = () => { if (pan) { pan.remove(); pan = null; } else openPanel(); };
-    fab.onclick = () => { if (moved) return; toggle(); };
-    document.body.appendChild(fab);
+    try { if (typeof GM_registerMenuCommand === 'function') GM_registerMenuCommand('打开 / 关闭 X滤 面板', toggle); } catch {}
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('paste', onArticlePaste, true);
     document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.code === 'KeyV') plainUntil = Date.now() + 1000; }, true);
