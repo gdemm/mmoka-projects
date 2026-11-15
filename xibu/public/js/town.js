@@ -80,7 +80,7 @@ export function createTown(scene) {
       return best;
     },
     kill(n, dir) { n.dead = true; n.deadT = 0; n.an.die(); respawnQ.push(t + 30); },
-    update(dt, camPos, frozen) {
+    update(dt, camPos, frozen, scaryPos) {
       t += dt;
       for (let i = npcs.length - 1; i >= 0; i--) {
         const n = npcs[i];
@@ -92,6 +92,7 @@ export function createTown(scene) {
           continue;
         }
         let spd = 0;
+        if (scaryPos && n.flee <= 0) { const dx = n.pos.x - scaryPos.x, dz = n.pos.z - scaryPos.z, d = Math.hypot(dx, dz); if (d < 6) { n.flee = 4; n.fleeDir.set(dx / (d || 1), 0, dz / (d || 1)); } }
         if (!frozen) {
           if (n.flee > 0) {
             n.flee -= dt; spd = 4;
