@@ -677,7 +677,7 @@
       </div>
 
       <div class="card">
-        <h2>工时与加班额外倍数</h2>
+        <h2>工时与倍率</h2>
         <label>每日标准工时（小时）
           <input type="number" id="setStdHours" min="0.5" step="0.5" inputmode="decimal">
         </label>
@@ -692,7 +692,7 @@
             <input type="number" id="setHolMul" min="0" step="0.1" inputmode="decimal">
           </label>
         </div>
-        <p class="hint">填额外倍数：加班工资 = 正常时薪 ×（1 + 额外倍数），填 0 就按正常时薪算。工作日超过标准工时的部分算工作日加班，休息日、节假日全天算加班。</p>
+        <p class="hint">加班工资 = 正常时薪 × 倍率，1 倍就是按正常时薪算。工作日超过标准工时的部分算工作日加班，休息日、节假日全天算加班。</p>
       </div>
 
       <div class="card">
@@ -815,7 +815,7 @@
     hourlyRate: 30,
     monthlySalary: 6000,
     standardHours: 8,
-    multipliers: { workday: 0, restday: 0, holiday: 2 },
+    multipliers: { workday: 1, restday: 1, holiday: 3 },
     restDays: [0, 6],
     holidays: null,
     makeupWorkdays: [],
@@ -934,8 +934,7 @@
     if (statsView !== 'list' && statsView !== 'calendar') statsView = 'list';
 
     return {
-      mulDefaultsV2: true,
-      mulExtraV3: true,
+      mulTotalV4: true,
       payType: payType,
       hourlyRate: Math.max(0, toNumber(s.hourlyRate !== undefined ? s.hourlyRate
         : (s.hourlyWage !== undefined ? s.hourlyWage : s.rate), 0)),
@@ -947,12 +946,12 @@
       })(),
       multipliers: {
         workday: Math.max(0, toNumber(m.workday !== undefined ? m.workday
-          : (s.workdayMultiplier !== undefined ? s.workdayMultiplier : s.workdayRate), 0)),
+          : (s.workdayMultiplier !== undefined ? s.workdayMultiplier : s.workdayRate), 1)),
         restday: Math.max(0, toNumber(m.restday !== undefined ? m.restday
           : (m.restDay !== undefined ? m.restDay
-            : (s.restdayMultiplier !== undefined ? s.restdayMultiplier : s.restDayMultiplier)), 0)),
+            : (s.restdayMultiplier !== undefined ? s.restdayMultiplier : s.restDayMultiplier)), 1)),
         holiday: Math.max(0, toNumber(m.holiday !== undefined ? m.holiday
-          : (s.holidayMultiplier !== undefined ? s.holidayMultiplier : s.holidayRate), 2))
+          : (s.holidayMultiplier !== undefined ? s.holidayMultiplier : s.holidayRate), 3))
       },
       restDays: restDays,
       holidays: holidays,
@@ -1074,13 +1073,13 @@
       normalHours = Math.min(hours, standard);
       workdayOvertime = Math.max(0, hours - standard);
       normalPay = normalHours * rate;
-      overtimePay = workdayOvertime * rate * (1 + s.multipliers.workday);
+      overtimePay = workdayOvertime * rate * s.multipliers.workday;
     } else if (type === 'restday') {
       restdayOvertime = hours;
-      overtimePay = hours * rate * (1 + s.multipliers.restday);
+      overtimePay = hours * rate * s.multipliers.restday;
     } else {
       holidayOvertime = hours;
-      overtimePay = hours * rate * (1 + s.multipliers.holiday);
+      overtimePay = hours * rate * s.multipliers.holiday;
     }
 
     var overtimeHours = workdayOvertime + restdayOvertime + holidayOvertime;
@@ -1129,23 +1128,21 @@
       var raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return null;
       var st = JSON.parse(raw);
-      // 2026-11-15：工作日/休息日加班默认改为 0 倍；从未改过旧默认值（1.5/2）的本机设置一次性迁移
-      if (st && !st.mulDefaultsV2) {
-        var mm = st.multipliers || {};
-        if (Number(mm.workday) === 1.5) mm.workday = 0;
-        if (Number(mm.restday) === 2) mm.restday = 0;
-        st.multipliers = mm;
-        st.mulDefaultsV2 = true;
-      }
-      // 2026-11-15：倍率改为「额外倍数」，加班工资 = 正常时薪 ×(1+额外倍数)；旧的总倍数一次性减 1
-      if (st && !st.mulExtraV3) {
+      // 2026-11-15：倍率为总倍数（1 = 正常时薪），默认工作日 1、休息日 1、节假日 3。修正当天几个临时版本存下的值
+      if (st && !st.mulTotalV4) {
         var mx = st.multipliers || {};
-        ['workday', 'restday', 'holiday'].forEach(function (k) {
-          var v = Number(mx[k]);
-          if (isFinite(v)) mx[k] = Math.max(0, Math.round((v - 1) * 100) / 100);
-        });
+        if (st.mulExtraV3) {
+          ['workday', 'restday', 'holiday'].forEach(function (k) { var v = Number(mx[k]); if (isFinite(v)) mx[k] = Math.round((v + 1) * 100) / 100; });
+        } else if (st.mulDefaultsV2) {
+          if (Number(mx.workday) === 0) mx.workday = 1;
+          if (Number(mx.restday) === 0) mx.restday = 1;
+        } else {
+          if (Number(mx.workday) === 1.5) mx.workday = 1;
+          if (Number(mx.restday) === 2) mx.restday = 1;
+        }
         st.multipliers = mx;
-        st.mulExtraV3 = true;
+        delete st.mulDefaultsV2; delete st.mulExtraV3;
+        st.mulTotalV4 = true;
         try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(st)); } catch (e) {}
       }
       return st;
