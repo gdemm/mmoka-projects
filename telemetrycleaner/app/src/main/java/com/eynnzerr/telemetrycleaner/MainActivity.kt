@@ -47,6 +47,7 @@ import com.eynnzerr.telemetrycleaner.service.AutoCleanupService
 import com.eynnzerr.telemetrycleaner.ui.AutoCleanupHistoryScreen
 import com.eynnzerr.telemetrycleaner.ui.CleanerScreen
 import com.eynnzerr.telemetrycleaner.ui.PackageDirectoryScreen
+import com.eynnzerr.telemetrycleaner.ui.PrivacyScanScreen
 import com.eynnzerr.telemetrycleaner.ui.ReleaseCheckDialog
 import com.eynnzerr.telemetrycleaner.ui.SettingsScreen
 import com.eynnzerr.telemetrycleaner.ui.theme.TelemetryCleanerTheme
@@ -61,7 +62,7 @@ private const val GITHUB_REPOSITORY = "Eynnzerr/TelemetryCleaner"
 private const val GITHUB_PROJECT_URL = "https://github.com/$GITHUB_REPOSITORY"
 
 /** Saveable route keys for the cleaner and its settings destinations. */
-private enum class Destination { CLEANER, SETTINGS, AUTO_CLEANUP_HISTORY, PACKAGE_DIRECTORY }
+private enum class Destination { CLEANER, SETTINGS, AUTO_CLEANUP_HISTORY, PACKAGE_DIRECTORY, PRIVACY_SCAN }
 
 /** Slides both pages in the same direction using a shared timing curve. */
 private fun AnimatedContentTransitionScope<*>.pageSlide(
@@ -125,6 +126,11 @@ class MainActivity : ComponentActivity() {
                                     onOpenSettings = {
                                         if (backStack.last() == Destination.CLEANER) {
                                             backStack.add(Destination.SETTINGS)
+                                        }
+                                    },
+                                    onOpenPrivacyScan = {
+                                        if (backStack.last() == Destination.CLEANER) {
+                                            backStack.add(Destination.PRIVACY_SCAN)
                                         }
                                     },
                                 )
@@ -196,6 +202,9 @@ class MainActivity : ComponentActivity() {
                             Destination.AUTO_CLEANUP_HISTORY -> NavEntry(destination) {
                                 val history = cleanupHistory.history.collectAsStateWithLifecycle(AutoCleanupHistory())
                                 AutoCleanupHistoryScreen(history.value, onBack = goBack)
+                            }
+                            Destination.PRIVACY_SCAN -> NavEntry(destination) {
+                                PrivacyScanScreen(onBack = goBack)
                             }
                             Destination.PACKAGE_DIRECTORY -> NavEntry(destination) {
                                 PackageDirectoryScreen(

@@ -112,6 +112,7 @@ fun CleanerScreen(
     onIntent: (CleanerIntent) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPrivacyScan: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -120,6 +121,7 @@ fun CleanerScreen(
                 state.activity,
                 onRefresh = { onIntent(CleanerIntent.Refresh) },
                 onOpenSettings = onOpenSettings,
+                onOpenPrivacyScan = onOpenPrivacyScan,
             )
         },
         bottomBar = {
@@ -212,6 +214,7 @@ internal fun CleanerTopBar(
     activity: CleanerActivity,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenPrivacyScan: () -> Unit = {},
 ) {
     TopAppBar(
         title = { Text(stringResource(R.string.app_name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -224,6 +227,9 @@ internal fun CleanerTopBar(
             }
         },
         actions = {
+            TextButton(onClick = onOpenPrivacyScan) {
+                Text("AI扫描")
+            }
             IconButton(onClick = onRefresh, enabled = activity == CleanerActivity.IDLE) {
                 Icon(
                     painterResource(R.drawable.ic_refresh),
