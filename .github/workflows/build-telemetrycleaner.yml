@@ -1,0 +1,28 @@
+name: build-telemetrycleaner
+on:
+  push:
+    branches: [main]
+    paths: ["telemetrycleaner/**", ".github/workflows/build-telemetrycleaner.yml"]
+  workflow_dispatch:
+concurrency: build-telemetrycleaner
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: telemetrycleaner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: gradle }
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
+      - run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-configuration-cache --console=plain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telemetrycleaner-ai-apk
+          path: telemetrycleaner/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
