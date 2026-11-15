@@ -69,6 +69,12 @@ internal fun PrivacyScanScreen(onBack: () -> Unit) {
     var filter by remember { mutableStateOf(PrivacyFilter.ALL) }
     var pending by remember { mutableStateOf<PendingAction?>(null) }
     val shizukuOn = remember { runCatching { Shizuku.pingBinder() }.getOrDefault(false) }
+    var usageAccess by remember { mutableStateOf(scanner.hasUsageAccess()) }
+    val isVivo = remember {
+        val brand = (android.os.Build.MANUFACTURER + " " + android.os.Build.BRAND).lowercase()
+        "vivo" in brand || "iqoo" in brand
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) { usageAccess = scanner.hasUsageAccess() }
 
     fun startScan() {
         if (scanning) return
@@ -77,6 +83,7 @@ internal fun PrivacyScanScreen(onBack: () -> Unit) {
         items.clear()
         scope.launch {
             try {
+                usageAccess = scanner.hasUsageAccess()
                 val apps = scanner.collect { progress = it }
                 val verdicts = scanner.judge(apps) { progress = it }
                 val merged = scanner.mergeAndSort(apps, verdicts)
@@ -156,6 +163,44 @@ internal fun PrivacyScanScreen(onBack: () -> Unit) {
                             modifier = Modifier.padding(16.dp),
                             color = MaterialTheme.colorScheme.onErrorContainer,
                         )
+                    }
+                }
+            }
+            if (isVivo) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            "vivo/iQOO 提示：系统的「权限监控」会杀掉 Shizuku（显示未运行）。请到 设置 → 系统管理 → 开发者选项，" +
+                                "打开「禁止权限监控」；没有这个开关的，在开发者选项 → 正在运行的服务 里找到「权限监控」点停止，然后重新启动 Shizuku。",
+                            modifier = Modifier.padding(16.dp),
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+            if (!usageAccess) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("要看各应用上传流量，需要给本应用开「使用情况访问权限」（可选）。", style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            }) { Text("去开启") }
+                        }
                     }
                 }
             }

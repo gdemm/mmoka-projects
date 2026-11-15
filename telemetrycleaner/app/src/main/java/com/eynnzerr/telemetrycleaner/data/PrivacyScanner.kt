@@ -171,16 +171,25 @@ class PrivacyScanner(private val context: Context) {
         return s
     }
 
+    /** True when the user has granted usage access, which per-app traffic statistics need. */
+    fun hasUsageAccess(): Boolean = try {
+        val ops = context.getSystemService(android.app.AppOpsManager::class.java)
+        @Suppress("DEPRECATION")
+        ops.checkOpNoThrow(
+            android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+            android.os.Process.myUid(),
+            context.packageName,
+        ) == android.app.AppOpsManager.MODE_ALLOWED
+    } catch (_: Throwable) {
+        false
+    }
+
+    // Usage access is granted by the user in system settings, never via a shell appops command:
+    // vivo/OriginOS "permission monitoring" kills Shizuku when it sees shell permission changes.
     private fun readUploadBytes(): Map<Int, Long> {
-        if (shizukuReady()) {
-            try {
-                val p = startShizukuProcess(
-                    arrayOf("/system/bin/sh", "-c", "appops set ${context.packageName} GET_USAGE_STATS allow"),
-                )
-                runCatching { p.waitForTimeout(10, TimeUnit.SECONDS) }
-                runCatching { p.destroy() }
-            } catch (_: Throwable) {
-            }
+        if (!hasUsageAccess()) {
+            trafficAvailable = false
+            return emptyMap()
         }
         return try {
             val nsm = context.getSystemService(NetworkStatsManager::class.java)
