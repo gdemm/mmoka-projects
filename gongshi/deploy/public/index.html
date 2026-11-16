@@ -368,7 +368,7 @@
     .sum-item b { font-size: 16px; }
   }
   .topbar .meta b { color: var(--text, inherit); font-size: 17px; }
-  .topbar .meta .tm-money { color: #0a84ff; }
+  .topbar .meta .tm-money { color: var(--primary); }
   .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -558,6 +558,31 @@
     .calendar-cell .cal-info { font-size: 10px; }
     .calendar-cell .cal-wage { font-size: 9px; }
   }
+
+  /* plain look */
+  :root{--bg:#f4f3ef;--card:#fff;--text:#222;--muted:#77756f;--line:#dcdad3;--primary:#2b5a8a;--primary-soft:rgba(43,90,138,.10);--seg-bg:#efeee9;--shadow:none;--nav-bg:#fbfaf7;--green:#4f7a2e;--green-soft:rgba(79,122,46,.12);--orange:#a8551f;--orange-soft:rgba(168,85,31,.12);--danger:#b3261e}
+  @media (prefers-color-scheme: dark){:root{--bg:#161615;--card:#1f1f1d;--text:#e9e7e1;--muted:#9a978f;--line:#34332f;--primary:#8db3dc;--primary-soft:rgba(141,179,220,.14);--seg-bg:#2a2927;--nav-bg:#1b1b19;--green:#9cc27a;--orange:#d9925a;--danger:#ef6a5f}}
+  body{font-variant-numeric:tabular-nums}
+  .card{border-radius:8px;border:1px solid var(--line);padding:14px}
+  .card h2{letter-spacing:0;font-size:13px}
+  input:not([type="checkbox"]):not([type="radio"]),select{border-radius:6px;min-height:44px}
+  .seg{border-radius:6px;padding:3px;background:var(--seg-bg)}
+  .seg-btn{border-radius:4px;min-height:38px;font-weight:500}
+  .seg-btn.active{box-shadow:none;border:1px solid var(--line)}
+  .btn{border-radius:6px;min-height:46px;font-weight:500}
+  .type-row,.preview,.list-item,.sum-item,.month-btn,.day-check span{border-radius:6px}
+  .type-row{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;margin:6px 0}
+  .badge{border-radius:4px;padding:3px 8px;font-size:13px}
+  .preview{background:transparent;border:1px dashed var(--line)}
+  .list-item{background:transparent;border-bottom:1px solid var(--line);border-radius:0}
+  .topbar h1{font-size:20px;font-weight:600}
+  .tab{border-radius:0;font-weight:500}
+  .tab.active{background:transparent;color:var(--primary);box-shadow:inset 0 2px 0 var(--primary)}
+  .tabbar{backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid var(--line)}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+  .swatch.on{box-shadow:0 0 0 2px var(--text)}
+  input[type="color"]{padding:4px;height:44px}
 </style>
 </head>
 <body>
@@ -599,7 +624,7 @@
             </label>
           </div>
           <input type="hidden" id="recBreak" value="0">
-          <p class="hint">下班时间早于上班时间时，按跨午夜计算。</p>
+          <p class="hint">跨夜自动算到次日</p>
         </div>
         <div id="recHourFields" class="hidden">
           <label>工时（小时）
@@ -692,7 +717,7 @@
             <input type="number" id="setHolMul" min="0" step="0.1" inputmode="decimal">
           </label>
         </div>
-        <p class="hint">加班工资 = 正常时薪 × 倍率，1 倍就是按正常时薪算。工作日超过标准工时的部分算工作日加班，休息日、节假日全天算加班。</p>
+        <p class="hint">加班费 = 时薪 × 倍率。工作日超出标准工时算加班；休息日、节假日整天算加班。</p>
       </div>
 
       <div class="card">
@@ -708,13 +733,13 @@
             <input type="time" id="setNightEnd">
           </label>
         </div>
-        <p class="hint">上下班时间落在夜班时段内的工时，每小时额外加补助（不乘加班倍率；夜班工时最多不超过当天总工时）。只填总工时、没填上下班时间的天不算夜班。补助填 0 即关闭。</p>
+        <p class="hint">夜班时段内每小时另加补助，不乘倍率。只填工时的天不算。填 0 关闭。</p>
       </div>
 
       <div class="card">
         <h2>休息日</h2>
         <div class="weekdays" id="restDayChecks"></div>
-        <p class="hint">勾选的星期按休息日计算全部工时。</p>
+        <p class="hint">选中的星期按休息日算。</p>
       </div>
 
       <div class="card">
@@ -735,7 +760,17 @@
           <button type="button" class="btn small" id="addMakeup">添加</button>
         </div>
         <div class="list" id="makeupList"></div>
-        <p class="hint">同一天既是法定节假日又是调休上班日时，按法定节假日计算。</p>
+        <p class="hint">与节假日冲突时按节假日算。</p>
+      </div>
+
+      <div class="card">
+        <h2>外观</h2>
+        <div class="swatches" id="accentSwatches"></div>
+        <div class="grid2" style="margin-top:12px">
+          <label>主色<input type="color" id="setAccent"></label>
+          <label>背景色<input type="color" id="setBg"></label>
+        </div>
+        <div class="btn-row"><button class="btn" type="button" id="themeReset">恢复默认</button></div>
       </div>
 
       <div class="card">
@@ -745,7 +780,7 @@
           <button type="button" class="btn" id="importBtn">导入 JSON</button>
           <button type="button" class="btn" id="exportCsv">导出统计月份 CSV</button>
         </div>
-        <p class="hint">数据保存在本机浏览器；开启下面的云同步后会同时存一份到云端。</p>
+        <p class="hint">数据存在本机，开云同步后另存一份到云端。</p>
       </div>
 
       <div class="card">
@@ -758,7 +793,7 @@
           <button type="button" class="btn" id="syncOff">关闭云同步</button>
         </div>
         <p class="hint" id="syncStatus">未开启。</p>
-        <p class="hint">在一台设备上生成同步码，到另一台设备输入同一个码，两边数据就会自动同步。同步码相当于密码，别发给别人。</p>
+        <p class="hint">一台生成同步码，另一台输入同一个码即可。同步码别外传。</p>
       </div>
     </section>
   </main>
@@ -1319,7 +1354,7 @@
     $('recPreview').innerHTML =
       '工时 <strong>' + hoursText(r.hours) + '</strong> 小时 · 正常 ' + hoursText(r.normalHours) +
       ' · 加班 ' + hoursText(r.overtimeHours) +
-      (r.nightHours > 0 ? ' · 夜班 ' + hoursText(r.nightHours) + '（补助 ' + money(r.nightPay) + '）' : '') + '<br>预计当天工资 <strong>' + money(r.dayWage) + '</strong>';
+      (r.nightHours > 0 ? ' · 夜班 ' + hoursText(r.nightHours) + '（补助 ' + money(r.nightPay) + '）' : '') + '<br>当天工资 <strong>' + money(r.dayWage) + '</strong>';
   }
 
   function loadRecordForDate(date) {
@@ -1362,7 +1397,7 @@
     }).sort(function (a, b) { return b.localeCompare(a); }).slice(0, 10);
     var container = $('recList');
     if (!dates.length) {
-      container.innerHTML = '<div class="empty">还没有记录</div>';
+      container.innerHTML = '<div class="empty">暂无记录</div>';
       return;
     }
     var html = '';
@@ -2157,5 +2192,25 @@
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});</script>
+<script>
+(function(){
+  var K='gs-theme',DEF={a:'#2b5a8a',b:'#f4f3ef'};
+  var P=['#2b5a8a','#2f5d50','#a33b2b','#5b4a8a','#b7791f','#333333'];
+  function hexA(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+  function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){return Object.assign({},DEF)}}
+  function apply(t){var s=document.documentElement.style,dark=matchMedia('(prefers-color-scheme: dark)').matches,c=load();
+    if(c.a!==DEF.a||!dark){s.setProperty('--primary',c.a);s.setProperty('--primary-soft',hexA(c.a,.12))}else{s.removeProperty('--primary');s.removeProperty('--primary-soft')}
+    if(c.b!==DEF.b&&!dark){s.setProperty('--bg',c.b)}else{s.removeProperty('--bg')}
+    var m=document.querySelector('meta[name="theme-color"]');if(m&&!dark)m.content=c.b;
+    var a=document.getElementById('setAccent'),b=document.getElementById('setBg');if(a){a.value=c.a;b.value=c.b}
+    document.querySelectorAll('.swatch').forEach(function(x){x.classList.toggle('on',x.dataset.c===c.a)})}
+  function save(p){var c=Object.assign(load(),p);localStorage.setItem(K,JSON.stringify(c));apply()}
+  function init(){var w=document.getElementById('accentSwatches');if(w&&!w.children.length)P.forEach(function(c){var x=document.createElement('button');x.type='button';x.className='swatch';x.dataset.c=c;x.style.background=c;x.onclick=function(){save({a:c})};w.appendChild(x)});
+    var a=document.getElementById('setAccent'),b=document.getElementById('setBg'),r=document.getElementById('themeReset');
+    if(a){a.oninput=function(){save({a:a.value})};b.oninput=function(){save({b:b.value})};r.onclick=function(){localStorage.removeItem(K);apply()}}
+    apply()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
