@@ -7,7 +7,7 @@ await build({entryPoints:['frontend/offline/entry.js'],outfile:out+'/game.js',bu
 await build({entryPoints:['frontend/offline/worker.js'],outfile:out+'/offline-worker.js',bundle:true,format:'iife',minify:true,platform:'browser',
  banner:{js:'self.process=self.process||{env:{}};'},plugins:[nodeShim,strip]});
 let html=fs.readFileSync(out+'/index.html','utf8');
-html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"><style>html:not(.hx-net) #onlineRefresh,#lobbyModeOnline{display:none!important}</style></head>');
+html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"><style>html:not(.hx-net) #onlineRefresh,html:not(.hx-net) #lobbyModeOnline{display:none!important}</style></head>');
 fs.writeFileSync(out+'/index.html',html);
 fs.writeFileSync(out+'/_headers','/*\n  X-Robots-Tag: noindex, nofollow\n/assets/*\n  Cache-Control: public, max-age=2592000\n/cannon/*\n  Cache-Control: public, max-age=2592000\n');
 console.log('offline build ok');

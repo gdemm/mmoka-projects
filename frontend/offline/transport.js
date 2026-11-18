@@ -32,5 +32,19 @@ globalThis.fetch=(input,init)=>{const u=String(input?.url||input);
  return nativeFetch(input,init);};
 if(navigator.sendBeacon){const nb=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=(u,d)=>/idle-leave/.test(String(u))?true:nb(u,d);}
 globalThis.__ARAM_OFFLINE__=true;
+// Offline mode picker: 单人 / 3v3 / 5v5 -> create a local room and fill it with bots.
+let hxBots=null;
+const origSend=OfflineSocket.prototype.send;
+OfflineSocket.prototype.send=function(data){origSend.call(this,data);if(!hxBots)return;try{if(JSON.parse(data).type!=='create')return;}catch(e){return;}
+ const n=hxBots;hxBots=null;for(let i=0;i<n-1;i++)worker.postMessage({t:'msg',data:JSON.stringify({type:'addBot',team:0})});for(let i=0;i<n&&n>1;i++)worker.postMessage({t:'msg',data:JSON.stringify({type:'addBot',team:1})});};
+const addModes=()=>{const step=document.querySelector('#lobby .online-room-step');if(!step||document.getElementById('hxModes'))return;
+ const row=document.createElement('div');row.id='hxModes';row.className='online-row';
+ row.innerHTML='<span class="online-step-label">选择模式</span>'+[[1,'单人练习','只有你'],[3,'3v3','2 人机队友 · 3 人机对手'],[5,'5v5','4 人机队友 · 5 人机对手']].map(([n,t,d])=>`<button type="button" class="accent hx-mode" data-n="${n}"><b>${t}</b><small>${d}</small></button>`).join('');
+ row.onclick=e=>{const b=e.target.closest('.hx-mode');if(!b)return;const create=document.getElementById('onlineCreate');if(create.disabled)return;const n=+b.dataset.n;
+  hxBots=n;document.getElementById('onlineMaxPlayers').innerHTML=`<option value="${Math.max(2,n*2)}" selected></option>`;document.getElementById('onlineRoomName').value=n===1?'单人练习':n+'v'+n;create.click();};
+ step.before(row);
+ const fix=()=>{if(document.getElementById('lobby')?.dataset.onlineStage!=='browser')return;const t=document.getElementById('lobbyStepTitle'),n=document.getElementById('lobbyStepNote');if(t&&t.textContent!=='单机对战')t.textContent='单机对战';if(n&&n.textContent!=='选一个模式，进房后选英雄开打。')n.textContent='选一个模式，进房后选英雄开打。';};new MutationObserver(fix).observe(document.getElementById('lobby'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-online-stage']});fix();
+ const st=document.createElement('style');st.textContent='#lobby .online-room-step,#lobby .online-room-list{display:none!important}#hxModes{gap:10px;flex-wrap:wrap}#hxModes .hx-mode{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:150px;height:auto;padding:10px 18px}#hxModes .hx-mode b{font-size:17px}#hxModes .hx-mode small{font-size:11px;opacity:.75;font-weight:400}#lobby[data-online-stage="room"] #hxModes{display:none!important}';document.head.append(st);};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',addModes):addModes();
 
 }
