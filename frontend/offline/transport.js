@@ -1,3 +1,10 @@
+// Online toggle: localStorage hx_net=1 -> talk to the real server instead of the local worker.
+const HX_SERVER='https://hx-server.go.altare.global';
+const NET=(()=>{try{return localStorage.getItem('hx_net')==='1';}catch(e){return false;}})();
+const addNetToggle=()=>{const top=document.querySelector('#lobby .lobby-top');if(!top||document.getElementById('hxNet'))return;const b=document.createElement('button');b.type='button';b.id='hxNet';b.textContent=NET?'联网：开':'联网：关';b.style.cssText='margin-left:auto;padding:4px 12px;font-size:12px;color:'+(NET?'#0b1a12;background:#7fd68f':'#f0e6d2;background:#1e2d3a')+';border:1px solid #c8aa6e;border-radius:3px;cursor:pointer';b.onclick=()=>{try{localStorage.setItem('hx_net',NET?'0':'1');}catch(e){}location.reload();};top.style.display='flex';top.style.alignItems='center';top.append(b);};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',addNetToggle):addNetToggle();
+if(NET){globalThis.__ARAM_GAME_API_ORIGIN__=HX_SERVER;document.documentElement.classList.add('hx-net');}
+if(!NET){
 // Offline mode: replaces the game's WebSocket and /api/rooms with a local Web Worker.
 const worker=new Worker('offline-worker.js');
 let current=null,reqId=0;const pending=new Map();
@@ -25,3 +32,5 @@ globalThis.fetch=(input,init)=>{const u=String(input?.url||input);
  return nativeFetch(input,init);};
 if(navigator.sendBeacon){const nb=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=(u,d)=>/idle-leave/.test(String(u))?true:nb(u,d);}
 globalThis.__ARAM_OFFLINE__=true;
+
+}
