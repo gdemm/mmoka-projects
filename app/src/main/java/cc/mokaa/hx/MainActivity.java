@@ -7,6 +7,7 @@ import android.view.Display;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -29,6 +30,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setCacheMode(WebSettings.LOAD_DEFAULT);
     web.setWebViewClient(new WebViewClient());
+    web.setWebChromeClient(new WebChromeClient()); // needed for confirm()/alert() dialogs (exit button)
     setContentView(web);
     hideBars();
     if (b == null) web.loadUrl("https://hx7k2.mokaa.ccwu.cc/"); else web.restoreState(b);
