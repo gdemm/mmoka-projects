@@ -196,6 +196,8 @@
   },
   "Teemo": {
     "scale": 1,
+    "path": "data/characters/teemo/skins/skin0.bin",
+    "archive": "Champions/Teemo.wad.client",
     "hidden": [
       "Mushroom",
       "Harmonica"

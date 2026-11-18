@@ -55,7 +55,7 @@ export class OriginalModelRenderer {
     if(this.renderer||this.error)return;
     try {
       /* perf: the battle scene always covers the viewport with an opaque sky colour, so an alpha:true canvas only forces the phone compositor to blend the whole WebGL surface with the page underneath every frame. Keep the canvas opaque. */
-      this.renderer = new THREE.WebGLRenderer({alpha:false,antialias:true,stencil:true,powerPreference:'high-performance'});globalThis.__r3=this.renderer;
+      this.renderer = new THREE.WebGLRenderer({alpha:false,antialias:!(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches),stencil:true,powerPreference:'high-performance'});globalThis.__r3=this.renderer;
       this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0x24394f,1); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
       this.scene = new THREE.Scene();this.scene.background=new THREE.Color(0x24394f);this.scene.fog=new THREE.Fog(0x24394f,9000,30000);this.world=new THREE.Group();this.world.scale.z=-1;this.scene.add(this.world);this.towerInstances=new TowerInstances(this.world);this.map=new OriginalMap(this.onStatus);this.vfx=new OriginalVfx(this,this.onStatus);this.targeting=new NativeTargeting(this); this.camera = new THREE.Camera();
       this.camera.matrixAutoUpdate = false; this.camera.matrixWorld.identity();

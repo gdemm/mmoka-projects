@@ -11,7 +11,7 @@ export function qualityLevel(){
  return isTouch()?'mid':'high';
 }
 // touch: high=2x, mid=1.5x, low=1x device pixels (never below 1x: below that everything smears)
-export function qualityDpr(dev){if(!isTouch())return Math.min(dev,1.25);const q=qualityLevel();return Math.min(dev,q==='low'?1:q==='mid'?1.5:2);}
+export function qualityDpr(dev){if(!isTouch())return Math.min(dev,1.25);const q=qualityLevel();return Math.min(dev,q==='low'?.85:q==='mid'?1.15:1.6);}
 
 const CSS=`
 #mt{position:fixed;inset:0;pointer-events:none;z-index:60;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -405,7 +405,8 @@ setInterval(sync,1500);})();
  function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
   qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);localStorage.setItem('aram_quality_locked','1');br.applyQuality?.();syncMenu();};
   fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';fBtn.onclick=()=>{fsOn()?exitFs():enterFs();};
-  box.prepend(qBtn,fBtn);syncMenu();}
+  const sBtn=document.createElement('button');sBtn.type='button';sBtn.className='mt-menu-btn';const sync=()=>{sBtn.textContent=document.getElementById('sound')?.textContent||'声音：开';};sBtn.onclick=()=>{document.getElementById('sound')?.click();sync();};sync();
+  box.prepend(qBtn,fBtn,sBtn);syncMenu();}
  document.addEventListener('fullscreenchange',syncMenu);document.addEventListener('webkitfullscreenchange',syncMenu);
 
  // ---- per-frame upkeep (cheap: only touches DOM when values change) ----
