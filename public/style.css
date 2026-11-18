@@ -50,3 +50,4 @@
 
 header{display:none!important}.overlay{inset:0!important}
 #mtFsx.arm{background:#b3261e!important;border-color:#ff8a80!important}
+#lobby:not([data-online-stage]) .lobby-panel{visibility:hidden}
