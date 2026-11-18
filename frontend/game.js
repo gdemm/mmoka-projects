@@ -89,6 +89,7 @@ function drawControls(){if(!playing)return;
 
 }
 let minimapAiming=false;
+const GLOBAL_MINIMAP_MISSILES=new Set(['EnchantedCrystalArrow','EzrealR','JinxR']);
 function minimap(){
  drawLaneMinimap(mc,images['2dlevelminimap']);
  const lo=MAP_CONFIG.bounds.min,hi=MAP_CONFIG.bounds.max;
@@ -98,6 +99,8 @@ function minimap(){
  for(let r of game.relics){if(game.time<r.ready)continue;let p=point(r.x,r.y),im=miniIcons.healthpack;if(im.complete&&im.naturalWidth)mc.drawImage(im,p.x-4,p.y-4,8,8);}
  if(originals.ready)drawMinimapViewport(mc,[[0,0],[W,0],[W,H],[0,H]].map(([x,y])=>{const q=unproject(x,y);return point(q.x,q.y);}));
  minimapAiming=drawGlobalMinimapAim(mc,game,controls?.pending||window.__mtAimPreview||null,mouse,point);
+ // Global ultimates (Ashe/Ezreal/Jinx R) in flight show their round ability icon on the minimap, like the original.
+ for(const m of game.projectiles){if(!m.native||!GLOBAL_MINIMAP_MISSILES.has(m.spellName))continue;const id=m.source?.hero?.id,b=point(m.x,m.y),col=m.source?unitColor(m.source,game.player):'#5ff4ff';let im=id&&images[id+'-3'];if(id&&!im){im=new Image();im.src=`assets/${id}-3.png`;images[id+'-3']=im;}mc.save();mc.beginPath();mc.arc(b.x,b.y,7,0,Math.PI*2);mc.closePath();if(im?.complete&&im.naturalWidth){mc.save();mc.clip();mc.drawImage(im,b.x-7,b.y-7,14,14);mc.restore();}else{mc.fillStyle='#10202a';mc.fill();}mc.lineWidth=1.6;mc.strokeStyle=col;mc.stroke();mc.restore();}
  // Heroes stay above minions/structures, with the local player drawn last.
  for(const u of heroes)if(u!==game.player)drawMinimapPortrait(mc,heroPortrait(u.hero.id),point(u.x,u.y),false,unitColor(u,game.player));
  if(game.player?.alive)drawMinimapPortrait(mc,heroPortrait(game.player.hero.id),point(game.player.x,game.player.y),true,unitColor(game.player,game.player));
@@ -112,7 +115,7 @@ function render(now){if(!playing){last=now;ctx.clearRect(0,0,W,H);ctx.fillStyle=
  originals.controlState={pending:controls.pending||window.__mtAimPreview||null,aim:mouse};const scene=originals.render(game,{w:W,h:H,dpr,zoom,cam,cameraZoom,overview:!playing},playing&&!paused?dt:0);originalAudio.classic.particles.update(game,originals.vfx.instances);if(scene&&!scene.isConnected){Object.assign(scene.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});scene.id='original3DScene';canvas.before(scene);}
  for(let u of sorted){if(!u.alive)continue;let p=project(u.x,u.y),offset=originals.labelHeight(u);if(p.x<-180||p.x>W+180||p.y+offset*zoom<-180||p.y>H+180)continue;bar(u,p,u.kind==='hero'?74:u.kind==='minion'?35:96,offset);}
  }
- if(signalInput.active&&document.querySelector('dialog[open]'))signalInput.cancel();nativeSignals.update(game,playing&&!paused);nativeHud.animate(game.time);evolutionUI.update();originals.renderPreview(paused?0:dt,!playing);effects();drawControls();if(playing&&!game.player.alive){ctx.fillStyle='#06101955';ctx.fillRect(0,0,W,H);}if(playing&&!online?.spectating)augmentUI.sync();uiTime+=dt;if(uiTime>.1){minimap();hud();uiTime=0;}else if(minimapAiming||window.__mtAimPreview||controls?.pending?.kind==='skill'&&controls.pending.index===3)minimap();if(game.winner!==null&&!resultShown){resultShown=true;const won=game.winner===game.player.team;$('resultTitle').textContent=won?'胜利':'失败';$('resultBanner').src=`assets/ui/${won?'victory':'defeat'}.png`;$('resultStats').textContent=`${won?'敌方水晶已被摧毁。':'我方水晶已被摧毁。'} 本局 ${Math.floor(game.time/60)} 分 ${Math.floor(game.time%60)} 秒 · ${game.kills} 击杀 / ${game.deaths} 阵亡 / ${game.assists} 助攻`;$('resultDialog').showModal();}}
+ if(signalInput.active&&document.querySelector('dialog[open]'))signalInput.cancel();nativeSignals.update(game,playing&&!paused);nativeHud.animate(game.time);evolutionUI.update();originals.renderPreview(paused?0:dt,!playing);effects();drawControls();if(playing&&!game.player.alive){ctx.fillStyle='#06101955';ctx.fillRect(0,0,W,H);}if(playing&&!online?.spectating)augmentUI.sync();uiTime+=dt;if(uiTime>.1){minimap();hud();uiTime=0;}else if(minimapAiming||game.projectiles.some(m=>m.native&&GLOBAL_MINIMAP_MISSILES.has(m.spellName))||window.__mtAimPreview||controls?.pending?.kind==='skill'&&controls.pending.index===3)minimap();if(game.winner!==null&&!resultShown){resultShown=true;const won=game.winner===game.player.team;$('resultTitle').textContent=won?'胜利':'失败';$('resultBanner').src=`assets/ui/${won?'victory':'defeat'}.png`;$('resultStats').textContent=`${won?'敌方水晶已被摧毁。':'我方水晶已被摧毁。'} 本局 ${Math.floor(game.time/60)} 分 ${Math.floor(game.time%60)} 秒 · ${game.kills} 击杀 / ${game.deaths} 阵亡 / ${game.assists} 助攻`;$('resultDialog').showModal();}}
 
 const renderLoop=startResilientRender({maxFps:isTouch()?60:0,render,
  recover(){last=performance.now();originals.lastGame=null;ctx.setTransform(dpr,0,0,dpr,0,0);},

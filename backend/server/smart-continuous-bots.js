@@ -78,12 +78,14 @@ export function thinkContinuousBot(arena,room,bot){
  if(g.time<s.nextAt)return;s.nextAt=g.time+.2;s.decisions++;
  if(!u.alive){releaseBotRelic(room,bot);s.retreat=false;u.dest=null;u.target=null;return;}
  rankSkills(u);
- if(u.hp/u.maxHp<.30)s.retreat=true;else if(u.hp/u.maxHp>=.70)s.retreat=false;
+ if(u.hp/u.maxHp<.30&&!(s.noRetreatUntil>g.time))s.retreat=true;else if(u.hp/u.maxHp>=.70)s.retreat=false;
  const healing=tryBotHealing(arena,room,bot,dangerAt);
  if(healing==='channel'){releaseBotRelic(room,bot);u.dest=null;u.target=null;u.smartAllowAttack=false;return;}
 
  if(u.stun>0||u.charm>0||u.fearUntil>g.time||u.dash||u.forcedMove||u.mfChannel||u.jhinChannel||u.yiMeditateUntil>g.time)return;
  if(u.hp/u.maxHp>=.70)s.retreat=false;
+ // No fountain recovery: once home, go back to fighting instead of idling at base.
+ if(s.retreat&&Math.abs(u.x-(u.team?3080:120))<140){s.retreat=false;s.noRetreatUntil=g.time+30;}
  if(s.retreat){
   // Recover instead of repeatedly re-entering battle at the low-health threshold.
   u.target=null;u.attackWindup=null;u.smartAllowAttack=false;
