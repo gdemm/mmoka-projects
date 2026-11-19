@@ -423,7 +423,7 @@ setInterval(sync,1500);})();
   {const bd=document.getElementById('matchScoreboard'),open=!!bd&&!bd.hidden;if(open!==root._board){root._board=open;root.style.visibility=open?'hidden':'';}}
   // auto downgrade: skip first 10s (shader/asset warmup), then 3 windows in a row (~9s) under 30fps -> one step down; manual choice locks it
   fpsN++;const now=performance.now();if(now-fpsT>=3000){layout();const fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;
-   if(now-visSince>8000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q==='high'){sessionStorage.setItem('aram_quality_auto','mid');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
+   if(now-visSince>8000&&fps<30&&!localStorage.getItem('aram_quality_locked')){slow++;const q=qualityLevel();if(slow>=3&&q!=='low'){sessionStorage.setItem('aram_quality_auto',q==='high'?'mid':'low');br.applyQuality?.();syncMenu();slow=0;}}else slow=0;}
  }
  requestAnimationFrame(frame);
 }

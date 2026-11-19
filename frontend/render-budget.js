@@ -6,5 +6,7 @@ export function animationStep(record,dt,{visible,local=false,minion=false,change
  if(!changed&&!enter&&record.animationDebt+1e-8<interval)return null;
  const step=record.animationDebt;record.animationDebt=0;return step;
 }
-export function cosmeticLimit(heroCount){return heroCount>=18?260:heroCount>=10?340:480;}
+const TOUCH=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
+// phones: teamfight VFX overdraw was the GPU bottleneck (10+ heroes -> ~10-15fps), so touch gets a tighter cosmetic budget
+export function cosmeticLimit(heroCount){if(TOUCH)return heroCount>=10?200:300;return heroCount>=18?260:heroCount>=10?340:480;}
 export function cosmeticEmitter(e,host){const primitive=e.primitive?.__type||'';return !host.signal&&!host.relic&&!host.seedParticles&&!host.follow?.native&&!host.follow?.basic&&!e.isSingleParticle&&!/Beam|Ray|Trail/.test(primitive);}
