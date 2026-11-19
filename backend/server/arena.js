@@ -13,6 +13,7 @@ import {signalsFor,sendPing,showMastery} from '../dist/signals.js';
 import { randomBytes, randomInt } from 'node:crypto';
 import { Game, HEROES, clamp } from '../dist/engine.js';
 import { MAP_CONFIG } from '../dist/map-config.js';
+import {initPayload,updatePayload} from '../dist/payload.js';
 import { gameSnapshot, playerFloaters, playerAnnouncement } from './snapshot.js';
 import {chatHistory,sendRoomChat,scoreboardFor,installCombatStats} from './match-social.js';
 
@@ -340,7 +341,8 @@ export class AramArena {
       hostId: peer.id,
       maxPlayers: clamp(Math.floor(Number(message.maxPlayers) || MAX_PLAYERS), 2, MAX_PLAYERS),
       fountainDefense: message.fountainDefense !== false,
-      classic: message.classic === true,
+      classic: message.classic === true || message.payload === true,
+      payload: message.payload === true,
       phase: 'waiting',
       players: new Map(),
       game: null,
@@ -856,6 +858,7 @@ export class AramArena {
       }else if(room.game.winner===null){
         for(const bot of room.bots||[]){this.pickBotAugments(room,bot);thinkContinuousBot(this,room,bot);}
         room.game.step(dt);
+        if(room.payload){if(!room.game.payload)initPayload(room.game);updatePayload(room.game,dt);}
         if(room.kdaDirty){room.kdaDirty=false;this.broadcastRoom(room);}
         for (const record of [...room.players.values(),...(room.bots||[])]) record.gold += dt * 3.5;
         for(const bot of room.bots||[])if(room.game.time>=(bot.nextBuy||0)){bot.nextBuy=room.game.time+2;this.shopBot(room,bot);}

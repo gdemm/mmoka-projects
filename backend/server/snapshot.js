@@ -73,6 +73,8 @@ export function gameSnapshot(game, local) {
     wave: game.wave,
     nextWave: game.nextWave,
     winner: game.winner,
+    payload: game.payload ?? null,
+    payloadWin: !!game.payloadWin,
     ...playerAnnouncement(game,game.units.find(u=>u.id===local?.unitId)),
     units: game.units.map((unit) => encodeUnit(unit, refs)),
     projectiles: game.projectiles.map(encode),

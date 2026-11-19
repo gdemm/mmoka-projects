@@ -76,7 +76,7 @@ export class AramOnline {
     name.value=initialSummonerName(nameStorage);
     text('onlineConnect').onclick = () => this.openServerDialog();
     text('onlineCreate').onclick = () => {
-      this.send({ type: 'create', ...this.getLoadout(), name: text('onlineRoomName').value, maxPlayers: Number(text('onlineMaxPlayers').value), fountainDefense: text('onlineFountainDefense').checked, classic: !!window.hxClassic });
+      this.send({ type: 'create', ...this.getLoadout(), name: text('onlineRoomName').value, maxPlayers: Number(text('onlineMaxPlayers').value), fountainDefense: text('onlineFountainDefense').checked, classic: !!window.hxClassic, payload: !!window.hxPayload });
     };
     const botTeam=document.createElement('select');botTeam.id='onlineBotTeam';botTeam.setAttribute('aria-label','人机阵营');botTeam.innerHTML='<option value="0">蓝方</option><option value="1">红方</option>';botTeam.style.cssText='height:36px;max-width:85px;background:#102631;color:#dec992;border:1px solid #49616b;border-radius:4px;padding:0 8px';const quick=document.createElement('button');quick.id='onlineQuickBot';quick.textContent='快速添加';quick.type='button';quick.onclick=()=>this.send({type:'quickAddBot'});text('onlineBot').before(quick,botTeam);botTeam.onchange=()=>this.render();text('onlineBot').onclick = () => this.send({type:'addBot',team:Number(botTeam.value)});
     text('onlineRemoveBot').onclick = () => this.send({type:'removeBot',team:Number(botTeam.value)});
@@ -451,7 +451,7 @@ export function applyOnlineSnapshot(game, snapshot, heroList) {
   for (const key of ['combatEvents', 'effects', 'floaters', 'events', 'killEvents', 'signals', 'relics', 'augmentZones', 'crueltyComets', 'cannonFlights', 'cannonLandings']) {
     game[key] = decode(snapshot[key] ?? [], references, heroes);
   }
-  for (const key of ['time', 'wave', 'nextWave', 'winner', 'announce', 'announceUntil']) game[key] = snapshot[key];
+  for (const key of ['time', 'wave', 'nextWave', 'winner', 'announce', 'announceUntil', 'payload', 'payloadWin']) game[key] = snapshot[key];
   game.netSilence=0;
   game.score = [...(snapshot.score ?? [0, 0])];
   const local = snapshot.local ?? {};
