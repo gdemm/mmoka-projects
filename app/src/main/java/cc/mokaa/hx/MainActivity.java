@@ -11,9 +11,27 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends Activity {
   private WebView web;
+  private String ver; // ETag of game.js when the page was loaded
+  private static final String VER_URL = "https://hx7k2.mokaa.ccwu.cc/game.js";
+
+  // Fetch game.js ETag off the UI thread; reload the page if the live version changed since load.
+  private void checkUpdate(final boolean init) {
+    new Thread(() -> {
+      try {
+        HttpURLConnection c = (HttpURLConnection) new URL(VER_URL).openConnection();
+        c.setRequestMethod("HEAD"); c.setUseCaches(false); c.setConnectTimeout(5000); c.setReadTimeout(5000);
+        String e = c.getHeaderField("ETag"); c.disconnect();
+        if (e == null) return;
+        if (init || ver == null) { ver = e; return; }
+        if (!e.equals(ver)) { ver = e; runOnUiThread(() -> { web.clearCache(false); web.loadUrl("https://hx7k2.mokaa.ccwu.cc/"); }); }
+      } catch (Exception ignored) {}
+    }).start();
+  }
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -33,7 +51,8 @@ public class MainActivity extends Activity {
     web.setWebChromeClient(new WebChromeClient()); // needed for confirm()/alert() dialogs (exit button)
     setContentView(web);
     hideBars();
-    if (b == null) web.loadUrl("https://hx7k2.mokaa.ccwu.cc/"); else web.restoreState(b);
+    web.loadUrl("https://hx7k2.mokaa.ccwu.cc/");
+    checkUpdate(true);
   }
 
   private void requestMaxRefresh(Window w) {
@@ -56,6 +75,6 @@ public class MainActivity extends Activity {
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) { hideBars(); requestMaxRefresh(getWindow()); } }
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
   @Override protected void onPause() { super.onPause(); web.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); checkUpdate(false); }
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 }
