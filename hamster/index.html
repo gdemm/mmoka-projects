@@ -1602,7 +1602,7 @@ function drawHome(c){
  const inWheel=ham.mode==='wheel';drawWheel(c,0);
  if(inWheel){const wp=wheelPos();drawHam(c,wp[0],wp[1],hr(),hamOpts());}
  drawWheel(c,1);drawDeco(c,1);drawFac(c,0);drawTray(c);drawBowl(c);drawBall(c);
- const r=hr()*(.88+.24*clamp((ham.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1)),by=ham.y-(ham.z||0)-(ham.jump>0?Math.sin(ham.jump*Math.PI)*18*s:0)-(ham.mode==='walk'?Math.abs(Math.sin(T*14))*3*s:0);
+ const r=hr()*(.88+.24*clamp((ham.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1))*(RIDE_SC[ham.mode]||1),by=ham.y-(ham.z||0)-(ham.jump>0?Math.sin(ham.jump*Math.PI)*18*s:0)-(ham.mode==='walk'?Math.abs(Math.sin(T*14))*3*s:0);
  const hid=ham.mode==='hidden'||ham.mode==='hidein'||ham.mode==='peek'||ham.on==='swing'||(ham.mode==='bump'&&L.bump&&L.bump.me);
  if(!inWheel&&!sleepHouse&&!hid){const lift=ham.y-by,sh=Math.max(.45,1-lift/(40*s));c.save();c.globalAlpha=sh;c.save();c.translate(ham.x,ham.y);c.scale(sh,sh*.24);const gg=c.createRadialGradient(0,0,1,0,0,r);gg.addColorStop(0,'rgba(90,50,20,.35)');gg.addColorStop(1,'rgba(90,50,20,0)');ell(c,0,0,r,r,gg);c.restore();c.restore();const ho=hamOpts();if(ham.jump>0)ho.sq=1+Math.cos(ham.jump*Math.PI)*.12;drawHam(c,ham.x,by,r,ho)}
  drawFac(c,1);
@@ -1617,7 +1617,8 @@ function homeOverlay(c){if(S.job){const l=Math.max(0,S.job.end-Date.now())/1000,
  c.save();c.translate(-camX,0);drawP(c);c.restore();
  if(fade>0){c.fillStyle=`rgba(60,35,40,${Math.sin(fade*Math.PI).toFixed(3)})`;c.fillRect(0,0,W,H)}
 }
-function drawHam2F(c){const r=hr()*(.88+.24*clamp((ham.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1)),by=ham.y-(ham.z||0)-(ham.jump>0?Math.sin(ham.jump*Math.PI)*18*s:0)-(ham.mode==='walk'?Math.abs(Math.sin(T*14))*3*s:0);
+const RIDE_SC={carou:.55,train:.5,ferris:.5,rock:.62};
+function drawHam2F(c){const r=hr()*(.88+.24*clamp((ham.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1))*(RIDE_SC[ham.mode]||1),by=ham.y-(ham.z||0)-(ham.jump>0?Math.sin(ham.jump*Math.PI)*18*s:0)-(ham.mode==='walk'?Math.abs(Math.sin(T*14))*3*s:0);
  if(ham.mode==='hidden')return;c.save();c.translate(ham.x,ham.y);c.scale(1,.24);ell(c,0,0,r,r,'rgba(90,50,20,.22)');c.restore();const ho=hamOpts();if(ham.jump>0)ho.sq=1+Math.cos(ham.jump*Math.PI)*.12;if(ham.mode==='coaster'&&L._pk&&L.coaster){try{cHamDraw(c,r,ho)}catch(e){drawHam(c,ham.x,by,r,ho)}}else drawHam(c,ham.x,by,r,ho);
  if(ham.mode==='read'){c.font=`${22*s}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText('📖',ham.x,by-r*.7)}}
 
