@@ -5,7 +5,19 @@ import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
 // that share diffuse + lightmap atlas + alpha settings, split into a coarse grid so frustum
 // culling still drops off-screen chunks. Visual result is identical.
 const GRID=4;
+/* perf: ~150 map pieces ship with alphaTest 0.3 although their diffuse texture has no transparent texel. An alpha-tested shader
+   ('discard') turns off early-z / hidden-surface removal on phone GPUs, so every layer of ground under the camera got shaded.
+   Drop alphaTest for those (checked at up to 512px; any texel under 250 alpha keeps it) - pixel-identical, and more pieces merge. */
+const opaqueCache=new Map();
+function textureIsOpaque(t){
+ const id=t.source?.uuid;if(opaqueCache.has(id))return opaqueCache.get(id);let ok=false;
+ try{const im=t.image,w=Math.min(512,im.width||0),h=Math.min(512,im.height||0);
+  if(w&&h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,w,h);const d=cx.getImageData(0,0,w,h).data;ok=true;for(let k=3;k<d.length;k+=4)if(d[k]<250){ok=false;break;}}
+ }catch{ok=false;}
+ opaqueCache.set(id,ok);return ok;
+}
 export function mergeStaticMap(root,skipMaterial){
+ root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;if(m.alphaTest>0&&!m.transparent&&m.map&&!m.alphaMap&&m.opacity>=1&&textureIsOpaque(m.map)){m.alphaTest=0;m.needsUpdate=true;}});
  root.updateMatrixWorld(true);
  const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),rel=new THREE.Matrix4(),box=new THREE.Box3(),c=new THREE.Vector3(),uv=new THREE.Vector2();
  const cand=[];const all=new THREE.Box3();
