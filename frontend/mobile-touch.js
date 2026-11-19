@@ -1,3 +1,4 @@
+import {gfx,setGfx,presetRes,matchPreset} from './gfx-settings.js';
 // Mobile touch layer: joystick, attack, QWER drag-aim, D/F, shop, stop, level-up, quality.
 // Only runs on touch devices. Talks to game.js through the small bridge it passes in.
 export const isTouch=()=>matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
@@ -401,9 +402,41 @@ setInterval(sync,1500);})();
  const enterFs=async()=>{try{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen)?.call(d,{navigationUI:'hide'});}catch(e){}try{await screen.orientation?.lock?.('landscape');}catch(e){}};
  const fsx=document.createElement('div');fsx.id='mtFsx';fsx.setAttribute('role','button');fsx.setAttribute('aria-label','退出游戏');fsx.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f0e6d2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>';document.body.append(fsx);fsx.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!fsx.classList.contains('ingame')||document.getElementById('mtQuit'))return;/* in-page dialog: confirm() is silent in some WebViews (APK) */const q=document.createElement('div');q.id='mtQuit';q.innerHTML='<div class="mtq-box"><h3>退出本局</h3><p>确定要退出本局，返回大厅吗？</p><div class="mtq-btns"><button type="button" data-a="no">取消</button><button type="button" data-a="yes">退出</button></div></div>';q.addEventListener('pointerdown',ev=>{ev.stopPropagation();const a=ev.target.closest('button')?.dataset.a;if(!a&&ev.target!==q)return;ev.preventDefault();q.remove();if(a==='yes'){const b=document.getElementById('backLobby');if(b)b.click();}});document.body.append(q);});
  const qName={high:'高',mid:'中',low:'低'};let qBtn=null,fBtn=null;
- const syncMenu=()=>{if(qBtn)qBtn.textContent='画质：'+qName[qualityLevel()];if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=lastVis?'flex':'none';fsx.classList.toggle('ingame',!!lastVis);};
+ const syncMenu=()=>{if(qBtn)qBtn.textContent='画面设置';if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=lastVis?'flex':'none';fsx.classList.toggle('ingame',!!lastVis);};
+
+ function openGfx(){if(document.getElementById('mtGfx'))return;
+  if(!document.getElementById('mtGfxCss')){const st=document.createElement('style');st.id='mtGfxCss';st.textContent=`#mtGfx{position:fixed;inset:0;z-index:2147483000;background:rgba(1,10,19,.82);display:flex;align-items:center;justify-content:center;font-family:inherit;color:#c8d6dc}
+#mtGfx .g-box{width:min(760px,94vw);max-height:90vh;overflow:auto;background:linear-gradient(#0a1e2c,#06131d);border:1px solid #c8aa6e;box-shadow:0 0 0 1px #0a323c inset;padding:10px 14px 12px}
+#mtGfx .g-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#mtGfx .g-hd b{color:#f0e6d2;font-size:15px;letter-spacing:2px}
+#mtGfx .g-x,#mtGfx .g-rs{background:#1e2328;border:1px solid #785a28;color:#f0e6d2;font-size:12px;padding:4px 12px}
+#mtGfx .g-pre{display:flex;align-items:center;gap:6px;background:#0f2a3a;padding:8px 10px;margin-bottom:6px;flex-wrap:wrap}
+#mtGfx .g-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#mtGfx .g-row{background:#0f2a3a;padding:7px 10px}#mtGfx .g-row>span,#mtGfx .g-pre>span{display:block;font-size:12px;color:#a09b8c;margin-bottom:5px}#mtGfx .g-pre>span{display:inline;margin:0 8px 0 0}
+#mtGfx .g-opts{display:flex;gap:14px;flex-wrap:wrap}#mtGfx label{display:flex;align-items:center;gap:5px;font-size:13px;color:#c8d6dc}
+#mtGfx input{appearance:none;-webkit-appearance:none;width:15px;height:15px;border-radius:50%;border:2px solid #5b5a56;margin:0;background:#010a13}#mtGfx input:checked{border-color:#0ac8b9;box-shadow:inset 0 0 0 3px #010a13;background:#0ac8b9}#mtGfx input:checked+i{color:#f0e6d2;font-weight:bold}#mtGfx i{font-style:normal}
+#mtGfx .g-tip{font-size:11px;color:#5b8a96;margin-top:8px}`;document.head.append(st);}
+  const w=document.createElement('div');w.id='mtGfx';
+  const radio=(name,opts,cur)=>opts.map(([v,t])=>`<label><input type="radio" name="${name}" value="${v}" ${String(v)===String(cur)?'checked':''}><i>${t}</i></label>`).join('');
+  const lmh=[['low','低'],['mid','中'],['high','高']],oo=[['1','开'],['0','关']];
+  const draw=()=>{const g=gfx(),res=qualityLevel(),pre=matchPreset(res,g.fx);
+   w.innerHTML=`<div class="g-box"><div class="g-hd"><b>画面设置</b><span><button class="g-rs" type="button" data-a="reset">恢复默认</button> <button class="g-x" type="button" data-a="close">完成</button></span></div>
+<div class="g-pre"><span>画面质量</span><div class="g-opts">${radio('preset',[['smooth','流畅'],['balanced','均衡'],['hd','高清'],['custom','自定义']],pre)}</div></div>
+<div class="g-grid"><div class="g-row"><span>分辨率</span><div class="g-opts">${radio('res',lmh,res)}</div></div>
+<div class="g-row"><span>特效质量</span><div class="g-opts">${radio('fx',lmh,g.fx)}</div></div>
+<div class="g-row"><span>帧率（90/120 帧需手机支持高刷）</span><div class="g-opts">${radio('fps',[['30','30'],['60','60'],['90','90'],['120','120']],g.fps)}</div></div>
+<div class="g-row"><span>显示伤害数字</span><div class="g-opts">${radio('dmg',oo,g.dmg?'1':'0')}</div></div></div>
+<div class="g-tip">打团卡顿：选「流畅」，或把分辨率、特效调低。</div></div>`;};
+  const setRes=r=>{localStorage.setItem('aram_quality',r);localStorage.setItem('aram_quality_locked','1');sessionStorage.removeItem('aram_quality_auto');br.applyQuality?.();};
+  w.addEventListener('change',e=>{const t=e.target,v=t.value;
+   if(t.name==='preset'){if(v!=='custom'){setGfx({preset:v});setRes(presetRes(v));}}
+   else if(t.name==='res')setRes(v);else if(t.name==='fx')setGfx({fx:v});else if(t.name==='fps')setGfx({fps:+v});else if(t.name==='dmg')setGfx({dmg:v==='1'});
+   draw();syncMenu();});
+  w.addEventListener('pointerdown',e=>{e.stopPropagation();const a=e.target.closest('button')?.dataset.a;
+   if(a==='close'||e.target===w){e.preventDefault();w.remove();}
+   else if(a==='reset'){e.preventDefault();localStorage.removeItem('hx_gfx');localStorage.removeItem('aram_quality');localStorage.removeItem('aram_quality_locked');setGfx({});br.applyQuality?.();draw();syncMenu();}});
+  draw();document.body.append(w);}
  function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
-  qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>{const n={high:'mid',mid:'low',low:'high'}[qualityLevel()];localStorage.setItem('aram_quality',n);localStorage.setItem('aram_quality_locked','1');br.applyQuality?.();syncMenu();};
+  qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>openGfx();
   fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';fBtn.onclick=()=>{fsOn()?exitFs():enterFs();};
   const sBtn=document.createElement('button');sBtn.type='button';sBtn.className='mt-menu-btn';const sync=()=>{sBtn.textContent=document.getElementById('sound')?.textContent||'声音：开';};sBtn.onclick=()=>{document.getElementById('sound')?.click();sync();};sync();
   box.prepend(qBtn,fBtn,sBtn);syncMenu();}

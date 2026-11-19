@@ -8,7 +8,7 @@ import {karthusResource} from './karthus-ui.js';
 import {DeferredShop} from './deferred-shop.js';
 import {startResilientRender} from './resilient-render-loop.js';
 import {KaisaEvolutionUI} from './kaisa-evolution-ui.js';
-import {installMobileTouch,qualityDpr,isTouch} from './mobile-touch.js';
+import {installMobileTouch,qualityDpr,isTouch} from './mobile-touch.js';import {gfx} from './gfx-settings.js';
 import {install as installCannon} from './cannon-client-production.js';
 import './classic-load-progress.js';
 import {drawAutocastAugments} from './augment-autocast-visuals.js';
@@ -79,7 +79,7 @@ function bar(u,p,width,yOffset){if(u.fountain||u.hero?.id==='Zed'&&u.classicUnta
 // Combat effects are rendered only by the native-particle adapter. No expanding fallback rings.
 function effects(){drawAutocastAugments(ctx,game,project);drawFountainBeams(ctx,game,project);drawElderEffects(ctx,game,project);
 for(let p of game.projectiles){if(p.firefox||p.augmentBoomerang||p.surgeMissile||p.lightEmUp)continue;if(originals.vfx?.hasHero(p.source.hero?.id))continue;let a=project(p.x,p.y,48),b=project(p.x-p.vx*.045,p.y-p.vy*.045,48);ctx.save();ctx.strokeStyle=p.color;ctx.lineWidth=p.r*.85*zoom;ctx.lineCap='round';if(!isTouch()){ctx.shadowBlur=12;ctx.shadowColor=p.color;}ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();circle(a.x,a.y,p.r*.7*zoom,'#f2f9ff');ctx.restore();}
-floatingText.draw(ctx,game.floaters,project,H);}
+if(gfx().dmg)floatingText.draw(ctx,game.floaters,project,H);}
 function drawControls(){if(!playing)return;
  if(performance.now()-hoverAt>60){hoveredUnit=picked(screenMouse.x,screenMouse.y);hoverAt=performance.now();}
  const blocked=hoveredUnit&&hoveredUnit.team!==game.player.team&&!game.canHit(hoveredUnit);
@@ -117,7 +117,7 @@ function render(now){if(!playing){last=now;ctx.clearRect(0,0,W,H);ctx.fillStyle=
  }
  if(signalInput.active&&document.querySelector('dialog[open]'))signalInput.cancel();nativeSignals.update(game,playing&&!paused);nativeHud.animate(game.time);evolutionUI.update();originals.renderPreview(paused?0:dt,!playing);effects();drawControls();if(playing&&!game.player.alive){ctx.fillStyle='#06101955';ctx.fillRect(0,0,W,H);}if(playing&&!online?.spectating)augmentUI.sync();uiTime+=dt;if(uiTime>.1){minimap();hud();uiTime=0;}else if(minimapAiming||game.projectiles.some(m=>m.native&&GLOBAL_MINIMAP_MISSILES.has(m.spellName))||window.__mtAimPreview||controls?.pending?.kind==='skill'&&controls.pending.index===3)minimap();if(game.winner!==null&&!resultShown){resultShown=true;const won=game.winner===game.player.team;$('resultTitle').textContent=won?'胜利':'失败';$('resultBanner').src=`assets/ui/${won?'victory':'defeat'}.png`;$('resultStats').textContent=`${game.payloadWin?(won?'运载目标已送达敌方基地。':'敌方把运载目标推进了我方基地。'):won?'敌方水晶已被摧毁。':'我方水晶已被摧毁。'} 本局 ${Math.floor(game.time/60)} 分 ${Math.floor(game.time%60)} 秒 · ${game.kills} 击杀 / ${game.deaths} 阵亡 / ${game.assists} 助攻`;$('resultDialog').showModal();}}
 
-const renderLoop=startResilientRender({maxFps:isTouch()?60:0,render,
+const renderLoop=startResilientRender({maxFps:()=>gfx().fps>60?gfx().fps:(isTouch()||gfx().fps===30?gfx().fps:0),render,
  recover(){last=performance.now();originals.lastGame=null;ctx.setTransform(dpr,0,0,dpr,0,0);},
  onError(error,attempt){globalThis.__ARAM_RENDER_ERRORS__??=[];globalThis.__ARAM_RENDER_ERRORS__.push({at:Date.now(),attempt,message:String(error?.stack||error)});if(globalThis.__ARAM_RENDER_ERRORS__.length>10)globalThis.__ARAM_RENDER_ERRORS__.shift();console.error('ARAM render recovery',attempt,error);},
  onFatal(error){paused=true;controls.cancel();originalAudio.stop();showLoadFailure(new Error('画面恢复失败，请点击重新加载资源。'+(error?.message||'')));}
