@@ -405,7 +405,7 @@ setInterval(sync,1500);})();
  const syncMenu=()=>{if(qBtn)qBtn.textContent='画面设置';if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=lastVis?'flex':'none';fsx.classList.toggle('ingame',!!lastVis);};
 
  function openGfx(){if(document.getElementById('mtGfx'))return;
-  if(!document.getElementById('mtGfxCss')){const st=document.createElement('style');st.id='mtGfxCss';st.textContent=`#mtGfx{position:fixed;inset:0;z-index:2147483000;background:rgba(1,10,19,.82);display:flex;align-items:center;justify-content:center;font-family:inherit;color:#c8d6dc}
+  if(!document.getElementById('mtGfxCss')){const st=document.createElement('style');st.id='mtGfxCss';st.textContent=`#mtGfx::backdrop{background:transparent}#mtGfx{position:fixed;inset:0;margin:0;border:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;z-index:2147483000;background:rgba(1,10,19,.82);display:flex;align-items:center;justify-content:center;font-family:inherit;color:#c8d6dc}
 #mtGfx .g-box{width:min(760px,94vw);max-height:90vh;overflow:auto;background:linear-gradient(#0a1e2c,#06131d);border:1px solid #c8aa6e;box-shadow:0 0 0 1px #0a323c inset;padding:10px 14px 12px}
 #mtGfx .g-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#mtGfx .g-hd b{color:#f0e6d2;font-size:15px;letter-spacing:2px}
 #mtGfx .g-x,#mtGfx .g-rs{background:#1e2328;border:1px solid #785a28;color:#f0e6d2;font-size:12px;padding:4px 12px}
@@ -415,7 +415,7 @@ setInterval(sync,1500);})();
 #mtGfx .g-opts{display:flex;gap:14px;flex-wrap:wrap}#mtGfx label{display:flex;align-items:center;gap:5px;font-size:13px;color:#c8d6dc}
 #mtGfx input{appearance:none;-webkit-appearance:none;width:15px;height:15px;border-radius:50%;border:2px solid #5b5a56;margin:0;background:#010a13}#mtGfx input:checked{border-color:#0ac8b9;box-shadow:inset 0 0 0 3px #010a13;background:#0ac8b9}#mtGfx input:checked+i{color:#f0e6d2;font-weight:bold}#mtGfx i{font-style:normal}
 #mtGfx .g-tip{font-size:11px;color:#5b8a96;margin-top:8px}`;document.head.append(st);}
-  const w=document.createElement('div');w.id='mtGfx';
+  const w=document.createElement('dialog');w.id='mtGfx';
   const radio=(name,opts,cur)=>opts.map(([v,t])=>`<label><input type="radio" name="${name}" value="${v}" ${String(v)===String(cur)?'checked':''}><i>${t}</i></label>`).join('');
   const lmh=[['low','低'],['mid','中'],['high','高']],oo=[['1','开'],['0','关']];
   const draw=()=>{const g=gfx(),res=qualityLevel(),pre=matchPreset(res,g.fx);
@@ -432,9 +432,9 @@ setInterval(sync,1500);})();
    else if(t.name==='res')setRes(v);else if(t.name==='fx')setGfx({fx:v});else if(t.name==='fps')setGfx({fps:+v});else if(t.name==='dmg')setGfx({dmg:v==='1'});
    draw();syncMenu();});
   w.addEventListener('pointerdown',e=>{e.stopPropagation();const a=e.target.closest('button')?.dataset.a;
-   if(a==='close'||e.target===w){e.preventDefault();w.remove();}
+   if(a==='close'||e.target===w){e.preventDefault();try{w.close();}catch(_){}w.remove();}
    else if(a==='reset'){e.preventDefault();localStorage.removeItem('hx_gfx');localStorage.removeItem('aram_quality');localStorage.removeItem('aram_quality_locked');setGfx({});br.applyQuality?.();draw();syncMenu();}});
-  draw();document.body.append(w);}
+  draw();document.body.append(w);try{w.showModal();}catch(_){w.setAttribute('open','');}w.addEventListener('cancel',ev=>{ev.preventDefault();w.close();w.remove();});}
  function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
   qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>openGfx();
   fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';fBtn.onclick=()=>{fsOn()?exitFs():enterFs();};
