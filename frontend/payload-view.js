@@ -31,14 +31,14 @@ export function drawPayload(ctx,game,project,W,has3D=false){const p=game.payload
  // 海克斯水晶托架
  ctx.fillStyle='#1e2328';ctx.strokeStyle=GOLD;ctx.lineWidth=1.6*s;ctx.beginPath();ctx.moveTo(bx-16*s,by-h);ctx.lineTo(bx-10*s,by-h-10*s);ctx.lineTo(bx+10*s,by-h-10*s);ctx.lineTo(bx+16*s,by-h);ctx.closePath();ctx.fill();ctx.stroke();
  // 水晶：脉动发光
- const pulse=.75+.25*Math.sin(now*4),cy=by-h-24*s;ctx.shadowColor=col;ctx.shadowBlur=22*pulse;
+ const pulse=.75+.25*Math.sin(now*4),cy=by-h-24*s;ctx.shadowColor=col;ctx.shadowBlur=0;
  const cg=ctx.createLinearGradient(bx,cy-16*s,bx,cy+14*s);cg.addColorStop(0,'#ffffff');cg.addColorStop(.35,col);cg.addColorStop(1,'#08304a');
  ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(bx,cy-17*s);ctx.lineTo(bx+9*s,cy);ctx.lineTo(bx,cy+14*s);ctx.lineTo(bx-9*s,cy);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
  ctx.strokeStyle=GOLD2;ctx.lineWidth=1.2*s;ctx.stroke();ctx.strokeStyle='#ffffff88';ctx.beginPath();ctx.moveTo(bx,cy-17*s);ctx.lineTo(bx,cy+14*s);ctx.stroke();
  // 环绕光环
  ctx.strokeStyle=col+'aa';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.ellipse(bx,cy,15*s,5*s,0,now*2,now*2+Math.PI*1.3);ctx.stroke();
  // 车灯条
- ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=8;rr(ctx,bx-w/2+8*s,by-h*.3,w-16*s,3*s,2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=0;rr(ctx,bx-w/2+8*s,by-h*.3,w-16*s,3*s,2);ctx.fill();ctx.shadowBlur=0;
  // 轮子（带辐条，随推进转动）
  for(const k of[-.32,.32]){const wx=bx+w*k,wy=by+1*s,r=7.5*s;ctx.fillStyle='#0b0f14';ctx.beginPath();ctx.arc(wx,wy,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=1.8*s;ctx.stroke();
   ctx.strokeStyle='#a09b8c';ctx.lineWidth=1.1*s;for(let i=0;i<4;i++){const a=spin+i*Math.PI/4;ctx.beginPath();ctx.moveTo(wx-Math.cos(a)*r*.8,wy-Math.sin(a)*r*.8);ctx.lineTo(wx+Math.cos(a)*r*.8,wy+Math.sin(a)*r*.8);ctx.stroke();}
@@ -54,7 +54,7 @@ export function drawPayload(ctx,game,project,W,has3D=false){const p=game.payload
  for(const k of[.25,.5,.75]){ctx.fillStyle=k===.5?GOLD:'#785a28';ctx.fillRect(x0+bw*k-1,y0-1,2,12);}
  const dia=(x,y,r,c)=>{ctx.fillStyle=c;ctx.strokeStyle=GOLD;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill();ctx.stroke();};
  dia(x0-4,y0+5,6,ally);dia(x0+bw+4,y0+5,6,enemy);
- const cx=x0+bw*t;ctx.shadowColor=col;ctx.shadowBlur=10;dia(cx,y0+5,8,col);ctx.shadowBlur=0;ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.arc(cx,y0+5,2,0,Math.PI*2);ctx.fill();
+ const cx=x0+bw*t;ctx.shadowColor=col;ctx.shadowBlur=0;dia(cx,y0+5,8,col);ctx.shadowBlur=0;ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.arc(cx,y0+5,2,0,Math.PI*2);ctx.fill();
  ctx.font=`600 ${W<600?10:12}px ${getComputedStyle(document.body).fontFamily}`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle=p.contested?'#ffc94d':p.push<0?GOLD2:p.push===me?ally:enemy;
  const lbl=p.contested?'争夺中':p.push<0?'运载目标':p.push===me?'我方推进中':'敌方推进中';ctx.strokeText(lbl,W/2,y0+30);ctx.fillText(lbl,W/2,y0+30);
  ctx.restore();}

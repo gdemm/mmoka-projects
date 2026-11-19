@@ -23,7 +23,7 @@ export class NativeHealthbars {
   // Every thin division denotes 100 maximum HP; thicker lines denote 1000.
   for(const tick of healthbarTicks(capacity,innerW)){ctx.fillStyle=tick.strong?'#041013ef':'#092218bd';ctx.fillRect(Math.round(innerX+tick.x),innerY,tick.strong?2:1,tick.strong?hpH:hpH*.58);}
   const resource=championResource(u);if(resource||u.maxMp>0)this.image(ctx,'fill-mana',innerX,mpY,innerW*Math.max(0,Math.min(1,resource?resource.value/resource.max:u.mp/u.maxMp)),mpH);
-  ctx.font=`${Math.max(7,Math.round(12*s))}px Spiegel, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f1eddb';ctx.shadowColor='#000';ctx.shadowBlur=2;ctx.fillText(String(u.level),x+13*s,y+slot.levelY*s);
+  ctx.font=`${Math.max(7,Math.round(12*s))}px Spiegel, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f1eddb';ctx.fillText(String(u.level),x+13*s,y+slot.levelY*s);
   const nameSize=Math.max(9,Math.round(13*s));drawHealthbarName(ctx,healthbarName(u),anchor.x,y+slot.frameY*s-3,self,nameSize);
   if(u.stun>0){const ny=y+slot.frameY*s-3-nameSize;this.image(ctx,'stun',anchor.x-7,ny-16,14,14);ctx.font='10px "LoL CN"';ctx.fillStyle='#d5baf5';ctx.fillText('眩晕',anchor.x+21,ny-9);}
   ctx.restore();return {x,y,width:w,height:h};
