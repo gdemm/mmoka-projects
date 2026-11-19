@@ -10,6 +10,11 @@ import {classicModelState} from './classic-model-state.js';
 import {ClassicScene} from './classic-scene.js';
 import {CLASSIC_MODEL_SETTINGS} from './classic-model-settings.js';
 import {animationStep} from './render-budget.js';
+import {texMaxEdge,texAniso} from './gfx-settings.js';
+/* 纹理 setting: low caps character/tower textures at 512px (1024 sources -> 1/4 memory and sampling bandwidth); anisotropy by level. Applied as each model loads. */
+function tuneTexture(t){if(!t||t.userData?.hxTuned)return;t.userData.hxTuned=true;const touch=matchMedia('(pointer:coarse)').matches;
+ try{const max=texMaxEdge(),img=t.image,w=img?.width,h=img?.height;if(max&&w&&h&&Math.max(w,h)>max){const k=max/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}}catch{}
+ t.anisotropy=texAniso(touch);}
 import {unitModelName,unitVisualModelName} from './model-identity.js';
 import {itemStasis} from './item-effects.js';
 import {championLift} from './extra-champions.js';
@@ -90,6 +95,7 @@ export class OriginalModelRenderer {
           }
           
           object.frustumCulled=false;
+          for(const m of Array.isArray(object.material)?object.material:[object.material])tuneTexture(m?.map);
         });
         const boundMixer=new THREE.AnimationMixer(gltf.scene);
         const idleClip=gltf.animations.find(clip=>clip.name==='idle');

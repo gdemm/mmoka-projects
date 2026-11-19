@@ -1,3 +1,4 @@
+import {texAniso} from './gfx-settings.js';
 import {brightenMapMaterial} from './map-brightness.js';
 import {mergeStaticMap} from './map-merge.js';
 import * as THREE from 'three';
@@ -51,7 +52,7 @@ export class OriginalMap {
     const materials=Array.isArray(object.material)?object.material:[object.material];
     const restored=materials.map(material=>{
      if(material.name===grassDefinition.name)return grassMaterial;
-     const assoc=gltf.parser.associations.get(material);if(assoc?.materials!==undefined&&lights[assoc.materials]){material.lightMap=lights[assoc.materials];material.lightMapIntensity=2;material.needsUpdate=true;}/* perf: back-face culling like the original engine; DoubleSide rasterized every hidden back face (~+30% fps in tests, pixel-identical) */material.side=material.lightMap?THREE.FrontSide:THREE.DoubleSide;/* the camera looks at the ground at a steep angle: without anisotropic filtering the floor smears into mush */if(material.map)material.map.anisotropy=matchMedia('(pointer:coarse)').matches?2:8;return material;
+     const assoc=gltf.parser.associations.get(material);if(assoc?.materials!==undefined&&lights[assoc.materials]){material.lightMap=lights[assoc.materials];material.lightMapIntensity=2;material.needsUpdate=true;}/* perf: back-face culling like the original engine; DoubleSide rasterized every hidden back face (~+30% fps in tests, pixel-identical) */material.side=material.lightMap?THREE.FrontSide:THREE.DoubleSide;/* the camera looks at the ground at a steep angle: without anisotropic filtering the floor smears into mush */if(material.map)material.map.anisotropy=Math.max(2,texAniso(matchMedia('(pointer:coarse)').matches));return material;
     });
     restored.forEach(brightenMapMaterial);object.material=Array.isArray(object.material)?restored:restored[0];
     object.frustumCulled=true;
