@@ -60,7 +60,7 @@ export function drawPayload(ctx,game,project,W,has3D=false){const p=game.payload
  ctx.restore();}
 
 // 3D 炮车：原版极地地图攻城小兵模型（CommunityDragon OBJ），推进方决定蓝/红贴图。
-const P3={ring:null,ringMat:null,ringCol:'',root:null,loading:false,mats:null,skin:-1,angle:null,lastX:null,lastY:null};
+const P3={sx:null,sz:null,ring:null,ringMat:null,ringCol:'',root:null,loading:false,mats:null,skin:-1,angle:null,lastX:null,lastY:null};
 function loadCart(world){P3.loading=true;const tl=new THREE.TextureLoader(),ol=new OBJLoader();
  const tex=['assets/payload/order_minion_siege_tx_cm.png','assets/payload/order_minion_siege_tx_cm_red.png'].map(u=>{const t=tl.load(u);t.colorSpace=THREE.SRGBColorSpace;t.flipY=true;return t;});
  P3.mats=tex.map(map=>new THREE.MeshBasicMaterial({map}));
@@ -72,7 +72,7 @@ function loadCart(world){P3.loading=true;const tl=new THREE.TextureLoader(),ol=n
 export function syncPayload3D(originals,game,dt){const p=game.payload,world=originals?.world;if(!world)return false;
  if(!p){if(P3.root)P3.root.visible=false;if(P3.ring)P3.ring.visible=false;return false;}
  if(!P3.root){if(!P3.loading)loadCart(world);return false;}
- const r=P3.root;r.visible=true;const pt=gameToNative(p.x,p.y),h=originals.map?.navigation?.height?.(p.x,p.y)??-180;r.position.set(pt.x,h,pt.z);
+ const r=P3.root;r.visible=true;const tp=gameToNative(p.x,p.y);if(P3.sx==null||Math.hypot(tp.x-P3.sx,tp.z-P3.sz)>400){P3.sx=tp.x;P3.sz=tp.z;}else{const k=1-Math.exp(-(dt||.016)*8);P3.sx+=(tp.x-P3.sx)*k;P3.sz+=(tp.z-P3.sz)*k;}/* snapshots arrive at tick rate: ease toward them so the cart rolls instead of hopping */const pt={x:P3.sx,z:P3.sz},h=originals.map?.navigation?.height?.(p.x,p.y)??-180;r.position.set(pt.x,h,pt.z);
  if(P3.ring){const e=gameToNative(p.x+p.r,p.y),R=Math.hypot(e.x-pt.x,e.z-pt.z);P3.ring.position.set(pt.x,h+3,pt.z);P3.ring.scale.set(R,R,1);P3.ring.visible=true;const me=game.player?.team??0,col=p.push<0?(p.contested?'#ffc94d':'#9fe8ff'):(p.push===me?'#2fb8ff':'#ff4d5a');if(col!==P3.ringCol){P3.ringCol=col;P3.ringMat.uniforms.c.value.set(col);}P3.ringMat.uniforms.t.value=game.time||0;}
  const skin=p.push===1?1:0;if(skin!==P3.skin){P3.skin=skin;r.traverse(m=>{if(m.isMesh)m.material=P3.mats[skin];});}
  if(P3.lastX!==null){const dx=p.x-P3.lastX,dy=p.y-P3.lastY;if(Math.hypot(dx,dy)>.05){const[ux,uz]=MAP_CONFIG.direction;P3.angle=Math.atan2(dx*ux-dy*uz,dx*uz+dy*ux);}}
