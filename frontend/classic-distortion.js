@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {fxScale} from './gfx-settings.js';
 // Screen-space refraction: capture the scene without refractors before sampling it.
 // This preserves native normal-map detail; it is not a colored placeholder quad.
 export class ClassicDistortion {
@@ -23,11 +24,16 @@ export class ClassicDistortion {
   material.customProgramCacheKey=()=>cache.call(material)+':classic-refraction';material.userData.classicDistortion=true;return true;
  }
  render(renderer,scene,camera,particles){
-  const objects=[...new Set(particles.filter(p=>p.material.userData.classicDistortion&&p.object.visible).map(p=>p.object))];
+  /* no per-frame Set/filter/map garbage: reuse one list */
+  const objects=this.objs||(this.objs=[]);objects.length=0;
+  for(const p of particles){const o=p.object;if(p.material.userData.classicDistortion&&o.visible&&!objects.includes(o))objects.push(o);}
   if(objects.length){
    renderer.getDrawingBufferSize(this.size);
-   if(!this.target){this.target=new THREE.WebGLRenderTarget(this.size.x,this.size.y,{depthBuffer:true,stencilBuffer:true});this.target.texture.generateMipmaps=false;this.uniforms.classicSceneColor.value=this.target.texture;}
-   else if(this.target.width!==this.size.x||this.target.height!==this.size.y)this.target.setSize(this.size.x,this.size.y);
+   /* the refraction capture is a full second scene pass; it is sampled through a distortion offset, so a reduced-res capture
+      looks the same while cutting its fill cost (特效 低/中 = 0.5x, 高 = full). classicViewport stays full-size: uv = fragCoord/size. */
+   const k=fxScale()>1?1:.5,tw=Math.max(1,Math.round(this.size.x*k)),th=Math.max(1,Math.round(this.size.y*k));
+   if(!this.target){this.target=new THREE.WebGLRenderTarget(tw,th,{depthBuffer:true,stencilBuffer:true});this.target.texture.generateMipmaps=false;this.uniforms.classicSceneColor.value=this.target.texture;}
+   else if(this.target.width!==tw||this.target.height!==th)this.target.setSize(tw,th);
    const previous=renderer.getRenderTarget();
    try{for(const o of objects)o.visible=false;renderer.setRenderTarget(this.target);renderer.render(scene,camera);}
    finally{renderer.setRenderTarget(previous);for(const o of objects)o.visible=true;}
