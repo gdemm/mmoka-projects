@@ -418,26 +418,24 @@ setInterval(sync,1500);})();
   const w=document.createElement('dialog');w.id='mtGfx';
   const radio=(name,opts,cur)=>opts.map(([v,t])=>`<label><input type="radio" name="${name}" value="${v}" ${String(v)===String(cur)?'checked':''}><i>${t}</i></label>`).join('');
   const lmh=[['low','低'],['mid','中'],['high','高']],oo=[['1','开'],['0','关']];
-  const draw=()=>{const g=gfx(),res=qualityLevel(),pre=matchPreset(res,g);
+  let cust=null;const draw=()=>{const g=gfx(),res=qualityLevel(),m=matchPreset(res,g);if(cust===null)cust=m==='custom';const pre=cust?'custom':m;
+   const row=(l,h)=>`<div class="g-row"><span>${l}</span><div class="g-opts">${h}</div></div>`;
+   const extra=cust?row('阴影',radio('shadow',[['off','关'],['mid','中'],['high','高']],g.shadow))+row('纹理',radio('tex',lmh,g.tex))+row('模型',radio('model',lmh,g.model))+row('描边',radio('outline',oo,g.outline?'1':'0')):'';
    w.innerHTML=`<div class="g-box"><div class="g-hd"><b>画面设置</b><span><button class="g-rs" type="button" data-a="reset">恢复默认</button> <button class="g-x" type="button" data-a="close">完成</button></span></div>
 <div class="g-pre"><span>画面质量</span><div class="g-opts">${radio('preset',[['smooth','流畅'],['balanced','均衡'],['hd','高清'],['custom','自定义']],pre)}</div></div>
 <div class="g-grid"><div class="g-row"><span>分辨率</span><div class="g-opts">${radio('res',lmh,res)}</div></div>
 <div class="g-row"><span>特效质量</span><div class="g-opts">${radio('fx',lmh,g.fx)}</div></div>
-<div class="g-row"><span>阴影</span><div class="g-opts">${radio('shadow',[['off','关'],['mid','中'],['high','高']],g.shadow)}</div></div>
-<div class="g-row"><span>纹理</span><div class="g-opts">${radio('tex',lmh,g.tex)}</div></div>
-<div class="g-row"><span>模型</span><div class="g-opts">${radio('model',lmh,g.model)}</div></div>
-<div class="g-row"><span>描边</span><div class="g-opts">${radio('outline',oo,g.outline?'1':'0')}</div></div>
 <div class="g-row"><span>帧率</span><div class="g-opts">${radio('fps',[['30','30'],['60','60'],['90','90'],['120','120']],g.fps)}</div></div>
-<div class="g-row"><span>伤害数字</span><div class="g-opts">${radio('dmg',oo,g.dmg?'1':'0')}</div></div></div>
-<div class="g-tip">打团卡顿：选「流畅」，或调低分辨率、特效、模型。纹理改动重进游戏后生效；90/120 帧需手机支持高刷。</div></div>`;};
+<div class="g-row"><span>伤害数字</span><div class="g-opts">${radio('dmg',oo,g.dmg?'1':'0')}</div></div>${extra}</div>
+<div class="g-tip">${cust?'打团卡顿：调低分辨率、特效、模型、阴影。纹理改动重进游戏后生效；':'打团卡顿：选「流畅」；想单独调阴影、纹理、模型、描边，选「自定义」。'}90/120 帧需手机支持高刷。</div></div>`;};
   const setRes=r=>{localStorage.setItem('aram_quality',r);localStorage.setItem('aram_quality_locked','1');sessionStorage.removeItem('aram_quality_auto');br.applyQuality?.();};
   w.addEventListener('change',e=>{const t=e.target,v=t.value;
-   if(t.name==='preset'){if(v!=='custom'){setGfx({preset:v});setRes(presetRes(v));}}
+   if(t.name==='preset'){cust=v==='custom';if(!cust){setGfx({preset:v});setRes(presetRes(v));}}
    else if(t.name==='res')setRes(v);else if(t.name==='fx')setGfx({fx:v});else if(t.name==='shadow')setGfx({shadow:v});else if(t.name==='tex')setGfx({tex:v});else if(t.name==='model')setGfx({model:v});else if(t.name==='outline')setGfx({outline:v==='1'});else if(t.name==='fps')setGfx({fps:+v});else if(t.name==='dmg')setGfx({dmg:v==='1'});
    draw();syncMenu();});
   w.addEventListener('pointerdown',e=>{e.stopPropagation();const a=e.target.closest('button')?.dataset.a;
    if(a==='close'||e.target===w){e.preventDefault();try{w.close();}catch(_){}w.remove();}
-   else if(a==='reset'){e.preventDefault();localStorage.removeItem('hx_gfx');localStorage.removeItem('aram_quality');localStorage.removeItem('aram_quality_locked');setGfx({});br.applyQuality?.();draw();syncMenu();}});
+   else if(a==='reset'){e.preventDefault();localStorage.removeItem('hx_gfx');localStorage.removeItem('aram_quality');localStorage.removeItem('aram_quality_locked');setGfx({});br.applyQuality?.();cust=null;draw();syncMenu();}});
   draw();document.body.append(w);try{w.showModal();}catch(_){w.setAttribute('open','');}w.addEventListener('cancel',ev=>{ev.preventDefault();w.close();w.remove();});}
  function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
   qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>openGfx();
