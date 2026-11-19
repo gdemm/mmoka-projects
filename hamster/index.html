@@ -1884,14 +1884,14 @@ function bumpArena(){if(document.getElementById('ba-root'))return;
    else if(rv<-60&&Math.abs(ex-camx)<CW&&Math.abs(ey-camy)<CH)pop('💥',ex,ey-30,0,-40,.45)}
   for(let i=fx.length-1;i>=0;i--){const p=fx[i];p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;if(p.a>p.l)fx.splice(i,1)}}
  function car(c,x,y,sc){const d=Math.cos(c.a)>=0?1:-1,v=Math.min(1,Math.hypot(c.vx,c.vy)/200),wb=Math.sin(performance.now()/50+x)*v*1.5;
-  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(x,y+4*sc,34*sc,11*sc,0,0,7);cx.fill();
+  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(x,y+4*sc,34*sc,11*sc,0,0,7);cx.fill();if(c.me){const pu=.5+.5*Math.sin(performance.now()/180);cx.strokeStyle=`rgba(255,208,69,${.55+.45*pu})`;cx.lineWidth=5*sc;cx.beginPath();cx.ellipse(x,y+3*sc,(44+5*pu)*sc,(15+2*pu)*sc,0,0,7);cx.stroke();}
   cx.strokeStyle='#666';cx.lineWidth=2.5*sc;cx.beginPath();cx.moveTo(x-d*18*sc,y-20*sc);cx.lineTo(x-d*18*sc,y-78*sc);cx.stroke();
-  if(c.me){const ho=hamOpts();ho.dir=d;ho.run=0;drawHam(cx,x+d*3*sc,y-17*sc+wb,26*sc,ho)}
+  if(c.me){const ho=hamOpts();ho.dir=d;ho.run=0;drawHam(cx,x+d*3*sc,y-12*sc+wb,15*sc,ho)}
   else{cx.font=`${30*sc}px ${EMO}`;cx.textAlign='center';cx.textBaseline='bottom';cx.fillText(c.dr,x+d*3*sc,y-14*sc+wb)}
   rr(cx,x-32*sc,y-22*sc+wb,64*sc,28*sc,12*sc);cx.fillStyle=c.c;cx.fill();cx.fillStyle='rgba(255,255,255,.45)';rr(cx,x-24*sc,y-17*sc+wb,48*sc,5*sc,3*sc);cx.fill();rr(cx,x-35*sc,y-3*sc+wb,70*sc,10*sc,4*sc);cx.fillStyle='#3A2E3F';cx.fill();
   if(((performance.now()/160+x)|0)%3===0){cx.font=`${15*sc}px ${EMO}`;cx.textBaseline='bottom';cx.fillText('⚡',x-d*18*sc,y-76*sc)}
   if(c.me&&c.boost>0){cx.font=`${20*sc}px ${EMO}`;cx.textBaseline='middle';cx.fillText('💨',x-d*44*sc,y-4*sc)}
-  if(c.me){cx.fillStyle='#8C5A7A';cx.font=`bold ${13*sc}px sans-serif`;cx.textBaseline='bottom';cx.fillText('▼ 我',x,y-84*sc)}}
+  if(c.me){const by=y-96*sc+Math.sin(performance.now()/200)*4*sc;rr(cx,x-22*sc,by-14*sc,44*sc,22*sc,11*sc);cx.fillStyle='#FFD045';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2*sc;cx.stroke();cx.beginPath();cx.moveTo(x-6*sc,by+8*sc);cx.lineTo(x+6*sc,by+8*sc);cx.lineTo(x,by+15*sc);cx.closePath();cx.fillStyle='#FFD045';cx.fill();cx.fillStyle='#7A3E12';cx.font=`bold ${13*sc}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('我',x,by-3*sc)}}
  function draw(){const sc=Math.max(.75,Math.min(CW,CH)/560);camx+=(me.x-camx)*.12;camy+=(me.y-camy)*.12;
   const hw=CW/2/sc,hh=CH/2/sc;camx=AW>2*hw?clamp(camx,hw-80,AW-hw+80):AW/2;camy=AH>2*hh?clamp(camy,hh-80,AH-hh+80):AH/2;
   cx.setTransform(DP,0,0,DP,0,0);cx.fillStyle='#F6DCE4';cx.fillRect(0,0,CW,CH);const sx=shk>0?R(-4,4):0,sy=shk>0?R(-4,4):0;
