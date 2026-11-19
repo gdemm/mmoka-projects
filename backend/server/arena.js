@@ -340,6 +340,7 @@ export class AramArena {
       hostId: peer.id,
       maxPlayers: clamp(Math.floor(Number(message.maxPlayers) || MAX_PLAYERS), 2, MAX_PLAYERS),
       fountainDefense: message.fountainDefense !== false,
+      classic: message.classic === true,
       phase: 'waiting',
       players: new Map(),
       game: null,
@@ -579,7 +580,7 @@ export class AramArena {
     const first = records[0]||room.bots?.[0];
     if(!first)throw new Error('房间中没有参战单位');
     const game = new Game(HERO_BY_ID.get(first.heroId), Math.random, { bots: false });
-    room.headliner=game.headliner=HEADLINERS[randomInt(HEADLINERS.length)];
+    room.headliner=game.headliner=room.classic?null:HEADLINERS[randomInt(HEADLINERS.length)];game.noAugments=!!room.classic;
     game.player.team = first.team;
     game.player.slot = 0;
     let teamSlots = [0, 0];
