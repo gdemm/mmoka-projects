@@ -1618,7 +1618,7 @@ function homeOverlay(c){if(S.job){const l=Math.max(0,S.job.end-Date.now())/1000,
  if(fade>0){c.fillStyle=`rgba(60,35,40,${Math.sin(fade*Math.PI).toFixed(3)})`;c.fillRect(0,0,W,H)}
 }
 function drawHam2F(c){const r=hr()*(.88+.24*clamp((ham.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1)),by=ham.y-(ham.z||0)-(ham.jump>0?Math.sin(ham.jump*Math.PI)*18*s:0)-(ham.mode==='walk'?Math.abs(Math.sin(T*14))*3*s:0);
- if(ham.mode==='hidden')return;c.save();c.translate(ham.x,ham.y);c.scale(1,.24);ell(c,0,0,r,r,'rgba(90,50,20,.22)');c.restore();const ho=hamOpts();if(ham.jump>0)ho.sq=1+Math.cos(ham.jump*Math.PI)*.12;drawHam(c,ham.x,by,r,ho);
+ if(ham.mode==='hidden')return;c.save();c.translate(ham.x,ham.y);c.scale(1,.24);ell(c,0,0,r,r,'rgba(90,50,20,.22)');c.restore();const ho=hamOpts();if(ham.jump>0)ho.sq=1+Math.cos(ham.jump*Math.PI)*.12;if(ham.mode==='coaster'&&L._pk&&L.coaster){try{cHamDraw(c,r,ho)}catch(e){drawHam(c,ham.x,by,r,ho)}}else drawHam(c,ham.x,by,r,ho);
  if(ham.mode==='read'){c.font=`${22*s}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText('📖',ham.x,by-r*.7)}}
 
 /* ---------- facilities & extra interactions ---------- */
@@ -1714,7 +1714,7 @@ function upFac(dt){{const pk=!!(GF[S.fl]&&GF[S.fl].park);if(pk!==!!L._pk)parkSwa
  else if(m==='groom'&&ham.snd<=0){ham.snd=.5;emit({k:'e',e:'✨',x:ham.x+rnd(-15,15)*s,y:ham.y-hr()*1.8,r:14*s,life:.7})}
  else if(m==='yawn'&&ham.snd<=0){ham.snd=9;emit({k:'t',t:'哈～',x:ham.x,y:ham.y-hr()*2.3,vy:-25*s,r:16*s,life:1.2,c:'#8E6BE0'})}
  if(S.hide){S.hide.t-=dt;if(S.hide.t<=0){const pl=S.hide.piles[S.hide.idx];ham.x=pl.x;ham.y=pl.y;S.hide=null;idle(1);ham.jump=1;toast('我在这里！',1400);SFX.squeak()}}}
-window.__cam=()=>camX;window.__RS=()=>RS;window.__rset=()=>restSet();window.__h={ham:()=>ham,goFloor:(n)=>goFloor(n),gAct:it=>gAct(it),GFx:()=>GF,boatGo:i=>boatGame(i),boatMenu:()=>boatMenu(),chickenGame:()=>chickenGame(),aramGame:()=>aramGame(),car:()=>L.car,drive:(i,man,cg)=>{setTrip(i);if(cg)L.cargo=CARGO[0];useCar(i!=null?1:0,man)},tripGo:i=>{setTrip(i);useCar(1)},tripMenu:()=>tripMenu(),useCar:()=>useCar(),kgLesson:i=>kgLesson(KGL[i]),kgMenu:()=>kgMenu(),shootGame:()=>shootGame(),ringGame:()=>ringGame(),mallBuy:(i,j)=>mallBuy(i,mallG(i)[j]),mallShop:i=>mallShop(i),pk:n=>({coaster:useCoaster,drop:useDrop,pirate:usePirate,cups:useCups,swinger:useSwinger,pend:usePend,flume:useFlume,kart:useKart,balloon:useBalloon,zip:useZip,ghost:useGhost,tram:useTram})[n](),elvClick:()=>elv.onclick(),goFloor,gAct,GF,S:()=>S,goUp,goDown,f2act,useTramp,useTower,usePool,usePiano,useGarden,startM:(m,d)=>startM(m,d),useSlide,useSwing,useSeesaw,useBridge,useHay,hideSeek,bellyUp,tickle,spinJump,callHam,ham:()=>ham,setCam:v=>{camX=v;followT=99},L:()=>L,S};
+window.__cam=()=>camX;window.__RS=()=>RS;window.__rset=()=>restSet();window.__h={ham:()=>ham,goFloor:(n)=>goFloor(n),gAct:it=>gAct(it),GFx:()=>GF,boatGo:i=>boatGame(i),boatMenu:()=>boatMenu(),chickenGame:()=>chickenGame(),aramGame:()=>aramGame(),car:()=>L.car,drive:(i,man,cg)=>{setTrip(i);if(cg)L.cargo=CARGO[0];useCar(i!=null?1:0,man)},tripGo:i=>{setTrip(i);useCar(1)},tripMenu:()=>tripMenu(),useCar:()=>useCar(),kgLesson:i=>kgLesson(KGL[i]),kgMenu:()=>kgMenu(),shootGame:()=>shootGame(),ringGame:()=>ringGame(),mallBuy:(i,j)=>mallBuy(i,mallG(i)[j]),mallShop:i=>mallShop(i),cTk:()=>cTrack(),pk:n=>({coaster:useCoaster,drop:useDrop,pirate:usePirate,cups:useCups,swinger:useSwinger,pend:usePend,flume:useFlume,kart:useKart,balloon:useBalloon,zip:useZip,ghost:useGhost,tram:useTram})[n](),elvClick:()=>elv.onclick(),goFloor,gAct,GF,S:()=>S,goUp,goDown,f2act,useTramp,useTower,usePool,usePiano,useGarden,startM:(m,d)=>startM(m,d),useSlide,useSwing,useSeesaw,useBridge,useHay,hideSeek,bellyUp,tickle,spinJump,callHam,ham:()=>ham,setCam:v=>{camX=v;followT=99},L:()=>L,S};
 
 /* ---------- more facilities (big room) ---------- */
 function fac2(){const k=3.4/5,X=WW;['house','wheel','bottle','bowl','tray','flower','bed','tunnel','hammock','swing','seesaw','bridge','hay'].forEach(n=>{if(L[n])L[n].x*=k});L.slide.x0*=k;L.wheel.x=X*.612;
@@ -2699,7 +2699,7 @@ const PKM=['coaster','drop','pirate','cups','swinger','pend','flume','kart','bal
 function parkSwap(on){if(on){const g0=L.gy0,g1=L.gy1,gm=(g0+g1)/2;
  L.zip={x0:W*.8,y0:g0+30*s,h0:170*s,x1:W*1.55,y1:gm+24*s,h1:44*s};
  L.swinger={x:W*2.25,y:gm+4*s};L.swA=0;
- L.coaster={x:W*3.55,y:g0+40*s,R:150*s,ry:24*s};
+ L.coaster={x:W*3.55,y:g0+44*s,R:150*s,ry:34*s};
  L.balloon={x:W*4.75,y:g0+46*s};
  L.drop={x:W*5.5,y:g0+30*s,H:195*s};
  L.pirate={x:W*6.85,y:gm+10*s};
@@ -2713,14 +2713,82 @@ function parkSwap(on){if(on){const g0=L.gy0,g1=L.gy1,gm=(g0+g1)/2;
 function plabel(c,t,x,y,col){c.font=`bold ${15*s}px sans-serif`;const w=c.measureText(t).width+22*s;rr(c,x-w/2,y-11*s,w,22*s,11*s);c.fillStyle='#FFF6E8';c.fill();c.fillStyle=col||'#C94F66';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y);c.textBaseline='alphabetic'}
 function emo(c,e,x,y,sz){c.font=`${sz}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,x,y)}
 const pP=()=>ham.dur?clamp(1-ham.t/ham.dur,0,1):0,ez=u=>u*u*(3-2*u),lerp=(a,b,u)=>a+(b-a)*u;
-/* 过山车 */
-function cHill(q){return 70*s+Math.max(0,Math.sin(q*2+.6))*95*s+Math.max(0,Math.sin(q*3-1))*40*s}
-function cPt(q){const k=L.coaster;return[k.x+Math.cos(q)*k.R,k.y+Math.sin(q)*k.ry,cHill(q)]}
-function drawCoaster(c){const k=L.coaster;pshadow(c,k.x,k.y+k.ry,k.R*1.05);
- c.strokeStyle='#B8C2CF';c.lineWidth=3*s;for(let i=0;i<28;i++){const q=i/28*6.283,[x,y,z]=cPt(q);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-z);c.stroke()}
- c.lineCap='round';for(const [col,w] of[['#8E2F45',10],['#E5677B',5]]){c.strokeStyle=col;c.lineWidth=w*s;c.beginPath();for(let i=0;i<=120;i++){const q=i/120*6.283,[x,y,z]=cPt(q);i?c.lineTo(x,y-z):c.moveTo(x,y-z)}c.stroke()}
- const on=ham.mode==='coaster',q0=on?ham.cq:1.5708;for(let j=2;j>=0;j--){const q=q0-j*.17,[x,y,z]=cPt(q);rr(c,x-17*s,y-z-18*s,34*s,19*s,6*s);c.fillStyle=['#FFD36E','#9AD8FF','#FF9EB5'][j];c.fill();c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2*s;c.stroke();ell(c,x-9*s,y-z+2*s,4*s,4*s,'#555');ell(c,x+9*s,y-z+2*s,4*s,4*s,'#555')}
- plabel(c,'🎢 过山车',k.x,k.y+k.ry+26*s)}
+/* 过山车（钢架轨道 + 物理速度） */
+const CQ0=1.3,CLP=[4.55,4.8],CCAR=40;
+function cTrack(){const k=L.coaster;if(k.tk)return k.tk;const R=k.R,ry=k.ry,TP=6.2832,Q1=CQ0+TP;
+ const CP=[[.2,14],[.45,14],[1.0,14],[1.45,14],[1.62,26],[2.0,92],[2.4,155],[2.78,205],[2.98,216],[3.2,216],[3.38,200],[3.66,120],[3.96,28],[4.14,12],[4.32,13],[CLP[0],14],[CLP[1],14],[4.95,16],[5.18,72],[5.42,18],[5.68,48],[5.92,14],[6.3,14],[6.48,14],[6.73,14],[7.28,14],[7.73,14],[8,14]];
+ const n=CP.length,m=[],d=[];for(let i=0;i<n-1;i++)d.push((CP[i+1][1]-CP[i][1])/(CP[i+1][0]-CP[i][0]));
+ for(let i=0;i<n;i++){if(!i||i==n-1){m.push(0);continue}const a=d[i-1],b=d[i];m.push(a*b<=0?0:2/(1/a+1/b))}
+ const hz=q=>{let i=0;while(i<n-2&&CP[i+1][0]<q)i++;const h=CP[i+1][0]-CP[i][0],t=clamp((q-CP[i][0])/h,0,1),t2=t*t,t3=t2*t;return((2*t3-3*t2+1)*CP[i][1]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*CP[i+1][1]+(t3-t2)*h*m[i+1])*s};
+ const raw=q=>{let x=k.x+Math.cos(q)*R,gy=k.y+Math.sin(q)*ry,z=hz(q);if(q>CLP[0]&&q<CLP[1]){const a=(q-CLP[0])/(CLP[1]-CLP[0])*TP;x+=Math.sin(a)*44*s;z+=(1-Math.cos(a))*56*s;gy+=(a/TP-.5)*8*s}return[x,gy,z]};
+ // 细采样 → 按弧长重采样
+ const NR=7000,ds=4*s,dsc=R/ry*.7;let pr=raw(CQ0),acc=0;const RQ=[CQ0],RS=[0];
+ for(let i=1;i<=NR;i++){const q=CQ0+TP*i/NR,p=raw(q);acc+=Math.hypot(p[0]-pr[0],(p[1]-pr[1])*dsc,p[2]-pr[2]);RQ.push(q);RS.push(acc);pr=p}
+ const N=Math.floor(acc/ds),F=()=>new Float32Array(N+1),X=F(),GY=F(),Z=F(),SY=F(),QQ=F(),NX=F(),NY=F(),RT=F(),XS=F(),TM=F(),VV=F();let j=0;
+ for(let i=0;i<=N;i++){const sd=i*acc/N;while(j<NR-1&&RS[j+1]<sd)j++;const t=(sd-RS[j])/Math.max(1e-6,RS[j+1]-RS[j]),q=RQ[j]+(RQ[j+1]-RQ[j])*t,p=raw(q);X[i]=p[0];GY[i]=p[1];Z[i]=p[2];SY[i]=p[1]-p[2];QQ[i]=q}
+ const D=acc/N;
+ for(let i=0;i<=N;i++){const a=i?i-1:N-1,b=i<N?i+1:1,tx=X[b]-X[a],ty=SY[b]-SY[a],l=Math.hypot(tx,ty)||1,xs=-Math.sin(QQ[i]),dr=xs>=0?1:-1,w=Math.min(1,Math.abs(xs)*1.4);
+  let nx=-ty/l*dr*w,ny=tx/l*dr*w+(1-w);const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;NX[i]=nx;NY[i]=ny;RT[i]=Math.atan2(-nx,ny);XS[i]=xs}
+ // 物理速度：链条慢爬 → 势能换速度 → 刹车进站
+ const vL=80*s,g=520*s,qT=2.98;let iT=0,zT=0;for(let i=0;i<=N;i++)if(QQ[i]<=3.25&&Z[i]>zT){zT=Z[i];iT=i}
+ let tm=0;const dec=330*s;
+ for(let i=0;i<=N;i++){const q=QQ[i];let v;if(q<1.45)v=22*s+(vL-22*s)*clamp((q-CQ0)/.15,0,1);else if(q<qT||i<iT)v=vL;else v=Math.max(vL,Math.sqrt(vL*vL+2*g*Math.max(0,zT-Z[i]))*(1-.22*(i-iT)/(N-iT)));
+  if(q>6.0)v=Math.min(v,Math.max(30*s,Math.sqrt(2*dec*(N-i)*D)));VV[i]=v;if(i)tm+=D/((v+VV[i-1])/2);TM[i]=tm}
+ // 链条路径
+ const ch=new Path2D();let c0=1;for(let i=0;i<=N;i++){if(QQ[i]>1.5&&QQ[i]<2.96){const y=SY[i]-NY[i]*1*s;c0?ch.moveTo(X[i],y):ch.lineTo(X[i],y);c0=0}}
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<=N;i++){x0=Math.min(x0,X[i]);x1=Math.max(x1,X[i]);y0=Math.min(y0,SY[i]);y1=Math.max(y1,GY[i])}
+ // 站台位置
+ const st={xa:k.x+Math.cos(1.5)*R-8*s,xb:k.x+Math.cos(.45)*R+10*s};st.gy=k.y+ry*.82;st.top=st.gy-hz(1)-4*s;
+ y0=Math.min(y0,st.top-110*s);
+ k.tk={N,D,L:acc,X,GY,Z,SY,QQ,NX,NY,RT,XS,TM,VV,T:tm,ch,vL,st,bx0:x0-40*s,bx1:x1+40*s,by0:y0-30*s,by1:y1+24*s,img:{}};return k.tk}
+const cP={x:0,sy:0,gy:0,rt:0,xs:1,dr:1,nx:0,ny:1,q:0};
+function cAt(tk,d){d=((d%tk.L)+tk.L)%tk.L;const f=d/tk.D,i=Math.min(tk.N-1,f|0),t=f-i,A=(a)=>a[i]+(a[i+1]-a[i])*t;cP.x=A(tk.X);cP.sy=A(tk.SY);cP.gy=A(tk.GY);cP.q=A(tk.QQ);
+ let r0=tk.RT[i],r1=tk.RT[i+1];if(r1-r0>Math.PI)r1-=6.2832;if(r0-r1>Math.PI)r1+=6.2832;cP.rt=r0+(r1-r0)*t;cP.nx=A(tk.NX);cP.ny=A(tk.NY);cP.xs=A(tk.XS);cP.dr=cP.xs>=0?1:-1;return cP}
+function cTimeD(tk,e){const T=tk.TM;let a=0,b=tk.N;if(e<=0)return 0;if(e>=T[b])return tk.L;while(b-a>1){const m=(a+b)>>1;T[m]<e?a=m:b=m}return(a+(e-T[a])/Math.max(1e-6,T[b]-T[a]))*tk.D}
+function cLayer(c,tk,back){const {N,X,SY,GY,NX,NY,QQ}=tk,k=L.coaster,isB=i=>GY[i]<k.y;
+ const lat=(i,sg)=>[X[i]+Math.cos(QQ[i])*3.6*s*sg,SY[i]+Math.sin(QQ[i])*2.2*s*sg];
+ // 支架
+ for(let i=0;i<N;i+=13){if(isB(i)!==back||tk.Z[i]<16*s)continue;const q=QQ[i];if(q>CLP[0]-.01&&q<CLP[1]+.01)continue;if(NY[i]<.3)continue;
+  const x=X[i],top=SY[i]+NY[i]*8*s,gy=GY[i],h=gy-top;if(h<8*s)continue;
+  if(h<70*s){c.fillStyle='#9AA6B6';c.fillRect(x-2.6*s,top,5.2*s,h);c.fillStyle='#D4DCE6';c.fillRect(x-1.6*s,top,1.4*s,h)}
+  else{const sp=5*s+h*.075;c.strokeStyle='#8E9AAC';c.lineWidth=3.2*s;c.lineCap='round';c.beginPath();c.moveTo(x-1.5*s,top);c.lineTo(x-sp,gy);c.moveTo(x+1.5*s,top);c.lineTo(x+sp,gy);c.stroke();
+   c.strokeStyle='#B8C2CF';c.lineWidth=1.5*s;c.beginPath();const nb=Math.max(2,Math.round(h/(26*s)));for(let b=1;b<nb;b++){const u0=b/nb,u1=(b+1)/nb,w0=1.5*s+(sp-1.5*s)*u0,w1=1.5*s+(sp-1.5*s)*Math.min(1,u1),y0=top+h*u0,y1=top+h*Math.min(1,u1);c.moveTo(x-w0,y0);c.lineTo(x+w0,y0);if(b<nb-1){c.moveTo(x-w0,y0);c.lineTo(x+w1,y1)}}c.stroke();
+   c.strokeStyle='#E1E7EE';c.lineWidth=1*s;c.beginPath();c.moveTo(x-1.5*s,top);c.lineTo(x-sp,gy);c.stroke()}
+  rr(c,x-(h<70*s?6:9+h*.075)*s,gy-3*s,(h<70*s?12:18+h*.15)*s,5*s,2*s);c.fillStyle='#CFC6B8';c.fill()}
+ // 轨道：脊梁、枕木、两条走行轨
+ const run=(f)=>{c.beginPath();let pen=0;for(let i=0;i<=N;i++){const on=isB(i)===back||(i&&isB(i-1)===back);if(!on){pen=0;continue}const [x,y]=f(i);pen?c.lineTo(x,y):c.moveTo(x,y);pen=1}c.stroke()};
+ c.lineCap='round';c.lineJoin='round';
+ c.strokeStyle='#7A2639';c.lineWidth=6*s;run(i=>[X[i]+NX[i]*7*s,SY[i]+NY[i]*7*s]);
+ c.strokeStyle='#B5455C';c.lineWidth=2.4*s;run(i=>[X[i]+NX[i]*6*s,SY[i]+NY[i]*6*s]);
+ c.strokeStyle='#6E7686';c.lineWidth=1.6*s;c.beginPath();for(let i=0;i<=N;i+=3){if(isB(i)!==back)continue;const a=lat(i,-1),b=lat(i,1),sx=X[i]+NX[i]*6*s,sy=SY[i]+NY[i]*6*s;c.moveTo(a[0],a[1]);c.lineTo(sx,sy);c.lineTo(b[0],b[1])}c.stroke();
+ for(const sg of[-1,1]){c.strokeStyle='#8E2F45';c.lineWidth=3.6*s;run(i=>lat(i,sg));c.strokeStyle=sg>0?'#FF9FB0':'#E5677B';c.lineWidth=1.5*s;run(i=>{const p=lat(i,sg);return[p[0]-NX[i]*.7*s,p[1]-NY[i]*.7*s]})}}
+function cStation(c,tk,part){const t=tk.st,y=t.top,w=t.xb-t.xa,rh=96*s;
+ if(part===0){c.fillStyle='#C99A6B';c.fillRect(t.xa,y,w,t.gy-y);rr(c,t.xa-4*s,y-6*s,w+8*s,9*s,3*s);c.fillStyle='#F2D2A6';c.fill();c.fillStyle='rgba(120,70,30,.18)';for(let x=t.xa+10*s;x<t.xb;x+=18*s)c.fillRect(x,y+4*s,1.5*s,t.gy-y-4*s);
+  c.fillStyle='#B8C2CF';for(const x of[t.xa+6*s,t.xb-6*s,(t.xa+t.xb)/2])c.fillRect(x-2*s,y-rh,4*s,rh-4*s)}
+ else{const ry0=y-rh;c.beginPath();c.moveTo(t.xa-14*s,ry0+8*s);c.lineTo(t.xa+6*s,ry0-16*s);c.lineTo(t.xb-6*s,ry0-16*s);c.lineTo(t.xb+14*s,ry0+8*s);c.closePath();c.fillStyle='#FFF4F0';c.fill();
+  c.save();c.clip();c.fillStyle='#FF8FA6';for(let x=t.xa-14*s,k=0;x<t.xb+14*s;x+=16*s,k++)if(k%2)c.fillRect(x,ry0-20*s,16*s,30*s);c.restore();
+  c.fillStyle='#FF8FA6';for(let x=t.xa-14*s,k=0;x<t.xb+14*s-1;x+=16*s,k++){c.beginPath();c.arc(x+8*s,ry0+8*s,8*s,0,Math.PI);c.fillStyle=k%2?'#FF8FA6':'#FFF4F0';c.fill()}
+  c.strokeStyle='rgba(140,60,80,.35)';c.lineWidth=1.5*s;c.beginPath();c.moveTo(t.xa-14*s,ry0+8*s);c.lineTo(t.xb+14*s,ry0+8*s);c.stroke();
+  c.fillStyle='#9AA6B6';for(const x of[t.xa+10*s,t.xb-10*s])c.fillRect(x-1.6*s,y+2*s,3.2*s,t.gy+6*s-y)}}
+function cImg(tk,sc){let im=tk.img[sc];if(im)return im;const w=tk.bx1-tk.bx0,h=tk.by1-tk.by0;im={};for(const ly of['b','f']){const cv=document.createElement('canvas');cv.width=Math.ceil(w*sc);cv.height=Math.ceil(h*sc);const g=cv.getContext('2d');g.scale(sc,sc);g.translate(-tk.bx0,-tk.by0);
+  if(ly==='b'){cLayer(g,tk,true);cStation(g,tk,0)}else{cLayer(g,tk,false);cStation(g,tk,1)}im[ly]=cv}
+ const ks=Object.keys(tk.img);if(ks.length>2)delete tk.img[ks[0]];tk.img[sc]=im;return im}
+const CCOL=[['#FF8FA6','#C94F66'],['#FFD36E','#C99A2E'],['#8FD3FF','#3E8EC0'],['#B9A6FF','#7A64C4']];
+function cCar(c,j,part){const p=cP,fx=p.dr*Math.max(.42,Math.abs(p.xs)),[col,dk]=CCOL[j];c.save();c.translate(p.x,p.sy);c.rotate(p.rt);c.scale(fx,1);
+ if(part!==2){ell(c,-11*s,0,3.8*s,3.8*s,'#4A4A55');ell(c,11*s,0,3.8*s,3.8*s,'#4A4A55');ell(c,-11*s,0,1.5*s,1.5*s,'#D6D6DE');ell(c,11*s,0,1.5*s,1.5*s,'#D6D6DE');
+  c.fillStyle='#5A5F6E';rr(c,-18*s,-6*s,36*s,4*s,2*s);c.fill();
+  c.beginPath();c.moveTo(-19*s,-5*s);c.lineTo(-19*s,-24*s);c.quadraticCurveTo(-19*s,-28*s,-14*s,-27*s);c.lineTo(-12*s,-15*s);c.lineTo(10*s,-15*s);c.quadraticCurveTo(j?16*s:22*s,-14*s,j?18*s:24*s,-7*s);c.lineTo(j?18*s:24*s,-5*s);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=dk;c.lineWidth=1.6*s;c.stroke()}
+ if(part!==1){// 前挡板 + 压杠（盖在仓鼠身上）
+  c.beginPath();c.moveTo(-8*s,-5*s);c.lineTo(-8*s,-14*s);c.lineTo(10*s,-15*s);c.quadraticCurveTo(j?16*s:22*s,-14*s,j?18*s:24*s,-7*s);c.lineTo(j?18*s:24*s,-5*s);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=dk;c.lineWidth=1.6*s;c.stroke();
+  c.fillStyle='rgba(255,255,255,.55)';rr(c,-6*s,-12*s,j?20*s:24*s,2.4*s,1.2*s);c.fill();if(!j){ell(c,21*s,-9*s,1.8*s,1.8*s,'#FFF6C8')}
+  c.strokeStyle='#F2C14E';c.lineWidth=2.6*s;c.lineCap='round';c.beginPath();c.moveTo(-9*s,-16*s);c.quadraticCurveTo(-3*s,-27*s,6*s,-22*s);c.lineTo(8*s,-16*s);c.stroke();c.strokeStyle='#7A5A1E';c.lineWidth=1*s;c.stroke()}
+ c.restore()}
+function cTrain(c,tk,back){const k=L.coaster,d0=ham.mode==='coaster'?ham.cd||0:0,on=ham.mode==='coaster';for(let j=3;j>=0;j--){cAt(tk,d0-j*CCAR*s);if((cP.gy<k.y)!==back)continue;cCar(c,j,on&&!j?1:0)}}
+function cHamDraw(c,r,ho){const tk=cTrack();cAt(tk,ham.cd||0);c.save();c.translate(cP.x,cP.sy);c.rotate(cP.rt);const rr2=r*.62;ho.dir=cP.dr;drawHam(c,cP.dr*-4*s,-9*s-rr2*.42,rr2,ho);c.restore();cCar(c,0,2)}
+function drawCoaster(c){const k=L.coaster,tk=cTrack(),tf=c.getTransform(),sc=Math.round(Math.hypot(tf.a,tf.b)*100)/100||1,im=cImg(tk,sc),w=tk.bx1-tk.bx0,h=tk.by1-tk.by0;
+ pshadow(c,k.x,k.y+k.ry*.3,k.R*1.15);c.drawImage(im.b,tk.bx0,tk.by0,w,h);cTrain(c,tk,true);c.drawImage(im.f,tk.bx0,tk.by0,w,h);
+ c.save();c.strokeStyle='#4A4A55';c.lineWidth=1.8*s;c.setLineDash([2.5*s,3.5*s]);c.lineDashOffset=ham.mode==='coaster'?-T*tk.vL:0;c.stroke(tk.ch);c.restore();
+ cTrain(c,tk,false);plabel(c,'🎢 过山车',k.x,k.y+k.ry+26*s)}
 /* 跳楼机 */
 function drawDrop(c){const k=L.drop,{x,y,H}=k;pshadow(c,x,y+6*s,54*s);
  rr(c,x-10*s,y-H-24*s,20*s,H+24*s,6*s);c.fillStyle='#7A8CA8';c.fill();c.fillStyle='#5A6A86';for(let i=0;i<12;i++)c.fillRect(x-10*s,y-i*H/12-4*s,20*s,2*s);
@@ -2832,10 +2900,10 @@ function hitPark(wx,wy){const tr=L.tram;if(Math.abs(wx-tr.x)<120*s&&wy>tr.y-90*s
  const f=L.flume;if(wx>f.x-140*s&&wx<f.x+160*s&&wy>f.y-170*s&&wy<f.y+28*s)return useFlume;
  const pe=L.pend;if(Math.abs(wx-pe.x)<95*s&&wy>pe.y-380*s&&wy<pe.y+14*s)return usePend;
  const pr=L.pirate;if(Math.abs(wx-pr.x)<110*s&&wy>pr.y-220*s&&wy<pr.y+14*s)return usePirate;
- const k=L.coaster;if(Math.abs(wx-k.x)<k.R+14*s&&wy>k.y-250*s&&wy<k.y+k.ry+14*s)return useCoaster;return null}
+ const k=L.coaster,ct=cTrack();if(wx>ct.bx0+20*s&&wx<ct.bx1-20*s&&wy>ct.by0+10*s&&wy<k.y+k.ry+14*s)return useCoaster;return null}
 function rideEnd(x,y,h,hp,msg,col){ham.x=x;ham.y=y;ham.z=0;ham.jump=1;hearts(h);add('happy',hp);add('energy',-5);reward('play');ftext(msg,ham.x,ham.y-hr()*2.4,col||'#E5677B')}
 function ride(id,tx,ty,dur,msg,col,pre,post){goTo(tx,ty,()=>{ham.on=id;pre&&pre();startM(id,dur,()=>{rideEnd(tx,ty,5,20,msg,col);post&&post()})})}
-function useCoaster(){const k=L.coaster;ride('coaster',k.x,k.y+k.ry+10*s,8,'好刺激！再来一次！',0,()=>{ham.cq=1.5708;tone(523,.15,'square',0,.08)})}
+function useCoaster(){const k=L.coaster,tk=cTrack(),st=tk.st;ride('coaster',(st.xa+st.xb)/2,k.y+k.ry+10*s,tk.T,'好刺激！再来一次！',0,()=>{ham.cd=0;ham.ck=0;ham.cw=0;tone(523,.15,'square',0,.08)})}
 function useDrop(){const k=L.drop;ride('drop',k.x+30*s,k.y+14*s,7,'心跳加速！')}
 function usePirate(){const k=L.pirate;ride('pirate',k.x,k.y+12*s,8,'哟嗬！扬帆起航～','#C0703A')}
 function useCups(){const k=L.cups;ride('cups',k.x+k.r+40*s,k.y+10*s,6,'转得晕乎乎～','#8E5A9A',()=>{ham.ca=0})}
@@ -2852,7 +2920,9 @@ function upPark(dt){if(!L._pk)return;const m=ham.mode,p=pP();
  const tr=L.tram;if(m==='tram'){const sp=150*s;tr.x+=tr.v*sp*dt;if((tr.v>0&&tr.x>=tr.to)||(tr.v<0&&tr.x<=tr.to)){tr.x=tr.to;ham.t=Math.min(ham.t,.05)}ham.x=tr.x;ham.y=tr.y-2*s;ham.z=16*s;ham.dir=tr.v;if(ham.snd<=0){ham.snd=1.2;emit({k:'e',e:['🎵','✨','😊'][Math.random()*3|0],x:ham.x,y:ham.y-60*s,vy:-20*s,r:14*s,life:.8})}}
  else if(tr.wait>0)tr.wait-=dt;else{tr.x+=tr.v*60*s*dt;if(tr.x>W*13.3)tr.v=-1;if(tr.x<W*1.1)tr.v=1}
  if(!PKM.includes(m)||m==='tram')return;
- if(m==='coaster'){ham.cq=1.5708+12.566*ez(p);const [x,y,z]=cPt(ham.cq);ham.x=x;ham.y=y+1;ham.z=z+16*s;ham.dir=-Math.sin(ham.cq)>=0?1:-1;if(ham.snd<=0){ham.snd=.5;emit({k:'e',e:['😆','💨','✨'][Math.random()*3|0],x,y:y-z-44*s,vy:-30*s,r:14*s,life:.8})}}
+ if(m==='coaster'){const k=L.coaster,tk=cTrack();ham.cd=cTimeD(tk,p*tk.T);const P=cAt(tk,ham.cd),q=P.q;ham.x=P.x;ham.y=P.gy+1;ham.z=P.gy-P.sy+30*s;ham.dir=P.dr;
+  if(q>1.5&&q<2.97){ham.ck=(ham.ck||0)-dt;if(ham.ck<=0){ham.ck=.13;tone(1400,.025,'square',0,.03)}}else if(q>3.25&&q<3.9&&!ham.cw){ham.cw=1;SFX.whee&&SFX.whee();emit({k:'e',e:'😱',x:P.x,y:P.sy-50*s,vy:-30*s,r:16*s,life:.8})}
+  else if(q>3.9&&q<6.2&&ham.snd<=0){ham.snd=.5;emit({k:'e',e:['😆','💨','✨'][Math.random()*3|0],x:P.x,y:P.sy-44*s,vy:-30*s,r:14*s,life:.8})}}
  else if(m==='drop'){const k=L.drop,H=k.H;let z;if(p<.5)z=H*ez(p/.5);else if(p<.64)z=H+Math.sin(T*40)*2*s;else if(p<.72){const u=(p-.64)/.08;z=H*(1-u*u);if(ham.snd<=0){ham.snd=.2;emit({k:'e',e:'😱',x:k.x+40*s,y:k.y-z-30*s,vy:-20*s,r:16*s,life:.6})}}else{const u=(p-.72)/.28;z=Math.abs(Math.sin(u*Math.PI*2))*34*s*(1-u)}ham.x=k.x;ham.y=k.y+12*s;ham.z=z+18*s}
  else if(m==='pirate'){const k=L.pirate,a=pirA(),py=k.y-190*s,Lr=116*s;ham.x=k.x+Math.sin(a)*Lr;ham.y=k.y+2*s;ham.z=ham.y-(py+Math.cos(a)*Lr);ham.dir=Math.cos(T*2.2)>0?1:-1}
  else if(m==='cups'){const k=L.cups;ham.ca=(ham.ca||0)+dt*(1.2+Math.sin(p*Math.PI)*2.5);ham.x=k.x+Math.cos(ham.ca)*k.r;ham.y=k.y+Math.sin(ham.ca)*k.r*.28+1;ham.z=14*s;if(ham.snd<=0){ham.snd=.3;ham.dir*=-1;if(Math.random()<.4)emit({k:'e',e:'💫',x:ham.x,y:ham.y-hr()*2,vy:-25*s,r:14*s,life:.7})}}
