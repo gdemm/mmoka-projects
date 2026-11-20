@@ -75,9 +75,8 @@ export function install(b){
   panel.querySelector('#cannonCancel').disabled=cameraState.phase==='flight';
   if(this.ready&&this.map?.ready&&!loading)load();
   if(fxPack&&this.vfx?.data?.effects!==mergedEffects&&this.vfx?.data?.effects){Object.assign(this.vfx.data.effects,fxPack.effects);mergedEffects=this.vfx.data.effects;}
-  panel.hidden=!b.playing();overlay.hidden=!b.playing()||b.blocked();
-  if(overlay.width!==innerWidth||overlay.height!==innerHeight){overlay.width=innerWidth;overlay.height=innerHeight;}
-  ctx?.clearRect(0,0,overlay.width,overlay.height);
+  /* perf: nothing ever draws on this overlay canvas, but clearing it every frame kept a full-screen 2D layer dirty, so phones re-uploaded and blended an empty screen-sized texture each frame. Keep it hidden. */
+  panel.hidden=!b.playing();if(!overlay.hidden)overlay.hidden=true;
   if(loaded){
    for(const r of models){const p=cannonPosition(g,r.team);r.root.visible=!!p;if(!p)continue;const n=point(p);r.root.position.set(n.x,this.map.navigation.height(p.x,p.y)+(r.root.userData.baseY||0),n.z);const screen=b.project(p.x,p.y,70);
     if(screen.depth>=-1&&screen.depth<=1&&screen.x>-100&&screen.x<innerWidth+100&&screen.y>-100&&screen.y<innerHeight+100){r.mixer.update(Math.min(dt,.05));}

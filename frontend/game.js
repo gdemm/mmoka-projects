@@ -80,12 +80,15 @@ function bar(u,p,width,yOffset){if(u.fountain||u.hero?.id==='Zed'&&u.classicUnta
 function effects(){drawAutocastAugments(ctx,game,project);drawFountainBeams(ctx,game,project);drawElderEffects(ctx,game,project);
 for(let p of game.projectiles){if(p.firefox||p.augmentBoomerang||p.surgeMissile||p.lightEmUp)continue;if(originals.vfx?.hasHero(p.source.hero?.id))continue;let a=project(p.x,p.y,48),b=project(p.x-p.vx*.045,p.y-p.vy*.045,48);ctx.save();ctx.strokeStyle=p.color;ctx.lineWidth=p.r*.85*zoom;ctx.lineCap='round';if(!isTouch()){ctx.shadowBlur=12;ctx.shadowColor=p.color;}ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();circle(a.x,a.y,p.r*.7*zoom,'#f2f9ff');ctx.restore();}
 if(gfx().dmg)floatingText.draw(ctx,game.floaters,project,H);}
+let lastPointerTouch=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)||'ontouchstart' in window,lastCursor='';addEventListener('pointerdown',e=>{lastPointerTouch=e.pointerType==='touch';},true);addEventListener('pointermove',e=>{if(e.pointerType==='mouse')lastPointerTouch=false;},true);
 function drawControls(){if(!playing)return;
- if(performance.now()-hoverAt>60){hoveredUnit=picked(screenMouse.x,screenMouse.y);hoverAt=performance.now();}
+ /* perf: hover only exists with a mouse. On a phone the "hover" point is just the last tap, and each pick forced a full scene.updateMatrixWorld(true) plus raycasts ~16x/s (as costly as the render's own matrix pass). Touch play (Wild Rift) has no hover; taps still pick via pointerdown. */
+ if(lastPointerTouch)hoveredUnit=null;else if(performance.now()-hoverAt>60){hoveredUnit=picked(screenMouse.x,screenMouse.y);hoverAt=performance.now();}
  const blocked=hoveredUnit&&hoveredUnit.team!==game.player.team&&!game.canHit(hoveredUnit);
  const name=blocked?'singletargetenemycannoyattack':controls.pending?'singletarget':hoveredUnit?(hoveredUnit.team===game.player.team?'hoverfriendly':'hoverenemy'):'hand1';
- canvas.style.cursor=`url("assets/controls/${name}.png") ${name==='hand1'?10:22} ${name==='hand1'?6:22}, ${blocked?'not-allowed':hoveredUnit?'crosshair':'default'}`;
- canvas.dataset.hoverTarget=hoveredUnit?`${hoveredUnit.kind}:${hoveredUnit.id}`:'';
+ const cursor=`url("assets/controls/${name}.png") ${name==='hand1'?10:22} ${name==='hand1'?6:22}, ${blocked?'not-allowed':hoveredUnit?'crosshair':'default'}`,hoverTarget=hoveredUnit?`${hoveredUnit.kind}:${hoveredUnit.id}`:'';
+ /* perf: write style/dataset only when they change (was every frame) */
+ if(cursor!==lastCursor){canvas.style.cursor=cursor;lastCursor=cursor;}if(canvas.dataset.hoverTarget!==hoverTarget)canvas.dataset.hoverTarget=hoverTarget;
 
 }
 let minimapAiming=false;

@@ -46,6 +46,16 @@ export function attachedModelOverlay(record,material,submeshes){
  const root=new THREE.Group(),model=cloneSkeleton(record.model);root.add(model);const originals=[],copies=[];record.model.traverse(o=>originals.push(o));model.traverse(o=>{copies.push(o);if(o.isMesh){if(record.instancedTower)o.layers.set(0);o.material=material;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false;}});
  return{root,dispose(){const skeletons=new Set();model.traverse(o=>{if(o.isSkinnedMesh)skeletons.add(o.skeleton);});for(const sk of skeletons)sk.dispose();},update(scale=[1,1,1]){root.position.copy(record.root.position);root.quaternion.copy(record.root.quaternion);root.scale.copy(record.root.scale).multiply(new THREE.Vector3(...scale.map(v=>Math.max(0,Math.min(4,v)))));root.visible=record.root.visible;for(let i=0;i<copies.length;i++){copies[i].position.copy(originals[i].position);copies[i].quaternion.copy(originals[i].quaternion);copies[i].scale.copy(originals[i].scale);copies[i].visible=originals[i].visible&&(!originals[i].isMesh||!submeshes?.length||submeshes.some(n=>n.toLowerCase()===originals[i].material?.name?.toLowerCase()));if(originals[i].morphTargetInfluences)copies[i].morphTargetInfluences=[...originals[i].morphTargetInfluences];}root.updateMatrixWorld(true);}};
 }
+const opaqueBucket=m=>!m.lightMap||m.stencilWrite?0:m.alphaTest>0?2:1;
+function opaqueFrontToBack(a,b){
+ if(a.groupOrder!==b.groupOrder)return a.groupOrder-b.groupOrder;
+ if(a.renderOrder!==b.renderOrder)return a.renderOrder-b.renderOrder;
+ const ka=opaqueBucket(a.material),kb=opaqueBucket(b.material);if(ka!==kb)return ka-kb;
+ if(ka===0&&a.material.id!==b.material.id)return a.material.id-b.material.id;
+ if(a.z!==b.z)return a.z-b.z;
+ if(a.material.id!==b.material.id)return a.material.id-b.material.id;
+ return a.id-b.id;
+}
 export class OriginalModelRenderer {
   constructor(previewCanvas, onStatus) {
     this.staticTowers=new StaticTowerAssets(normalizeMaterial);
@@ -61,7 +71,8 @@ export class OriginalModelRenderer {
     try {
       /* perf: the battle scene always covers the viewport with an opaque sky colour, so an alpha:true canvas only forces the phone compositor to blend the whole WebGL surface with the page underneath every frame. Keep the canvas opaque. */
       this.renderer = new THREE.WebGLRenderer({alpha:false,antialias:!(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches),stencil:true,powerPreference:'high-performance'});globalThis.__r3=this.renderer;
-      this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0x24394f,1); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+      /* perf: three.js sorts opaque draws by material id first, so the ~100 merged map chunks were shaded in an arbitrary depth order: measured 2.57 shaded map fragments per pixel (4.75 layers of geometry under each pixel). Draw like the original client: units and other non-map opaque objects first (their own order unchanged), then the lightmapped map front-to-back, its alpha-tested (discard) pieces last, so early-z / LRZ rejects hidden ground (measured 1.44 fragments/pixel). Transparent order is untouched. */
+      this.renderer.setOpaqueSort(opaqueFrontToBack);this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0x24394f,1); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
       this.scene = new THREE.Scene();this.scene.background=new THREE.Color(0x24394f);this.scene.fog=new THREE.Fog(0x24394f,9000,30000);this.world=new THREE.Group();this.world.scale.z=-1;this.scene.add(this.world);this.towerInstances=new TowerInstances(this.world);this.map=new OriginalMap(this.onStatus);this.vfx=new OriginalVfx(this,this.onStatus);this.targeting=new NativeTargeting(this); this.camera = new THREE.Camera();
       this.camera.matrixAutoUpdate = false; this.camera.matrixWorld.identity();
       this.camera.matrixWorldInverse.identity();
