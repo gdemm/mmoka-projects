@@ -85,7 +85,7 @@ body.mt-touch #nativeGameHeader{pointer-events:auto!important;transform:scale(.8
 #mt .atk{width:84px;height:84px;right:calc(28px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));font-size:15px}
 #mt .sk{width:58px;height:58px;font-size:20px}
 #mt .sm{width:44px;height:44px;font-size:14px;border-width:1px}
-#mt .up{position:absolute;pointer-events:auto;width:26px;height:26px;border-radius:50%;background:#e8c35a;color:#222;font:900 18px/26px system-ui;text-align:center;display:none;touch-action:none}
+#mt .up{position:absolute;z-index:3;pointer-events:auto;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1.5px solid #fff3c4;background:radial-gradient(circle at 50% 35%,#ffe58a,#d9a630 60%,#8a5f12);box-shadow:0 0 0 2px #0009,0 0 10px #f3c54a;display:none;touch-action:none;animation:mtUpPulse 1.1s ease-in-out infinite}#mt .up::before{content:'';position:absolute;inset:-12px;border-radius:50%}#mt .up::after{content:'';position:absolute;left:8px;top:7px;width:11px;height:11px;border:solid #2a1a02;border-width:3.5px 0 0 3.5px;transform:translateY(3px) rotate(45deg)}#mt .up.hit{filter:brightness(1.5);animation:none}@keyframes mtUpPulse{0%,100%{box-shadow:0 0 0 2px #0009,0 0 6px #f3c54a}50%{box-shadow:0 0 0 2px #0009,0 0 14px #ffe07a}}#mt .pips{position:absolute;z-index:2;pointer-events:none;width:58px;height:6px;display:flex;justify-content:center;gap:3px}#mt .pips>i{width:7px;height:4px;border-radius:1px;background:#0b1a22;box-shadow:0 0 0 1px #000c}#mt .pips>i.on{background:#f0c64e;box-shadow:0 0 0 1px #000c,0 0 4px #f0c64e}
 #mt .joy{position:absolute;left:calc(30px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;
  background:rgba(10,25,35,.35);border:2px solid rgba(200,170,110,.5);pointer-events:auto;touch-action:none}
 #mt .knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(200,170,110,.75);pointer-events:none}
@@ -324,9 +324,13 @@ setInterval(sync,1500);})();
  // ---- skills QWER (ring around attack), D F ----
  const aimDot=el('aim');
  const pos=[[118,20],[104,104],[22,122],[176,150]];// [right,bottom] offsets for Q W E R
- const keys=['Q','W','E','R'];const ups=[];const cds=[];const skBtns=[];
+ const keys=['Q','W','E','R'];const ups=[];const pips=[];
+ // Level-up arrow centre relative to its skill centre (px, right/bottom). Q's arrow leans outward so it clears W.
+ const UPOFF=[[30,30],[0,40],[0,40],[0,40]];const cds=[];const skBtns=[];
  keys.forEach((k,i)=>{const b=el('b sk',k,{right:R(pos[i][0]+28),bottom:B(pos[i][1]+26)});bindSkill(b,i,300);
-  const u=el('up','+',{right:R(pos[i][0]+28-4),bottom:B(pos[i][1]+26+42)});u.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();br.upgrade(i);});ups.push(u);
+  // Wild Rift style level-up arrow, centred above its skill (not overlapping it); taps are resolved by upHit() below.
+  const u=el('up','',{right:R(pos[i][0]+28+14+UPOFF[i][0]),bottom:B(pos[i][1]+26+14+UPOFF[i][1])});u.setAttribute('aria-label','升级 '+k);ups.push(u);
+  const pp=el('pips','',{right:R(pos[i][0]+28),bottom:B(pos[i][1]+26-9)});pips.push(pp);
   skBtns.push(b);});
  const dB=el('b sm','D',{right:R(250),bottom:B(30)}),fB=el('b sm','F',{right:R(250),bottom:B(84)});bindSkill(dB,4,0);bindSkill(fB,5,0);skBtns.push(dB,fB);
  // ---- portrait layout: same buttons, re-seated so nothing overlaps the joystick; landscape keeps the original ring ----
@@ -334,7 +338,7 @@ setInterval(sync,1500);})();
  const PORT={atk:[16,22],sk:[[112,20],[104,104],[22,122],[172,176]],d:[30,196],f:[84,214],lh:[170,4],tw:[8,256]};
  const seat=(b,[r,bt])=>{b.style.right=R(r);b.style.bottom=B(bt);};
  function layout(){const port=innerHeight>innerWidth;document.body.classList.toggle('mt-port',port);const L=port?PORT:LAND;
-  seat(atk,L.atk);skBtns.slice(0,4).forEach((b,i)=>{seat(b,L.sk[i]);seat(ups[i],[L.sk[i][0]-4,L.sk[i][1]+42]);});seat(dB,L.d);seat(fB,L.f);seat(lhB,L.lh);seat(twB,L.tw);
+  seat(atk,L.atk);skBtns.slice(0,4).forEach((b,i)=>{seat(b,L.sk[i]);seat(ups[i],[L.sk[i][0]+14+UPOFF[i][0],L.sk[i][1]+14+UPOFF[i][1]]);seat(pips[i],[L.sk[i][0],L.sk[i][1]-9]);});seat(dB,L.d);seat(fB,L.f);seat(lhB,L.lh);seat(twB,L.tw);
   const hw=document.getElementById('nativeGameHeader')?.offsetWidth||475;const hs=port?Math.min(1,(innerWidth-36)/hw):.84;document.documentElement.style.setProperty('--mt-hs',hs.toFixed(3));document.documentElement.style.setProperty('--mt-top',port?Math.round(51*hs)+'px':'0px');}
  layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
  // Skill buttons wear the same icon as the skill (taken from the HUD's own icon) with a radial cooldown sweep and seconds.
@@ -366,6 +370,22 @@ setInterval(sync,1500);})();
   const ok=br.controls.skill(i,aim,true);
   if(br.controls.pending)br.controls.pointer(0,aim,target);
   return ok;}
+
+ // ---- skill level-up: generous touch target, resolved before any button/canvas sees the touch ----
+ // The arrow is 30px but its hit circle is 30px in radius; where it meets a skill/attack button the touch goes
+ // to whichever shape it is closer to, so one tap on/near the arrow levels the skill once and never casts.
+ const UP_R=15,UP_HIT=30;const pend=[0,0,0,0];let pendT=0,pendKey='';
+ const rankOf=(p,i)=>(p?.spellRanks?.[i]||0)+pend[i];
+ const ptsLeft=p=>(br.skillPoints?.()??0)-pend.reduce((a,b)=>a+b,0);
+ const capOf=(p,i)=>i===3?(p.level>=16?3:p.level>=11?2:p.level>=6?1:0):Math.min(5,Math.ceil(p.level/2));
+ const canUp=i=>{const p=me();return !!p&&ptsLeft(p)>0&&br.canUpgrade(i)&&rankOf(p,i)<capOf(p,i);};
+ function syncPending(p){const key=(p?.spellRanks||[]).join()+'|'+(p?.skillPoints||0);if(key!==pendKey){pendKey=key;pend.fill(0);}else if(pend.some(Boolean)&&performance.now()-pendT>1500)pend.fill(0);}
+ function upHit(x,y){let best=-1,bd=1e9;const shapes=[...skBtns,atk,lhB,twB].map(b=>{const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,r:r.width/2};});
+  for(let i=0;i<4;i++){if(!upShown[i])continue;const r=ups[i].getBoundingClientRect();if(!r.width)continue;const d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d>UP_HIT||d>=bd)continue;
+   const dp=Math.max(0,d-UP_R);if(shapes.some(s=>Math.max(0,Math.hypot(x-s.x,y-s.y)-s.r)<dp))continue;best=i;bd=d;}return best;}
+ function levelUp(i){if(!canUp(i))return false;const ok=br.upgrade(i);if(ok===false)return false;pend[i]++;pendT=performance.now();const u=ups[i];u.classList.remove('hit');void u.offsetWidth;u.classList.add('hit');setTimeout(()=>u.classList.remove('hit'),160);return true;}
+ const upDown=e=>{if(!br.on()||!upShown.some(Boolean))return;const i=upHit(e.clientX,e.clientY);if(i<0)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();levelUp(i);};
+ addEventListener('pointerdown',upDown,true);
 
  // ---- shop (styled like the original gold/shop button), fullscreen exit; quality lives in the settings dialog ----
  const shopB=el('shop');const gi=document.createElement('i');const gt=document.createElement('span');gt.textContent='0';shopB.append(gi,gt);shopB.setAttribute('aria-label','装备商店');
@@ -445,7 +465,7 @@ setInterval(sync,1500);})();
  document.addEventListener('fullscreenchange',syncMenu);document.addEventListener('webkitfullscreenchange',syncMenu);
 
  // ---- per-frame upkeep (cheap: only touches DOM when values change) ----
- let lastVis=null,fpsN=0,fpsT=performance.now(),slow=0,visSince=0;const upShown=[0,0,0,0],cdShown=['','','',''];
+ let lastVis=null,fpsN=0,fpsT=performance.now(),slow=0,visSince=0;const upShown=[0,0,0,0],cdShown=['','','',''],pipShown=['','','',''];
  function frame(){requestAnimationFrame(frame);
   if((frame._n=(frame._n||0)+1)%10===0||frame._lobby===undefined){const lb=document.getElementById('lobby'),on=!!lb&&lb.offsetParent!==null;if(on!==frame._lobby){frame._lobby=on;document.body.classList.toggle('mt-lobby',on);}}
   const vis=!!br.on();if(vis!==lastVis){root.classList.toggle('off',!vis);lastVis=vis;syncMenu();visSince=performance.now();fpsN=0;fpsT=visSince;slow=0;}
@@ -453,7 +473,8 @@ setInterval(sync,1500);})();
   if(!qBtn)addMenuButtons();
   tickJoy(false);
   if(atkHeld&&performance.now()-atkT>350){atkT=performance.now();doAttack();}lhTick();twTick();
-  const p=me();const gold=Math.floor(g()?.gold||0)+'';if(gold!==gt.textContent)gt.textContent=gold;if(p){const pts=br.skillPoints?.()??0;for(let i=0;i<4;i++){const s=pts>0&&br.canUpgrade(i)?1:0;if(s!==upShown[i]){upShown[i]=s;ups[i].style.display=s?'block':'none';}
+  const p=me();const gold=Math.floor(g()?.gold||0)+'';if(gold!==gt.textContent)gt.textContent=gold;if(p){syncPending(p);for(let i=0;i<4;i++){const s=canUp(i)?1:0;if(s!==upShown[i]){upShown[i]=s;ups[i].style.display=s?'block':'none';}
+    const rk=rankOf(p,i)+'/'+(i===3?3:5);if(rk!==pipShown[i]){pipShown[i]=rk;const [n,m]=rk.split('/').map(Number);pips[i].replaceChildren(...Array.from({length:m},(_,j)=>{const t=document.createElement('i');if(j<n)t.className='on';return t;}));}
    }syncSkillButtons();syncMePanel(p);syncActives();}
   {const bd=document.getElementById('matchScoreboard'),open=!!bd&&!bd.hidden;if(open!==root._board){root._board=open;root.style.visibility=open?'hidden':'';}}
   // auto downgrade: skip first 10s (shader/asset warmup), then 3 windows in a row (~9s) under 30fps -> one step down; manual choice locks it

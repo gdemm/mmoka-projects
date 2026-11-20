@@ -1,6 +1,6 @@
 import './fetch-retry.js';
 import {drawMinimapViewport} from './minimap-viewport.js';
-import {drawLaneMinimap} from './minimap-lane.js';
+import {drawLaneMinimap} from './minimap-lane.js';import {drawMinimapVision,minimapVisionSources} from './minimap-vision.js';
 import {installNativeMinimapControls} from './native-minimap-controls.js';
 import {NativeTargetPanel} from './native-target-panel.js';
 import {visibleBanner} from './quiet-combat-ui.js';
@@ -97,6 +97,8 @@ function minimap(){
  drawLaneMinimap(mc,images['2dlevelminimap']);
  const lo=MAP_CONFIG.bounds.min,hi=MAP_CONFIG.bounds.max;
  const point=(x,y)=>{const p=gameToNative(x,y);return {x:(p.x-lo[0])/(hi[0]-lo[0])*224,y:224-(p.z-lo[1])/(hi[1]-lo[1])*224};};
+ // Fog of war like the original: shade the map, clear every friendly sight source (champions, turrets, inhibitors, nexus, minions, reveal zones).
+ if(game.player)drawMinimapVision(mc,minimapVisionSources(game,game.player.team,MAP_CONFIG.scale),point,224/(hi[0]-lo[0]));
  const heroes=[];
  for(let u of game.units){if(!u.alive)continue;let p=point(u.x,u.y);if(u.kind==='hero'){heroes.push(u);continue;}mc.fillStyle=unitColor(u,game.player);mc.strokeStyle='#08151a';mc.lineWidth=1;mc.beginPath();mc.arc(p.x,p.y,u.kind==='nexus'?5:u.kind==='tower'?3.4:u.kind==='inhibitor'?3:1,0,Math.PI*2);mc.fill();mc.stroke();if(miniIcons[u.kind]?.complete&&miniIcons[u.kind].naturalWidth){mc.drawImage(teamIcons.get(miniIcons[u.kind],unitColor(u,game.player)),p.x-5,p.y-5,10,10);}}
  for(let r of game.relics){if(game.time<r.ready)continue;let p=point(r.x,r.y),im=miniIcons.healthpack;if(im.complete&&im.naturalWidth)mc.drawImage(im,p.x-4,p.y-4,8,8);}
