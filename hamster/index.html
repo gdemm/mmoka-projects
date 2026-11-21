@@ -1339,6 +1339,17 @@ const H3=(()=>{try{
  P.feet=[-1,1].map(sd=>ball(mFoot,.24,.1,.3,sd*.5,.06,.42,root));
  const wg=new T3.CylinderGeometry(.008,.008,.62,4);
  P.wh=[];for(const sd of[-1,1])for(let i=-1;i<=1;i++){const o=new T3.Mesh(wg,mWh);o.position.set(sd*.42,.97+i*.04,1.06);o.rotation.z=Math.PI/2+sd*i*.22;o.rotation.y=-sd*.3;body.add(o);P.wh.push({o,sd,i})}
+ // ---- detail pass: eyeliner, nose line, teeth, toes, fingers, crown tuft ----
+ {const mLn=M(0x2a1a12,{roughness:.5}),mTooth=M(0xfffdf6,{roughness:.3});
+  const lid=new T3.TorusGeometry(1.04,.11,6,24,Math.PI);
+  P.eyes.forEach((e,i)=>{const o=new T3.Mesh(lid,mLn);o.position.set(0,.02,.35);o.scale.set(1,1.04,1);e.e.add(o);const f=new T3.Mesh(new T3.ConeGeometry(.16,.5,6),mLn);f.position.set((i?1:-1)*1.0,.42,.3);f.rotation.z=(i?-1:1)*1.0;e.e.add(f)});
+  ball(mLn,.12,.6,.1,0,-1.05,-.2,P.nose);
+  for(const sd of[-1,1])ball(mTooth,.27,.62,.28,sd*.15,-2.05,-.15,P.nose);
+  P.feet.forEach(f=>{for(const x of[-.5,0,.5])ball(mInner,.27,.55,.24,x,.15,.9,f)});
+  P.paws.forEach(pw=>{for(const x of[-.48,0,.48])ball(mInner,.3,.38,.3,x,-.25,.82,pw)});
+  P.tuft=new T3.Group();P.tuft.position.set(0,1.87,.3);body.add(P.tuft);
+  [[-.1,-.01,.0,.7],[0,.03,.02,0],[.1,-.01,.0,-.7]].forEach(([x,y,z,rz])=>{const o=ball(mFur,.075,.11,.07,x,y,z,P.tuft);o.rotation.z=rz});
+ }
  P.hat=new T3.Group();P.hat.position.set(.05,1.82,.1);P.hat.rotation.z=-.15;body.add(P.hat);
  {const cone=new T3.Mesh(new T3.ConeGeometry(.3,.7,24),mHat);cone.position.y=.35;P.hat.add(cone);ball(mPom,.11,.11,.11,0,.72,0,P.hat);for(let i=0;i<3;i++)ball(mGold,.05,.05,.05,-.08+i*.08,.12+i*.17,.23-i*.06,P.hat)}
  P.bow=new T3.Group();P.bow.position.set(.45,1.55,.35);body.add(P.bow);
@@ -1380,7 +1391,7 @@ const H3=(()=>{try{
   const ns=o.sniff?Math.sin(t*22)*.02:0;P.nose.position.y=1.0+ns;P.nhl.position.y=1.022+ns;
   const ww=Math.sin(t*7)*.12;P.wh.forEach(w=>{w.o.rotation.z=Math.PI/2+w.sd*w.i*.22+w.sd*ww});
   P.ears.forEach((e,i)=>{const sd=i?1:-1;e.rotation.z=-sd*(.25+(o.mood<0?.5:0))+(o.ear||0)*sd});
-  P.hat.visible=!!o.hat;P.bow.visible=!!o.bow;}
+  P.hat.visible=!!o.hat;P.bow.visible=!!o.bow;if(P.tuft)P.tuft.visible=!P._dj&&!o.hat;}
 
  // ---- 3D props: house & wheel ----
  const mkScene=()=>{const q=new T3.Scene();q.add(new T3.HemisphereLight(0xfff6ee,0xc89a6a,.68));const k=new T3.DirectionalLight(0xffffff,.72);k.position.set(-3,5,5);q.add(k);const r2=new T3.DirectionalLight(0xffe2c8,.3);r2.position.set(4,2,-3);q.add(r2);return q};
