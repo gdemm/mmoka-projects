@@ -1,9 +1,9 @@
 name: deploy-offline
 on:
   push:
-    branches: [aram-offline]
+    branches: [hexq-q]
   workflow_dispatch:
-concurrency: deploy-offline
+concurrency: deploy-hexq2
 jobs:
   deploy:
     runs-on: ubuntu-latest

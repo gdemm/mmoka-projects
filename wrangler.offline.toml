@@ -1,8 +1,8 @@
-name = "hx-solo"
+name = "hexq2"
 account_id = "9544cf66d90c8407200e54e81bd4cbf4"
 compatibility_date = "2024-11-01"
 workers_dev = false
-routes = [{ pattern = "hx7k2.mokaa.ccwu.cc", custom_domain = true }]
+routes = [{ pattern = "hexq2.mokaa.ccwu.cc", custom_domain = true }]
 [assets]
 directory = "./dist-offline"
 not_found_handling = "single-page-application"
