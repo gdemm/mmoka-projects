@@ -1,0 +1,20 @@
+name: blog-reset
+on:
+  workflow_dispatch:
+    inputs:
+      t: { description: one-time setup token, required: true }
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { CF: "${{ secrets.CLOUDFLARE_API_TOKEN }}", T: "${{ inputs.t }}" }
+        run: |
+          set -e
+          A=24ff8b96267678ac0930727f5f9bc558; H="Authorization: Bearer $CF"; B=https://api.cloudflare.com/client/v4/accounts/$A
+          NS=$(curl -s -H "$H" $B/workers/scripts/bfmoka-blog/settings | python3 -c 'import sys,json;d=json.load(sys.stdin);print([b["namespace_id"] for b in d["result"]["bindings"] if b["type"]=="kv_namespace"][0])')
+          echo "ns ok"
+          K=$B/storage/kv/namespaces/$NS/values
+          OLD=$(curl -s -H "$H" $K/auth:hash)
+          [ -n "$OLD" ] && curl -s -X PUT -H "$H" --data-binary "$OLD" $K/auth:hash.old | python3 -c 'import sys,json;print("backup",json.load(sys.stdin)["success"])'
+          curl -s -X PUT -H "$H" --data-binary "$T" $K/auth:setup | python3 -c 'import sys,json;print("setup",json.load(sys.stdin)["success"])'
+          curl -s -X DELETE -H "$H" $K/auth:hash | python3 -c 'import sys,json;print("del",json.load(sys.stdin)["success"])'
