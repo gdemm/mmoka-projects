@@ -93,6 +93,8 @@ body.mt-touch #nativeGameHeader{pointer-events:auto!important;transform:scale(.8
 #mt .cx{position:absolute;pointer-events:none;color:#fff;font:700 13px system-ui;text-shadow:0 1px 2px #000;display:none}
 #mtPortrait{position:fixed;inset:0;z-index:99999;background:#07131e;color:#d2b879;display:none;place-items:center;align-content:center;gap:18px;font:700 22px system-ui;letter-spacing:2px;text-align:center}#mtPortrait button{font:700 18px system-ui;padding:12px 26px;border-radius:10px;border:1px solid #d2b879;background:#14324a;color:#f0e2b6}#mtPortrait button.alt{background:transparent;color:#9fb3c2;border-color:#4a6577;font-size:15px}
 @media (orientation:portrait){#mtPortrait.need{display:grid}}
+#mtPortrait button{min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .06s,filter .06s}#mtPortrait button:active,#mtPortrait button.mt-press{transform:scale(.94);filter:brightness(1.3)}
+#mtLandTip{position:fixed;z-index:100000;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);max-width:88vw;padding:8px 14px;border-radius:8px;background:#07131ee6;border:1px solid #d2b879;color:#f0e2b6;font:600 13px system-ui;text-align:center;pointer-events:none}
 #mt .shop{position:absolute;pointer-events:auto;left:calc(8px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));height:24px;min-width:68px;padding:0 7px 0 3px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
  background:linear-gradient(#10232d,#06121a);box-shadow:inset 0 0 0 1px #c89b3c55;border:1px solid #785a28;border-radius:3px;color:#f0e6d2;font:700 12px 'LoL CN',system-ui,sans-serif;text-shadow:0 1px 2px #000;touch-action:none}
 #mt .shop i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b84a 45%,#8a5a12);box-shadow:0 0 0 1px #5b3c0c,0 0 4px #c89b3c99}#mt .shop.on{filter:brightness(1.4)}
@@ -263,8 +265,15 @@ sync();if(art)new MutationObserver(sync).observe(art,{attributes:true,attributeF
 setInterval(sync,1500);})();
  const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
  const pw=document.createElement('div');pw.id='mtPortrait';pw.className='need';pw.innerHTML='<div>横屏游玩效果最好</div><button id="mtLand">全屏横屏</button><button id="mtStay" class="alt">直接竖屏玩</button><div style="font-size:13px;color:#7f97a8;letter-spacing:0">打不开横屏？先关掉手机的方向锁定</div>';document.body.append(pw);
-  pw.querySelector('#mtLand').onclick=async()=>{try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}setTimeout(()=>{if(innerWidth<innerHeight)pw.querySelector('div').textContent='浏览器不支持自动横屏，请关方向锁后转屏，或直接竖屏玩';},600);};
-  pw.querySelector('#mtStay').onclick=()=>{pw.classList.remove('need');try{dispatchEvent(new Event('resize'));}catch(e){}};
+  // 横屏 tap: answer instantly (overlay closes in the same gesture, the designed portrait layout shows), then
+  // requestFullscreen + orientation.lock run in the background and are never awaited, so a WebView where they
+  // hang or reject can't make the button feel dead; if the phone is still portrait a moment later, say why.
+  const fireLand=()=>{try{const d=document.documentElement,lock=()=>{try{const r=screen.orientation?.lock?.('landscape');r?.catch?.(()=>{});}catch(e){}};const rf=d.requestFullscreen||d.webkitRequestFullscreen;let p=null;if(!(document.fullscreenElement||document.webkitFullscreenElement)&&rf)p=rf.call(d,{navigationUI:'hide'});if(p&&typeof p.then==='function')p.then(lock,()=>{});else lock();}catch(e){}};
+  const tapBind=(b,fn)=>{if(!b)return;let last=0;const h=e=>{b.classList.remove('mt-press');e.stopPropagation();const n=performance.now();if(n-last<450)return;last=n;fn(e);};b.addEventListener('pointerdown',e=>{e.stopPropagation();b.classList.add('mt-press');});for(const t of['pointercancel','pointerleave'])b.addEventListener(t,()=>b.classList.remove('mt-press'));b.addEventListener('pointerup',h);b.addEventListener('touchend',h);b.addEventListener('click',h);};
+  const landTip=t=>{let d=document.getElementById('mtLandTip');if(!d){d=document.createElement('div');d.id='mtLandTip';document.body.append(d);}d.textContent=t;clearTimeout(landTip.t);landTip.t=setTimeout(()=>d.remove(),3800);};
+  const closePw=()=>{pw.classList.remove('need');try{dispatchEvent(new Event('resize'));}catch(e){}};
+  tapBind(pw.querySelector('#mtLand'),()=>{fireLand();closePw();setTimeout(()=>{if(innerWidth<innerHeight)landTip('浏览器没有自动横屏：关掉方向锁定后把手机横过来即可，现在先用竖屏布局');},1200);});
+  tapBind(pw.querySelector('#mtStay'),closePw);
  for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
  document.addEventListener('dblclick',e=>e.preventDefault());
 
@@ -418,8 +427,8 @@ setInterval(sync,1500);})();
  const hdrTap=e=>{if(!br.on()||!e.target.closest('#nativeGameHeader'))return;e.preventDefault();toggleBoard();};
  document.addEventListener('pointerdown',e=>{const b=document.getElementById('matchScoreboard');if(b&&!b.hidden&&e.target.closest('#matchScoreboard')&&!e.target.closest('button')){toggleBoard();return;}hdrTap(e);});
  const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
- const exitFs=async()=>{try{screen.orientation?.unlock?.();}catch(e){}try{await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);}catch(e){}};
- const enterFs=async()=>{try{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen)?.call(d,{navigationUI:'hide'});}catch(e){}try{await screen.orientation?.lock?.('landscape');}catch(e){}};
+ const exitFs=()=>{try{screen.orientation?.unlock?.();}catch(e){}try{const r=(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);r?.catch?.(()=>{});}catch(e){}};
+ const enterFs=()=>fireLand();
  const fsx=document.createElement('div');fsx.id='mtFsx';fsx.setAttribute('role','button');fsx.setAttribute('aria-label','退出游戏');fsx.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f0e6d2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>';document.body.append(fsx);fsx.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!fsx.classList.contains('ingame')||document.getElementById('mtQuit'))return;/* in-page dialog: confirm() is silent in some WebViews (APK) */const q=document.createElement('div');q.id='mtQuit';q.innerHTML='<div class="mtq-box"><h3>退出本局</h3><p>确定要退出本局，返回大厅吗？</p><div class="mtq-btns"><button type="button" data-a="no">取消</button><button type="button" data-a="yes">退出</button></div></div>';q.addEventListener('pointerdown',ev=>{ev.stopPropagation();const a=ev.target.closest('button')?.dataset.a;if(!a&&ev.target!==q)return;ev.preventDefault();q.remove();if(a==='yes'){const b=document.getElementById('backLobby');if(b)b.click();}});document.body.append(q);});
  const qName={high:'高',mid:'中',low:'低'};let qBtn=null,fBtn=null;
  const syncMenu=()=>{if(qBtn)qBtn.textContent='画面设置';if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=lastVis?'flex':'none';fsx.classList.toggle('ingame',!!lastVis);};
