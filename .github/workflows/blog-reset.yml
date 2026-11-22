@@ -11,6 +11,7 @@ jobs:
         run: |
           set -e
           A=24ff8b96267678ac0930727f5f9bc558; H="Authorization: Bearer $CF"; B=https://api.cloudflare.com/client/v4/accounts/$A
+          curl -s -H "$H" $B/workers/scripts/bfmoka-blog/settings | head -c 400; echo; curl -s -H "$H" "https://api.cloudflare.com/client/v4/accounts?per_page=5" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["success"],[a["id"][:6]+" "+a["name"] for a in d["result"] or []])'; curl -s -H "$H" "$B/storage/kv/namespaces?per_page=50" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["success"],d["errors"],[(n["id"],n["title"]) for n in d["result"] or []])'; curl -s -H "$H" "$B/workers/scripts" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["success"],[x["id"] for x in d["result"] or []])'
           NS=$(curl -s -H "$H" $B/workers/scripts/bfmoka-blog/settings | python3 -c 'import sys,json;d=json.load(sys.stdin);print([b["namespace_id"] for b in d["result"]["bindings"] if b["type"]=="kv_namespace"][0])')
           echo "ns ok"
           K=$B/storage/kv/namespaces/$NS/values
