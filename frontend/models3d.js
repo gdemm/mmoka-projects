@@ -11,6 +11,7 @@ import {ClassicScene} from './classic-scene.js';
 import {CLASSIC_MODEL_SETTINGS} from './classic-model-settings.js';
 import {animationStep} from './render-budget.js';
 import {texMaxEdge,texAniso} from './gfx-settings.js';
+import {qMaterial,qPrepareTemplate,qInstallScene,qFrame} from './q-style.js';
 /* 纹理 setting: low caps character/tower textures at 512px (1024 sources -> 1/4 memory and sampling bandwidth); anisotropy by level. Applied as each model loads. */
 function tuneTexture(t){if(!t||t.userData?.hxTuned)return;t.userData.hxTuned=true;const touch=matchMedia('(pointer:coarse)').matches;
  try{const max=texMaxEdge(),img=t.image,w=img?.width,h=img?.height;if(max&&w&&h&&Math.max(w,h)>max){const k=max/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}}catch{}
@@ -44,7 +45,7 @@ function normalizeMaterial(material) {const pistol=createKaisaPistolMaterial(mat
 
 export function attachedModelOverlay(record,material,submeshes){
  const root=new THREE.Group(),model=cloneSkeleton(record.model);root.add(model);const originals=[],copies=[];record.model.traverse(o=>originals.push(o));model.traverse(o=>{copies.push(o);if(o.isMesh){if(record.instancedTower)o.layers.set(0);o.material=material;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false;}});
- return{root,dispose(){const skeletons=new Set();model.traverse(o=>{if(o.isSkinnedMesh)skeletons.add(o.skeleton);});for(const sk of skeletons)sk.dispose();},update(scale=[1,1,1]){root.position.copy(record.root.position);root.quaternion.copy(record.root.quaternion);root.scale.copy(record.root.scale).multiply(new THREE.Vector3(...scale.map(v=>Math.max(0,Math.min(4,v)))));root.visible=record.root.visible;for(let i=0;i<copies.length;i++){copies[i].position.copy(originals[i].position);copies[i].quaternion.copy(originals[i].quaternion);copies[i].scale.copy(originals[i].scale);copies[i].visible=originals[i].visible&&(!originals[i].isMesh||!submeshes?.length||submeshes.some(n=>n.toLowerCase()===originals[i].material?.name?.toLowerCase()));if(originals[i].morphTargetInfluences)copies[i].morphTargetInfluences=[...originals[i].morphTargetInfluences];}root.updateMatrixWorld(true);}};
+ return{root,dispose(){const skeletons=new Set();model.traverse(o=>{if(o.isSkinnedMesh)skeletons.add(o.skeleton);});for(const sk of skeletons)sk.dispose();},update(scale=[1,1,1]){root.position.copy(record.root.position);root.quaternion.copy(record.root.quaternion);root.scale.copy(record.root.scale).multiply(new THREE.Vector3(...scale.map(v=>Math.max(0,Math.min(4,v)))));root.visible=record.root.visible;for(let i=0;i<copies.length;i++){copies[i].position.copy(originals[i].position);copies[i].quaternion.copy(originals[i].quaternion);copies[i].scale.copy(originals[i].scale);copies[i].visible=!originals[i].userData.qOutline&&originals[i].visible&&(!originals[i].isMesh||!submeshes?.length||submeshes.some(n=>n.toLowerCase()===originals[i].material?.name?.toLowerCase()));if(originals[i].morphTargetInfluences)copies[i].morphTargetInfluences=[...originals[i].morphTargetInfluences];}root.updateMatrixWorld(true);}};
 }
 const opaqueBucket=m=>!m.lightMap||m.stencilWrite?0:m.alphaTest>0?2:1;
 function opaqueFrontToBack(a,b){
@@ -73,7 +74,7 @@ export class OriginalModelRenderer {
       this.renderer = new THREE.WebGLRenderer({alpha:false,antialias:!(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches),stencil:true,powerPreference:'high-performance'});globalThis.__r3=this.renderer;
       /* perf: three.js sorts opaque draws by material id first, so the ~100 merged map chunks were shaded in an arbitrary depth order: measured 2.57 shaded map fragments per pixel (4.75 layers of geometry under each pixel). Draw like the original client: units and other non-map opaque objects first (their own order unchanged), then the lightmapped map front-to-back, its alpha-tested (discard) pieces last, so early-z / LRZ rejects hidden ground (measured 1.44 fragments/pixel). Transparent order is untouched. */
       this.renderer.setOpaqueSort(opaqueFrontToBack);this.renderer.localClippingEnabled=true;this.renderer.setClearColor(0x24394f,1); this.renderer.outputColorSpace=THREE.SRGBColorSpace;
-      this.scene = new THREE.Scene();this.scene.background=new THREE.Color(0x24394f);this.scene.fog=new THREE.Fog(0x24394f,9000,30000);this.world=new THREE.Group();this.world.scale.z=-1;this.scene.add(this.world);this.towerInstances=new TowerInstances(this.world);this.map=new OriginalMap(this.onStatus);this.vfx=new OriginalVfx(this,this.onStatus);this.targeting=new NativeTargeting(this); this.camera = new THREE.Camera();
+      this.scene = new THREE.Scene();this.scene.background=new THREE.Color(0x24394f);this.scene.fog=new THREE.Fog(0x24394f,9000,30000);this.world=new THREE.Group();this.world.scale.z=-1;this.scene.add(this.world);qInstallScene(this.scene);this.towerInstances=new TowerInstances(this.world);this.map=new OriginalMap(this.onStatus);this.vfx=new OriginalVfx(this,this.onStatus);this.targeting=new NativeTargeting(this); this.camera = new THREE.Camera();
       this.camera.matrixAutoUpdate = false; this.camera.matrixWorld.identity();
       this.camera.matrixWorldInverse.identity();
       this.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();this.ready=false;this.onStatus('3D 显示暂不可用，请刷新页面。',true);});
@@ -99,10 +100,10 @@ export class OriginalModelRenderer {
         if(materialReady)await materialReady;const gltf=await loader.parseAsync(buffer,'');gltf.animations=gltf.animations.filter(clip=>!isDanceAction(clip.name));
         gltf.scene.traverse(object=>{
           if(!object.isMesh)return;
-          if(Array.isArray(object.material))object.material=object.material.map(normalizeMaterial);
+          if(Array.isArray(object.material))object.material=object.material.map(m=>qMaterial(name,normalizeMaterial(m)));
           else {
             object.visible=!HIDDEN.test(object.material.name)&&!(this.skinSettings[name]?.hidden||[]).includes(object.material.name);
-            object.material=normalizeMaterial(object.material);
+            object.material=qMaterial(name,normalizeMaterial(object.material));
           }
           
           object.frustumCulled=false;
@@ -119,7 +120,7 @@ export class OriginalModelRenderer {
             else{object.geometry.computeBoundingBox();box.union(object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld));}
           }
         });
-        boundMixer.stopAllAction();
+        qPrepareTemplate(name,gltf.scene);boundMixer.stopAllAction();
         const building=['Turret','Nexus','RedTurret','RedNexus','Inhibitor','RedInhibitor'].includes(name);
         const nativeHeight=Math.max(1,building?box.max.y:box.max.y-box.min.y);
         const scale=(HEIGHTS[name]||100)/nativeHeight;
@@ -202,7 +203,7 @@ export class OriginalModelRenderer {
     try {
       this.previewRenderer = new THREE.WebGLRenderer({canvas:this.previewCanvas,alpha:true,antialias:true});
       this.previewRenderer.localClippingEnabled=true;this.previewRenderer.setClearColor(0,0); this.previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
-      this.previewScene = new THREE.Scene();
+      this.previewScene = new THREE.Scene();qInstallScene(this.previewScene);
       this.previewCamera = new THREE.OrthographicCamera(-90,90,130,-20,1,1000);
       this.previewCamera.position.set(160,95,270); this.previewCamera.lookAt(0,58,0);
       return true;
@@ -275,7 +276,7 @@ export class OriginalModelRenderer {
     let best=null,score=Infinity;for(const u of candidates){const foot=this.map.project(u.x,u.y),head=this.map.project(u.x,u.y,this.labelHeight(u)),height=foot.y-head.y;if(foot.depth>1||foot.depth< -1)continue;const radius=Math.max(u.kind==='minion'?12:18,Math.min(40,Math.abs(height)*.28));const cy=Math.max(head.y+7,Math.min(foot.y,y));const dist=Math.hypot((x-foot.x)/radius,(y-cy)/12);const bar=Math.abs(x-head.x)<(u.kind==='hero'||u.classicClone?65:40)&&Math.abs(y-head.y)<10;if((dist<=1||bar)&&dist<score){best=u;score=dist;}}return best;
   }
 
-  render(game,{w,h,dpr,zoom,cam,cameraZoom=1,overview=false},dt) {updateKaisaMaterialTime(game.time);
+  render(game,{w,h,dpr,zoom,cam,cameraZoom=1,overview=false},dt) {updateKaisaMaterialTime(game.time);qFrame(this);
     if(!this.ready)return null;
     this.renderFrame=(this.renderFrame||0)+1;
     if(this.lastGame!==game){
