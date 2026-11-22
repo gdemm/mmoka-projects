@@ -1,5 +1,8 @@
 // Online toggle: localStorage hx_net=1 -> talk to the real server instead of the local worker.
-const HX_SERVER='https://hx-server.go.altare.global';
+// Online backend (Cloudflare Worker + Durable Object "hx-do"). Old Altare host: https://hx-server.go.altare.global
+// Testing override: localStorage hx_srv = backend origin (e.g. http://127.0.0.1:8787).
+const HX_SERVER_DEFAULT='https://hxsrv.mokaa.ccwu.cc';
+const HX_SERVER=(()=>{try{const v=localStorage.getItem('hx_srv');if(v&&/^https?:\/\/[^/]+$/.test(v))return v;}catch(e){}return HX_SERVER_DEFAULT;})();
 const NET=(()=>{try{return localStorage.getItem('hx_net')==='1';}catch(e){return false;}})();
 const addNetToggle=()=>{const top=document.querySelector('#lobby .lobby-top');if(!top||document.getElementById('hxNet'))return;const b=document.createElement('button');b.type='button';b.id='hxNet';b.textContent=NET?'联网：开':'联网：关';b.style.cssText='margin-left:auto;padding:4px 12px;font-size:12px;color:'+(NET?'#0b1a12;background:#7fd68f':'#f0e6d2;background:#1e2d3a')+';border:1px solid #c8aa6e;border-radius:3px;cursor:pointer';b.onclick=()=>{try{localStorage.setItem('hx_net',NET?'0':'1');}catch(e){}location.reload();};top.style.display='flex';top.style.alignItems='center';top.append(b);};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',addNetToggle):addNetToggle();
