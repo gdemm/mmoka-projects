@@ -6,6 +6,7 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {MAP_CONFIG} from './map-config.js';
 export {MAP_CONFIG};
 export const HEIGHT_UNIT=1.8;
+const NODECULL=typeof location!=='undefined'&&/[?&]nodecull\b/.test(location.search); // A/B perf switch
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function gameToNative(x,y){const [ux,uz]=MAP_CONFIG.direction,s=MAP_CONFIG.scale,o=MAP_CONFIG.origin;return {x:o[0]+(x*ux-y*uz)*s,z:o[2]+(x*uz+y*ux)*s};}
 export function nativeToGame(x,z){const [ux,uz]=MAP_CONFIG.direction,s=MAP_CONFIG.scale,o=MAP_CONFIG.origin;let dx=x-o[0],dz=z-o[2];return {x:(dx*ux+dz*uz)/s,y:(-dx*uz+dz*ux)/s};}
@@ -83,7 +84,7 @@ export class OriginalMap {
     so every one was drawn and animated every frame wherever the camera was. Cull each against last frame's view frustum (static
     bounding sphere, padded so nothing pops at the edge) and only advance the mixer of visible ones (with the dt they missed).
     Visible decorations on touch devices animate at 30 Hz like other non-player units. Pixel-identical on screen. */
- cullDecorations(dt){const owner=this.owner,fr=owner?.viewFrustum;if(!fr||!owner.renderFrame){for(const r of this.decorations)r.mixer.update(dt);return;}
+ cullDecorations(dt){const owner=this.owner,fr=owner?.viewFrustum;if(!fr||!owner.renderFrame||NODECULL){for(const r of this.decorations)r.mixer.update(dt);return;}
   const coarse=owner.coarse;
   for(const r of this.decorations){
    if(!r.cullSphere){r.root.updateMatrixWorld(true);const t=owner.templates.get(r.name)||owner.templates.get(r.decoration?.model);const rad=(t?.boundRadius||t?.nativeHeight*2||400)*Math.max(.01,r.model.scale.x)*r.root.matrixWorld.getMaxScaleOnAxis()*1.5+150;

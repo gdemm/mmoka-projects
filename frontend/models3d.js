@@ -10,7 +10,7 @@ import {classicModelState} from './classic-model-state.js';
 import {ClassicScene} from './classic-scene.js';
 import {CLASSIC_MODEL_SETTINGS} from './classic-model-settings.js';
 import {animationStep} from './render-budget.js';
-import {texMaxEdge,texAniso} from './gfx-settings.js';
+import {texMaxEdge,texAniso,gfx} from './gfx-settings.js';
 import {qMaterial,qPrepareTemplate,qInstallScene,qFrame} from './q-style.js';import {qMapDecor,qMapFrame} from './q-map.js';
 /* 纹理 setting: low caps character/tower textures at 512px (1024 sources -> 1/4 memory and sampling bandwidth); anisotropy by level. Applied as each model loads. */
 function tuneTexture(t){if(!t||t.userData?.hxTuned)return;t.userData.hxTuned=true;const touch=matchMedia('(pointer:coarse)').matches;
@@ -284,7 +284,7 @@ export class OriginalModelRenderer {
       this.records.clear();this.towerInstances.clear();this.lastGame=game;
     }
     /* perf: dynamic resolution on touch devices. Phones were GPU fill-bound at full DPR. Track a smoothed frame interval; every 1.5s step render scale down 10% when slower than ~26fps, back up when faster than ~40fps. Floor 60% of the quality-level DPR (never under 0.75). */
-    if(this.coarse??=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)){const now=performance.now(),d=now-(this.lastRenderAt||now);this.lastRenderAt=now;if(d>0&&d<250)this.ftEma=this.ftEma?this.ftEma*.9+d*.1:d;this.dynScale??=1;if(this.ftEma&&now-(this.dynAt||0)>1500){this.dynAt=now;if(this.ftEma>40)this.dynScale=Math.max(.6,this.dynScale-.1);else if(this.ftEma<28)this.dynScale=Math.min(1,this.dynScale+.1);}/* never below 1 device-independent pixel: under 1x the whole scene smears (the landscape blur) */dpr=Math.max(Math.min(dpr,1),Math.round(dpr*this.dynScale*20)/20);}
+    if(this.coarse??=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)){const now=performance.now(),d=now-(this.lastRenderAt||now);this.lastRenderAt=now;if(d>0&&d<250)this.ftEma=this.ftEma?this.ftEma*.9+d*.1:d;this.dynScale??=1;if(this.ftEma&&now-(this.dynAt||0)>1500){this.dynAt=now;/* 2026-11-23: step down already under ~37fps (was 25fps: a phone at 33fps never dropped its extra resolution), back up over ~52fps */const tgt=1000/Math.min(60,gfx().fps||60);if(this.ftEma>Math.max(27,tgt*1.15))this.dynScale=Math.max(.6,this.dynScale-.1);else if(this.ftEma<Math.max(19,tgt*1.05))this.dynScale=Math.min(1,this.dynScale+.1);}/* never below 1 device-independent pixel: under 1x the whole scene smears (the landscape blur) */dpr=Math.max(Math.min(dpr,1),Math.round(dpr*this.dynScale*20)/20);}
     if(this.size.w!==w||this.size.h!==h||this.size.dpr!==dpr){
       this.renderer.setPixelRatio(dpr);this.renderer.setSize(w,h,false);this.size={w,h,dpr};
     }
