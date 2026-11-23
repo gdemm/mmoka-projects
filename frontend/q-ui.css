@@ -148,3 +148,7 @@ html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card.active{border-
 html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card.active::before{background:var(--hs-icon) center 38%/cover no-repeat!important}
 html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card.active span{background:linear-gradient(180deg,transparent,var(--q-sun) 45%)!important;color:var(--q-ink)!important;text-shadow:none!important}
 html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Teemo"]::before{background-position:center 58%!important}
+/* 2026-11-23 user: HUD colour blocks see-through so they don't block the view */
+html.q-ui:not(#_#_#_) #nativeGameHeader::before,html.q-ui:not(#_#_#_) body.mt-touch.native-game-header-active:not(.mt-lobby)::after{opacity:.55!important}
+html.q-ui:not(#_#_#_) #qhFeed .r,html.q-ui:not(#_#_#_) .augment-hud,html.q-ui:not(#_#_#_) #qhItems,html.q-ui:not(#_#_#_) #nativeMinimapControls{opacity:.7!important}
+html.q-ui:not(#_#_#_) #mt .b,html.q-ui:not(#_#_#_) #mt .atk,html.q-ui:not(#_#_#_) #mt .joy{opacity:.72!important}
