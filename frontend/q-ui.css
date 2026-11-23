@@ -138,3 +138,13 @@ html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Ezr
 html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Ezreal"] span{font-size:11px!important;letter-spacing:-1px!important;text-align:left!important}
 /* 2026-11-23: rotated-landscape phones — minimap / shop / camera buttons sit flush at the top (header is on the right, no overlap) */
 html.q-ui:not(#_#_#_){--mt-top:0px!important}
+/* 2026-11-23 v2: room hero tiles = full portrait + name ribbon */
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-select{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;padding:7px!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card{display:block!important;position:relative!important;padding:0!important;border:3px solid var(--q-ink)!important;border-radius:14px!important;background:radial-gradient(circle at 50% 35%,#fff 0,#ffe9a0 55%,#ffb85c)!important;box-shadow:0 3px 0 var(--q-ink)!important;overflow:hidden!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card::before{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:var(--hs-icon) center 38%/cover no-repeat!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card span{position:absolute!important;left:0;right:0;bottom:0;padding:2px 0 3px!important;background:linear-gradient(180deg,transparent,#1d1240cc 45%)!important;color:#fff!important;font-size:12px!important;letter-spacing:0!important;text-align:center!important;text-shadow:0 1px 0 #000a!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Ezreal"] span{font-size:11px!important;letter-spacing:-.5px!important;text-align:center!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card.active{border-color:var(--q-sun)!important;box-shadow:0 0 0 2.5px var(--q-ink),0 3px 0 2.5px var(--q-ink),0 0 14px 2px var(--q-sun)!important;background:radial-gradient(circle at 50% 35%,#fff 0,#ffd0e6 55%,#ff8fc0)!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card.active::before{background:var(--hs-icon) center 38%/cover no-repeat!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card.active span{background:linear-gradient(180deg,transparent,var(--q-sun) 45%)!important;color:var(--q-ink)!important;text-shadow:none!important}
+html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Teemo"]::before{background-position:center 58%!important}
