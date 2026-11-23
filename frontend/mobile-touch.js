@@ -358,10 +358,11 @@ html.mt-force-land dialog:modal{rotate:90deg}
  // ---- portrait layout: same buttons, re-seated so nothing overlaps the joystick; landscape keeps the original ring ----
  const LAND={atk:[28,26],sk:pos.map(([r,b])=>[r+28,b+26]),d:[250,30],f:[250,84],lh:[114,2],tw:[4,114]};
  const PORT={atk:[16,22],sk:[[112,20],[104,104],[22,122],[172,176]],d:[30,196],f:[84,214],lh:[170,4],tw:[8,256]};
- const seat=(b,[r,bt])=>{b.style.right=R(r);b.style.bottom=B(bt);};
+ /* perf (画质不变): layout() runs every 3s; re-assigning the same right/bottom still invalidates style, so only write when the seat changes */
+const seat=(b,[r,bt])=>{const k=r+','+bt;if(b._seat===k)return;b._seat=k;b.style.right=R(r);b.style.bottom=B(bt);};
  function layout(){const port=innerHeight>innerWidth;document.body.classList.toggle('mt-port',port);const L=port?PORT:LAND;
   seat(atk,L.atk);skBtns.slice(0,4).forEach((b,i)=>{seat(b,L.sk[i]);seat(ups[i],[L.sk[i][0]+14+UPOFF[i][0],L.sk[i][1]+14+UPOFF[i][1]]);seat(pips[i],[L.sk[i][0],L.sk[i][1]-9]);});seat(dB,L.d);seat(fB,L.f);seat(lhB,L.lh);seat(twB,L.tw);
-  const hw=document.getElementById('nativeGameHeader')?.offsetWidth||475;const hs=port?Math.min(1,(innerWidth-36)/hw):.84;document.documentElement.style.setProperty('--mt-hs',hs.toFixed(3));document.documentElement.style.setProperty('--mt-top',port?Math.round(51*hs)+'px':'0px');}
+  const hw=document.getElementById('nativeGameHeader')?.offsetWidth||475;const hs=port?Math.min(1,(innerWidth-36)/hw):.84;const ds=document.documentElement.style,hv=hs.toFixed(3),tv=port?Math.round(51*hs)+'px':'0px';if(ds.getPropertyValue('--mt-hs')!==hv)ds.setProperty('--mt-hs',hv);if(ds.getPropertyValue('--mt-top')!==tv)ds.setProperty('--mt-top',tv);}
  layout();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,200));
  // Skill buttons wear the same icon as the skill (taken from the HUD's own icon) with a radial cooldown sweep and seconds.
  skBtns.forEach((b,i)=>{b.textContent='';b.classList.add('ic');const rad=document.createElement('i');rad.className='rad';const t=document.createElement('span');t.className='cdt';const kl=document.createElement('span');kl.className='kl';kl.textContent='QWERDF'[i];b.append(rad,t,kl);cds.push({b,rad,t,icon:'',max:0,shown:''});});
@@ -370,7 +371,7 @@ html.mt-force-land dialog:modal{rotate:90deg}
    const cd=br.cooldown(i);if(cd>c.max+0.05||cd<=0.05&&c.max)c.max=cd>0.05?cd:0;
    const t=cd>0.05?(cd>=1?Math.ceil(cd)+'':cd.toFixed(1)):'';
    if(t!==c.shown){const was=c.shown;c.shown=t;c.t.textContent=t;c.b.classList.toggle('cd',!!t);c.rad.style.display=t?'block':'none';if(was&&!t){c.b.classList.remove('flash');void c.b.offsetWidth;c.b.classList.add('flash');}}
-   if(t&&c.max>0)c.rad.style.setProperty('--p',Math.min(1,cd/c.max).toFixed(3));}}
+   if(t&&c.max>0){const pv=Math.min(1,cd/c.max).toFixed(3);if(pv!==c.pv){c.pv=pv;c.rad.style.setProperty('--p',pv);}}}}
 
  let previewTimer=0;
  function bindSkill(btn,i,aimScale){let id=null,sx=0,sy=0,drag=false;
@@ -427,7 +428,7 @@ html.mt-force-land dialog:modal{rotate:90deg}
   actBtns.forEach((o,k)=>{const i=list[k]??-1;if(i!==o.slot){o.slot=i;o.max=0;o.b.style.display=i<0?'none':'grid';}if(i<0)return;const s=invSlots[i];if(s.src!==o.src){o.src=s.src;o.b.style.backgroundImage='url("'+s.src+'")';}
    const cd=parseFloat(s.cd)||0;if(cd>o.max)o.max=cd;if(!cd)o.max=0;const t=s.cd;
    if(t!==o.shown){const was=o.shown;o.shown=t;o.t.textContent=t;o.b.classList.toggle('cd',!!t);o.rad.style.display=t?'block':'none';if(was&&!t){o.b.classList.remove('flash');void o.b.offsetWidth;o.b.classList.add('flash');}}
-   if(t&&o.max>0)o.rad.style.setProperty('--p',Math.min(1,cd/o.max).toFixed(3));});}
+   if(t&&o.max>0){const pv=Math.min(1,cd/o.max).toFixed(3);if(pv!==o.pv){o.pv=pv;o.rad.style.setProperty('--p',pv);}}});}
  const setBar=(b,frac,txt)=>{const w=(Math.max(0,Math.min(1,frac))*100).toFixed(1)+'%';if(w!==b.w){b.w=w;b.f.style.width=w;}if(txt!==b.s){b.s=txt;b.t.textContent=txt;}};
  function syncMePanel(p){const ps=document.getElementById('portrait')?.src||'';if(ps&&meImg.src!==ps)meImg.src=ps;const l=String(p.level??'');if(lv.textContent!==l)lv.textContent=l;
   setBar(hpB,p.maxHp?p.hp/p.maxHp:0,Math.max(0,Math.ceil(p.hp||0))+' / '+Math.round(p.maxHp||0));
