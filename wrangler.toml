@@ -1,0 +1,7 @@
+name = "suanming"
+account_id = "9544cf66d90c8407200e54e81bd4cbf4"
+compatibility_date = "2024-11-01"
+workers_dev = false
+routes = [{ pattern = "suanming.mokaa.ccwu.cc", custom_domain = true }]
+[assets]
+directory = "./site"

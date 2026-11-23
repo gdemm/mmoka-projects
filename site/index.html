@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1a16">
+<title>观象 · 命理小工具</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="seal">观</span><div><b>观象</b><small>命理 · 风水 · 塔罗 小工具</small></div></div>
+  <nav class="tabs" id="tabs">
+    <button data-t="bazi" class="on">八字</button>
+    <button data-t="ziwei">紫微</button>
+    <button data-t="qimen">奇门</button>
+    <button data-t="hehun">合婚</button>
+    <button data-t="fengshui">风水</button>
+    <button data-t="tarot">塔罗</button>
+    <button data-t="fo">佛语</button>
+  </nav>
+</header>
+
+<main>
+<!-- 八字 -->
+<section id="bazi" class="pane on">
+  <form class="card form" id="fBazi">
+    <h2>八字排盘</h2>
+    <label>公历生日<input type="date" name="date" value="1993-08-08" required></label>
+    <label>出生时间<input type="time" name="time" value="12:00" required></label>
+    <div class="row">
+      <label>性别<select name="sex"><option value="1">男</option><option value="0">女</option></select></label>
+      <label>出生城市（可选）<select name="city" class="citysel"></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" name="tst"> 按真太阳时校正（需选城市或填经度）</label>
+    <label class="lonl">或填经度（东经）<input type="number" step="0.01" name="lon" placeholder="如 116.40"></label>
+    <button class="go">排盘</button>
+  </form>
+  <div id="oBazi"></div>
+</section>
+
+<!-- 紫微 -->
+<section id="ziwei" class="pane">
+  <form class="card form" id="fZiwei">
+    <h2>紫微斗数</h2>
+    <label>公历生日<input type="date" name="date" value="1993-08-08" required></label>
+    <label>出生时间<input type="time" name="time" value="12:00" required></label>
+    <div class="row">
+      <label>性别<select name="sex"><option value="男">男</option><option value="女">女</option></select></label>
+      <label>出生城市（可选）<select name="city" class="citysel"></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" name="tst"> 按真太阳时校正</label>
+    <button class="go">起盘</button>
+  </form>
+  <div id="oZiwei"></div>
+</section>
+
+<!-- 奇门 -->
+<section id="qimen" class="pane">
+  <form class="card form" id="fQimen">
+    <h2>奇门遁甲 · 时盘</h2>
+    <p class="hint">时家转盘奇门，拆补法定局。默认取当前北京时间。</p>
+    <div class="row">
+      <label>日期<input type="date" name="date" required></label>
+      <label>时间<input type="time" name="time" required></label>
+    </div>
+    <button class="go">起局</button>
+  </form>
+  <div id="oQimen"></div>
+</section>
+
+<!-- 合婚 -->
+<section id="hehun" class="pane">
+  <form class="card form" id="fHehun">
+    <h2>姻缘合婚</h2>
+    <fieldset><legend>甲方</legend>
+      <div class="row"><label>生日<input type="date" name="d1" value="1993-08-08" required></label>
+      <label>时间<input type="time" name="t1" value="12:00"></label></div>
+      <label>性别<select name="s1"><option value="1">男</option><option value="0">女</option></select></label>
+    </fieldset>
+    <fieldset><legend>乙方</legend>
+      <div class="row"><label>生日<input type="date" name="d2" value="1995-05-20" required></label>
+      <label>时间<input type="time" name="t2" value="08:00"></label></div>
+      <label>性别<select name="s2"><option value="0">女</option><option value="1">男</option></select></label>
+    </fieldset>
+    <button class="go">合婚</button>
+  </form>
+  <div id="oHehun"></div>
+</section>
+
+<!-- 风水 -->
+<section id="fengshui" class="pane">
+  <form class="card form" id="fFeng">
+    <h2>阳宅风水 · 八宅</h2>
+    <div class="row">
+      <label>公历生日<input type="date" name="date" value="1993-08-08" required></label>
+      <label>性别<select name="sex"><option value="m">男</option><option value="f">女</option></select></label>
+    </div>
+    <label>房屋坐向（可选）<select name="zuo">
+      <option value="">不填</option>
+      <option value="坎">坐北朝南（坐坎）</option><option value="离">坐南朝北（坐离）</option>
+      <option value="震">坐东朝西（坐震）</option><option value="兑">坐西朝东（坐兑）</option>
+      <option value="艮">坐东北朝西南（坐艮）</option><option value="坤">坐西南朝东北（坐坤）</option>
+      <option value="巽">坐东南朝西北（坐巽）</option><option value="乾">坐西北朝东南（坐乾）</option>
+    </select></label>
+    <button class="go">推算</button>
+  </form>
+  <div id="oFeng"></div>
+</section>
+
+<!-- 塔罗 -->
+<section id="tarot" class="pane">
+  <div class="card form">
+    <h2>塔罗占卜</h2>
+    <label>心中的问题（可选）<input type="text" id="tq" placeholder="例如：这段时间工作该注意什么？" maxlength="60"></label>
+    <div class="row">
+      <button class="go" id="tOne" type="button">单张指引</button>
+      <button class="go alt" id="tThree" type="button">三张：过去·现在·未来</button>
+    </div>
+  </div>
+  <div id="oTarot"></div>
+</section>
+
+<!-- 佛语 -->
+<section id="fo" class="pane">
+  <div class="card quote" id="oFo"></div>
+  <div class="center"><button class="go" id="foNext" type="button">换一句</button></div>
+  <p class="hint center">经文选段录自 CBETA 等汉译典籍，由 Master-skill 项目整理。</p>
+</section>
+</main>
+
+<footer>
+  <p><b>仅供娱乐参考。</b>命理、风水、塔罗皆为传统文化与娱乐内容，不构成任何医疗、法律、投资或人生决策建议。</p>
+  <p class="src">排盘：lunar-javascript（MIT）· iztro（MIT）｜知识参考：bazi-skill、fengshui.skill、tarot-skill（MIT）、Master-skill（CC BY-NC-SA 4.0）、Numerologist_skills、yinyuan-skills（规则参考，文字自写）｜全部在本机计算，不上传任何数据。</p>
+</footer>
+
+<script src="vendor/lunar.js"></script>
+<script src="vendor/iztro.min.js"></script>
+<script src="js/data.js"></script>
+<script src="data/qiongtong.js"></script>
+<script src="data/quotes.js"></script>
+<script src="js/qimen.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
