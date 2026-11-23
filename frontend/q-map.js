@@ -23,7 +23,7 @@ function sparkles(nav){
   vertexShader:`attribute vec3 aux;uniform float qT;uniform float qPx;varying float vA;
   void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;
    float tw=pow(max(0.0,sin(qT*aux.y+aux.x)),6.0);vA=tw;
-   gl_PointSize=tw<.02?0.0:qPx*aux.z*(10.0+14.0*tw)*(2600.0/-mv.z);}`,
+   gl_PointSize=tw<.02?0.0:min(qPx*aux.z*(10.0+14.0*tw)*(2600.0/-mv.z),28.0*qPx);}`,
   fragmentShader:`varying float vA;
   void main(){vec2 d=abs(gl_PointCoord-.5)*2.0;float s=max(1.0-d.x*7.0-d.y*1.2,0.0)+max(1.0-d.y*7.0-d.x*1.2,0.0)+max(1.0-length(d)*2.2,0.0);
    s=min(s,1.0)*vA;if(s<.02)discard;gl_FragColor=vec4(vec3(.85,.93,1.0)*s,1.0);}`});
@@ -40,7 +40,7 @@ function snowfall(){
    p.x+=sin(qT*.8+position.z*31.0)*60.0;p.z+=cos(qT*.6+position.x*17.0)*40.0;
    p.xz=qFocus.xz+mod(p.xz-qFocus.xz+box.xz*.5,box.xz)-box.xz*.5;p.y+=qFocus.y;
    vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;
-   float h=p.y-qFocus.y;vA=smoothstep(0.0,250.0,h)*(1.0-smoothstep(box.y-350.0,box.y,h));gl_PointSize=qPx*(5.0+5.0*position.z)*(2600.0/-mv.z);}`,
+   float h=p.y-qFocus.y;vA=smoothstep(0.0,250.0,h)*(1.0-smoothstep(box.y-350.0,box.y,h));gl_PointSize=min(qPx*(5.0+5.0*position.z)*(2600.0/-mv.z),12.0*qPx);}`,
   fragmentShader:`varying float vA;
   void main(){float d=length(gl_PointCoord-.5)*2.0;float a=(1.0-smoothstep(.55,1.0,d))*.85*vA;if(a<.02)discard;
    gl_FragColor=vec4(mix(vec3(.80,.88,1.0),vec3(1.0),1.0-d),a);}`});
@@ -50,6 +50,8 @@ function snowfall(){
 // Called once from models3d after the map is loaded (map.navigation ready). parent = the native-space world group.
 export function qMapDecor(owner){
  if(!Q_ON||built||!owner?.map?.navigation)return;
+ /* phones: point sprites near the camera were huge (no depth test) and blew the fill budget (17fps on device); skip both there. */
+ if(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)return;
  built={spark:sparkles(owner.map.navigation),snow:snowfall()};
  owner.world.add(built.spark);owner.world.add(built.snow);
 }
