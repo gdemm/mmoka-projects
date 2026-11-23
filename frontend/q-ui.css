@@ -151,4 +151,4 @@ html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Tee
 /* 2026-11-23 user: HUD colour blocks see-through so they don't block the view */
 html.q-ui:not(#_#_#_) #nativeGameHeader::before,html.q-ui:not(#_#_#_) body.mt-touch.native-game-header-active:not(.mt-lobby)::after{opacity:.55!important}
 html.q-ui:not(#_#_#_) #qhFeed .r,html.q-ui:not(#_#_#_) .augment-hud,html.q-ui:not(#_#_#_) #qhItems,html.q-ui:not(#_#_#_) #nativeMinimapControls{opacity:.7!important}
-html.q-ui:not(#_#_#_) #mt .b,html.q-ui:not(#_#_#_) #mt .atk,html.q-ui:not(#_#_#_) #mt .joy{opacity:.72!important}
+html.q-ui:not(#_#_#_) #mt .joy{opacity:.72!important}
