@@ -88,7 +88,11 @@ export class OriginalMap {
   const coarse=owner.coarse;
   for(const r of this.decorations){
    if(!r.cullSphere){r.root.updateMatrixWorld(true);const t=owner.templates.get(r.name)||owner.templates.get(r.decoration?.model);const rad=(t?.boundRadius||t?.nativeHeight*2||400)*Math.max(.01,r.model.scale.x)*r.root.matrixWorld.getMaxScaleOnAxis()*1.5+150;
-    r.cullSphere=new THREE.Sphere(new THREE.Vector3().setFromMatrixPosition(r.root.matrixWorld),rad);}
+    r.cullSphere=new THREE.Sphere(new THREE.Vector3().setFromMatrixPosition(r.root.matrixWorld),rad);
+    /* perf (2026-11-23, 画质不变): that template-based radius came out 2600-4600 native units for the chains and bridge statues, so on the
+       snow map they all passed the frustum test from anywhere and 14 skinned decorations (~30k skinned tris) were drawn every frame.
+       Use the real posed world bounds (precise skinned box) padded 1.4x + 250 for swinging chains/animation; keep the old sphere if smaller. */
+    try{const b=new THREE.Box3().setFromObject(r.root,true);if(!b.isEmpty()){const s=b.getBoundingSphere(new THREE.Sphere());s.radius=s.radius*1.4+250;if(s.radius<r.cullSphere.radius)r.cullSphere=s;}}catch{}}
    const vis=fr.intersectsSphere(r.cullSphere);r.root.visible=vis;r.animAcc=(r.animAcc||0)+dt;
    if(vis&&(!coarse||r.animAcc>=1/30-1e-4)){r.mixer.update(r.animAcc);r.animAcc=0;}
   }}
