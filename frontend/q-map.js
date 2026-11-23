@@ -50,14 +50,16 @@ function snowfall(){
 // Called once from models3d after the map is loaded (map.navigation ready). parent = the native-space world group.
 export function qMapDecor(owner){
  if(!Q_ON||built||!owner?.map?.navigation)return;
+ /* brush (草丛) is a big white blob in the Q palette and hides heroes: make it see-through. */
+ owner.world.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)if(m?.userData?.hxGrass&&!m.userData.qFaded){m.transparent=true;m.opacity=.45;m.depthWrite=false;m.userData.qFaded=true;m.needsUpdate=true;}});
  /* phones: point sprites near the camera were huge (no depth test) and blew the fill budget (17fps on device); skip both there. */
- if(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)return;
+ if(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches){built={};return;}
  built={spark:sparkles(owner.map.navigation),snow:snowfall()};
  owner.world.add(built.spark);owner.world.add(built.snow);
 }
 // Per frame: time, camera ground focus (native space), pixel ratio; snowfall follows the 特效 setting.
 export function qMapFrame(owner,dt,cam){
- if(!built)return;U.qT.value=(U.qT.value+dt)%3600;U.qPx.value=owner.renderer.getPixelRatio();
+ if(!built?.snow)return;U.qT.value=(U.qT.value+dt)%3600;U.qPx.value=owner.renderer.getPixelRatio();
  if(cam){const p=gameToNative(cam.x,cam.y);U.qFocus.value.set(p.x,owner.map.navigation.height(cam.x,cam.y),p.z);}
  built.snow.visible=gfx().fx!=='low';
 }
