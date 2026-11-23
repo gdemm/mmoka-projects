@@ -207,7 +207,8 @@ export class AramOnline {
         this.fullState=message.game;this.stateSequence=message.seq;
         // A socket write callback only confirms nginx received the bytes.
         // Confirm browser receipt so slow links cannot accumulate old ticks.
-        if(Number.isSafeInteger(message.seq))this.send({type:'stateAck',seq:message.seq});
+        // stateAck removed: the server ignores it (index.js returns on stateAck) and on Cloudflare every
+        // incoming WebSocket message is billed (30 acks/s per player was ~95% of all client messages).
         if(!this.selectionReturn.acceptsState(message.game,message.room))return;
         const roundChanged=this.room?.id===message.room?.id&&message.room?.continuous&&this.lastRound!==message.room.round;
         this.lastRound=message.room?.round;this.spectating=!!message.game.local?.spectator;
