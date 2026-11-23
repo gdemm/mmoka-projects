@@ -79,7 +79,7 @@ export function qFrame(owner){
 
 /* ---------- scene hook ---------- */
 // Kept as the hook models3d calls; the lighting now lives in the toon shader itself (see toonGlsl), so nothing is added.
-export function qInstallScene(scene){}
+export function qInstallScene(scene){if(!Q_ON)return;scene.background?.set?.(0x4a5aa8);scene.fog?.color?.set?.(0x4a5aa8);}
 
 /* ---------- chibi rig (from /workspace/work/chibi prototype) ---------- */
 const DEF={head:2.0,spine:.66,leg:.6,arm:.74,hand:1.2,neck:.5,weapon:1,clav:.88};
@@ -168,10 +168,14 @@ if(Q_ON&&!THREE.AnimationMixer.prototype.__qPatched){
 /* ---------- map palette: brighter, more saturated, flatter (lifted shadows + banded baked light) ---------- */
 // qMapP = (saturation, gain, band strength, shadow lift); shared by every map material, tweakable live via globalThis.__qMapP.
 const QMAP={value:new THREE.Vector4(1.5,1.42,.65,.12)};if(Q_ON)globalThis.__qMapP=QMAP.value;
-export const Q_MAP_KEY=Q_ON?'|q-map-2':'';
+export const Q_MAP_KEY=Q_ON?'|q-map-3':'';
 export const Q_MAP_GLSL=Q_ON?`{ vec3 c=gl_FragColor.rgb; float l=dot(c,vec3(.299,.587,.114));
  c=max(mix(vec3(l),c,qMapP.x),0.0);
  float b=l*4.0, lb=(floor(b)+smoothstep(.35,.65,fract(b)))/4.0; c*=mix(1.0,clamp(lb/max(l,.02),.6,1.6),qMapP.z);
- c=1.0-(1.0-c*qMapP.y)*(1.0-qMapP.w); gl_FragColor.rgb=c; }
+ c=1.0-(1.0-c*qMapP.y)*(1.0-qMapP.w);
+ float mx=max(c.r,max(c.g,c.b)),sat=mx-min(c.r,min(c.g,c.b)),sn=smoothstep(.55,.9,mx)*(1.0-smoothstep(.12,.35,sat));
+ c=mix(c,c*vec3(.93,.98,1.06)+vec3(.035,.025,.07),sn);
+ c+=vec3(.05,.0,.09)*(1.0-smoothstep(.0,.45,mx));
+ gl_FragColor.rgb=c; }
 `:'';
 export function qMapUniforms(shader){if(!Q_ON)return;shader.uniforms.qMapP=QMAP;shader.fragmentShader='uniform vec4 qMapP;\n'+shader.fragmentShader;}

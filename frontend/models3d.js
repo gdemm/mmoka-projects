@@ -11,7 +11,7 @@ import {ClassicScene} from './classic-scene.js';
 import {CLASSIC_MODEL_SETTINGS} from './classic-model-settings.js';
 import {animationStep} from './render-budget.js';
 import {texMaxEdge,texAniso} from './gfx-settings.js';
-import {qMaterial,qPrepareTemplate,qInstallScene,qFrame} from './q-style.js';
+import {qMaterial,qPrepareTemplate,qInstallScene,qFrame} from './q-style.js';import {qMapDecor,qMapFrame} from './q-map.js';
 /* 纹理 setting: low caps character/tower textures at 512px (1024 sources -> 1/4 memory and sampling bandwidth); anisotropy by level. Applied as each model loads. */
 function tuneTexture(t){if(!t||t.userData?.hxTuned)return;t.userData.hxTuned=true;const touch=matchMedia('(pointer:coarse)').matches;
  try{const max=texMaxEdge(),img=t.image,w=img?.width,h=img?.height;if(max&&w&&h&&Math.max(w,h)>max){const k=max/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}}catch{}
@@ -154,7 +154,7 @@ export class OriginalModelRenderer {
         const targetingReady=this.targeting.load();
         this.vfxLoading=this.vfx.load(heroNames).catch(error=>{console.warn('技能特效加载失败',error);globalThis.AramLoadProgress?.progress('vfx',1,1,'部分技能特效加载失败');});
         await Promise.all([this.ensureModels([...heroNames,...WORLD_MODELS]),this.map.load(this.world),targetingReady,this.vfxLoading]);
-        this.map.setupDecorations(this);this.ready=true;
+        this.map.setupDecorations(this);qMapDecor(this);this.ready=true;
       })();
       await this.battleLoading;
       await Promise.all([this.ensureModels([...heroNames]),this.vfx.ensureHeroes(heroNames)]);
@@ -288,7 +288,7 @@ export class OriginalModelRenderer {
     if(this.size.w!==w||this.size.h!==h||this.size.dpr!==dpr){
       this.renderer.setPixelRatio(dpr);this.renderer.setSize(w,h,false);this.size={w,h,dpr};
     }
-    this.map.updateCamera({w,h,cam,zoom:cameraZoom},overview);this.camera=this.map.camera;this.map.update(dt,game);
+    this.map.updateCamera({w,h,cam,zoom:cameraZoom},overview);this.camera=this.map.camera;this.map.update(dt,game);qMapFrame(this,dt,cam);
     this.world.updateWorldMatrix(true,false);this.camera.updateMatrixWorld();
     this.viewFrustum??=new THREE.Frustum();this.frustumMatrix??=new THREE.Matrix4();this.cullSphere??=new THREE.Sphere();
     this.viewFrustum.setFromProjectionMatrix(this.frustumMatrix.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse));
