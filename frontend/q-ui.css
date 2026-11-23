@@ -152,3 +152,8 @@ html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Tee
 html.q-ui:not(#_#_#_) #nativeGameHeader::before,html.q-ui:not(#_#_#_) body.mt-touch.native-game-header-active:not(.mt-lobby)::after{opacity:.55!important}
 html.q-ui:not(#_#_#_) #qhFeed .r,html.q-ui:not(#_#_#_) .augment-hud,html.q-ui:not(#_#_#_) #qhItems,html.q-ui:not(#_#_#_) #nativeMinimapControls{opacity:.7!important}
 html.q-ui:not(#_#_#_) #mt .joy{opacity:.72!important}
+/* 2026-11-23 user: minimap / shop cluster up to the top edge on landscape phones (ignore the status-bar safe-area inset there) */
+html.q-ui:not(#_#_#_) body.mt-touch:not(.mt-port) #minimap{top:5px!important}
+html.q-ui:not(#_#_#_) body.mt-touch:not(.mt-port).qh-on #mt .shop,html.q-ui:not(#_#_#_) body.mt-touch:not(.mt-port) #qhItems{top:124px!important}
+html.q-ui:not(#_#_#_) body.mt-touch:not(.mt-port) #qhFeed{top:158px!important}
+html.q-ui:not(#_#_#_) body.mt-touch:not(.mt-port) .chat-open{top:42px!important}
