@@ -23,7 +23,7 @@ export function createOriginalGrassMaterial(texture,definition){
   // black roots and alpha 1/255. It must not darken/fade the diffuse texture.
   vertexColors:false,
  });
- material.userData.originalSource=definition.source;material.userData.hxGrass=true;return material;
+ material.userData.originalSource=definition.source;return material;
 }
 export class OriginalNavigation {
  constructor(buffer){const n=MAP_CONFIG.navigation;Object.assign(this,n);this.count=n.columns*n.rows;this.heights=new Float32Array(buffer,0,this.count);this.flags=new Uint16Array(buffer,this.count*4,this.count);}
