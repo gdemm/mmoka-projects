@@ -7,21 +7,49 @@ import {gfx} from './gfx-settings.js';
 
 export const Q_ON=!(typeof location!=='undefined'&&/[?&]noq\b/.test(location.search));
 
-/* ---------- toon materials (party toonRamp + boost) ---------- */
-let RAMP;
-function toonRamp(){if(RAMP)return RAMP;const d=new Uint8Array([90,90,90,255,175,175,175,255,255,255,255,255]);RAMP=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);RAMP.minFilter=RAMP.magFilter=THREE.NearestFilter;RAMP.generateMipmaps=false;RAMP.needsUpdate=true;return RAMP;}
+/* ---------- toon materials ---------- */
+// perf (2026-11-22): the toon look used to be MeshToonMaterial + a hemisphere and a directional light in the scene. Every
+// champion fragment then ran three's full lights loop. It is now a MeshBasicMaterial with the same lighting baked into the
+// shader as constants (same hemisphere/sun colours and intensities, same 3-step ramp 90/175/255, same /PI Lambert), so the
+// image is unchanged but there are no scene lights, no light uniforms and a much shorter fragment shader.
 const SAT=1.3,GAIN=1.12;
 const CHAMP_SKIP=new Set(['Turret','Nexus','RedTurret','RedNexus','Inhibitor','RedInhibitor','BridgeStatue','Chain','Poro','LargePoro','Viking','Hermit']);
 const MONSTERS=new Set(['BaronNashor','ElderDragon','RiftHerald','BlueMelee','RedMelee','BlueCaster','RedCaster','JarvanIVStandard']);
 const toonish=name=>Q_ON&&!CHAMP_SKIP.has(name);
+const v3=(c,k)=>`vec3(${(c.r*k).toFixed(4)},${(c.g*k).toFixed(4)},${(c.b*k).toFixed(4)})`;
+// Rim ink: a cheap stand-in for the outline hulls (one dot product per champion fragment instead of a second skinned draw of
+// every big mesh). qFrame switches between them: hulls where the GPU has headroom, rim ink on phones / when struggling.
+export const Q_RIM={value:0};
+let TOON_GLSL;
+function toonGlsl(){if(TOON_GLSL)return TOON_GLSL;
+ const sky=new THREE.Color(0xf2f8ff),gnd=new THREE.Color(0x9a8a6a),sun=new THREE.Color(0xfff2da),d=new THREE.Vector3(-.35,1,.55).normalize(),k=1/Math.PI;
+ return TOON_GLSL=`{ vec3 qn=normalize(qVN);
+ #ifdef DOUBLE_SIDED
+ qn*=gl_FrontFacing?1.0:-1.0;
+ #endif
+ float qh=qn.y*.5+.5; float qd=dot(qn,vec3(${d.x.toFixed(4)},${d.y.toFixed(4)},${d.z.toFixed(4)}))*.5+.5;
+ float qr=qd<.33333?.35294:(qd<.66667?.68627:1.0);
+ if(qRim>0.0){ float qf=abs(dot(qn,normalize(qVV))); reflectedLight.indirectDiffuse=mix(vec3(.025,.016,.03),vec3(1.0),mix(1.0,smoothstep(.16,.30,qf),qRim)); } else reflectedLight.indirectDiffuse=vec3(1.0);
+ reflectedLight.indirectDiffuse*=mix(${v3(gnd,2.0*k)},${v3(sky,2.0*k)},qh)+qr*${v3(sun,2.1*k)}; }
+`;}
 // Wraps the material models3d.normalizeMaterial produced. Only plain MeshBasicMaterial (the common case) is swapped;
 // Kai'Sa's custom pistol/membrane shaders are kept.
 export function qMaterial(name,m){
  if(!toonish(name)||!m?.isMeshBasicMaterial)return m;
- const t=new THREE.MeshToonMaterial({name:m.name,map:m.map,color:0xffffff,gradientMap:toonRamp(),side:m.side,alphaTest:m.alphaTest,depthWrite:true,transparent:false});
- t.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- { float g=dot(diffuseColor.rgb,vec3(.299,.587,.114)); diffuseColor.rgb=max(mix(vec3(g),diffuseColor.rgb,${SAT.toFixed(2)}),0.0)*${GAIN.toFixed(2)}; }`);};
- t.customProgramCacheKey=()=>'qToon1';t.userData.qToon=true;return t;
+ const t=new THREE.MeshBasicMaterial({name:m.name,map:m.map,color:0xffffff,side:m.side,alphaTest:m.alphaTest,depthWrite:true,transparent:false});
+ t.onBeforeCompile=s=>{
+  s.uniforms.qRim=Q_RIM;
+  s.vertexShader='varying vec3 qVN;varying vec3 qVV;\n'+s.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
+ qVV=cameraPosition-(modelMatrix*vec4(transformed,1.0)).xyz;
+ #ifdef USE_SKINNING
+ qVN=mat3(modelMatrix)*objectNormal;
+ #else
+ qVN=mat3(modelMatrix)*normal;
+ #endif`);
+  s.fragmentShader='varying vec3 qVN;varying vec3 qVV;uniform float qRim;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ { float g=dot(diffuseColor.rgb,vec3(.299,.587,.114)); diffuseColor.rgb=max(mix(vec3(g),diffuseColor.rgb,${SAT.toFixed(2)}),0.0)*${GAIN.toFixed(2)}; }`)
+   .replace('#include <aomap_fragment>',toonGlsl());};
+ t.customProgramCacheKey=()=>'qToon2';t.userData.qToon=true;return t;
 }
 const OUTLINES=new Set();
 function outlineMat(src,w){
@@ -31,24 +59,27 @@ function outlineMat(src,w){
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb = diffuse;');};
  m.customProgramCacheKey=()=>'qOutline1';OUTLINES.add(m);return m;
 }
-// Quality gate: outlines follow the existing 描边 setting (off in 流畅), are skipped at low resolution / low model quality,
-// and switch off while a struggling phone has its dynamic render scale pushed down (back on once it recovers).
-// They are the only part of the style with a measurable cost (a second skinned draw per big champion mesh).
-let gateAt=-1e9,gateOn=null,starved=false;const KEEP_OL=typeof location!=='undefined'&&/[?&]qoutline\b/.test(location.search); // screenshots on slow software GL
+// Quality gate. Outlines follow the existing 描边 setting (off in 流畅 = no ink at all). With it on there are two looks:
+//  - hulls (inverted-hull second draw of each big champion mesh): desktop, or a phone on 高 resolution that keeps up;
+//  - rim ink (Q_RIM, in the toon shader, no extra draws): phones by default, low model/resolution quality, and while a struggling
+//    device has its dynamic render scale pushed down (back to hulls once it recovers, where hulls are allowed).
+// Measured on 10 champions: hulls double champion triangles (118k -> 235k) and add 14 draws; rim ink adds neither.
+let gateAt=-1e9,gateKey='',starved=false;const KEEP_OL=typeof location!=='undefined'&&/[?&]qoutline\b/.test(location.search); // screenshots on slow software GL
+const COARSE=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 export function qFrame(owner){
- if(!Q_ON||!OUTLINES.size)return;const now=performance.now();if(now-gateAt<1000)return;gateAt=now;
+ if(!Q_ON)return;const now=performance.now();if(now-gateAt<1000)return;gateAt=now;
  let res='mid';try{res=(localStorage.getItem('aram_quality_locked')&&localStorage.getItem('aram_quality'))||sessionStorage.getItem('aram_quality_auto')||'mid';}catch{}
- const ds=owner?.dynScale??1;if(ds<=.7&&!KEEP_OL)starved=true;else if(ds>=.9)starved=false;
- const g=gfx(),on=!!g.outline&&g.model!=='low'&&res!=='low'&&!starved;
- if(on!==gateOn){gateOn=on;for(const m of OUTLINES)m.visible=on;if(globalThis.__qStats)globalThis.__qStats.outlines=on;}
+ const ds=owner?.dynScale??1;if(ds<=.7)starved=true;else if(ds>=.9)starved=false;
+ const g=gfx(),ink=!!g.outline;
+ const hull=ink&&(KEEP_OL||(g.model!=='low'&&res!=='low'&&!starved&&(!COARSE||res==='high')));
+ const key=(hull?'h':'')+(ink&&!hull?'r':'');if(key===gateKey)return;gateKey=key;
+ for(const m of OUTLINES)m.visible=hull;Q_RIM.value=ink&&!hull?1:0;
+ if(globalThis.__qStats){globalThis.__qStats.outlines=hull;globalThis.__qStats.rim=Q_RIM.value;}
 }
 
-/* ---------- lights for the toon materials (everything else in the scene is unlit MeshBasic) ---------- */
-export function qInstallScene(scene){
- if(!Q_ON||!scene||scene.userData.qLights)return;scene.userData.qLights=true;
- scene.add(new THREE.HemisphereLight(0xf2f8ff,0x9a8a6a,2.0));
- const sun=new THREE.DirectionalLight(0xfff2da,2.1);sun.position.set(-.35,1,.55);scene.add(sun);scene.add(sun.target);
-}
+/* ---------- scene hook ---------- */
+// Kept as the hook models3d calls; the lighting now lives in the toon shader itself (see toonGlsl), so nothing is added.
+export function qInstallScene(scene){}
 
 /* ---------- chibi rig (from /workspace/work/chibi prototype) ---------- */
 const DEF={head:2.0,spine:.66,leg:.6,arm:.74,hand:1.2,neck:.5,weapon:1,clav:.88};
@@ -81,9 +112,14 @@ function buildRig(model,name){
  // de-duplicate (a bone can be reached twice, e.g. a hand that is also a weapon bone): keep the first op of each kind
  const seen=new Set();return {ops:ops.filter(o=>{const k=o.b.uuid+(o.pos?'p':'s');if(seen.has(k))return false;seen.add(k);return true;}),ok:true,head,feet};
 }
-function applyChibi(st,P){const sv=st.saved;sv.length=0;for(const op of st.rig.ops){const b=op.b;sv.push(b,b.position.x,b.position.y,b.position.z,b.scale.x,b.scale.y,b.scale.z);}
- for(const op of st.rig.ops){const b=op.b;if(op.pos)b.position.multiplyScalar(P[op.pos]);else b.scale.multiplyScalar(typeof op.scale==='number'?op.scale:P[op.scale]);}}
-function restoreChibi(st){const s=st.saved;for(let i=0;i<s.length;i+=7){const b=s[i];b.position.set(s[i+1],s[i+2],s[i+3]);b.scale.set(s[i+4],s[i+5],s[i+6]);}s.length=0;}
+// Saved bone pose lives in one preallocated Float64Array per clone (no per-frame allocation / boxed pushes).
+function applyChibi(st,P){const ops=st.rig.ops,n=ops.length,sv=st.sv&&st.sv.length===n*6?st.sv:(st.sv=new Float64Array(n*6));
+ for(let i=0,j=0;i<n;i++,j+=6){const b=ops[i].b,p=b.position,c=b.scale;sv[j]=p.x;sv[j+1]=p.y;sv[j+2]=p.z;sv[j+3]=c.x;sv[j+4]=c.y;sv[j+5]=c.z;}
+ if(!st.k){st.k=new Float64Array(n);st.isPos=new Uint8Array(n);for(let i=0;i<n;i++){const op=ops[i];st.isPos[i]=op.pos?1:0;st.k[i]=op.pos?P[op.pos]:(typeof op.scale==='number'?op.scale:P[op.scale]);}}
+ const k=st.k,ip=st.isPos;for(let i=0;i<n;i++){const b=ops[i].b;if(ip[i])b.position.multiplyScalar(k[i]);else b.scale.multiplyScalar(k[i]);}
+ st.saved=true;}
+function restoreChibi(st){if(!st.saved)return;st.saved=false;const ops=st.rig.ops,sv=st.sv;
+ for(let i=ops.length-1,j=i*6;i>=0;i--,j-=6){const b=ops[i].b;b.position.set(sv[j],sv[j+1],sv[j+2]);b.scale.set(sv[j+3],sv[j+4],sv[j+5]);}}
 function measure(model,rig){
  const box=new THREE.Box3(),v=new THREE.Vector3();let lo=Infinity,hi=-Infinity;const headSet=new Set(),footSet=new Set();
  rig.head.traverse(b=>b.isBone&&headSet.add(b));for(const f of rig.feet)f.traverse(b=>b.isBone&&footSet.add(b));
@@ -105,7 +141,7 @@ export function qPrepareTemplate(name,scene){
  if(MONSTERS.has(name))return;
  const rig=buildRig(scene,name);if(!rig.ok){STATS.plain.push(name);return;}
  const P={...DEF,...CHIBI_P[name]};PARAMS.set(name,P);
- const b0=measure(scene,rig),st={rig,saved:[]};applyChibi(st,P);const b1=measure(scene,rig);restoreChibi(st);scene.updateMatrixWorld(true);
+ const b0=measure(scene,rig),st={rig,saved:false};applyChibi(st,P);const b1=measure(scene,rig);restoreChibi(st);scene.updateMatrixWorld(true);
  const h0=b0.max.y-b0.min.y,h1=b1.max.y-b1.min.y;if(!(h0>0&&h1>0)){STATS.plain.push(name+':h'+h0+'/'+h1);return;}
  const k=(P.k??HEIGHT_K)*h0/h1,g=new THREE.Group();g.name='qChibiRoot';
  for(const c of [...scene.children])g.add(c);scene.add(g);g.scale.setScalar(k);g.position.y=b0.min.y-k*b1.min.y;
@@ -123,7 +159,7 @@ if(Q_ON&&!THREE.AnimationMixer.prototype.__qPatched){
  const orig=THREE.AnimationMixer.prototype.update;THREE.AnimationMixer.prototype.__qPatched=true;
  THREE.AnimationMixer.prototype.update=function(dt){
   const root=this._root,name=root?.userData?.qChibi;if(!name)return orig.call(this,dt);
-  const st=root.__qChibi??=(()=>{const rig=buildRig(root,name);return rig.ok?{rig,saved:[],P:PARAMS.get(name)||{...DEF,...CHIBI_P[name]}}:null;})();
+  const st=root.__qChibi??=(()=>{const rig=buildRig(root,name);return rig.ok?{rig,saved:false,P:PARAMS.get(name)||{...DEF,...CHIBI_P[name]}}:null;})();
   if(!st)return orig.call(this,dt);
   restoreChibi(st);const r=orig.call(this,dt);applyChibi(st,st.P);return r;
  };

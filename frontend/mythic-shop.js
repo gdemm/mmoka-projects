@@ -54,8 +54,8 @@ export class MythicShop{
   this.results=layer('ns-results');this.stage.append(this.results);
   this.details=layer('ns-details');this.stage.append(this.details);
   this.buyButton=button(H.PurchaseButtonDefinition,'购买',()=>this.buy());this.buyButton.classList.add('ns-buy');
-  this.sellButton=button(H.SellButtonDefinition,'出售',()=>this.sell(this.selectedSlot));
-  this.undoButton=button(H.UndoButtonDefinition,'撤销',()=>{if(this.getGame().undoPurchase()){this.selectedSlot=null;this.message('已撤销上一次交易');this.refresh();this.onChange();}});
+  this.sellButton=button(H.SellButtonDefinition,'出售',()=>this.sell(this.selectedSlot));this.sellButton.classList.add('ns-sell');
+  this.undoButton=button(H.UndoButtonDefinition,'撤销',()=>{if(this.getGame().undoPurchase()){this.selectedSlot=null;this.message('已撤销上一次交易');this.refresh();this.onChange();}});this.undoButton.classList.add('ns-undo');
   add(this.stage,this.buyButton,this.sellButton,this.undoButton,sprite(H.PlayerGoldIcon));
   this.gold=textAt(H.PlayerGoldText,'0');this.gold.id='shopGold';this.stage.append(this.gold);
   this.reason=at(el('span','ns-reason'),[658,904,244,28]);this.reason.setAttribute('aria-live','polite');this.stage.append(this.reason);

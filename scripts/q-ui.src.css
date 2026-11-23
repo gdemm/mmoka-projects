@@ -117,7 +117,7 @@ Q dialog#helpDialog,Q dialog#pauseDialog,Q dialog#resultDialog{font-family:var(-
 Q dialog#helpDialog::backdrop,Q dialog#pauseDialog::backdrop,Q dialog#resultDialog::backdrop{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,#4b3a99b3!important;backdrop-filter:none!important}
 Q dialog h2,Q dialog h3{font-family:var(--q-font)!important;font-weight:900!important;color:var(--q-sun)!important;text-shadow:var(--q-out),0 4px 0 var(--q-ink)!important;letter-spacing:.04em}
 Q dialog#helpDialog p,Q dialog#pauseDialog p,Q dialog#resultDialog p,Q dialog#helpDialog li,Q dialog#helpDialog .instructions *{color:#fff!important;text-shadow:0 1px 0 var(--q-ink)!important}
-Q dialog#helpDialog kbd,Q dialog#helpDialog b{background:var(--q-sun);color:#5a2a00!important;text-shadow:none!important;border:2px solid var(--q-ink);border-radius:8px;padding:0 5px}
+Q dialog#helpDialog kbd,Q dialog#helpDialog b,Q dialog#helpDialog .instructions kbd,Q dialog#helpDialog .instructions b{background:var(--q-sun);color:#5a2a00!important;text-shadow:none!important;border:2px solid var(--q-ink);border-radius:8px;padding:0 5px}
 Q dialog .close,Q dialog button[data-close].close{background:var(--q-btn-r)!important;border-radius:50%!important}
 Q #pauseDialog #pauseCopy{opacity:.92}
 Q #resultDialog #resultTitle{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;margin:6px 0 10px!important;
@@ -214,6 +214,16 @@ Q body.mt-touch .chat-open{background:linear-gradient(180deg,#8d74ff,#5a40cf)!im
 Q #shopDialog::backdrop{background:#4b3a99b3!important;backdrop-filter:none!important}
 Q .native-shop .ns-background,Q .native-shop .ns-sprite{filter:sepia(1) hue-rotate(215deg) saturate(2.4) brightness(1.25)}
 Q .native-shop .ns-text{text-shadow:0 1px 0 var(--q-ink),0 0 3px #2a1b4d}
+/* buy / sell / undo: candy buttons instead of the dark sprite plates (stage is scaled ~0.4 on phones, so native px are chunky) */
+Q .native-shop .ns-buy,Q .native-shop .ns-sell,Q .native-shop .ns-undo{border:5px solid var(--q-ink)!important;border-radius:999px!important;box-shadow:0 7px 0 var(--q-ink),inset 0 4px 0 #ffffff99,inset 0 -6px 0 #0000001f!important;overflow:hidden!important}
+Q .native-shop .ns-buy{background:var(--q-btn-y)!important}
+Q .native-shop .ns-sell{background:var(--q-panel)!important}
+Q .native-shop .ns-undo{background:linear-gradient(180deg,#d9ccff 0,#b29cff 55%,#9479f0 100%)!important}
+Q .native-shop .ns-buy>.ns-sprite,Q .native-shop .ns-sell>.ns-sprite,Q .native-shop .ns-undo>.ns-sprite{display:none!important}
+Q .native-shop .ns-buy>.ns-text,Q .native-shop .ns-sell>.ns-text,Q .native-shop .ns-undo>.ns-text{left:0!important;top:0!important;width:100%!important;height:100%!important;display:flex!important;align-items:center;justify-content:center;font-family:var(--q-font)!important;font-size:19px!important;line-height:1!important;font-weight:900!important;color:#fff!important;text-shadow:0 3px 0 var(--q-ink),2px 0 0 var(--q-ink),-2px 0 0 var(--q-ink),0 -2px 0 var(--q-ink)!important;letter-spacing:.06em}
+Q .native-shop .ns-buy>.ns-text{color:#5a2a00!important;text-shadow:0 2px 0 #fff8!important}
+Q .native-shop .ns-buy:active,Q .native-shop .ns-sell:active,Q .native-shop .ns-undo:active{scale:.94;box-shadow:0 2px 0 var(--q-ink),inset 0 4px 0 #ffffff77!important}
+Q .native-shop .ns-buy:disabled,Q .native-shop .ns-sell:disabled,Q .native-shop .ns-undo:disabled{filter:grayscale(.8) brightness(.95)!important;opacity:.55!important}
 
 /* quick HUD (touch): item quick-buy + kill feed */
 Q #qhItems button{border:2.5px solid var(--q-ink)!important;border-radius:10px!important;background:#fff!important;box-shadow:0 3px 0 var(--q-ink)!important}
@@ -229,3 +239,166 @@ Q #nativeMinimapControls .native-minimap-button>*{filter:sepia(1) hue-rotate(215
 Q #hxHeadliner{background:var(--q-panel)!important;border:3px solid var(--q-ink)!important;border-radius:18px!important;box-shadow:0 5px 0 var(--q-ink)!important;color:#fff!important;font-family:var(--q-font)!important;font-weight:800!important;text-shadow:var(--q-out)}
 Q .augment-reroll::after{content:"↻";font:900 28px/42px var(--q-font);color:#fff;text-shadow:var(--q-out)}
 Q .augment-reroll:disabled{filter:grayscale(.8) brightness(.85)}
+
+/* ===================== 2026-11-22: perf, phone-landscape fit, loading screen, Q hero art, scoreboard ===================== */
+/* perf: the in-game HUD carries no animated filters / backdrop-filter; press feedback is a one-shot scale */
+Q #mt .atk:active,Q #mt .sk:active,Q #mt .sm:active{filter:none;scale:.94}
+
+/* ---------- loading screen (#resourceStatus, built by classic-load-progress.js with inline styles) ---------- */
+@keyframes qStripe{to{background-position:28px 0,0 0}}
+Q #resourceStatus{font-family:var(--q-font)!important;color:#fff!important;
+ background:radial-gradient(circle at 12% 18%,#fff8 0 26px,transparent 27px),radial-gradient(circle at 88% 14%,#ffe56a 0 40px,#ffe56a55 41px 54px,transparent 55px),
+  radial-gradient(circle,#ffffff2e 0 5px,transparent 6px) 0 0/48px 48px,linear-gradient(170deg,#7ad8ff 0%,#9ab8ff 45%,#c59bff 78%,#ff9fd0 100%)!important}
+Q #resourceStatus::after{content:"";position:fixed;inset:auto -5% -6% -5%;height:22%;pointer-events:none;
+ background:radial-gradient(ellipse at 15% 100%,#7be08c 0 38%,transparent 39%),radial-gradient(ellipse at 55% 110%,#5fd27a 0 45%,transparent 46%),radial-gradient(ellipse at 95% 100%,#86e896 0 36%,transparent 37%)}
+Q #resourceStatus>div{position:relative;z-index:1;width:min(440px,62vw)!important;gap:8px!important;padding:16px 24px 14px;box-sizing:border-box;
+ background:var(--q-panel);border:4px solid var(--q-ink);border-radius:28px;box-shadow:0 8px 0 var(--q-ink),inset 0 3px 0 #ffffff55,0 18px 40px #2a1b4d55;animation:qPop .4s both}
+Q #resourceStatus>div>strong:first-child{font-size:26px!important;font-weight:900;color:var(--q-sun)!important;letter-spacing:.06em;text-shadow:var(--q-out),0 4px 0 var(--q-ink)}
+Q #resourceStatus .aram-load-skill-tip{justify-self:center;color:var(--q-ink)!important;background:#fff;border:3px solid var(--q-ink);border-radius:999px;padding:2px 14px;font-weight:800;font-size:13px!important;box-shadow:0 3px 0 var(--q-ink)}
+Q #resourceStatus .aram-load-value{font-size:32px!important;font-weight:900;color:#fff!important;line-height:1;text-shadow:var(--q-out),0 4px 0 var(--q-ink)}
+Q #resourceStatus [role=progressbar]{height:26px!important;border:3px solid var(--q-ink)!important;border-radius:999px!important;background:#2a1b4d!important;box-shadow:inset 0 4px 0 #0006,0 4px 0 var(--q-ink)!important;padding:2px;box-sizing:border-box}
+Q #resourceStatus [role=progressbar]>span{border-radius:999px;min-width:16px;
+ background:repeating-linear-gradient(-45deg,#ffffff66 0 7px,transparent 7px 14px) 0 0/28px 100%,linear-gradient(180deg,#ffe98a,#ffd43b 50%,#ff9d1c)!important;
+ box-shadow:inset 0 3px 0 #fff9,inset 0 -3px 0 #0002;animation:qStripe .6s linear infinite}
+Q #resourceStatus .aram-load-phase{color:#fff!important;font-weight:800;font-size:13px!important;text-shadow:var(--q-out)}
+Q #resourceStatus button{font-family:var(--q-font)!important;font-weight:900;font-size:15px;justify-self:center;padding:8px 22px;color:#5a2a00;background:var(--q-btn-y);border:3px solid var(--q-ink);border-radius:16px;box-shadow:0 4px 0 var(--q-ink)}
+Q #resourceStatus>div::before{content:"";position:absolute;right:calc(100% + 6px);bottom:-14px;width:150px;height:200px;background:var(--q-art-full,none) center bottom/contain no-repeat;
+ filter:drop-shadow(0 4px 0 #2a1b4d88);animation:qBob 2.4s ease-in-out infinite;pointer-events:none}
+Q #resourceStatus>div::after{content:"";position:absolute;left:calc(100% + 10px);bottom:-6px;width:96px;height:96px;border:4px solid var(--q-ink);border-radius:50%;
+ background:var(--q-art-head,none) center/cover no-repeat,radial-gradient(circle at 50% 35%,#fff,#ffe56a 70%);box-shadow:0 5px 0 var(--q-ink),0 0 0 5px #fff,0 5px 0 5px var(--q-ink);rotate:6deg;pointer-events:none}
+
+/* ---------- Q hero art (chibi renders, assets/q/<Hero>-full.webp / -head.webp; per-hero rules generated by q-ui-gen.mjs) ---------- */
+Q #lobby #hxArt{background:var(--q-art-full,none) center 105%/auto 104% no-repeat,radial-gradient(circle at 50% 38%,#fff6 0 30%,transparent 31%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/26px 26px,linear-gradient(170deg,#7ad8ff,#a8a2ff 55%,#ff9fd0)!important;filter:none!important}
+Q #lobby #hxModes .hx-mode{background-image:none!important}
+Q #lobby .hero-art{background:radial-gradient(circle at 50% 38%,#fff6 0 32%,transparent 33%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/24px 24px,linear-gradient(170deg,#7ad8ff,#a8a2ff 55%,#ff9fd0)!important}
+Q #lobby #selectedArt{object-fit:contain!important;object-position:center bottom!important;filter:none!important;opacity:1!important}
+Q #lobby .art-shade{display:none!important}
+Q #lobby .hero-card img{object-fit:cover!important;object-position:center 30%!important;filter:none!important;background:radial-gradient(circle at 50% 40%,#fff,#ffe9a0 60%,#ffc96b)}
+Q #lobby .hero-card.active img{background:radial-gradient(circle at 50% 40%,#fff,#ffd0e6 60%,#ff8fc0)}
+Q #lobby .hero-card::before{background:var(--hs-icon) center 30%/cover no-repeat,radial-gradient(circle at 50% 40%,#fff,#ffe9a0 60%,#ffc96b)!important;border:2.5px solid var(--q-ink)!important;border-radius:12px!important;box-shadow:none!important;filter:none!important;box-sizing:border-box}
+Q #lobby .hero-card.active::before{background:var(--hs-icon) center 30%/cover no-repeat,radial-gradient(circle at 50% 40%,#fff,#ffd0e6 60%,#ff8fc0)!important}
+Q #hxLogin .hxl-art{background:var(--q-art-full,none) center 104%/auto 102% no-repeat,radial-gradient(circle at 50% 36%,#fff7 0 30%,transparent 31%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/28px 28px,linear-gradient(170deg,#7ad8ff,#a8a2ff 55%,#ff9fd0)!important;filter:none!important}
+
+/* ---------- phone landscape (≤460px tall, e.g. 800x360): everything fits without scrolling ---------- */
+@media (max-height:460px){
+ Q #lobby .lobby-top{min-height:0!important;height:34px!important;padding:2px 16px!important;box-sizing:border-box}
+ Q #lobby .lobby-top #hxNet{height:26px!important;min-height:0!important;padding:0 10px!important;font-size:12px!important}
+ Q #lobby .disclaimer{display:none!important}
+ Q #lobby .lobby-panel{max-height:calc(100dvh - 12px)!important;margin-top:6px!important}
+ /* mode select */
+ Q #lobby #hxModes{gap:7px 18px!important;padding:6px 20px 6px!important}
+ Q #lobby #hxModes .hx-mode{height:48px!important}
+ Q #lobby #hxModes .hx-mode b{font-size:15px!important}
+ Q #lobby #hxSubs{gap:6px!important}
+ Q #lobby #hxSubs .hx-sub{min-height:0!important;height:36px!important}
+ Q #lobby #hxConfirm{height:38px!important;width:132px!important;font-size:17px!important}
+ Q #lobby #hxArt{min-height:0!important}
+ /* champion select + room: [art | heroes] [loadout | heroes] [rosters] [actions], no scrolling */
+ Q #lobby[data-online-stage="room"] .lobby-panel{overflow:hidden!important;grid-template-columns:minmax(0,38%) minmax(0,1fr)!important;grid-template-rows:34px 106px 32px minmax(0,1fr) auto!important;
+  grid-template-areas:"top top" "art grid" "load grid" "room room" "act act"!important;row-gap:0!important;height:calc(100dvh - 12px)!important}
+ Q #lobby[data-online-stage="room"] .select-body{height:auto!important;margin:6px 0 0 10px!important}
+ Q #lobby[data-online-stage="room"] .selected-copy{padding:8px 10px!important}
+ Q #lobby[data-online-stage="room"] #selectedName{font-size:21px!important}
+ Q #lobby[data-online-stage="room"] .hero-art{width:56%!important}
+ Q #lobby[data-online-stage="room"] .hero-select{max-height:none!important;overflow:hidden!important;margin:6px 10px 0 0!important;padding:6px!important;gap:6px!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+ Q #lobby[data-online-stage="room"] .hero-card{height:auto!important;min-height:0!important;padding:0!important;overflow:hidden!important;position:relative}
+ Q #lobby[data-online-stage="room"] .hero-card img{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:14px!important}
+ Q #lobby[data-online-stage="room"] .hero-card span{position:absolute;left:0;right:0;bottom:2px;font-size:11px!important;text-align:center}
+ Q #lobby[data-online-stage="room"] .hero-card.active{scale:1!important}
+ Q #lobby[data-online-stage="room"] .summoner-loadout{padding:4px 0 0 10px!important;align-items:center}
+ Q #lobby[data-online-stage="room"] .summoner-loadout select{height:28px!important;min-height:0!important}
+ Q #lobby[data-online-stage="room"] .summoner-loadout img{width:26px!important;height:26px!important}
+ Q #lobby[data-online-stage="room"] .online-lobby{padding:5px 10px 0!important;min-height:0;overflow:hidden;border-top:0!important;background:none!important}
+ Q #lobby[data-online-stage="room"] .online-roster{gap:8px!important;height:100%}
+ Q #lobby[data-online-stage="room"] .team-roster{padding:3px 8px!important;display:grid!important;grid-template-columns:auto 1fr;grid-auto-rows:min-content;column-gap:8px;align-content:start;overflow:hidden}
+ Q #lobby[data-online-stage="room"] .team-roster h3{margin:0!important;font-size:12px!important;line-height:24px!important;white-space:nowrap}
+ Q #lobby[data-online-stage="room"] .team-roster>:not(h3):not(.team-bot-actions){grid-column:1/-1}
+ Q #lobby[data-online-stage="room"] .team-bot-actions{margin:0!important;padding:0!important;justify-content:flex-end;gap:4px!important;border:0!important}
+ Q #lobby[data-online-stage="room"] .team-bot-actions button{min-height:0!important;height:22px!important;padding:0 8px!important;font-size:11px!important;border-width:2px!important;border-radius:10px!important;box-shadow:0 2px 0 var(--q-ink)!important}
+ Q #lobby[data-online-stage="room"] .online-player,Q #lobby[data-online-stage="room"] .team-empty{box-sizing:border-box!important;height:14px!important;padding:0 6px!important;margin:0 0 1.5px!important;font-size:10px!important;line-height:11px!important;min-height:0!important;border-width:1.5px!important;border-left-width:4px!important;border-radius:7px!important;overflow:hidden}
+ Q #lobby[data-online-stage="room"] .team-roster h3{line-height:22px!important}
+ Q #lobby[data-online-stage="room"] .hero-card::before{width:100%!important;flex:1 1 auto;min-height:0;aspect-ratio:auto!important}
+ Q #lobby[data-online-stage="room"] .online-actions{padding:4px 10px 6px!important;gap:6px!important;flex-wrap:nowrap!important;background:none!important}
+ Q #lobby[data-online-stage="room"] .online-actions button{height:32px!important;min-height:0!important;font-size:13px!important}
+ Q #lobby[data-online-stage="room"] #onlineRoomCode{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ /* dialogs */
+ Q dialog#pauseDialog,Q dialog#helpDialog,Q dialog#resultDialog{max-height:calc(100dvh - 16px)!important;box-sizing:border-box;padding:10px 22px 14px!important;overflow:auto}
+ Q dialog#pauseDialog h2,Q dialog#helpDialog h2{font-size:26px!important;margin:2px 0 4px!important}
+ Q dialog#pauseDialog>small,Q dialog#resultDialog>small{display:none}
+ Q dialog#pauseDialog p{margin:2px 0 8px!important;font-size:13px!important}
+ Q dialog#pauseDialog button{min-height:0!important;height:36px!important;margin:3px auto!important;font-size:15px!important}
+ Q dialog#pauseDialog .mt-menu-btn{height:32px!important;font-size:13px!important}
+ Q #resultDialog #resultTitle{font-size:50px!important;margin:0 0 6px!important}
+ Q #resultDialog button{height:40px!important;min-height:0!important}
+ Q #mtGfx .g-box{max-height:calc(100dvh - 16px)!important}
+}
+
+/* ---------- Q scoreboard (q-ui.js draws .q-sb inside #matchScoreboard; the native sprite board stays hidden underneath) ---------- */
+Q #matchScoreboard.match-scoreboard{position:fixed!important;inset:0!important;left:0!important;top:0!important;transform:none!important;width:auto!important;max-width:none!important;z-index:9000!important;
+ display:flex!important;align-items:center;justify-content:center;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))!important;box-sizing:border-box;
+ background:#2a1b4dcc!important;overflow:hidden!important;border-radius:0!important;font-family:var(--q-font)!important}
+Q #matchScoreboard.match-scoreboard[hidden]{display:none!important}
+Q #matchScoreboard>.native-sb-viewport,Q #matchScoreboard>.native-sb-close{display:none!important}
+Q #matchScoreboard *{text-shadow:none}
+Q .q-sb{position:relative;width:min(1180px,100%);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;
+ background:var(--q-panel);border:4px solid var(--q-ink);border-radius:24px;box-shadow:0 7px 0 var(--q-ink),inset 0 3px 0 #ffffff55;animation:qPop .25s both;color:var(--q-ink)}
+Q .q-sb-x{position:absolute;right:-8px;top:-10px;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;border:3px solid var(--q-ink);background:radial-gradient(circle at 50% 32%,#ff9aa5,#ff4d5e 60%,#d22e43);color:#fff;font:900 16px/28px var(--q-font);text-shadow:var(--q-out);box-shadow:0 3px 0 var(--q-ink),0 0 0 2px #fff;cursor:pointer}
+Q .q-sb-x:active{scale:.9}
+Q .q-sb-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 30px 0 4px}
+Q .q-sb-team{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;text-shadow:var(--q-out)}
+Q .q-sb-team.q-red{justify-content:flex-end}
+Q .q-sb-team i{font-style:normal;font-size:13px;padding:1px 10px;border:2.5px solid var(--q-ink);border-radius:999px;background:var(--q-sky);box-shadow:0 2px 0 var(--q-ink)}
+Q .q-sb-team.q-red i{background:var(--q-pink)}
+Q .q-sb-team b{font-size:24px;line-height:1;color:var(--q-sun);text-shadow:var(--q-out),0 3px 0 var(--q-ink)}
+Q .q-sb-team em{font-style:normal;font-size:12px;opacity:.95}
+Q .q-sb-clock{font-weight:900;font-size:14px;color:var(--q-ink);background:#fff;border:2.5px solid var(--q-ink);border-radius:999px;padding:1px 10px;box-shadow:0 2px 0 var(--q-ink)}
+Q .q-sb-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
+Q .q-sb-side{display:flex;flex-direction:column;gap:4px;min-width:0;padding:5px;border:3px solid var(--q-ink);border-radius:16px;background:#ffffffe6;box-shadow:inset 0 0 0 3px #3cc3ff55}
+Q .q-sb-side.q-red{box-shadow:inset 0 0 0 3px #ff6b9a55}
+Q .q-sb-row{display:grid;grid-template-columns:36px minmax(0,1fr) 16px 54px 26px 128px;align-items:center;column-gap:5px;height:42px;padding:0 4px;border-radius:12px;background:#efeaff}
+Q .q-sb-side.q-red .q-sb-row{background:#ffeef4}
+Q .q-sb-row.me{background:#fff3b0!important;box-shadow:inset 0 0 0 2.5px var(--q-sun2)}
+Q .q-sb-row.dead{opacity:.72}
+Q .q-sb-row button{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative}
+Q .q-sb-pt{width:36px;height:36px}
+Q .q-sb-pt img{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--q-ink);box-sizing:border-box;background:radial-gradient(circle at 50% 40%,#fff,#ffe9a0 60%,#ffc96b);object-fit:cover}
+Q .q-sb-row.dead .q-sb-pt img{filter:grayscale(1) brightness(.7)}
+Q .q-sb-pt b{position:absolute;left:-3px;bottom:-3px;min-width:16px;height:16px;padding:0 2px;box-sizing:border-box;border-radius:8px;border:2px solid var(--q-ink);background:var(--q-sun);color:#5a2a00;font:900 10px/12px var(--q-font);text-align:center}
+Q .q-sb-pt i{position:absolute;inset:0;display:grid;place-items:center;font:900 15px/1 var(--q-font);font-style:normal;color:#fff;text-shadow:var(--q-out)}
+Q .q-sb-ult{position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;border:2px solid var(--q-ink);background:#b9b3cf}
+Q .q-sb-ult.on{background:var(--q-mint);box-shadow:0 0 6px var(--q-mint)}
+Q .q-sb-nm{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:900;font-size:12px;line-height:14px}
+Q .q-sb-nm>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:3px}
+Q .q-sb-augs{display:flex;gap:2px;height:14px}
+Q .q-sb-aug img{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--q-ink);box-sizing:border-box;background:#9ab}
+Q .q-sb-aug.r1 img{background:var(--q-sun)}Q .q-sb-aug.r2 img{background:#d9b3ff}
+Q .q-sb-mute{font-size:11px!important;line-height:1}
+Q .q-sb-sps{display:flex;flex-direction:column;gap:2px}
+Q .q-sb-sp,Q .q-sb-sp img{display:block;width:16px;height:16px}
+Q .q-sb-sp img{border-radius:4px;border:1.5px solid var(--q-ink);box-sizing:border-box}
+Q .q-sb-sp.cd img{filter:grayscale(1) brightness(.55)}
+Q .q-sb-kda{font-weight:900;font-size:13px;text-align:center;white-space:nowrap;letter-spacing:-.02em}
+Q .q-sb-cs{font-weight:800;font-size:11px;text-align:center;color:#6a5aa8}
+Q .q-sb-its{display:grid;grid-template-columns:repeat(6,19px);gap:2px}
+Q .q-sb-it{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--q-ink);box-sizing:border-box;background:#d8d0f5;overflow:hidden;display:block;position:relative}
+Q .q-sb-it img{width:100%;height:100%;display:block}
+Q .q-sb-it s{position:absolute;right:0;bottom:0;text-decoration:none;font:900 8px/1 var(--q-font);color:#fff;background:var(--q-ink);padding:0 1px;border-radius:3px 0 0 0}
+Q .q-sb-empty{padding:12px;text-align:center;font-weight:800;color:#6a5aa8}
+Q .scoreboard-info{z-index:9100!important;font-family:var(--q-font)!important;background:#fff!important;color:var(--q-ink)!important;border:3px solid var(--q-ink)!important;border-image:none!important;border-radius:14px!important;box-shadow:0 4px 0 var(--q-ink)!important}
+Q .scoreboard-info strong{color:var(--q-grape)!important;font-weight:900!important}
+@media (max-height:460px){
+ Q .q-sb{padding:6px 8px 8px;gap:5px;border-radius:20px}
+ Q .q-sb-row{height:min(42px,calc((100dvh - 96px)/5 - 4px))}
+}
+
+/* ---------- in-game top-right buttons: ⤢ (landscape/fullscreen toggle, mobile-touch.js #mtFsf) + red ✕ (exit game, #mtFsx) ---------- */
+Q #mtFsx svg{display:none}
+Q #mtFsx::after{content:"✕";font:900 15px/1 var(--q-font);color:#fff;text-shadow:var(--q-out)}
+Q #mtFsx::before,Q #mtFsf::before{content:"";position:absolute;inset:-7px -4px}
+Q #mtFsf{position:fixed;z-index:10001;top:36px;right:calc(5px + env(safe-area-inset-right));width:30px;height:30px;box-sizing:border-box;display:none;align-items:center;justify-content:center;
+ border:2.5px solid var(--q-ink);border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff,#e6dcff 70%);color:var(--q-ink);font:900 17px/1 var(--q-font);box-shadow:0 3px 0 var(--q-ink),0 0 0 2px #fff;cursor:pointer}
+Q #mtFsf.on{background:radial-gradient(circle at 50% 32%,#ffe98a,#ffd43b 60%,#ffae00)}
+Q body.mt-lobby #mtFsf,Q #mtFsf:not(.ingame){display:none!important}
+/* scoreboard open: its own ✕ sits in that corner, so hide ⤢ and the exit ✕ to avoid two red ✕ side by side */
+Q body:has(#matchScoreboard:not([hidden])) #mtFsf,Q body:has(#matchScoreboard:not([hidden])) #mtFsx{display:none!important}

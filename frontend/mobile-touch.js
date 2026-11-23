@@ -262,8 +262,30 @@ const sync=()=>{const s=art?.dataset.src||art?.getAttribute('src');if(s)lobby.st
 sync();if(art)new MutationObserver(sync).observe(art,{attributes:true,attributeFilter:['src','data-src']});new MutationObserver(sync).observe(document.getElementById('heroSelect')||lobby,{childList:true});
 setInterval(sync,1500);})();
  const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+ /* Instant landscape (2026-11-22, "横屏按钮不灵敏"): every 横屏/全屏 button answers inside the tap itself. If the phone is in
+    portrait the page is CSS-rotated to landscape synchronously (html.mt-force-land) and requestFullscreen + orientation.lock
+    are fired in parallel, never awaited. The CSS rotation is only a bridge: it is dropped as soon as the real viewport is
+    landscape, and after 1.5 s without a native rotation (iOS / orientation lock on) it is dropped too and the gate explains
+    why, because this game's own layout (media queries, top-layer dialogs, touch coordinates) assumes a real landscape viewport. */
+ const landPortrait=()=>innerHeight>innerWidth;let landT=0;
+ const landForce=on=>{document.documentElement.classList.toggle('mt-force-land',!!on);if(!on)clearTimeout(landT);};
+ const landFire=()=>{try{const d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;const lock=()=>{try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{});}catch(e){}};
+  let pr=null;if(!(document.fullscreenElement||document.webkitFullscreenElement)&&rf)pr=rf.call(d,{navigationUI:'hide'});if(pr&&typeof pr.then==='function')pr.then(lock,()=>{});else lock();}catch(e){}};
+ const landEnter=()=>{if(landPortrait()){landForce(true);clearTimeout(landT);landT=setTimeout(()=>{if(landPortrait()&&document.documentElement.classList.contains('mt-force-land')){landForce(false);const t=document.querySelector('#mtPortrait>div');if(t)t.textContent='浏览器没有自动横屏：请关闭方向锁定后把手机转横，或直接竖屏玩';}},1500);}landFire();};
+ const landSync=()=>{if(!landPortrait())landForce(false);};
+ for(const t of['resize','orientationchange'])addEventListener(t,landSync);document.addEventListener('fullscreenchange',landSync);screen.orientation?.addEventListener?.('change',landSync);
+ // tap binding: pointerup with touchend/click fallback (deduped), press feedback on pointerdown, never waits for a click delay
+ const landTap=(el,fn)=>{el.classList.add('mt-tapbtn');let last=0;const go=e=>{el.classList.remove('pressing');e.stopPropagation();const n=performance.now();if(n-last<450){if(e.cancelable&&e.type!=='pointerup')e.preventDefault();return;}last=n;if(e.cancelable&&e.type==='touchend')e.preventDefault();fn(e);};
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();el.classList.add('pressing');});for(const t of['pointercancel','pointerleave'])el.addEventListener(t,()=>el.classList.remove('pressing'));
+  el.addEventListener('pointerup',go);el.addEventListener('touchend',go,{passive:false});el.addEventListener('click',go);};
+ { const st=document.createElement('style');st.textContent=`html.mt-force-land,html.mt-force-land body{overflow:hidden!important}
+html.mt-force-land body{position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100vh!important;height:100vw!important;margin:0!important;transform-origin:0 0!important;transform:rotate(90deg) translateY(-100%)!important}
+html.mt-force-land #mtPortrait{display:none!important}
+html.mt-force-land dialog:modal{rotate:90deg}
+.mt-tapbtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:scale .06s,filter .06s}
+.mt-tapbtn.pressing,.mt-tapbtn:active{scale:.9;filter:brightness(.85)}`;document.head.append(st); }
  const pw=document.createElement('div');pw.id='mtPortrait';pw.className='need';pw.innerHTML='<div>横屏游玩效果最好</div><button id="mtLand">全屏横屏</button><button id="mtStay" class="alt">直接竖屏玩</button><div style="font-size:13px;color:#7f97a8;letter-spacing:0">打不开横屏？先关掉手机的方向锁定</div>';document.body.append(pw);
-  pw.querySelector('#mtLand').onclick=async()=>{try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}setTimeout(()=>{if(innerWidth<innerHeight)pw.querySelector('div').textContent='浏览器不支持自动横屏，请关方向锁后转屏，或直接竖屏玩';},600);};
+  landTap(pw.querySelector('#mtLand'),()=>landEnter());
   pw.querySelector('#mtStay').onclick=()=>{pw.classList.remove('need');try{dispatchEvent(new Event('resize'));}catch(e){}};
  for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
  document.addEventListener('dblclick',e=>e.preventDefault());
@@ -418,11 +440,13 @@ setInterval(sync,1500);})();
  const hdrTap=e=>{if(!br.on()||!e.target.closest('#nativeGameHeader'))return;e.preventDefault();toggleBoard();};
  document.addEventListener('pointerdown',e=>{const b=document.getElementById('matchScoreboard');if(b&&!b.hidden&&e.target.closest('#matchScoreboard')&&!e.target.closest('button')){toggleBoard();return;}hdrTap(e);});
  const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
- const exitFs=async()=>{try{screen.orientation?.unlock?.();}catch(e){}try{await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);}catch(e){}};
- const enterFs=async()=>{try{const d=document.documentElement;await (d.requestFullscreen||d.webkitRequestFullscreen)?.call(d,{navigationUI:'hide'});}catch(e){}try{await screen.orientation?.lock?.('landscape');}catch(e){}};
+ const exitFs=()=>{landForce(false);try{screen.orientation?.unlock?.();}catch(e){}try{const r=(document.exitFullscreen||document.webkitExitFullscreen)?.call(document);r?.catch?.(()=>{});}catch(e){}};
+ const enterFs=()=>landEnter();
  const fsx=document.createElement('div');fsx.id='mtFsx';fsx.setAttribute('role','button');fsx.setAttribute('aria-label','退出游戏');fsx.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f0e6d2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>';document.body.append(fsx);fsx.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!fsx.classList.contains('ingame')||document.getElementById('mtQuit'))return;/* in-page dialog: confirm() is silent in some WebViews (APK) */const q=document.createElement('div');q.id='mtQuit';q.innerHTML='<div class="mtq-box"><h3>退出本局</h3><p>确定要退出本局，返回大厅吗？</p><div class="mtq-btns"><button type="button" data-a="no">取消</button><button type="button" data-a="yes">退出</button></div></div>';q.addEventListener('pointerdown',ev=>{ev.stopPropagation();const a=ev.target.closest('button')?.dataset.a;if(!a&&ev.target!==q)return;ev.preventDefault();q.remove();if(a==='yes'){const b=document.getElementById('backLobby');if(b)b.click();}});document.body.append(q);});
+ let fsf=null;if(document.documentElement.classList.contains('q-ui')){fsf=document.createElement('div');fsf.id='mtFsf';fsf.setAttribute('role','button');fsf.setAttribute('aria-label','横屏/全屏');fsf.textContent='⤢';document.body.append(fsf);
+  landTap(fsf,()=>{fsOn()||document.documentElement.classList.contains('mt-force-land')?exitFs():enterFs();});}
  const qName={high:'高',mid:'中',low:'低'};let qBtn=null,fBtn=null;
- const syncMenu=()=>{if(qBtn)qBtn.textContent='画面设置';if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=lastVis?'flex':'none';fsx.classList.toggle('ingame',!!lastVis);};
+ const syncMenu=()=>{if(qBtn)qBtn.textContent='画面设置';if(fBtn)fBtn.textContent=fsOn()?'退出全屏':'全屏';fsx.style.display=lastVis?'flex':'none';fsx.classList.toggle('ingame',!!lastVis);if(fsf){fsf.style.display=lastVis?'flex':'none';fsf.classList.toggle('ingame',!!lastVis);fsf.classList.toggle('on',fsOn());}};
 
  function openGfx(){if(document.getElementById('mtGfx'))return;
   if(!document.getElementById('mtGfxCss')){const st=document.createElement('style');st.id='mtGfxCss';st.textContent=`#mtGfx::backdrop{background:transparent}#mtGfx{position:fixed;inset:0;margin:0;border:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;z-index:2147483000;background:rgba(1,10,19,.82);display:flex;align-items:center;justify-content:center;font-family:inherit;color:#c8d6dc}
@@ -459,7 +483,7 @@ setInterval(sync,1500);})();
   draw();document.body.append(w);try{w.showModal();}catch(_){w.setAttribute('open','');}w.addEventListener('cancel',ev=>{ev.preventDefault();w.close();w.remove();});}
  function addMenuButtons(){const box=document.getElementById('nativeMenuExtras');if(!box||qBtn)return;
   qBtn=document.createElement('button');qBtn.type='button';qBtn.className='mt-menu-btn';qBtn.onclick=()=>openGfx();
-  fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';fBtn.onclick=()=>{fsOn()?exitFs():enterFs();};
+  fBtn=document.createElement('button');fBtn.type='button';fBtn.className='mt-menu-btn';landTap(fBtn,()=>{fsOn()||document.documentElement.classList.contains('mt-force-land')?exitFs():enterFs();});
   const sBtn=document.createElement('button');sBtn.type='button';sBtn.className='mt-menu-btn';const sync=()=>{sBtn.textContent=document.getElementById('sound')?.textContent||'声音：开';};sBtn.onclick=()=>{document.getElementById('sound')?.click();sync();};sync();
   box.prepend(qBtn,fBtn,sBtn);syncMenu();}
  document.addEventListener('fullscreenchange',syncMenu);document.addEventListener('webkitfullscreenchange',syncMenu);

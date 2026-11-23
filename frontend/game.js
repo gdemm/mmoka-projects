@@ -1,4 +1,4 @@
-import './fetch-retry.js';
+import './fetch-retry.js';import './q-ui.js';
 import {drawMinimapViewport} from './minimap-viewport.js';
 import {drawLaneMinimap} from './minimap-lane.js';import {drawMinimapVision,minimapVisionSources} from './minimap-vision.js';
 import {installNativeMinimapControls} from './native-minimap-controls.js';
