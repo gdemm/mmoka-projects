@@ -305,7 +305,7 @@ export class OriginalModelRenderer {
       const point=gameToNative(unit.x,unit.y);record.root.position.set(point.x,(unit.worldY!==undefined?unit.worldY:this.map.navigation.height(unit.x,unit.y))+championLift(unit,game.time)+(unit.cannonLift||0)*1.8,point.z);
       const building=unit.kind!=='hero'&&unit.kind!=='minion'&&!unit.classicClone;
       record.model.scale.setScalar(this.templates.get(name).skinScale*(unit.augmentSize||1));record.model.position.y=0;record.root.scale.setScalar(1);
-      if(building){if(unit.nativeTransform){const matrix=new THREE.Matrix4().fromArray(unit.nativeTransform.flat());matrix.decompose(new THREE.Vector3(),record.root.quaternion,new THREE.Vector3());}}
+      if(building){if(unit.nativeTransform){/* perf: a building's transform never changes; decompose it once per record instead of allocating a Matrix4 + 2 Vector3 + a flat() array per building every frame (same quaternion) */if(record.qTransform!==unit.nativeTransform){record.qTransform=unit.nativeTransform;record.qQuat??=new THREE.Quaternion();new THREE.Matrix4().fromArray(unit.nativeTransform.flat()).decompose(new THREE.Vector3(),record.qQuat,new THREE.Vector3());}record.root.quaternion.copy(record.qQuat);}}
       
       const changed=record.lastX!==null&&Math.hypot(unit.x-record.lastX,unit.y-record.lastY)>.15;
       const networkMinion=unit.kind==='minion'&&Number.isFinite(unit.netSampleTime);
