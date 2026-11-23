@@ -6,6 +6,7 @@
 //     so its open/close/Tab/tap logic, mute state and tooltips are reused untouched.
 import {Q_ON} from './q-style.js';
 import './q-theme.js';
+import './q-hud-edit.js';
 import {NativeScoreboard,scoreboardDisplayRows} from './native-scoreboard.js';
 import {itemById} from './item-rules.js?v=shop-missiles-1';
 import {augmentById} from './augment-rules.js?v=hextech-aram-3';
