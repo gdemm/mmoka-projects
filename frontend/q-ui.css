@@ -136,3 +136,5 @@ html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card{gap:3px!import
 html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card span{font-size:13px!important;letter-spacing:0!important}
 html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Ezreal"] span{font-size:11.5px!important;letter-spacing:-.5px!important}
 html.q-ui:not(#_#_#_) #lobby[data-online-stage="room"] .hero-card[data-hero="Ezreal"] span{font-size:11px!important;letter-spacing:-1px!important;text-align:left!important}
+/* 2026-11-23: rotated-landscape phones — minimap / shop / camera buttons sit flush at the top (header is on the right, no overlap) */
+html.q-ui:not(#_#_#_){--mt-top:0px!important}
