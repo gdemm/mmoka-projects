@@ -64,7 +64,7 @@ export class OriginalMap {
    this.ready=true;globalThis.AramLoadProgress?.progress('map',1,1);
   }finally{for(const url of urls)URL.revokeObjectURL(url);}
  }
- setupDecorations(owner){
+ setupDecorations(owner){this.owner=owner;
   for(const item of MAP_CONFIG.decorations){const record=owner.create(item.model);if(!record)continue;record.model.scale.setScalar(owner.templates.get(item.model).skinScale);record.model.position.y=0;record.root.matrixAutoUpdate=false;record.root.matrix.fromArray(item.transform.flat());record.decoration=item;record.shopkeeper=['Viking','Hermit'].includes(item.model);record.root.traverse(node=>{if(node.isMesh){node.material=Array.isArray(node.material)?node.material.map(m=>brightenMapMaterial(m.clone())):brightenMapMaterial(node.material.clone());}node.userData.decorationRecord=record;node.userData.shopkeeper=record.shopkeeper;});owner.world.add(record.root);owner.play(record,'idle',0);this.decorations.push(record);}
  }
  updateCamera({w,h,cam,zoom=1},overview=false){
@@ -79,5 +79,17 @@ export class OriginalMap {
  project(x,y,height=0){const p=gameToNative(x,y),v=new THREE.Vector3(p.x,(this.navigation?.height(x,y)||-180)+height*HEIGHT_UNIT,-p.z).project(this.camera);return {x:(v.x+1)*this.w/2,y:(1-v.y)*this.h/2,depth:v.z};}
  unproject(x,y){this.ray.setFromCamera(new THREE.Vector2(x/this.w*2-1,1-y/this.h*2),this.camera);let point=new THREE.Vector3();this.groundPlane.constant=180;if(!this.ray.ray.intersectPlane(this.groundPlane,point))return {x:1600,y:0};let p=nativeToGame(point.x,-point.z);this.groundPlane.constant=-(this.navigation?.height(p.x,p.y)||-180);this.ray.ray.intersectPlane(this.groundPlane,point);return nativeToGame(point.x,-point.z);}
  gameScale(x,y){let a=this.project(x,y,0),b=this.project(x+1,y,0);return Math.hypot(a.x-b.x,a.y-b.y);}
- update(dt,game){this.time+=dt;for(const record of this.decorations)record.mixer.update(dt);this.relicSprites.forEach((sprite,i)=>{sprite.visible=!this.nativeHealthRelics&&(!game||game.time>=(game.relics[i]?.ready||0));sprite.material.opacity=.62+Math.sin(this.time*2+i)*.18;});}
+ /* perf (2026-11-23): the 28 map decorations (poros, chains, bridge statues, shopkeepers) are skinned meshes with frustumCulled=false,
+    so every one was drawn and animated every frame wherever the camera was. Cull each against last frame's view frustum (static
+    bounding sphere, padded so nothing pops at the edge) and only advance the mixer of visible ones (with the dt they missed).
+    Visible decorations on touch devices animate at 30 Hz like other non-player units. Pixel-identical on screen. */
+ cullDecorations(dt){const owner=this.owner,fr=owner?.viewFrustum;if(!fr||!owner.renderFrame){for(const r of this.decorations)r.mixer.update(dt);return;}
+  const coarse=owner.coarse;
+  for(const r of this.decorations){
+   if(!r.cullSphere){r.root.updateMatrixWorld(true);const t=owner.templates.get(r.name)||owner.templates.get(r.decoration?.model);const rad=(t?.boundRadius||t?.nativeHeight*2||400)*Math.max(.01,r.model.scale.x)*r.root.matrixWorld.getMaxScaleOnAxis()*1.5+150;
+    r.cullSphere=new THREE.Sphere(new THREE.Vector3().setFromMatrixPosition(r.root.matrixWorld),rad);}
+   const vis=fr.intersectsSphere(r.cullSphere);r.root.visible=vis;r.animAcc=(r.animAcc||0)+dt;
+   if(vis&&(!coarse||r.animAcc>=1/30-1e-4)){r.mixer.update(r.animAcc);r.animAcc=0;}
+  }}
+ update(dt,game){this.time+=dt;this.cullDecorations(dt);this.relicSprites.forEach((sprite,i)=>{sprite.visible=!this.nativeHealthRelics&&(!game||game.time>=(game.relics[i]?.ready||0));sprite.material.opacity=.62+Math.sin(this.time*2+i)*.18;});}
 }
