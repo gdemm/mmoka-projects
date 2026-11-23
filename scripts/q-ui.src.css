@@ -2,11 +2,16 @@
    Every rule is prefixed with Q (expands to html.q-ui:not(#_#_#_) so it outranks the id-heavy inline styles).
    html.q-ui is set by an inline script in index.html unless ?noq. Visual only: colours, borders, radius, fonts, shadows.
    No layout/size changes on touch controls; press feedback uses `scale`/filter, never transform. */
-:root{--q-ink:#2a1b4d;--q-ink2:#3d2a70;--q-grape:#6c4fe0;--q-grape2:#8f6bff;--q-sky:#3cc3ff;--q-sky2:#7fe0ff;--q-sun:#ffd43b;--q-sun2:#ffae00;--q-pink:#ff6b9a;--q-red:#ff4d5e;--q-mint:#38e0a4;--q-cream:#fff6dc;
+:root{--q-ink:#2a1b4d;--q-ink2:#3d2a70;--q-sun:#ffd43b;--q-sun2:#ffae00;--q-pink:#ff6b9a;--q-red:#ff4d5e;--q-mint:#38e0a4;--q-cream:#fff6dc;--q-sky:#3cc3ff;--q-sky2:#7fe0ff;
+ /* 配色 theme: frontend/q-theme.js sets --q-p/--q-a/--q-bg1..3/--q-ink/--q-hue inline on <html>; everything below derives from them */
+ --q-p:#6c4fe0;--q-a:#3cc3ff;--q-bg1:#7ad8ff;--q-bg2:#a8a2ff;--q-bg3:#ff9fd0;
+ --q-p1:color-mix(in srgb,var(--q-p),#fff 28%);--q-p2:color-mix(in srgb,var(--q-p),#000 14%);--q-p3:color-mix(in srgb,var(--q-p),#000 42%);
+ --q-pl:color-mix(in srgb,var(--q-p) 12%,#fff);--q-pl2:color-mix(in srgb,var(--q-p) 26%,#fff);--q-pt:color-mix(in srgb,var(--q-p) 70%,var(--q-ink));--q-sc:color-mix(in srgb,var(--q-p) 55%,var(--q-ink));
+ --q-grape:var(--q-p);--q-grape2:var(--q-p1);
  --q-font:"Baloo 2","YouYuan","Yuanti SC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;
  --q-out:0 2px 0 var(--q-ink),1.5px 0 0 var(--q-ink),-1.5px 0 0 var(--q-ink),0 -1.5px 0 var(--q-ink),1px 1px 0 var(--q-ink),-1px 1px 0 var(--q-ink);
- --q-panel:linear-gradient(180deg,#8d74ff 0,#6a4fe0 55%,#5a40cf 100%);
- --q-btn:linear-gradient(180deg,#7fe0ff 0,#3cc3ff 55%,#1fa6f0 100%);
+ --q-panel:linear-gradient(180deg,color-mix(in srgb,var(--q-p),#fff 22%) 0,var(--q-p) 55%,var(--q-p2) 100%);
+ --q-btn:linear-gradient(180deg,color-mix(in srgb,var(--q-a),#fff 45%) 0,var(--q-a) 55%,color-mix(in srgb,var(--q-a),#000 10%) 100%);
  --q-btn-y:linear-gradient(180deg,#ffe98a 0,#ffd43b 50%,#ffae00 100%);
  --q-btn-r:linear-gradient(180deg,#ff9aa5 0,#ff5d6e 55%,#e8384c 100%)}
 @keyframes qPop{0%{scale:.85;opacity:0}70%{scale:1.04;opacity:1}100%{scale:1}}
@@ -37,7 +42,7 @@ Q #lobby option,Q dialog option{color:var(--q-ink);background:#fff}
 Q #hxLogin{font-family:var(--q-font)!important;
  background:radial-gradient(circle at 12% 18%,#fff8 0 26px,transparent 27px),radial-gradient(circle at 88% 12%,#ffe56a 0 46px,#ffe56a55 47px 62px,transparent 63px),
   radial-gradient(circle,#ffffff2e 0 5px,transparent 6px) 0 0/48px 48px,
-  linear-gradient(170deg,#7ad8ff 0%,#9ab8ff 45%,#c59bff 78%,#ff9fd0 100%)!important}
+  linear-gradient(170deg,var(--q-bg1) 0%,color-mix(in srgb,var(--q-bg1),var(--q-bg2)) 45%,color-mix(in srgb,var(--q-bg2),var(--q-bg3)) 78%,var(--q-bg3) 100%)!important}
 Q #hxLogin::before{content:"";position:absolute;inset:auto -5% -8% -5%;height:30%;pointer-events:none;
  background:radial-gradient(ellipse at 15% 100%,#7be08c 0 38%,transparent 39%),radial-gradient(ellipse at 55% 110%,#5fd27a 0 45%,transparent 46%),radial-gradient(ellipse at 95% 100%,#86e896 0 36%,transparent 37%)}
 Q #hxLogin .hxl-panel{position:relative;z-index:1;margin:auto 0 auto 4vw;height:auto;max-height:92vh;border:4px solid var(--q-ink)!important;border-radius:28px;
@@ -54,7 +59,7 @@ Q #hxLogin .hxl-art{position:relative;z-index:1;flex:none;align-self:center;widt
  box-shadow:0 9px 0 var(--q-ink),0 0 0 10px #fff,0 9px 0 10px var(--q-ink),0 20px 40px #2a1b4d66;rotate:2.5deg;animation:qBob 3.2s ease-in-out infinite}
 
 /* ---------- lobby shell (mode select / champion select / room) ---------- */
-Q #lobby.overlay{background:radial-gradient(circle,#ffffff26 0 4px,transparent 5px) 0 0/44px 44px,linear-gradient(165deg,#7ad8ffe6,#a8a2ffe6 55%,#ff9fd0e6)!important;backdrop-filter:none!important}
+Q #lobby.overlay{background:radial-gradient(circle,#ffffff26 0 4px,transparent 5px) 0 0/44px 44px,linear-gradient(165deg,color-mix(in srgb,var(--q-bg1) 90%,transparent),color-mix(in srgb,var(--q-bg2) 90%,transparent) 55%,color-mix(in srgb,var(--q-bg3) 90%,transparent))!important;backdrop-filter:none!important}
 Q #lobby .lobby-panel{background:var(--q-panel)!important;border:4px solid var(--q-ink)!important;border-radius:26px!important;box-shadow:0 7px 0 var(--q-ink),inset 0 3px 0 #ffffff55!important;font-family:var(--q-font)}
 Q #lobby .lobby-top{border-bottom:3px dashed #ffffff66!important;background:none!important;font-weight:900!important;color:#fff!important;text-shadow:var(--q-out)}
 Q #lobby .lobby-top *{color:#fff;text-shadow:var(--q-out)}
@@ -65,10 +70,10 @@ Q #lobby .lobby-bottom,Q #lobby .disclaimer{color:#fff!important;opacity:.85;tex
 Q #lobby .disclaimer a{color:var(--q-sun)!important}
 Q #lobby .online-lobby{background:#ffffff1f!important;border-top:3px dashed #ffffff55!important;border-radius:0 0 22px 22px}
 /* mode select */
-Q #lobby #hxModes .hx-mode{background:linear-gradient(180deg,#ffffff,#e9e2ff)!important;border:3px solid var(--q-ink)!important;border-radius:18px!important;opacity:1!important;filter:none!important;
+Q #lobby #hxModes .hx-mode{background:linear-gradient(180deg,#ffffff,var(--q-pl))!important;border:3px solid var(--q-ink)!important;border-radius:18px!important;opacity:1!important;filter:none!important;
  box-shadow:0 4px 0 var(--q-ink)!important;text-shadow:none!important;color:var(--q-ink)!important}
 Q #lobby #hxModes .hx-mode b{color:var(--q-ink)!important;text-shadow:none!important;font-weight:900!important}
-Q #lobby #hxModes .hx-mode small{color:#7a64c9!important;font-weight:700!important}
+Q #lobby #hxModes .hx-mode small{color:var(--q-pt)!important;font-weight:700!important}
 Q #lobby #hxModes .hx-mode::before{border:3px solid var(--q-ink)!important;border-radius:50%!important;transform:none!important;background:#fff!important}
 Q #lobby #hxModes .hx-mode.on,Q #lobby #hxModes .hx-mode.on[data-c]{background:var(--q-btn-y)!important;box-shadow:0 4px 0 var(--q-ink),0 0 0 4px #fff,0 4px 0 4px var(--q-ink)!important}
 Q #lobby #hxModes .hx-mode.on b{color:#5a2a00!important}
@@ -77,16 +82,16 @@ Q #lobby #hxModes .hx-mode.on::before{background:var(--q-pink)!important;box-sha
 Q #lobby #hxArt{border:4px solid var(--q-ink)!important;border-radius:24px!important;box-shadow:0 6px 0 var(--q-ink),0 0 0 6px #fff,0 6px 0 6px var(--q-ink)!important;filter:saturate(1.35) brightness(1.08);rotate:-1.5deg}
 Q #lobby .hx-sub{background:#ffffff!important;color:var(--q-ink)!important;text-shadow:none!important;border:3px solid var(--q-ink)!important;border-radius:14px!important}
 Q #lobby .hx-sub b{color:var(--q-ink)!important;font-weight:900!important}
-Q #lobby .hx-sub small{color:#7a64c9!important;opacity:1!important}
+Q #lobby .hx-sub small{color:var(--q-pt)!important;opacity:1!important}
 Q #lobby .hx-sub.on{background:linear-gradient(180deg,#9ff5d3,#38e0a4)!important;box-shadow:0 4px 0 var(--q-ink)!important;border-color:var(--q-ink)!important}
 /* champion select + room */
 Q #lobby .hero-art,Q #lobby .select-body .hero-art{border:4px solid var(--q-ink)!important;border-radius:22px!important;box-shadow:0 5px 0 var(--q-ink)!important;overflow:hidden}
 Q #lobby #selectedArt{filter:saturate(1.35) brightness(1.08)}
-Q #lobby .art-shade{background:linear-gradient(90deg,#3b2a8c 0,#3b2a8c00 30%)!important;opacity:1}
+Q #lobby .art-shade{background:linear-gradient(90deg,var(--q-p3) 0,transparent 30%)!important;opacity:1}
 Q #lobby #selectedTitle,Q #lobby #selectedName+*{color:#fff!important;text-shadow:var(--q-out)!important}
 Q #lobby .selected-copy span,Q #lobby .selected-copy div:not(.selected-skills){color:#fff;text-shadow:var(--q-out)}
-Q #lobby .select-body{background:radial-gradient(circle at 80% 20%,#ffffff22,transparent 50%),linear-gradient(135deg,#3b2a8c,#5a40cf)!important;border:4px solid var(--q-ink)!important;border-radius:24px!important;box-shadow:0 5px 0 var(--q-ink)!important;overflow:hidden}
-Q #lobby .online-actions{background:linear-gradient(180deg,#5a40cf00,#5a40cf 40%)!important;border-color:transparent!important}
+Q #lobby .select-body{background:radial-gradient(circle at 80% 20%,#ffffff22,transparent 50%),linear-gradient(135deg,var(--q-p3),var(--q-p2))!important;border:4px solid var(--q-ink)!important;border-radius:24px!important;box-shadow:0 5px 0 var(--q-ink)!important;overflow:hidden}
+Q #lobby .online-actions{background:linear-gradient(180deg,transparent,var(--q-p2) 40%)!important;border-color:transparent!important}
 Q #lobby #selectedTitle span{background:var(--q-pink)!important;border:2px solid var(--q-ink)!important;border-radius:999px!important;color:#fff!important;text-shadow:var(--q-out)!important}
 Q #lobby .hero-select{background:#ffffff26!important;border:3px solid var(--q-ink)!important;border-radius:20px!important}
 Q #lobby .hero-card{background:#fff!important;border:3px solid var(--q-ink)!important;border-radius:18px!important;box-shadow:0 4px 0 var(--q-ink)!important;overflow:visible!important;transition:scale .12s cubic-bezier(.3,1.8,.5,1)!important;text-shadow:none!important;color:var(--q-ink)!important}
@@ -107,14 +112,14 @@ Q #lobby .team-empty{border:2px dashed #ffffffaa!important;border-radius:12px!im
 Q #lobby #onlineRoomCode,Q #lobby #onlineStatus,Q #lobby .online-room-meta{color:#fff!important;text-shadow:var(--q-out)!important;font-weight:800}
 Q #lobby .online-room-card{background:#fff!important;border:3px solid var(--q-ink)!important;border-radius:16px!important}
 Q #lobby .online-room-info strong{color:var(--q-ink)!important}
-Q #lobby .online-room-info span{color:#6a5aa8!important}
+Q #lobby .online-room-info span{color:var(--q-pt)!important}
 Q #lobby .online-cap{border:3px solid var(--q-ink)!important;border-radius:14px!important;background:#fff!important;color:var(--q-ink)!important}
 Q #lobby .selected-skills img,Q #lobby .selected-skills button{border:2px solid var(--q-ink)!important;border-radius:12px!important}
 
 /* ---------- dialogs: help / pause / result / quit / settings ---------- */
 Q dialog#helpDialog,Q dialog#pauseDialog,Q dialog#resultDialog{font-family:var(--q-font);background:var(--q-panel)!important;color:#fff!important;border:4px solid var(--q-ink)!important;border-radius:28px!important;
  box-shadow:0 8px 0 var(--q-ink),inset 0 3px 0 #ffffff55,0 20px 50px #2a1b4d88!important;animation:qPop .35s both}
-Q dialog#helpDialog::backdrop,Q dialog#pauseDialog::backdrop,Q dialog#resultDialog::backdrop{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,#4b3a99b3!important;backdrop-filter:none!important}
+Q dialog#helpDialog::backdrop,Q dialog#pauseDialog::backdrop,Q dialog#resultDialog::backdrop{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,color-mix(in srgb,var(--q-sc) 70%,transparent)!important;backdrop-filter:none!important}
 Q dialog h2,Q dialog h3{font-family:var(--q-font)!important;font-weight:900!important;color:var(--q-sun)!important;text-shadow:var(--q-out),0 4px 0 var(--q-ink)!important;letter-spacing:.04em}
 Q dialog#helpDialog p,Q dialog#pauseDialog p,Q dialog#resultDialog p,Q dialog#helpDialog li,Q dialog#helpDialog .instructions *{color:#fff!important;text-shadow:0 1px 0 var(--q-ink)!important}
 Q dialog#helpDialog kbd,Q dialog#helpDialog b,Q dialog#helpDialog .instructions kbd,Q dialog#helpDialog .instructions b{background:var(--q-sun);color:#5a2a00!important;text-shadow:none!important;border:2px solid var(--q-ink);border-radius:8px;padding:0 5px}
@@ -131,14 +136,14 @@ Q #resultDialog #resultStats{background:#ffffff26;border:3px solid var(--q-ink);
 Q .mt-menu-btn{background:var(--q-btn)!important}
 /* exit confirm + portrait gate */
 Q #mtQuit,Q #mtQuit>div{font-family:var(--q-font)!important}
-Q #mtQuit{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,#4b3a99c4!important}
+Q #mtQuit{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,color-mix(in srgb,var(--q-sc) 77%,transparent)!important}
 Q #mtQuit h3{color:var(--q-sun)!important;font-weight:900!important;text-shadow:var(--q-out),0 3px 0 var(--q-ink)!important}
 Q #mtQuit button[data-a=yes]{background:var(--q-btn-r)!important}
 Q #mtQuit .mtq-box{background:var(--q-panel)!important;border:4px solid var(--q-ink)!important;border-radius:24px!important;box-shadow:0 7px 0 var(--q-ink)!important;color:#fff!important;text-shadow:var(--q-out)}
-Q #mtPortrait{background:linear-gradient(170deg,#7ad8ff,#a8a2ff 55%,#ff9fd0)!important;color:#fff!important;font-family:var(--q-font)!important;text-shadow:var(--q-out),0 3px 0 var(--q-ink)}
+Q #mtPortrait{background:linear-gradient(170deg,var(--q-bg1),var(--q-bg2) 55%,var(--q-bg3))!important;color:#fff!important;font-family:var(--q-font)!important;text-shadow:var(--q-out),0 3px 0 var(--q-ink)}
 Q #mtPortrait button.alt{background:#fff!important;color:var(--q-ink)!important;text-shadow:none!important}
 /* graphics settings */
-Q #mtGfx{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,#4b3a99c4!important;font-family:var(--q-font)!important}
+Q #mtGfx{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,color-mix(in srgb,var(--q-sc) 77%,transparent)!important;font-family:var(--q-font)!important}
 Q #mtGfx .g-box{background:var(--q-panel)!important;border:4px solid var(--q-ink)!important;border-radius:26px!important;box-shadow:0 8px 0 var(--q-ink),inset 0 3px 0 #ffffff55!important;animation:qPop .35s both}
 Q #mtGfx .g-hd b{color:var(--q-sun)!important;font-size:18px!important;font-weight:900;text-shadow:var(--q-out),0 3px 0 var(--q-ink)}
 Q #mtGfx .g-x,Q #mtGfx .g-rs{min-height:34px;padding:4px 16px!important;font-size:13px!important}
@@ -152,7 +157,7 @@ Q #mtGfx input:checked+i{color:var(--q-pink)!important;font-weight:900}
 Q #mtGfx .g-tip{color:#fff!important;font-weight:700;text-shadow:0 1px 0 var(--q-ink)}
 
 /* ---------- augment (海克斯) cards ---------- */
-Q .augment-dialog::backdrop{background:radial-gradient(circle,#ffffff14 0 4px,transparent 5px) 0 0/40px 40px,#3a2b7acc!important;backdrop-filter:none!important}
+Q .augment-dialog::backdrop{background:radial-gradient(circle,#ffffff14 0 4px,transparent 5px) 0 0/40px 40px,color-mix(in srgb,var(--q-sc) 80%,transparent)!important;backdrop-filter:none!important}
 Q .augment-dialog,Q .augment-dialog *{font-family:var(--q-font)!important}
 Q .augment-card{border-radius:26px!important;border:4px solid var(--q-ink)!important;box-shadow:0 8px 0 var(--q-ink),0 0 0 5px #fff,0 8px 0 5px var(--q-ink)!important;
  background:radial-gradient(circle at 50% 28%,#ffffff55,transparent 45%),linear-gradient(180deg,#9fe3ff,#5aa9ff 60%,#4a7cf0)!important;animation:qPop .4s both}
@@ -167,7 +172,7 @@ Q .augment-icon{filter:drop-shadow(0 3px 0 var(--q-ink)) drop-shadow(0 0 10px #f
 Q .augment-pick:active{scale:.97}
 Q .augment-reroll{background:var(--q-btn)!important;border:3px solid var(--q-ink)!important;border-radius:14px!important;color:#fff!important;box-shadow:0 4px 0 var(--q-ink)!important;text-shadow:var(--q-out)}
 Q .augment-reroll:active{scale:.92}
-Q .augment-hud{background:#6a4fe0e6!important;border:3px solid var(--q-ink)!important;border-radius:16px!important;box-shadow:0 3px 0 var(--q-ink)}
+Q .augment-hud{background:color-mix(in srgb,var(--q-p) 90%,transparent)!important;border:3px solid var(--q-ink)!important;border-radius:16px!important;box-shadow:0 3px 0 var(--q-ink)}
 Q .augment-slot{background:#fff!important;border:2px solid var(--q-ink)!important;border-radius:10px!important}
 Q .augment-slot.gold{background:var(--q-sun)!important}Q .augment-slot.prismatic{background:#d9b3ff!important}
 
@@ -175,10 +180,10 @@ Q .augment-slot.gold{background:var(--q-sun)!important}Q .augment-slot.prismatic
 Q #mt .atk,Q #mt .sk,Q #mt .sm{border:3px solid var(--q-ink)!important;box-shadow:0 4px 0 var(--q-ink),0 0 0 3px #ffffffcc!important}
 Q #mt .atk{background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb000 70%)!important;color:#5a2a00!important;text-shadow:0 1px 0 #fff8!important}
 Q #mt .sm{border-width:2.5px!important}
-Q #mt .b.sm:has(svg){background:radial-gradient(circle at 50% 30%,#a58cff,#6a4fe0 70%)!important}
+Q #mt .b.sm:has(svg){background:radial-gradient(circle at 50% 30%,var(--q-p1),var(--q-p) 70%)!important}
 Q #mt .b.sm:has(svg) svg{filter:drop-shadow(0 1.5px 0 var(--q-ink))}
 Q #mt .atk:active,Q #mt .sk:active,Q #mt .sm:active{filter:brightness(1.18) saturate(1.2)}
-Q #mt .joy{background:radial-gradient(circle,#ffffff40,#8f6bff40 70%)!important;border:4px solid #ffffffcc!important;box-shadow:0 0 0 3px var(--q-ink),inset 0 0 0 3px var(--q-ink)}
+Q #mt .joy{background:radial-gradient(circle,#ffffff40,color-mix(in srgb,var(--q-p) 25%,transparent) 70%)!important;border:4px solid #ffffffcc!important;box-shadow:0 0 0 3px var(--q-ink),inset 0 0 0 3px var(--q-ink)}
 Q #mt .knob{background:radial-gradient(circle at 40% 35%,#fff,#ffd43b 45%,#ffae00)!important;border:3px solid var(--q-ink);box-sizing:border-box;box-shadow:0 3px 0 var(--q-ink)}
 Q #mt .shop{background:var(--q-btn-y)!important;border:1.5px solid var(--q-ink)!important;border-radius:12px!important;color:#5a2a00!important;text-shadow:none!important;box-shadow:0 3px 0 var(--q-ink)!important}
 Q #mt .pips>i{background:#fff;box-shadow:0 0 0 1.5px var(--q-ink);border-radius:3px}
@@ -190,35 +195,35 @@ Q #mt .me .hp>i{background:linear-gradient(#9cff8a,#3fd65a)!important}Q #mt .me 
 Q #mtFsx{width:30px!important;height:30px!important;top:1px!important;border:2.5px solid var(--q-ink)!important;background:radial-gradient(circle at 50% 32%,#ff9aa5,#ff4d5e 60%,#d22e43)!important;box-shadow:0 3px 0 var(--q-ink),0 0 0 2px #fff!important}
 Q #mtFsx:active{scale:.9;transform:none!important}
 Q #minimap{border:3px solid var(--q-ink)!important;border-radius:18px!important;box-shadow:0 0 0 3px #fff,0 4px 0 3px var(--q-ink)!important}
-Q #nativeMinimapControls .native-minimap-button{border-radius:12px!important;background:linear-gradient(180deg,#8d74ff,#5a40cf)!important;border:2.5px solid var(--q-ink)!important;box-shadow:0 3px 0 var(--q-ink)!important}
-Q body.mt-touch.native-game-header-active:not(.mt-lobby)::after{background:linear-gradient(#a58cff,#6a4fe0)!important;border-bottom:3px solid var(--q-ink)!important;height:28px!important;box-shadow:0 4px 0 var(--q-ink)}
+Q #nativeMinimapControls .native-minimap-button{border-radius:12px!important;background:linear-gradient(180deg,var(--q-p1),var(--q-p2))!important;border:2.5px solid var(--q-ink)!important;box-shadow:0 3px 0 var(--q-ink)!important}
+Q body.mt-touch.native-game-header-active:not(.mt-lobby)::after{background:linear-gradient(var(--q-p1),var(--q-p))!important;border-bottom:3px solid var(--q-ink)!important;height:28px!important;box-shadow:0 4px 0 var(--q-ink)}
 Q #nativeGameHeader .ngh-text{color:#fff!important;font-family:var(--q-font)!important;font-weight:900!important;text-shadow:var(--q-out)!important}
 Q #nativeGameHeader .ngh-sprite[data-source="{f7c36821}"]{opacity:0}
-Q #nativeGameHeader::before{content:"";position:absolute;left:0;top:-4px;width:475px;height:42px;box-sizing:border-box;background:linear-gradient(180deg,#a58cff,#6a4fe0);border:3px solid var(--q-ink);border-right:0;border-radius:0 0 0 22px;box-shadow:0 4px 0 var(--q-ink)}
+Q #nativeGameHeader::before{content:"";position:absolute;left:0;top:-4px;width:475px;height:42px;box-sizing:border-box;background:linear-gradient(180deg,var(--q-p1),var(--q-p));border:3px solid var(--q-ink);border-right:0;border-radius:0 0 0 22px;box-shadow:0 4px 0 var(--q-ink)}
 Q #nativeGameHeader .ngh-sprite{filter:drop-shadow(0 1.5px 0 var(--q-ink)) brightness(1.15)}
 Q #announcement{font-family:var(--q-font)!important;font-weight:900!important;color:#fff!important;text-shadow:var(--q-out),0 3px 0 var(--q-ink)!important}
 Q #feed>*{border-radius:12px!important}
 Q #respawn{font-family:var(--q-font)!important;font-weight:900!important;text-shadow:var(--q-out)!important}
 /* desktop sprite HUD (mouse): candy tint over the sprite art */
-Q .native-player-hud .nh-stage>.nh-sprite,Q .native-player-hud .nh-layer>.nh-sprite{filter:sepia(1) hue-rotate(215deg) saturate(2.4) brightness(1.25)}
+Q .native-player-hud .nh-stage>.nh-sprite,Q .native-player-hud .nh-layer>.nh-sprite{filter:sepia(1) hue-rotate(var(--q-hue,215deg)) saturate(2.4) brightness(1.25)}
 /* kill feed / scoreboard / chat / purchase hint */
-Q #matchScoreboard.match-scoreboard{background:radial-gradient(circle,#ffffff14 0 4px,transparent 5px) 0 0/40px 40px,#4b3a99f2!important;font-family:var(--q-font)!important}
+Q #matchScoreboard.match-scoreboard{background:radial-gradient(circle,#ffffff14 0 4px,transparent 5px) 0 0/40px 40px,color-mix(in srgb,var(--q-sc) 95%,transparent)!important;font-family:var(--q-font)!important}
 Q #matchScoreboard *{text-shadow:0 1px 0 var(--q-ink)}
 Q #matchScoreboard table,Q #matchScoreboard [class*=team]{border-radius:16px}
 Q .purchase-hint{font-family:var(--q-font)!important;background:var(--q-panel)!important;border:3px solid var(--q-ink)!important;border-radius:18px!important;box-shadow:0 5px 0 var(--q-ink)!important;color:#fff!important}
 Q .purchase-hint button,Q .match-chat button{background:var(--q-btn)!important;border:2.5px solid var(--q-ink)!important;border-radius:12px!important;color:#fff!important;text-shadow:var(--q-out)!important;box-shadow:0 3px 0 var(--q-ink)!important}
 Q .purchase-hint button:first-of-type{background:var(--q-btn-y)!important;color:#5a2a00!important;text-shadow:none!important}
-Q body.mt-touch .chat-open{background:linear-gradient(180deg,#8d74ff,#5a40cf)!important;border:2.5px solid var(--q-ink)!important;border-radius:10px!important}
+Q body.mt-touch .chat-open{background:linear-gradient(180deg,var(--q-p1),var(--q-p2))!important;border:2.5px solid var(--q-ink)!important;border-radius:10px!important}
 
 /* ---------- shop ---------- */
-Q #shopDialog::backdrop{background:#4b3a99b3!important;backdrop-filter:none!important}
-Q .native-shop .ns-background,Q .native-shop .ns-sprite{filter:sepia(1) hue-rotate(215deg) saturate(2.4) brightness(1.25)}
-Q .native-shop .ns-text{text-shadow:0 1px 0 var(--q-ink),0 0 3px #2a1b4d}
+Q #shopDialog::backdrop{background:color-mix(in srgb,var(--q-sc) 70%,transparent)!important;backdrop-filter:none!important}
+Q .native-shop .ns-background,Q .native-shop .ns-sprite{filter:sepia(1) hue-rotate(var(--q-hue,215deg)) saturate(2.4) brightness(1.25)}
+Q .native-shop .ns-text{text-shadow:0 1px 0 var(--q-ink),0 0 3px var(--q-ink)}
 /* buy / sell / undo: candy buttons instead of the dark sprite plates (stage is scaled ~0.4 on phones, so native px are chunky) */
 Q .native-shop .ns-buy,Q .native-shop .ns-sell,Q .native-shop .ns-undo{border:5px solid var(--q-ink)!important;border-radius:999px!important;box-shadow:0 7px 0 var(--q-ink),inset 0 4px 0 #ffffff99,inset 0 -6px 0 #0000001f!important;overflow:hidden!important}
 Q .native-shop .ns-buy{background:var(--q-btn-y)!important}
 Q .native-shop .ns-sell{background:var(--q-panel)!important}
-Q .native-shop .ns-undo{background:linear-gradient(180deg,#d9ccff 0,#b29cff 55%,#9479f0 100%)!important}
+Q .native-shop .ns-undo{background:linear-gradient(180deg,var(--q-pl2) 0,var(--q-p1) 55%,var(--q-p) 100%)!important}
 Q .native-shop .ns-buy>.ns-sprite,Q .native-shop .ns-sell>.ns-sprite,Q .native-shop .ns-undo>.ns-sprite{display:none!important}
 Q .native-shop .ns-buy>.ns-text,Q .native-shop .ns-sell>.ns-text,Q .native-shop .ns-undo>.ns-text{left:0!important;top:0!important;width:100%!important;height:100%!important;display:flex!important;align-items:center;justify-content:center;font-family:var(--q-font)!important;font-size:19px!important;line-height:1!important;font-weight:900!important;color:#fff!important;text-shadow:0 3px 0 var(--q-ink),2px 0 0 var(--q-ink),-2px 0 0 var(--q-ink),0 -2px 0 var(--q-ink)!important;letter-spacing:.06em}
 Q .native-shop .ns-buy>.ns-text{color:#5a2a00!important;text-shadow:0 2px 0 #fff8!important}
@@ -235,7 +240,7 @@ Q #qhFeed .r.e{background:linear-gradient(90deg,#ff6b9aee,#ff6b9a88)!important}
 Q #qhFeed img{border:2px solid var(--q-ink)!important;border-radius:50%!important}
 Q #qhFeed .x{color:#fff!important;text-shadow:var(--q-out)!important}
 Q body.mt-touch .chat-open{box-shadow:0 3px 0 var(--q-ink)!important}
-Q #nativeMinimapControls .native-minimap-button>*{filter:sepia(1) hue-rotate(215deg) saturate(2.2) brightness(1.35);border-radius:9px}
+Q #nativeMinimapControls .native-minimap-button>*{filter:sepia(1) hue-rotate(var(--q-hue,215deg)) saturate(2.2) brightness(1.35);border-radius:9px}
 Q #hxHeadliner{background:var(--q-panel)!important;border:3px solid var(--q-ink)!important;border-radius:18px!important;box-shadow:0 5px 0 var(--q-ink)!important;color:#fff!important;font-family:var(--q-font)!important;font-weight:800!important;text-shadow:var(--q-out)}
 Q .augment-reroll::after{content:"↻";font:900 28px/42px var(--q-font);color:#fff;text-shadow:var(--q-out)}
 Q .augment-reroll:disabled{filter:grayscale(.8) brightness(.85)}
@@ -248,7 +253,7 @@ Q #mt .atk:active,Q #mt .sk:active,Q #mt .sm:active{filter:none;scale:.94}
 @keyframes qStripe{to{background-position:28px 0,0 0}}
 Q #resourceStatus{font-family:var(--q-font)!important;color:#fff!important;
  background:radial-gradient(circle at 12% 18%,#fff8 0 26px,transparent 27px),radial-gradient(circle at 88% 14%,#ffe56a 0 40px,#ffe56a55 41px 54px,transparent 55px),
-  radial-gradient(circle,#ffffff2e 0 5px,transparent 6px) 0 0/48px 48px,linear-gradient(170deg,#7ad8ff 0%,#9ab8ff 45%,#c59bff 78%,#ff9fd0 100%)!important}
+  radial-gradient(circle,#ffffff2e 0 5px,transparent 6px) 0 0/48px 48px,linear-gradient(170deg,var(--q-bg1) 0%,color-mix(in srgb,var(--q-bg1),var(--q-bg2)) 45%,color-mix(in srgb,var(--q-bg2),var(--q-bg3)) 78%,var(--q-bg3) 100%)!important}
 Q #resourceStatus::after{content:"";position:fixed;inset:auto -5% -6% -5%;height:22%;pointer-events:none;
  background:radial-gradient(ellipse at 15% 100%,#7be08c 0 38%,transparent 39%),radial-gradient(ellipse at 55% 110%,#5fd27a 0 45%,transparent 46%),radial-gradient(ellipse at 95% 100%,#86e896 0 36%,transparent 37%)}
 Q #resourceStatus>div{position:relative;z-index:1;width:min(440px,62vw)!important;gap:8px!important;padding:16px 24px 14px;box-sizing:border-box;
@@ -256,7 +261,7 @@ Q #resourceStatus>div{position:relative;z-index:1;width:min(440px,62vw)!importan
 Q #resourceStatus>div>strong:first-child{font-size:26px!important;font-weight:900;color:var(--q-sun)!important;letter-spacing:.06em;text-shadow:var(--q-out),0 4px 0 var(--q-ink)}
 Q #resourceStatus .aram-load-skill-tip{justify-self:center;color:var(--q-ink)!important;background:#fff;border:3px solid var(--q-ink);border-radius:999px;padding:2px 14px;font-weight:800;font-size:13px!important;box-shadow:0 3px 0 var(--q-ink)}
 Q #resourceStatus .aram-load-value{font-size:32px!important;font-weight:900;color:#fff!important;line-height:1;text-shadow:var(--q-out),0 4px 0 var(--q-ink)}
-Q #resourceStatus [role=progressbar]{height:26px!important;border:3px solid var(--q-ink)!important;border-radius:999px!important;background:#2a1b4d!important;box-shadow:inset 0 4px 0 #0006,0 4px 0 var(--q-ink)!important;padding:2px;box-sizing:border-box}
+Q #resourceStatus [role=progressbar]{height:26px!important;border:3px solid var(--q-ink)!important;border-radius:999px!important;background:var(--q-ink)!important;box-shadow:inset 0 4px 0 #0006,0 4px 0 var(--q-ink)!important;padding:2px;box-sizing:border-box}
 Q #resourceStatus [role=progressbar]>span{border-radius:999px;min-width:16px;
  background:repeating-linear-gradient(-45deg,#ffffff66 0 7px,transparent 7px 14px) 0 0/28px 100%,linear-gradient(180deg,#ffe98a,#ffd43b 50%,#ff9d1c)!important;
  box-shadow:inset 0 3px 0 #fff9,inset 0 -3px 0 #0002;animation:qStripe .6s linear infinite}
@@ -268,16 +273,16 @@ Q #resourceStatus>div::after{content:"";position:absolute;left:calc(100% + 10px)
  background:var(--q-art-head,none) center/cover no-repeat,radial-gradient(circle at 50% 35%,#fff,#ffe56a 70%);box-shadow:0 5px 0 var(--q-ink),0 0 0 5px #fff,0 5px 0 5px var(--q-ink);rotate:6deg;pointer-events:none}
 
 /* ---------- Q hero art (chibi renders, assets/q/<Hero>-full.webp / -head.webp; per-hero rules generated by q-ui-gen.mjs) ---------- */
-Q #lobby #hxArt{background:var(--q-art-full,none) center 105%/auto 104% no-repeat,radial-gradient(circle at 50% 38%,#fff6 0 30%,transparent 31%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/26px 26px,linear-gradient(170deg,#7ad8ff,#a8a2ff 55%,#ff9fd0)!important;filter:none!important}
+Q #lobby #hxArt{background:var(--q-art-full,none) center 105%/auto 104% no-repeat,radial-gradient(circle at 50% 38%,#fff6 0 30%,transparent 31%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/26px 26px,linear-gradient(170deg,var(--q-bg1),var(--q-bg2) 55%,var(--q-bg3))!important;filter:none!important}
 Q #lobby #hxModes .hx-mode{background-image:none!important}
-Q #lobby .hero-art{background:radial-gradient(circle at 50% 38%,#fff6 0 32%,transparent 33%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/24px 24px,linear-gradient(170deg,#7ad8ff,#a8a2ff 55%,#ff9fd0)!important}
+Q #lobby .hero-art{background:radial-gradient(circle at 50% 38%,#fff6 0 32%,transparent 33%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/24px 24px,linear-gradient(170deg,var(--q-bg1),var(--q-bg2) 55%,var(--q-bg3))!important}
 Q #lobby #selectedArt{object-fit:contain!important;object-position:center bottom!important;filter:none!important;opacity:1!important}
 Q #lobby .art-shade{display:none!important}
 Q #lobby .hero-card img{object-fit:cover!important;object-position:center 30%!important;filter:none!important;background:radial-gradient(circle at 50% 40%,#fff,#ffe9a0 60%,#ffc96b)}
 Q #lobby .hero-card.active img{background:radial-gradient(circle at 50% 40%,#fff,#ffd0e6 60%,#ff8fc0)}
 Q #lobby .hero-card::before{background:var(--hs-icon) center 30%/cover no-repeat,radial-gradient(circle at 50% 40%,#fff,#ffe9a0 60%,#ffc96b)!important;border:2.5px solid var(--q-ink)!important;border-radius:12px!important;box-shadow:none!important;filter:none!important;box-sizing:border-box}
 Q #lobby .hero-card.active::before{background:var(--hs-icon) center 30%/cover no-repeat,radial-gradient(circle at 50% 40%,#fff,#ffd0e6 60%,#ff8fc0)!important}
-Q #hxLogin .hxl-art{background:var(--q-art-full,none) center 104%/auto 102% no-repeat,radial-gradient(circle at 50% 36%,#fff7 0 30%,transparent 31%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/28px 28px,linear-gradient(170deg,#7ad8ff,#a8a2ff 55%,#ff9fd0)!important;filter:none!important}
+Q #hxLogin .hxl-art{background:var(--q-art-full,none) center 104%/auto 102% no-repeat,radial-gradient(circle at 50% 36%,#fff7 0 30%,transparent 31%),radial-gradient(circle,#ffffff38 0 4px,transparent 5px) 0 0/28px 28px,linear-gradient(170deg,var(--q-bg1),var(--q-bg2) 55%,var(--q-bg3))!important;filter:none!important}
 
 /* ---------- phone landscape (≤460px tall, e.g. 800x360): everything fits without scrolling ---------- */
 @media (max-height:460px){
@@ -337,7 +342,7 @@ Q #hxLogin .hxl-art{background:var(--q-art-full,none) center 104%/auto 102% no-r
 /* ---------- Q scoreboard (q-ui.js draws .q-sb inside #matchScoreboard; the native sprite board stays hidden underneath) ---------- */
 Q #matchScoreboard.match-scoreboard{position:fixed!important;inset:0!important;left:0!important;top:0!important;transform:none!important;width:auto!important;max-width:none!important;z-index:9000!important;
  display:flex!important;align-items:center;justify-content:center;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))!important;box-sizing:border-box;
- background:#2a1b4dcc!important;overflow:hidden!important;border-radius:0!important;font-family:var(--q-font)!important}
+ background:color-mix(in srgb,var(--q-sc) 80%,transparent)!important;overflow:hidden!important;border-radius:0!important;font-family:var(--q-font)!important}
 Q #matchScoreboard.match-scoreboard[hidden]{display:none!important}
 Q #matchScoreboard>.native-sb-viewport,Q #matchScoreboard>.native-sb-close{display:none!important}
 Q #matchScoreboard *{text-shadow:none}
@@ -356,7 +361,7 @@ Q .q-sb-clock{font-weight:900;font-size:14px;color:var(--q-ink);background:#fff;
 Q .q-sb-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
 Q .q-sb-side{display:flex;flex-direction:column;gap:4px;min-width:0;padding:5px;border:3px solid var(--q-ink);border-radius:16px;background:#ffffffe6;box-shadow:inset 0 0 0 3px #3cc3ff55}
 Q .q-sb-side.q-red{box-shadow:inset 0 0 0 3px #ff6b9a55}
-Q .q-sb-row{display:grid;grid-template-columns:36px minmax(0,1fr) 16px 54px 26px 128px;align-items:center;column-gap:5px;height:42px;padding:0 4px;border-radius:12px;background:#efeaff}
+Q .q-sb-row{display:grid;grid-template-columns:36px minmax(0,1fr) 16px 54px 26px 128px;align-items:center;column-gap:5px;height:42px;padding:0 4px;border-radius:12px;background:var(--q-pl)}
 Q .q-sb-side.q-red .q-sb-row{background:#ffeef4}
 Q .q-sb-row.me{background:#fff3b0!important;box-shadow:inset 0 0 0 2.5px var(--q-sun2)}
 Q .q-sb-row.dead{opacity:.72}
@@ -379,12 +384,12 @@ Q .q-sb-sp,Q .q-sb-sp img{display:block;width:16px;height:16px}
 Q .q-sb-sp img{border-radius:4px;border:1.5px solid var(--q-ink);box-sizing:border-box}
 Q .q-sb-sp.cd img{filter:grayscale(1) brightness(.55)}
 Q .q-sb-kda{font-weight:900;font-size:13px;text-align:center;white-space:nowrap;letter-spacing:-.02em}
-Q .q-sb-cs{font-weight:800;font-size:11px;text-align:center;color:#6a5aa8}
+Q .q-sb-cs{font-weight:800;font-size:11px;text-align:center;color:var(--q-pt)}
 Q .q-sb-its{display:grid;grid-template-columns:repeat(6,19px);gap:2px}
-Q .q-sb-it{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--q-ink);box-sizing:border-box;background:#d8d0f5;overflow:hidden;display:block;position:relative}
+Q .q-sb-it{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--q-ink);box-sizing:border-box;background:var(--q-pl2);overflow:hidden;display:block;position:relative}
 Q .q-sb-it img{width:100%;height:100%;display:block}
 Q .q-sb-it s{position:absolute;right:0;bottom:0;text-decoration:none;font:900 8px/1 var(--q-font);color:#fff;background:var(--q-ink);padding:0 1px;border-radius:3px 0 0 0}
-Q .q-sb-empty{padding:12px;text-align:center;font-weight:800;color:#6a5aa8}
+Q .q-sb-empty{padding:12px;text-align:center;font-weight:800;color:var(--q-pt)}
 Q .scoreboard-info{z-index:9100!important;font-family:var(--q-font)!important;background:#fff!important;color:var(--q-ink)!important;border:3px solid var(--q-ink)!important;border-image:none!important;border-radius:14px!important;box-shadow:0 4px 0 var(--q-ink)!important}
 Q .scoreboard-info strong{color:var(--q-grape)!important;font-weight:900!important}
 @media (max-height:460px){
@@ -397,8 +402,29 @@ Q #mtFsx svg{display:none}
 Q #mtFsx::after{content:"✕";font:900 15px/1 var(--q-font);color:#fff;text-shadow:var(--q-out)}
 Q #mtFsx::before,Q #mtFsf::before{content:"";position:absolute;inset:-7px -4px}
 Q #mtFsf{position:fixed;z-index:10001;top:36px;right:calc(5px + env(safe-area-inset-right));width:30px;height:30px;box-sizing:border-box;display:none;align-items:center;justify-content:center;
- border:2.5px solid var(--q-ink);border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff,#e6dcff 70%);color:var(--q-ink);font:900 17px/1 var(--q-font);box-shadow:0 3px 0 var(--q-ink),0 0 0 2px #fff;cursor:pointer}
+ border:2.5px solid var(--q-ink);border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff,var(--q-pl) 70%);color:var(--q-ink);font:900 17px/1 var(--q-font);box-shadow:0 3px 0 var(--q-ink),0 0 0 2px #fff;cursor:pointer}
 Q #mtFsf.on{background:radial-gradient(circle at 50% 32%,#ffe98a,#ffd43b 60%,#ffae00)}
 Q body.mt-lobby #mtFsf,Q #mtFsf:not(.ingame){display:none!important}
 /* scoreboard open: its own ✕ sits in that corner, so hide ⤢ and the exit ✕ to avoid two red ✕ side by side */
 Q body:has(#matchScoreboard:not([hidden])) #mtFsf,Q body:has(#matchScoreboard:not([hidden])) #mtFsx{display:none!important}
+
+/* ---------- 配色 theme picker (q-theme.js: #qTheme dialog, 🎨 lobby button #qThemeBtn, pause-menu button #qThemeMenu) ---------- */
+Q #lobby .lobby-top #qThemeBtn{height:26px!important;min-height:0!important;padding:0 10px!important;font-size:12px!important;border-width:2.5px!important;border-radius:12px!important;box-shadow:0 2px 0 var(--q-ink)!important;background:var(--q-btn-y)!important;color:#5a2a00!important;text-shadow:none!important;flex:none}
+Q #qTheme::backdrop{background:radial-gradient(circle,#ffffff1a 0 4px,transparent 5px) 0 0/40px 40px,color-mix(in srgb,var(--q-sc) 45%,transparent)}
+Q #qTheme{margin:auto;padding:0;border:0;background:none;max-width:none;max-height:none;overflow:visible;font-family:var(--q-font)}
+Q #qTheme .qt-box{width:min(560px,92vw);max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:10px 16px 12px;background:var(--q-panel);border:4px solid var(--q-ink);border-radius:26px;box-shadow:0 8px 0 var(--q-ink),inset 0 3px 0 #ffffff55;animation:qPop .3s both;color:#fff}
+Q #qTheme .qt-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+Q #qTheme .qt-hd b{color:var(--q-sun);font-size:20px;font-weight:900;text-shadow:var(--q-out),0 3px 0 var(--q-ink);letter-spacing:.08em}
+Q #qTheme .qt-x{min-height:0!important;height:34px;padding:0 18px!important;font-size:14px!important;background:var(--q-btn-y)!important;color:#5a2a00!important;text-shadow:none!important}
+Q #qTheme .qt-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+Q #qTheme .qt-sw{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 4px!important;min-height:0!important;height:auto;
+ background:linear-gradient(170deg,var(--s1),var(--s2) 55%,var(--s3))!important;border:3px solid var(--q-ink)!important;border-radius:16px!important;box-shadow:0 3px 0 var(--q-ink)!important}
+Q #qTheme .qt-sw i{width:30px;height:30px;border-radius:50%;border:3px solid var(--q-ink);box-sizing:border-box;background:linear-gradient(135deg,var(--sp) 0 50%,var(--sa) 50%)}
+Q #qTheme .qt-sw span{font-size:12px;font-weight:900;color:#fff;text-shadow:var(--q-out);white-space:nowrap}
+Q #qTheme .qt-sw.on{box-shadow:0 3px 0 var(--q-ink),0 0 0 3px #fff,0 3px 0 3px var(--q-ink)!important;scale:1.05}
+Q #qTheme .qt-cu:not([style*="--s1"]){background:conic-gradient(#ff6b9a,#ffd43b,#38e0a4,#3cc3ff,#8f6bff,#ff6b9a)!important}
+Q #qTheme .qt-custom{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;padding:6px 10px;background:#fff;border:3px solid var(--q-ink);border-radius:16px;box-shadow:0 3px 0 var(--q-ink)}
+Q #qTheme .qt-custom label{display:flex;align-items:center;gap:6px;color:var(--q-ink);font-weight:900;font-size:13px}
+Q #qTheme .qt-custom input{width:38px;height:28px;padding:0;border:3px solid var(--q-ink);border-radius:10px;background:none;cursor:pointer}
+Q #qTheme .qt-tip{margin-top:6px;font-size:12px;font-weight:700;text-align:center;opacity:.9;text-shadow:0 1px 0 var(--q-ink)}
+@media (max-height:460px){Q #qTheme .qt-box{padding:8px 14px 10px}Q #qTheme .qt-sw i{width:24px;height:24px}}
