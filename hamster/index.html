@@ -2133,7 +2133,7 @@ function upFac4(dt){const m=ham.mode,p=ham.dur?clamp(1-ham.t/ham.dur,0,1):0;upBu
  else if(m==='rock'){const k=L.rock,a=Math.sin(T*4.5)*.28;ham.x=k.x-2*s;ham.y=k.y+1;ham.z=48*s+a*20*s}
  else if(m==='train'){const k=L.train;ham.tq=1.5708+p*6.283*2;ham.x=k.x+Math.cos(ham.tq)*k.rx;ham.y=k.y+Math.sin(ham.tq)*k.ry+1;ham.z=22*s;ham.dir=-Math.sin(ham.tq)>=0?1:-1;if(ham.snd<=0){ham.snd=.35;emit({k:'e',e:'💨',x:ham.x-ham.dir*20*s,y:ham.y-40*s,vy:-30*s,r:10*s,life:.8})}}
  else if(m==='ferris'){const k=L.ferris,H=k.r+30*s,e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;k.a=e*6.283;const q=k.a+Math.PI/2;ham.x=k.x+Math.cos(q)*k.r;ham.y=k.y+1;ham.z=Math.max(0,H-Math.sin(q)*k.r-30*s);ham.dir=1;if(ham.snd<=0&&ham.z>k.r*1.6){ham.snd=1.2;emit({k:'e',e:'✨',x:ham.x,y:ham.y-ham.z-40*s,vy:-20*s,r:12*s,life:1})}}}
-Object.assign(window.__h,{useCarou,useSand,useRock,useTrain,useFerris,useBump,kartRace,useGhost:()=>useGhost(),ghostView:()=>ghostView(),rideView:i=>rideView(i),_L:()=>L});
+Object.assign(window.__h,{useCarou,useSand,useRock,useTrain,useFerris,useBump,kartRace,useGhost:()=>useGhost(),useCoaster:()=>useCoaster(),usePend:()=>usePend(),ghostView:()=>ghostView(),rideView:i=>rideView(i),_L:()=>L});
 function hitFac4(wx,wy){const a=L.carou,b=L.sand,r=L.rock,t=L.train,f=L.ferris,u=L.bump;if(!a)return null;
  if(Math.abs(wx-a.x)<100*s&&wy>a.y-205*s&&wy<a.y+26*s)return useCarou;
  if(Math.abs(wx-b.x)<80*s&&wy>b.y-46*s&&wy<b.y+10*s)return useSand;
@@ -3223,6 +3223,12 @@ const RV_NAME={coaster:'🎢 过山车',drop:'🗼 跳楼机',pirate:'🏴‍☠
 function rideView(id){if(document.getElementById('rv-root'))document.getElementById('rv-root').remove();
  const root=document.createElement('div');root.id='rv-root';root.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .3s';
  const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';root.appendChild(cv);document.body.appendChild(root);
+ /* 2026-11-25 视角切换: 过山车/大摆锤默认第三视角(沉浸式会晕), 其它默认沉浸; 每个设施记住上次选择 */
+ let third=(localStorage.getItem('rvp_'+id)||((id==='coaster'||id==='pend')?'3':'1'))==='3';
+ const vb=document.createElement('div');vb.style.cssText='position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:auto;padding:9px 16px;border-radius:22px;background:rgba(20,20,40,.72);color:#fff;font:600 15px/1 system-ui,sans-serif;border:1.5px solid rgba(255,255,255,.6);user-select:none;-webkit-user-select:none;cursor:pointer';
+ const vbSet=()=>{vb.textContent=third?'👁 切到沉浸视角':'🎥 切到第三视角';cv.style.opacity=third?'0':'1';cv.style.transition='opacity .25s'};vbSet();
+ const vbStop=e=>{e.stopPropagation()};['pointerdown','touchstart','mousedown'].forEach(ev=>vb.addEventListener(ev,vbStop,{passive:true}));
+ vb.addEventListener('click',e=>{e.stopPropagation();third=!third;try{localStorage.setItem('rvp_'+id,third?'3':'1')}catch(_){}vbSet()});root.appendChild(vb);
  const c=cv.getContext('2d'),dp=Math.min(2,window.devicePixelRatio||1),R=(a,b)=>a+Math.random()*(b-a),A=(...a)=>{try{tone(...a)}catch(e){}},Z=(...a)=>{try{noise(...a)}catch(e){}};
  let last=performance.now(),shown=0,tick=0,tick2=0,lastPh=-1,said=-1,sayT=9,ox=0,drops=[];
  const clouds=[...Array(7)].map(()=>({x:Math.random(),y:R(.05,.4),s:R(.6,1.4)}));
