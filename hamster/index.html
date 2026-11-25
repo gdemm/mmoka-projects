@@ -3221,7 +3221,7 @@ function useGhost(){const k=L.ghost;ride('ghost',k.x-140*s,k.y+20*s,32,'吓死�
 const RV_IDS=['coaster','drop','pirate','cups','swinger','pend','flume','balloon','ferris','train','carou','zip','tram'];
 const RV_NAME={coaster:'🎢 过山车',drop:'🗼 跳楼机',pirate:'🏴‍☠️ 海盗船',cups:'☕ 咖啡杯',swinger:'🎠 旋转飞椅',pend:'🌀 大摆锤',flume:'🌊 激流勇进',balloon:'🎈 热气球',ferris:'🎡 摩天轮',train:'🚂 小火车',carou:'🎠 旋转木马',zip:'🪂 滑索',tram:'🚋 观光车'};
 function rideView(id){if(document.getElementById('rv-root'))document.getElementById('rv-root').remove();
- const root=document.createElement('div');root.id='rv-root';root.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .3s';
+ const root=document.createElement('div');root.id='rv-root';root.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .3s';
  const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';root.appendChild(cv);document.body.appendChild(root);
  const c=cv.getContext('2d'),dp=Math.min(2,window.devicePixelRatio||1),R=(a,b)=>a+Math.random()*(b-a),A=(...a)=>{try{tone(...a)}catch(e){}},Z=(...a)=>{try{noise(...a)}catch(e){}};
  let last=performance.now(),shown=0,tick=0,tick2=0,lastPh=-1,said=-1,sayT=9,ox=0,drops=[];
@@ -3308,7 +3308,7 @@ function rideView(id){if(document.getElementById('rv-root'))document.getElementB
   requestAnimationFrame(loop)}
  requestAnimationFrame(loop)}
 function ghostView(){if(document.getElementById('gh-root'))return;
- const root=document.createElement('div');root.id='gh-root';root.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .35s';
+ const root=document.createElement('div');root.id='gh-root';root.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .35s';
  const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';root.appendChild(cv);document.body.appendChild(root);
  const c=cv.getContext('2d'),dp=Math.min(2,window.devicePixelRatio||1);let shown=0,last=performance.now(),scroll=0,flash=0,shake=0,fired={},t0=0,react=null,rT=0,dark=0,beat=0,amb=0;
  const R=(a,b)=>a+Math.random()*(b-a),bats=[],T=(...a)=>{try{tone(...a)}catch(e){}},N=(...a)=>{try{noise(...a)}catch(e){}};
