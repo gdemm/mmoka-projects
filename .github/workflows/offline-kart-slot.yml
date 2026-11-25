@@ -10,14 +10,14 @@ jobs:
       - name: backup scripts
         run: |
           mkdir bk
-          for n in kart slot; do
+          for n in reel; do
             curl -sf -H "Authorization: Bearer $CF" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/$n/content/v2" -o bk/$n.js || curl -s -H "Authorization: Bearer $CF" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/$n" -o bk/$n.raw
           done
           ls -la bk
       - uses: actions/upload-artifact@v4
-        with: {name: kart-slot-backup, path: bk, retention-days: 90}
+        with: {name: reel-backup, path: bk, retention-days: 90}
       - name: delete workers (removes their domains too)
         run: |
-          for n in kart slot; do
+          for n in reel; do
             curl -s -X DELETE -H "Authorization: Bearer $CF" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/$n?force=true" | head -c 300; echo
           done
