@@ -3171,13 +3171,15 @@ function drawZip(c){const k=L.zip;pshadow(c,k.x0,k.y0+6*s,46*s);pshadow(c,k.x1,k
  if(pkSeat()){const r=PSEAT.zip*s,yb=ty+18*s+r*1.5;c.beginPath();c.moveTo(tx,ty+20*s);c.lineTo(tx-r*.7,yb-r*.5);c.moveTo(tx,ty+20*s);c.lineTo(tx+r*.7,yb-r*.5);c.stroke();seatHam(c,tx,yb,1);rr(c,tx-r*.85,yb-r*.62,r*1.7,r*.32,r*.16);c.fillStyle='#E5677B';c.fill()}
  plabel(c,'🧗 高空滑索',k.x0,k.y0+28*s,'#8C6A50')}
 /* 鬼屋矿车 */
-function ghX(){const k=L.ghost;if(ham.mode!=='ghost')return k.x-140*s;const p=pP();return p<.2?lerp(k.x-140*s,k.x,ez(p/.2)):p<.78?k.x:lerp(k.x,k.x+140*s,ez((p-.78)/.22))}
-function drawGhostHouse(c){const k=L.ghost,{x,y}=k,sh=ham.mode==='ghost'&&pP()>.2&&pP()<.78?Math.sin(T*30)*2*s:0,X=x+sh;
+function ghX(){const k=L.ghost;if(ham.mode!=='ghost')return k.x-200*s;const p=pP();return p<.2?lerp(k.x-200*s,k.x,ez(p/.2)):p<.78?k.x:lerp(k.x,k.x+200*s,ez((p-.78)/.22))}
+function drawGhostHouse(c){const k=L.ghost,{x,y}=k,sh=ham.mode==='ghost'&&pP()>.2&&pP()<.78?Math.sin(T*30)*2*s:0,X=x+sh;c.save();c.translate(X,y);c.scale(1.4,1.4);c.translate(-X,-y);/* 2026-11-25 鬼屋放大 1.4x + 侧塔 */
+ rr(c,X+70*s,y-250*s,46*s,250*s,6*s);c.fillStyle='#3d2f5a';c.fill();c.beginPath();c.moveTo(X+62*s,y-246*s);c.lineTo(X+93*s,y-300*s);c.lineTo(X+124*s,y-246*s);c.closePath();c.fillStyle='#241a3a';c.fill();rr(c,X+83*s,y-228*s,20*s,26*s,8*s);c.fillStyle=Math.sin(T*1.3)>.7?'#FFE27A':'#2a1f40';c.fill();
+ rr(c,X-122*s,y-120*s,30*s,120*s,4*s);c.fillStyle='#3d2f5a';c.fill();
  rr(c,X-100*s,y-170*s,200*s,170*s,8*s);c.fillStyle='#4B3A6B';c.fill();c.beginPath();c.moveTo(X-112*s,y-166*s);c.lineTo(X,y-236*s);c.lineTo(X+112*s,y-166*s);c.closePath();c.fillStyle='#2F2448';c.fill();
  for(const d of[-58,58]){rr(c,X+d*s-20*s,y-140*s,40*s,34*s,6*s);c.fillStyle='#FFE27A';c.fill();c.fillStyle='#4B3A6B';c.fillRect(X+d*s-1*s,y-140*s,2*s,34*s);emo(c,'👻',X+d*s,y-122*s+Math.sin(T*2+d)*5*s,20*s)}
  c.beginPath();c.moveTo(X-30*s,y);c.lineTo(X-30*s,y-60*s);c.arc(X,y-60*s,30*s,3.1416,0);c.lineTo(X+30*s,y);c.closePath();c.fillStyle='#120C1E';c.fill();
- emo(c,'🦇',X-80*s+Math.sin(T*3)*8*s,y-200*s,18*s);emo(c,'🎃',X+80*s,y-14*s,22*s);plabel(c,'👻 鬼屋矿车',X,y-250*s,'#4B3A6B')}
-function drawGhost(c){const k=L.ghost,y=k.y+16*s;drawGhostHouse(c);c.strokeStyle='#6B5A4A';c.lineWidth=3*s;c.beginPath();c.moveTo(k.x-160*s,y+4*s);c.lineTo(k.x+160*s,y+4*s);c.stroke();
+ emo(c,'🦇',X-80*s+Math.sin(T*3)*8*s,y-200*s,18*s);emo(c,'🦇',X+95*s+Math.sin(T*2.4)*10*s,y-280*s,14*s);emo(c,'🎃',X+80*s,y-14*s,22*s);emo(c,'🎃',X-80*s,y-14*s,18*s);emo(c,'🕸️',X-88*s,y-160*s,22*s);c.restore();plabel(c,'👻 鬼屋矿车',X,y-345*s,'#4B3A6B')}
+function drawGhost(c){const k=L.ghost,y=k.y+16*s;drawGhostHouse(c);c.strokeStyle='#6B5A4A';c.lineWidth=3*s;c.beginPath();c.moveTo(k.x-220*s,y+4*s);c.lineTo(k.x+220*s,y+4*s);c.stroke();
  const cx=ghX();if(!(ham.mode==='ghost'&&pP()>.2&&pP()<.78)){if(pkSeat()===1)seatHam(c,cx,y-9*s,1);rr(c,cx-20*s,y-16*s,40*s,18*s,4*s);c.fillStyle='#7A8CA8';c.fill();ell(c,cx-12*s,y+2*s,5*s,5*s,'#333');ell(c,cx+12*s,y+2*s,5*s,5*s,'#333')}}
 /* 观光车 */
 function drawTram(c){const k=L.tram,{x,y}=k,d=k.v>=0?1:-1;pshadow(c,x,y+4*s,130*s);
@@ -3198,7 +3200,7 @@ function hitPark(wx,wy){const tr=L.tram;if(Math.abs(wx-tr.x)<120*s&&wy>tr.y-90*s
  const sw=L.swinger;if(Math.abs(wx-sw.x)<80*s&&wy>sw.y-215*s&&wy<sw.y+14*s)return useSwinger;
  const cu=L.cups;if(Math.abs(wx-cu.x)<cu.r+44*s&&wy>cu.y-70*s&&wy<cu.y+34*s)return useCups;
  const kk=L.kart;if(Math.abs(wx-kk.x)<kk.rx+26*s&&Math.abs(wy-kk.y)<kk.ry+20*s)return useKart;
- const g=L.ghost;if(Math.abs(wx-g.x)<110*s&&wy>g.y-240*s&&wy<g.y+24*s)return useGhost;
+ const g=L.ghost;if(Math.abs(wx-g.x)<160*s&&wy>g.y-340*s&&wy<g.y+24*s)return useGhost;
  const f=L.flume;if(wx>f.x-140*s&&wx<f.x+160*s&&wy>f.y-170*s&&wy<f.y+28*s)return useFlume;
  const pe=L.pend;if(Math.abs(wx-pe.x)<95*s&&wy>pe.y-380*s&&wy<pe.y+14*s)return usePend;
  const pr=L.pirate;if(Math.abs(wx-pr.x)<110*s&&wy>pr.y-220*s&&wy<pr.y+14*s)return usePirate;
@@ -3215,7 +3217,7 @@ function useFlume(){const k=L.flume;ride('flume',k.x-130*s,k.y+8*s,12,'水花溅
 function useKart(){const k=L.kart;if(document.getElementById('kr-root'))return;goTo(k.x,k.y+k.ry+22*s,()=>{try{stampOf('kart')}catch(e){}ham.dir=1;ham.jump=1;tone(523,.12,'triangle',0,.08);setTimeout(()=>tone(784,.15,'triangle',0,.08),120);setTimeout(kartRace,250)})}
 function useBalloon(){const k=L.balloon;ride('balloon',k.x+40*s,k.y+12*s,14,'在天上看到整个乐园！','#E06A7A')}
 function useZip(){const k=L.zip;goTo(k.x0+30*s,k.y0+10*s,()=>{ham.on='zip';startM('zip',9,()=>rideEnd(k.x1+20*s,k.y1+10*s,5,20,'嗖——好爽！','#8C6A50'))})}
-function useGhost(){const k=L.ghost;ride('ghost',k.x-140*s,k.y+20*s,32,'吓死我了……不过好好玩！','#4B3A6B');ghostView()}
+function useGhost(){const k=L.ghost;ride('ghost',k.x-200*s,k.y+20*s,48,'吓死我了……不过好好玩！','#4B3A6B');ghostView()}
 /* 鬼屋内部可视化: while the cart is inside (20%..78% of the ride) a full-screen view shows the dark ride from inside */
 /* 设施沉浸视角: full-screen first-person view for every ride without its own scene */
 const RV_IDS=['coaster','drop','pirate','cups','swinger','pend','flume','balloon','ferris','train','carou','zip','tram'];
@@ -3316,10 +3318,10 @@ function rideView(id){if(document.getElementById('rv-root'))document.getElementB
 function ghostView(){if(document.getElementById('gh-root'))return;
  const root=document.createElement('div');root.id='gh-root';root.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .35s';
  const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';root.appendChild(cv);document.body.appendChild(root);
- const c=cv.getContext('2d'),dp=Math.min(2,window.devicePixelRatio||1);let shown=0,last=performance.now(),scroll=0,flash=0,shake=0,fired={},t0=0,react=null,rT=0,dark=0,beat=0,amb=0;
+ const c=cv.getContext('2d'),dp=Math.min(2,window.devicePixelRatio||1);let shown=0,last=performance.now(),scroll=0,flash=0,shake=0,fired={},t0=0,react=null,rT=0,dark=0,beat=0,amb=0,spooks=[],spK='',spT=.8,jsT=4.5,js=null;
  const R=(a,b)=>a+Math.random()*(b-a),bats=[],T=(...a)=>{try{tone(...a)}catch(e){}},N=(...a)=>{try{noise(...a)}catch(e){}};
  /* rooms in ride order, modelled on real dark-ride haunted houses: [key,name,reaction,say,palette] */
- const RM=[['door','吱呀大门','shiver','这…这里好黑…',['#120a22','#2a1a45']],['butler','幽灵管家','puff','吱！',['#140c1c','#33203a']],['portrait','会看人的画像','peek','它在看我…',['#160c20','#3a2240']],['library','飞书图书馆','shiver','书自己在飞！',['#140e0a','#3a2a1a']],['mirror','镜子走廊','jump','两个我？！',['#0e1424','#25344e']],['ball','幽灵舞厅','sweat','它们在跳舞…',['#10142a','#2a3060']],['candle','蜡烛熄灭','hide','别关灯呀！',['#100a18','#28183a']],['skull','吊骷髅','jump','吱——！',['#120a1a','#2c1a30']],['coffin','吸血鬼棺材','puff','它坐起来了！',['#1a0a10','#3a1422']],['hands','墙里的手','hide','别抓我！',['#0c1010','#22302a']],['vortex','旋转隧道','dizzy','头好晕…',['#0a0a20','#20104a']],['lab','疯狂实验室','sweat','好可怕的实验…',['#0a1418','#14404a']],['witch','女巫厨房','shiver','锅里在冒泡…',['#0a160a','#203a18']],['grave','午夜墓地','puff','地里伸出手了！',['#060c18','#142640']],['mummy','木乃伊墓室','hide','它朝我走过来了！',['#1a140a','#4a3a1a']],['bats','蝙蝠蜘蛛洞','shiver','好多蝙蝠！',['#0a0a14','#1e1a2e']],['clown','小丑最后一吓','jump','哇啊啊！',['#1a0a1e','#3a1440']],['exit','出口','relief','呼…终于出来了',['#2a2440','#6a5a80']]];
+ const RM=[['door','吱呀大门','shiver','这…这里好黑…',['#120a22','#2a1a45']],['butler','幽灵管家','puff','吱！',['#140c1c','#33203a']],['portrait','会看人的画像','peek','它在看我…',['#160c20','#3a2240']],['library','飞书图书馆','shiver','书自己在飞！',['#140e0a','#3a2a1a']],['mirror','镜子走廊','jump','两个我？！',['#0e1424','#25344e']],['ball','幽灵舞厅','sweat','它们在跳舞…',['#10142a','#2a3060']],['candle','蜡烛熄灭','hide','别关灯呀！',['#100a18','#28183a']],['skull','吊骷髅','jump','吱——！',['#120a1a','#2c1a30']],['coffin','吸血鬼棺材','puff','它坐起来了！',['#1a0a10','#3a1422']],['hands','墙里的手','hide','别抓我！',['#0c1010','#22302a']],['vortex','旋转隧道','dizzy','头好晕…',['#0a0a20','#20104a']],['lab','疯狂实验室','sweat','好可怕的实验…',['#0a1418','#14404a']],['witch','女巫厨房','shiver','锅里在冒泡…',['#0a160a','#203a18']],['grave','午夜墓地','puff','地里伸出手了！',['#060c18','#142640']],['mummy','木乃伊墓室','hide','它朝我走过来了！',['#1a140a','#4a3a1a']],['bats','蝙蝠蜘蛛洞','shiver','好多蝙蝠！',['#0a0a14','#1e1a2e']],['spider','巨型蜘蛛洞','hide','别下来别下来…',['#0e0c14','#24202e']],['doll','娃娃房','peek','它们转头了…',['#1c0e18','#3a1e34']],['kitchen','幽灵厨房','puff','盘子飞起来了！',['#140e0a','#3a2a1a']],['organ','幽灵管风琴','shiver','谁在弹琴…',['#0e0a1c','#2a1e48']],['well','古井','jump','井里有东西！',['#0a1412','#1e3430']],['pumpkin','南瓜田','sweat','南瓜在笑…',['#140a04','#3a2010']],['ghosts','幽灵大厅','shiver','好多幽灵…！',['#0a0c1e','#1e2448']],['zombies','僵尸墓穴','hide','它们朝我走过来了！',['#071208','#1a2e1a']],['clown','小丑最后一吓','jump','哇啊啊！',['#1a0a1e','#3a1440']],['exit','出口','relief','呼…终于出来了',['#2a2440','#6a5a80']]];
  const n=RM.length-1;RM.forEach((r,i)=>{r.a=i<n?i*.96/n:.96;r.b=i<n?(i+1)*.96/n:1});
  const SFX={door(){T(95,.9,'sawtooth',62,.05);T(140,.6,'sawtooth',90,.03,.5)},
   butler(){[110,131,165,220].forEach((f,i)=>T(f,1.4,'triangle',f*.98,.05,i*.02))},
@@ -3338,6 +3340,14 @@ function ghostView(){if(document.getElementById('gh-root'))return;
   mummy(){T(120,1.2,'sawtooth',85,.05);N(.8,.05,300,.2)},
   bats(){for(let i=0;i<10;i++)T(R(3000,4200),.04,'square',R(2500,3500),.02,i*.09)},
   clown(){T(520,.15,'square',380,.06);for(let i=0;i<5;i++)T(440-i*30,.12,'sawtooth',300-i*20,.05,.25+i*.15)},
+  spider(){for(let i=0;i<6;i++)N(.05,.08,4500,i*.12);T(90,1,'sawtooth',70,.04,.6)},
+  doll(){[1047,988,932,880,831].forEach((f,i)=>T(f,.4,'sine',f,.03,i*.3));T(1400,.2,'square',1300,.02,1.6)},
+  kitchen(){for(let i=0;i<5;i++)T(R(1800,2600),.08,'triangle',R(1200,1600),.05,i*.16);N(.3,.1,2500,.9)},
+  organ(){[[131,165,196],[123,156,185],[110,139,165]].forEach((ch,i)=>ch.forEach(f=>T(f,.7,'sawtooth',f,.025,i*.55)))},
+  well(){T(70,1,'sine',50,.08);N(.5,.08,600,.4);T(300,.4,'sine',150,.04,1.1)},
+  ghosts(){for(let i=0;i<5;i++)T(R(500,800),1.1,'sine',R(250,400),.04,i*.35);N(1.2,.04,900,.2)},
+  zombies(){for(let i=0;i<4;i++)T(R(80,120),.9,'sawtooth',R(55,75),.05,i*.4);N(.6,.06,400,.3)},
+  pumpkin(){for(let i=0;i<6;i++)T(R(250,420),.1,'square',R(180,260),.035,i*.12)},
   exit(){T(523,.25,'triangle',784,.06);T(784,.4,'triangle',1047,.06,.22)}};
  function boo(i){fired[i]=1;const r=RM[i];react=r[2];rT=0;if(!['relief','shiver','dizzy'].includes(r[2])){flash=r[2]==='hide'?0:.9;shake=.5}
   if(SFX[r[0]])SFX[r[0]]();if(r[2]!=='relief')T(1700,.12,'sine',2500,.05,.15),T(1900,.1,'sine',2700,.04,.3);
@@ -3392,7 +3402,32 @@ function ghostView(){if(document.getElementById('gh-root'))return;
     const mx=W*(.82-rp*.25),my=fy-2*u,wob=Math.sin(tt*5)*1.5*u;c.save();c.translate(mx,my);c.rotate(Math.sin(tt*5)*.05);c.fillStyle='#ddd2b8';c.fillRect(-5*u,-30*u,10*u,30*u);c.beginPath();c.arc(0,-33*u,5*u,0,7);c.fill();c.fillRect(-14*u,-25*u+wob,10*u,3.5*u);
     c.strokeStyle='#a89a7a';c.lineWidth=1;for(let k=0;k<9;k++){c.beginPath();c.moveTo(-5*u,-36*u+k*4*u);c.lineTo(5*u,-34*u+k*4*u);c.stroke()}c.fillStyle='#ff3030';c.beginPath();c.arc(-2*u,-34*u,.9*u,0,7);c.arc(2*u,-34*u,.9*u,0,7);c.fill();c.restore()}
   if(key==='bats'){for(let k=0;k<4;k++){const x=W*(.5+k*.12),sy=(Math.sin(rp*Math.PI*2+k)*.5+.5)*H*.3;c.strokeStyle='#ccc';c.lineWidth=1;c.beginPath();c.moveTo(x,0);c.lineTo(x,sy);c.stroke();emo(c,'🕷️',x,sy+3*u,8*u)}emo(c,'🕸️',W*.9,H*.12,16*u)}
+  if(key==='spider'){emo(c,'🕸️',W*.15,H*.14,22*u);emo(c,'🕸️',W*.88,H*.18,20*u);const dy=Math.min(1,rp*1.8),sx=W*.6,sy=-10*u+dy*H*.45;c.strokeStyle='#ddd';c.lineWidth=1.5;c.beginPath();c.moveTo(sx,0);c.lineTo(sx,sy-10*u);c.stroke();c.save();c.translate(sx,sy);c.rotate(Math.sin(tt*3)*.08);emo(c,'🕷️',0,0,(26+Math.sin(tt*10)*1.5)*u);c.restore();
+    for(let k=0;k<6;k++){const p=(tt*.25+k/6)%1;emo(c,'🕷️',W*(.95-p*.9),fy-2*u-Math.abs(Math.sin(tt*9+k))*u,5*u)}}
+  if(key==='doll'){for(let k=0;k<4;k++){const x=X-36*u+k*22*u;c.fillStyle='#5a3a2a';c.fillRect(x-9*u,fy-26*u,18*u,3*u);const turn=Math.sin(tt*2+k*.9)>.4||rp>.55;c.save();c.translate(x,fy-36*u);c.rotate(turn?(k%2?.5:-.5):0);emo(c,'🎎',0,0,13*u);c.restore();if(turn){c.fillStyle='#ff3040';c.beginPath();c.arc(x-2*u,fy-38*u,.7*u,0,7);c.arc(x+2*u,fy-38*u,.7*u,0,7);c.fill()}}
+    emo(c,'🧸',W*.86,fy-8*u+Math.sin(tt*4)*u,10*u)}
+  if(key==='kitchen'){c.fillStyle='#3a2a1a';c.fillRect(X-30*u,fy-14*u,60*u,14*u);emo(c,'🍲',X-12*u,fy-19*u,10*u);emo(c,'👻',X+14*u,fy-32*u+Math.sin(tt*3)*2*u,18*u);
+    const items=['🍽️','🥄','🍴','🫖','🍳'];for(let k=0;k<5;k++){const a=tt*2.2+k*1.256,r=18*u+Math.sin(tt*3+k)*4*u;emo(c,items[k],W*.6+Math.cos(a)*r*1.4,H*.36+Math.sin(a)*r*.6,7*u)}}
+  if(key==='organ'){const ox=X;c.fillStyle='#3a2a18';c.fillRect(ox-28*u,fy-22*u,56*u,22*u);for(let k=0;k<9;k++){const h=(14+Math.abs(4-k)*-1.2+8)*u;c.fillStyle='#c9a24a';c.fillRect(ox-26*u+k*6*u,fy-22*u-h,4*u,h)}c.fillStyle='#eee';c.fillRect(ox-24*u,fy-12*u,48*u,4*u);for(let k=0;k<12;k++){if(Math.sin(tt*8+k*1.7)>.6){c.fillStyle='#222';c.fillRect(ox-24*u+k*4*u,fy-12*u,3*u,4*u)}}
+    c.globalAlpha=.75;emo(c,'👻',ox,fy-16*u,14*u);c.globalAlpha=1;for(let k=0;k<4;k++){const p=(tt*.5+k/4)%1;c.globalAlpha=1-p;emo(c,k%2?'🎵':'🎶',ox-20*u+k*12*u,fy-40*u-p*24*u,6*u);c.globalAlpha=1}}
+  if(key==='well'){const wx=W*.6;c.fillStyle='#5a5a62';c.fillRect(wx-16*u,fy-12*u,32*u,12*u);c.fillStyle='#3a3a42';for(let k=0;k<4;k++)c.fillRect(wx-16*u+k*8*u,fy-12*u,1*u,12*u);c.fillStyle='#4a3020';c.fillRect(wx-17*u,fy-34*u,2*u,22*u);c.fillRect(wx+15*u,fy-34*u,2*u,22*u);c.fillRect(wx-18*u,fy-35*u,36*u,2.5*u);
+    const up=Math.max(0,Math.min(1,(rp-.25)*2.5));c.save();c.beginPath();c.rect(0,0,W,fy-12*u);c.clip();c.globalAlpha=.85;emo(c,'👻',wx,fy-6*u-up*26*u+Math.sin(tt*6)*u,20*u);c.restore();c.globalAlpha=1;c.fillStyle='rgba(120,255,200,.12)';c.beginPath();c.ellipse(wx,fy-12*u,16*u,3*u,0,0,7);c.fill()}
+  if(key==='pumpkin'){const tw=22*u,o=(scroll*.8)%tw;for(let x=-o;x<W+tw;x+=tw){const id=Math.floor((x+scroll*.8)/tw),lit=Math.sin(tt*3+id*1.3)>.2;emo(c,'🎃',x,fy-5*u,(id%2?10:13)*u);if(lit){c.fillStyle='rgba(255,150,40,.18)';c.beginPath();c.arc(x,fy-6*u,10*u,0,7);c.fill()}}
+    emo(c,'🌕',W*.82,H*.15,12*u);emo(c,'🧹',W*(.9-rp*.8),H*.22+Math.sin(tt*2)*3*u,10*u)}
   if(key==='clown'){const p=Math.min(1,rp*2.2),sz=(8+p*60)*u;emo(c,'🤡',W*(.8-p*.3),H*(.6-p*.2),sz);if(p<1)emo(c,'🎈',W*.86,H*.3-p*H*.2,9*u)}
+  /* 2026-11-25 更恐怖: 每个房间都有游荡的幽灵和蹒跚的僵尸, 外加不定时的幽灵扑脸 */
+  const GZ={ghosts:0,zombies:1}[key];if(key!==spK){spK=key;spooks.length=0;
+   if(GZ===0)for(let k=0;k<7;k++)spooks.push({z:0,x:R(.05,1.05),y:R(.12,.5),v:R(.06,.16),s:R(10,20),ph:R(0,6),a:R(.35,.7)});
+   if(GZ===1)for(let k=0;k<5;k++)spooks.push({z:1,x:.25+k*.2+R(-.04,.04),v:R(.03,.06),s:R(16,22),ph:R(0,6)})}
+  if(key==='zombies'){for(let k=0;k<4;k++)emo(c,'🪦',W*(.12+k*.26),fy-6*u,11*u);const fg=c.createLinearGradient(0,fy-14*u,0,fy);fg.addColorStop(0,'rgba(80,200,90,0)');fg.addColorStop(1,'rgba(80,200,90,.22)');c.fillStyle=fg;c.fillRect(0,fy-14*u,W,14*u)}
+  if(GZ!==undefined){spT-=dt;if(spT<=0){spT=GZ?R(.5,.9):R(.25,.5);const z=GZ===1;spooks.push(z?{z:1,x:1.12,v:R(.05,.09),s:R(15,22),ph:R(0,6)}:{z:0,x:R(.6,1.15),y:R(.15,.45),v:R(.12,.25),s:R(10,18),ph:R(0,6),a:R(.35,.7)})}
+   jsT-=dt;if(jsT<=0&&!js){jsT=R(4,7);js={t:0,side:Math.random()<.5?-1:1,z:GZ===1};T(220,.5,'sawtooth',90,.07);N(.35,.12,2800);flash=Math.max(flash,.35);shake=.6;react='puff';rT=0}}
+  for(const sp of spooks){sp.x-=sp.v*dt+(scroll?dt*.08:0);sp.ph+=dt;
+   if(sp.z){const zx=sp.x*W,zy=fy-2*u+Math.abs(Math.sin(sp.ph*3))*-1.2*u;c.save();c.translate(zx,zy);c.rotate(Math.sin(sp.ph*3)*.12);c.fillStyle='rgba(120,255,140,.3)';c.beginPath();c.ellipse(0,-sp.s*.45*u,sp.s*.5*u,sp.s*.6*u,0,0,7);c.fill();emo(c,'🧟',0,-sp.s*.5*u,sp.s*u);c.restore();
+    c.fillStyle='rgba(255,40,40,.9)';c.beginPath();c.arc(zx-sp.s*.12*u,zy-sp.s*.78*u,.55*u,0,7);c.arc(zx+sp.s*.1*u,zy-sp.s*.78*u,.55*u,0,7);c.fill()}
+   else{const gx=sp.x*W,gy=(sp.y+Math.sin(sp.ph*2)*.03)*H,r=sp.s*u;c.save();c.globalAlpha=sp.a*(.75+.25*Math.sin(sp.ph*5));c.translate(gx,gy);c.fillStyle='#eef2ff';c.beginPath();c.arc(0,0,r,Math.PI,0);c.lineTo(r,r*1.3);
+    for(let k=0;k<4;k++){const xx=r-(k+.5)*r/2;c.quadraticCurveTo(xx,r*1.3+Math.sin(sp.ph*8+k)*r*.25+r*.3,xx-r/4,r*1.3)}c.lineTo(-r,0);c.fill();c.fillStyle='#0b0614';c.beginPath();c.ellipse(-r*.35,-r*.1,r*.16,r*.24,0,0,7);c.ellipse(r*.35,-r*.1,r*.16,r*.24,0,0,7);c.fill();c.beginPath();c.ellipse(0,r*.45,r*.18,r*.28,0,0,7);c.fill();c.restore()}}
+  spooks=spooks.filter(sp=>sp.x>-.2);
   for(const b of bats){b.x+=b.vx*dt;if(b.x<1.2)emo(c,'🦇',b.x*W,(b.y+Math.sin(tt*9+b.ph)*.03)*H,b.sz*Math.min(W,H)*(1+Math.sin(tt*20+b.ph)*.15))}
   // floor, rail, fog
   c.fillStyle=key==='grave'?'#18221a':'#1a1028';c.fillRect(0,fy,W,H-fy);const tw=8*u,o3=scroll%tw;c.fillStyle='#4a3424';for(let x=-o3;x<W;x+=tw)c.fillRect(x,fy+4*u,4*u,2*u);c.fillStyle='#8a8a9a';c.fillRect(0,fy+3*u,W,1*u);c.fillRect(0,fy+6.2*u,W,.8*u);
@@ -3416,7 +3451,11 @@ function ghostView(){if(document.getElementById('gh-root'))return;
   if(rx!=='relief'){const hb=1+Math.max(0,Math.sin(tt*14))*.25;emo(c,'💓',hx-12*u,hy-20*u,5*u*hb)}else emo(c,'😮‍💨',hx+12*u,hy-22*u,7*u);
   if(key==='exit'){const x=W*.96;g=c.createRadialGradient(x,fy-15*u,0,x,fy-15*u,(20+rp*140)*u);g.addColorStop(0,`rgba(255,250,220,${.9*rp})`);g.addColorStop(1,'rgba(255,250,220,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   c.strokeStyle='rgba(220,220,240,.3)';c.lineWidth=1;for(const [x0,sx] of[[0,1],[W,-1]]){for(let k=1;k<5;k++){c.beginPath();c.arc(x0,0,k*5*u,sx>0?0:Math.PI/2,sx>0?Math.PI/2:Math.PI);c.stroke()}for(let a=0;a<5;a++){const an=(a/4)*Math.PI/2;c.beginPath();c.moveTo(x0,0);c.lineTo(x0+sx*Math.cos(an)*22*u,Math.sin(an)*22*u);c.stroke()}}
-  g=c.createRadialGradient(cx+12*u,fy-14*u,8*u,cx+12*u,fy-14*u,Math.max(W,H)*(key==='exit'?1.2:.75));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(-20,-20,W+40,H+40);
+  g=c.createRadialGradient(cx+12*u,fy-14*u,8*u,cx+12*u,fy-14*u,Math.max(W,H)*(key==='exit'?1.2:.75));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,.93)');c.fillStyle=g;c.fillRect(-20,-20,W+40,H+40);
+  if(js){js.t+=dt;const p=js.t/1.1,a=p<.25?p/.25:p>.7?Math.max(0,(1-p)/.3):1,sc=.6+Math.min(1,p*2.2)*.7;if(p>=1)js=null;else{c.save();c.globalAlpha=a;const jx=W*(.5+js.side*.22),jy=H*.42;
+   if(js.z){emo(c,'🧟',jx,jy,Math.min(W,H)*.55*sc)}else{const r=Math.min(W,H)*.28*sc;c.fillStyle='rgba(235,240,255,.92)';c.beginPath();c.arc(jx,jy,r,Math.PI,0);c.lineTo(jx+r,jy+r*1.2);for(let k=0;k<5;k++)c.lineTo(jx+r-(k+.5)*r*.4,jy+r*(k%2?1.2:1.45));c.lineTo(jx-r,jy+r*1.2);c.closePath();c.fill();
+    c.fillStyle='#000';c.beginPath();c.ellipse(jx-r*.35,jy-r*.05,r*.17,r*.28,-.2,0,7);c.ellipse(jx+r*.35,jy-r*.05,r*.17,r*.28,.2,0,7);c.fill();c.beginPath();c.ellipse(jx,jy+r*.55,r*.24,r*.42*(1+Math.sin(tt*30)*.08),0,0,7);c.fill();c.fillStyle='rgba(255,0,0,.85)';c.beginPath();c.arc(jx-r*.35,jy-r*.05,r*.05,0,7);c.arc(jx+r*.35,jy-r*.05,r*.05,0,7);c.fill()}
+   c.restore()}}
   if(dark>.01){c.fillStyle=`rgba(0,0,0,${dark})`;c.fillRect(-20,-20,W+40,H+40);for(const d of[-3,3]){c.fillStyle=`rgba(255,240,120,${dark})`;c.beginPath();c.arc(hx+d*u,hy-3*u,.8*u,0,7);c.fill()}}
   if(flash>0){c.fillStyle=`rgba(255,255,255,${flash*.5})`;c.fillRect(-20,-20,W+40,H+40)}
   c.restore();
@@ -3443,7 +3482,7 @@ function upPark(dt){if(!L._pk)return;const m=ham.mode,p=pP();
  else if(m==='kart'){const k=L.kart;ham.ka=1.5708+15.7*ez(p);const [x,y]=kPos(ham.ka);ham.x=x;ham.y=y+1;ham.z=10*s;ham.dir=-Math.sin(ham.ka)>=0?1:-1;if(ham.snd<=0){ham.snd=.4;emit({k:'e',e:'💨',x:x-ham.dir*24*s,y:y-10*s,vy:-10*s,r:12*s,life:.5})}}
  else if(m==='balloon'){const k=L.balloon;ham.x=k.x;ham.y=k.y+2*s;ham.z=blZ()+22*s;ham.dir=Math.sin(T*.5)>0?1:-1}
  else if(m==='zip'){const k=L.zip,ax=k.x0+20*s,ay=k.y0-k.h0-24*s,bx=k.x1,by=k.y1-k.h1-4*s;if(p<.25){ham.x=k.x0+4*s;ham.y=k.y0+4*s;ham.z=(k.h0+14*s)*(p/.25)}else if(p<.85){const u=zU(),tx=lerp(ax,bx,u),ty=lerp(ay,by,u)+Math.sin(u*Math.PI)*9*s,gy=lerp(k.y0,k.y1,u);ham.x=tx;ham.y=gy+2*s;ham.z=gy-(ty+22*s+hr()*1.1);ham.dir=1;if(ham.snd<=0){ham.snd=.4;emit({k:'e',e:'💨',x:tx-20*s,y:ty+20*s,vy:-10*s,r:12*s,life:.5})}}else{const u=(p-.85)/.15;ham.x=k.x1+10*s;ham.y=k.y1+6*s;ham.z=Math.max(0,(k.h1-10*s)*(1-u))}}
- else if(m==='ghost'){const k=L.ghost;ham.x=ghX();ham.y=k.y+20*s;ham.z=10*s;ham.dir=1;if(p>.2&&p<.78&&ham.snd<=0){ham.snd=.35;emit({k:'e',e:['👻','💀','🦇','😱','🕸️'][Math.random()*5|0],x:k.x+rnd(-90,90)*s,y:k.y-rnd(40,170)*s,vy:-20*s,r:16*s,life:.8})}}}
+ else if(m==='ghost'){const k=L.ghost;ham.x=ghX();ham.y=k.y+20*s;ham.z=10*s;ham.dir=1;if(p>.2&&p<.78&&ham.snd<=0){ham.snd=.35;emit({k:'e',e:['👻','💀','🦇','😱','🕸️'][Math.random()*5|0],x:k.x+rnd(-130,130)*s,y:k.y-rnd(50,240)*s,vy:-20*s,r:16*s,life:.8})}}}
 
 function bigPark(c,X){const y0=L.gy0,F=L.floor;
  // paving + arch + lamps + bunting from drawPark
