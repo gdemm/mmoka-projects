@@ -2126,7 +2126,7 @@ function upFac4(dt){const m=ham.mode,p=ham.dur?clamp(1-ham.t/ham.dur,0,1):0;upBu
  else if(m==='rock'){const k=L.rock,a=Math.sin(T*4.5)*.28;ham.x=k.x-2*s;ham.y=k.y+1;ham.z=48*s+a*20*s}
  else if(m==='train'){const k=L.train;ham.tq=1.5708+p*6.283*2;ham.x=k.x+Math.cos(ham.tq)*k.rx;ham.y=k.y+Math.sin(ham.tq)*k.ry+1;ham.z=22*s;ham.dir=-Math.sin(ham.tq)>=0?1:-1;if(ham.snd<=0){ham.snd=.35;emit({k:'e',e:'💨',x:ham.x-ham.dir*20*s,y:ham.y-40*s,vy:-30*s,r:10*s,life:.8})}}
  else if(m==='ferris'){const k=L.ferris,H=k.r+30*s,e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;k.a=e*6.283;const q=k.a+Math.PI/2;ham.x=k.x+Math.cos(q)*k.r;ham.y=k.y+1;ham.z=Math.max(0,H-Math.sin(q)*k.r-30*s);ham.dir=1;if(ham.snd<=0&&ham.z>k.r*1.6){ham.snd=1.2;emit({k:'e',e:'✨',x:ham.x,y:ham.y-ham.z-40*s,vy:-20*s,r:12*s,life:1})}}}
-Object.assign(window.__h,{useCarou,useSand,useRock,useTrain,useFerris,useBump,kartRace});
+Object.assign(window.__h,{useCarou,useSand,useRock,useTrain,useFerris,useBump,kartRace,useGhost:()=>useGhost(),ghostView:()=>ghostView(),_L:()=>L});
 function hitFac4(wx,wy){const a=L.carou,b=L.sand,r=L.rock,t=L.train,f=L.ferris,u=L.bump;if(!a)return null;
  if(Math.abs(wx-a.x)<100*s&&wy>a.y-205*s&&wy<a.y+26*s)return useCarou;
  if(Math.abs(wx-b.x)<80*s&&wy>b.y-46*s&&wy<b.y+10*s)return useSand;
@@ -3208,7 +3208,88 @@ function useFlume(){const k=L.flume;ride('flume',k.x-130*s,k.y+8*s,7,'水花溅�
 function useKart(){const k=L.kart;if(document.getElementById('kr-root'))return;goTo(k.x,k.y+k.ry+22*s,()=>{try{stampOf('kart')}catch(e){}ham.dir=1;ham.jump=1;tone(523,.12,'triangle',0,.08);setTimeout(()=>tone(784,.15,'triangle',0,.08),120);setTimeout(kartRace,250)})}
 function useBalloon(){const k=L.balloon;ride('balloon',k.x+40*s,k.y+12*s,9,'在天上看到整个乐园！','#E06A7A')}
 function useZip(){const k=L.zip;goTo(k.x0+30*s,k.y0+10*s,()=>{ham.on='zip';startM('zip',7,()=>rideEnd(k.x1+20*s,k.y1+10*s,5,20,'嗖——好爽！','#8C6A50'))})}
-function useGhost(){const k=L.ghost;ride('ghost',k.x-140*s,k.y+20*s,9,'吓死我了……不过好好玩！','#4B3A6B')}
+function useGhost(){const k=L.ghost;ride('ghost',k.x-140*s,k.y+20*s,24,'吓死我了……不过好好玩！','#4B3A6B');ghostView()}
+/* 鬼屋内部可视化: while the cart is inside (20%..78% of the ride) a full-screen view shows the dark ride from inside */
+function ghostView(){if(document.getElementById('gh-root'))return;
+ const root=document.createElement('div');root.id='gh-root';root.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .35s';
+ const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';root.appendChild(cv);document.body.appendChild(root);
+ const c=cv.getContext('2d'),dp=Math.min(2,window.devicePixelRatio||1);let shown=0,last=performance.now(),scroll=0,flash=0,shake=0,fired={},t0=0,react=null,rT=0,dark=0;
+ const R=(a,b)=>a+Math.random()*(b-a),bats=[];
+ /* rooms in ride order, modelled on real dark-ride haunted houses: [start,end,name,reaction,say] */
+ const RM=[[0,.08,'吱呀大门','shiver','这…这里好黑…'],[.08,.17,'幽灵管家','puff','吱！'],[.17,.26,'会看人的画像','peek','它在看我…'],[.26,.35,'镜子走廊','jump','两个我？！'],[.35,.44,'蜡烛熄灭','hide','别关灯呀！'],[.44,.53,'吊骷髅','jump','吱——！'],[.53,.62,'吸血鬼棺材','puff','它坐起来了！'],[.62,.71,'墙里的手','hide','别抓我！'],[.71,.80,'疯狂实验室','sweat','好可怕的实验…'],[.80,.89,'蝙蝠蜘蛛洞','shiver','好多蝙蝠！'],[.89,.96,'小丑最后一吓','jump','哇啊啊！'],[.96,1,'出口','relief','呼…终于出来了']];
+ function boo(i){fired[i]=1;const r=RM[i];react=r[3];rT=0;if(r[3]!=='relief'&&r[3]!=='shiver'){flash=r[3]==='hide'?0:.9;shake=.5}
+  try{if(r[3]==='relief')tone(523,.25,'triangle',784,.06);else{tone(170+i*15,.35,'sawtooth',80,.07);tone(700,.18,'square',240,.035,.06)}}catch(e){}
+  if(i===9)for(let k=0;k<16;k++)bats.push({x:R(-.15,.15),y:R(.12,.6),vx:R(.45,.85),ph:R(0,6),sz:R(.05,.09)})}
+ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  const on=ham.mode==='ghost'&&ham.on==='ghost'&&pP()>.2&&pP()<.78;
+  if(!on&&shown){root.style.opacity='0';setTimeout(()=>root.remove(),380);return}
+  if(!on){if(!t0)t0=now;if(now-t0>60000){root.remove();return}requestAnimationFrame(loop);return}
+  if(!shown){shown=1;root.style.opacity='1'}
+  const W=innerWidth,H=innerHeight,u=Math.min(W,H)/100;if(cv.width!==(W*dp|0)||cv.height!==(H*dp|0)){cv.width=W*dp|0;cv.height=H*dp|0}
+  const q=clamp((pP()-.2)/.58,0,1),tt=now/1000;scroll+=dt*W*.2;flash=Math.max(0,flash-dt*2.5);shake=Math.max(0,shake-dt);rT+=dt;
+  let ri=0;for(let i=0;i<RM.length;i++)if(q>=RM[i][0])ri=i;if(!fired[ri])boo(ri);
+  const lq=(a,b)=>clamp((q-a)/(b-a),0,1),rp=lq(RM[ri][0],RM[ri][1]);
+  dark+=((ri===4&&rp>.3?.82:0)-dark)*Math.min(1,dt*4);
+  c.setTransform(dp,0,0,dp,0,0);c.save();if(shake>0)c.translate(R(-1,1)*u*shake*2,R(-1,1)*u*shake*2);
+  const pal=[['#120a22','#2a1a45'],['#140c1c','#33203a'],['#160c20','#3a2240'],['#0e1424','#25344e'],['#100a18','#28183a'],['#120a1a','#2c1a30'],['#1a0a10','#3a1422'],['#0c1010','#22302a'],['#0a1418','#14404a'],['#0a0a14','#1e1a2e'],['#1a0a1e','#3a1440'],['#2a2440','#6a5a80']][ri];
+  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(.7,pal[1]);g.addColorStop(1,'#0c0716');c.fillStyle=g;c.fillRect(-20,-20,W+40,H+40);
+  const bw=12*u,bh=5*u,o1=(scroll*.35)%bw;c.strokeStyle='rgba(140,110,190,.15)';c.lineWidth=1;
+  for(let y=0,r=0;y<H*.72;y+=bh,r++){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();for(let x=-o1+(r%2?bw/2:0);x<W;x+=bw){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+bh);c.stroke()}}
+  const fy=H*.74,cx=W*.38;
+  // ambient props scrolling by: candles (gone in the dark room), windows with lightning
+  const mw=46*u,o2=(scroll*.6)%mw,b0=Math.floor(scroll*.6/mw);
+  for(let i=-1;i<W/mw+2;i++){const x=i*mw-o2,id=((i+b0)%2+2)%2;
+   if(id===0&&ri!==4){const fl=.7+Math.sin(tt*13+i)*.15+Math.random()*.1;c.fillStyle='#e8dcc0';c.fillRect(x+20*u,H*.52,3*u,8*u);g=c.createRadialGradient(x+21.5*u,H*.5,0,x+21.5*u,H*.5,14*u*fl);g.addColorStop(0,'rgba(255,200,90,.5)');g.addColorStop(1,'rgba(255,200,90,0)');c.fillStyle=g;c.fillRect(x+6*u,H*.5-15*u,32*u,30*u);c.fillStyle='#ffd36e';c.beginPath();c.ellipse(x+21.5*u,H*.5-1*u,1.2*u,2.4*u*fl,0,0,7);c.fill()}
+   else if(id===1){const lt=Math.sin(tt*.9+i*2)>.985;c.fillStyle=lt?'#e6f0ff':'#1d2a4a';c.fillRect(x+10*u,H*.12,18*u,22*u);c.fillStyle='#3a2a1a';c.fillRect(x+18.5*u,H*.12,1*u,22*u);c.fillRect(x+10*u,H*.12+10.5*u,18*u,1*u);if(lt)flash=Math.max(flash,.3)}}
+  // ---- room set pieces ----
+  const X=W*(.95-rp*.5);   // set piece slides past from right to left
+  if(ri===0){const op=Math.min(1,rp*2.5);c.fillStyle='#3a2414';c.fillRect(W*.62,H*.18,W*.12,fy-H*.18);c.save();c.translate(W*.62,0);c.scale(1-op*.8,1);c.fillStyle='#5a3a1e';c.fillRect(0,H*.18,W*.12,fy-H*.18);c.fillStyle='#c9a24a';c.beginPath();c.arc(W*.1,H*.46,1.2*u,0,7);c.fill();c.restore();emo(c,'🕯️',W*.58,H*.4,7*u);emo(c,'🕯️',W*.78,H*.4,7*u)}
+  if(ri===1){const y=H*.56-Math.sin(rp*Math.PI)*8*u;c.globalAlpha=Math.min(1,rp*3);emo(c,'🧛',X,y,20*u);emo(c,'🕯️',X+9*u,y-2*u,8*u);c.globalAlpha=1}
+  if(ri===2){for(let k=0;k<3;k++){const x=X-20*u+k*26*u,y=H*.18;c.fillStyle='#6b4a22';c.fillRect(x,y,20*u,26*u);c.fillStyle='#2e2440';c.fillRect(x+2*u,y+2*u,16*u,22*u);c.fillStyle='#8a7aa8';c.beginPath();c.arc(x+10*u,y+11*u,5*u,0,7);c.fill();
+    const ex=clamp((cx-(x+10*u))/W,-.6,.6)*1.6*u;for(const d of[-2,2]){c.fillStyle='#fff';c.beginPath();c.arc(x+10*u+d*u,y+10*u,1.4*u,0,7);c.fill();c.fillStyle='#d01030';c.beginPath();c.arc(x+10*u+d*u+ex,y+10*u,.7*u,0,7);c.fill()}}}
+  if(ri===3){for(let k=0;k<4;k++){const x=X-30*u+k*20*u;c.fillStyle='#9ab0c8';c.fillRect(x,H*.2,15*u,fy-H*.22);c.fillStyle='#c8dcef';c.fillRect(x+1*u,H*.2+1*u,13*u,fy-H*.24);
+    c.save();c.beginPath();c.rect(x+1*u,H*.2+1*u,13*u,fy-H*.24);c.clip();c.translate(x+7.5*u,fy-6*u);c.scale(k%2?1.35:.7,k%2?.75:1.4);try{const ho=hamOpts();ho.dir=-1;ho.run=0;drawHam(c,0,0,9*u,ho)}catch(e){}c.restore()}}
+  if(ri===4){emo(c,'💨',W*.7,H*.45,10*u);for(let k=0;k<3;k++)emo(c,'🕯️',W*(.6+k*.1),H*.5,6*u)}
+  if(ri===5){const y=Math.min(H*.42,-20*u+rp*H*2.4),x=W*.56;c.strokeStyle='#bbb';c.lineWidth=1;c.beginPath();c.moveTo(x,0);c.lineTo(x,y-8*u);c.stroke();emo(c,'💀',x,y,22*u);emo(c,'🦴',x-9*u,y+12*u,9*u);emo(c,'🦴',x+9*u,y+12*u,9*u)}
+  if(ri===6){const bx=X,by=fy-4*u;c.fillStyle='#3a1a12';c.beginPath();c.moveTo(bx-16*u,by);c.lineTo(bx-19*u,by-9*u);c.lineTo(bx+19*u,by-9*u);c.lineTo(bx+16*u,by);c.fill();const lid=Math.min(1,rp*2.2);c.save();c.translate(bx-19*u,by-9*u);c.rotate(-lid*1.2);c.fillStyle='#5a2a1a';c.fillRect(0,-3*u,38*u,3*u);c.restore();if(lid>.4)emo(c,'🧛',bx,by-9*u-Math.min(1,(lid-.4)*2)*10*u,16*u)}
+  if(ri===7){for(let k=0;k<6;k++){const x=X-30*u+k*13*u,ext=Math.max(0,Math.sin((rp*3+k*.37)*Math.PI))*12*u,y=H*(k%2?.35:.55);c.fillStyle='#3a2a2a';c.fillRect(x-4*u,y-4*u,8*u,8*u);emo(c,'🖐️',x,y+ext*.2,(7+ext/u*.4)*u)}}
+  if(ri===8){c.fillStyle='#2a3a3a';c.fillRect(X-24*u,fy-16*u,48*u,16*u);emo(c,'🧪',X-14*u,fy-21*u,8*u);emo(c,'⚗️',X+12*u,fy-21*u,8*u);emo(c,'🧟',X,fy-30*u+Math.sin(tt*6)*u,18*u);
+    if(Math.sin(tt*7)>.6){c.strokeStyle='#bfe8ff';c.lineWidth=2;c.beginPath();let lx=X-30*u,ly=H*.15;c.moveTo(lx,ly);for(let k=0;k<6;k++){lx+=R(4,10)*u;ly+=R(2,6)*u;c.lineTo(lx,ly)}c.stroke();flash=Math.max(flash,.15)}}
+  if(ri===9){for(let k=0;k<4;k++){const x=W*(.5+k*.12),sy=(Math.sin(rp*Math.PI*2+k)*.5+.5)*H*.3;c.strokeStyle='#ccc';c.lineWidth=1;c.beginPath();c.moveTo(x,0);c.lineTo(x,sy);c.stroke();emo(c,'🕷️',x,sy+3*u,8*u)}emo(c,'🕸️',W*.9,H*.12,16*u)}
+  if(ri===10){const p=Math.min(1,rp*2.2),sz=(8+p*60)*u;emo(c,'🤡',W*(.8-p*.3),H*(.6-p*.2),sz);if(p<1)emo(c,'🎈',W*.86,H*.3-p*H*.2,9*u)}
+  for(const b of bats){b.x+=b.vx*dt;if(b.x<1.2)emo(c,'🦇',b.x*W,(b.y+Math.sin(tt*9+b.ph)*.03)*H,b.sz*Math.min(W,H)*(1+Math.sin(tt*20+b.ph)*.15))}
+  // floor, rail, fog
+  c.fillStyle='#1a1028';c.fillRect(0,fy,W,H-fy);const tw=8*u,o3=scroll%tw;c.fillStyle='#4a3424';for(let x=-o3;x<W;x+=tw)c.fillRect(x,fy+4*u,4*u,2*u);c.fillStyle='#8a8a9a';c.fillRect(0,fy+3*u,W,1*u);c.fillRect(0,fy+6.2*u,W,.8*u);
+  for(let i=0;i<5;i++){const fx=((i*W*.31-scroll*.9)%(W*1.4)+W*1.4)%(W*1.4)-W*.2;g=c.createRadialGradient(fx,fy,0,fx,fy,22*u);g.addColorStop(0,'rgba(190,170,230,.2)');g.addColorStop(1,'rgba(190,170,230,0)');c.fillStyle=g;c.fillRect(fx-22*u,fy-22*u,44*u,44*u)}
+  // cart + hamster with its reaction
+  const bob=Math.sin(tt*14)*.6*u,cy=fy+bob,rx=react,k0=Math.max(0,1-rT/1.2);
+  let hy=cy-5*u,hx=cx,closed=false,puff=0,sz=1;
+  if(rx==='shiver')hx+=Math.sin(tt*60)*.5*u;
+  if(rx==='puff'){puff=1;sz=1+.15*k0;hx+=Math.sin(tt*50)*.6*u*k0}
+  if(rx==='jump')hy-=Math.max(0,Math.sin(Math.min(1,rT/.5)*Math.PI))*12*u;
+  if(rx==='peek'||rx==='hide')closed=true;
+  if(rx==='hide')hy+=5*u;
+  try{const r=Math.max(14,12*u)*sz,ho=hamOpts();ho.dir=1;ho.run=0;if(closed)ho.closed=true;if(puff)ho.puff=1;drawHam(c,hx,hy,r,ho)}catch(e){}
+  c.fillStyle='#7A8CA8';c.fillRect(cx-13*u,cy-7*u,26*u,9*u);c.fillStyle='#4a5a78';c.fillRect(cx-13*u,cy-2*u,26*u,1.4*u);
+  for(const d of[-8,8]){c.fillStyle='#333';c.beginPath();c.arc(cx+d*u,cy+2.6*u,2.6*u,0,7);c.fill()}
+  if(rx==='hide'||rx==='peek')emo(c,'🙈',hx+12*u,hy-24*u,7*u);
+  if(rx==='sweat'||rx==='shiver')emo(c,'💦',hx+10*u,hy-14*u+((tt*30)%10)*.3*u,5*u);
+  if(rx==='puff'||rx==='jump')emo(c,'😱',hx+12*u,hy-24*u,7*u);
+  if(rx!=='relief'){const hb=1+Math.max(0,Math.sin(tt*14))*.25;emo(c,'💓',hx-12*u,hy-20*u,5*u*hb)}else emo(c,'😮‍💨',hx+12*u,hy-22*u,7*u);
+  // exit light
+  if(ri===11){const x=W*.96;g=c.createRadialGradient(x,fy-15*u,0,x,fy-15*u,(20+rp*140)*u);g.addColorStop(0,`rgba(255,250,220,${.9*rp})`);g.addColorStop(1,'rgba(255,250,220,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  // cobwebs + flashlight vignette + candle-out darkness
+  c.strokeStyle='rgba(220,220,240,.3)';c.lineWidth=1;for(const [x0,sx] of[[0,1],[W,-1]]){for(let k=1;k<5;k++){c.beginPath();c.arc(x0,0,k*5*u,sx>0?0:Math.PI/2,sx>0?Math.PI/2:Math.PI);c.stroke()}for(let a=0;a<5;a++){const an=(a/4)*Math.PI/2;c.beginPath();c.moveTo(x0,0);c.lineTo(x0+sx*Math.cos(an)*22*u,Math.sin(an)*22*u);c.stroke()}}
+  g=c.createRadialGradient(cx+12*u,fy-14*u,8*u,cx+12*u,fy-14*u,Math.max(W,H)*(ri===11?1.2:.75));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(-20,-20,W+40,H+40);
+  if(dark>.01){c.fillStyle=`rgba(0,0,0,${dark})`;c.fillRect(-20,-20,W+40,H+40);for(const d of[-3,3]){c.fillStyle=`rgba(255,240,120,${dark})`;c.beginPath();c.arc(hx+d*u,hy-3*u,.8*u,0,7);c.fill()}}
+  if(flash>0){c.fillStyle=`rgba(255,255,255,${flash*.5})`;c.fillRect(-20,-20,W+40,H+40)}
+  c.restore();
+  // speech bubble + room name + progress
+  const say=RM[ri][4];if(rT<2.2){c.font=`bold ${Math.max(13,3.6*u)}px sans-serif`;const tw2=c.measureText(say).width+3*u,bx=hx-tw2/2,by=hy-40*u;c.fillStyle='rgba(255,255,255,.92)';c.fillRect(bx,by,tw2,6*u);c.fillStyle='#3a2a4a';c.textAlign='center';c.textBaseline='middle';c.fillText(say,hx,by+3*u)}
+  c.font=`bold ${Math.max(14,4*u)}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(255,255,255,.92)';c.fillText('👻 鬼屋 · '+RM[ri][2],W/2,Math.max(22,6*u));
+  c.fillStyle='rgba(255,255,255,.2)';c.fillRect(W*.3,Math.max(36,10*u),W*.4,4);c.fillStyle='#b48cff';c.fillRect(W*.3,Math.max(36,10*u),W*.4*q,4);
+  requestAnimationFrame(loop)}
+ requestAnimationFrame(loop)}
 function useTram(){const k=L.tram;k.wait=10;goTo(k.x,k.y-2*s,()=>{ham.on='tram';const to=k.x<W*7?W*13.3:W*1.1;k.v=to>k.x?1:-1;k.to=to;startM('tram',Math.max(4,Math.abs(to-k.x)/(150*s)),()=>{k.wait=1.5;rideEnd(k.x,k.y-2*s,3,16,'逛完一圈啦～','#4F8F4F')})})}
 function upPark(dt){if(!L._pk)return;const m=ham.mode,p=pP();
  L.swA+=dt*(.4+3.2*swSp());L.kA1+=dt*1.7;L.kA2+=dt*1.35;
