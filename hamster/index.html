@@ -842,6 +842,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             <div class="x-pill">❤️ <span id="x-hearts">10</span></div>
             <div class="x-sp"></div>
             <button class="x-ib" id="x-farm" aria-label="瓜子仓库">🌻<span id="x-pend" style="font-size:14px">0</span></button>
+            <button class="x-ib" id="x-bud" aria-label="伙伴">🐾</button>
             <button class="x-ib" id="x-shop" aria-label="商店">🛍️</button>
             <button class="x-ib" id="x-task" aria-label="任务">📋</button>
             <button class="x-ib x-sndb" aria-label="声音">🔊</button>
@@ -1613,9 +1614,11 @@ function drawHome(c){
  const inWheel=ham.mode==='wheel';drawWheel(c,0);
  if(inWheel){const wp=wheelPos();drawHam(c,wp[0],wp[1],hr(),hamOpts());}
  drawWheel(c,1);drawDeco(c,1);drawFac(c,0);drawTray(c);drawBowl(c);drawBall(c);
+ drawBud(c,0);
  const r=hr()*(.88+.24*clamp((ham.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1))*(RIDE_SC[ham.mode]||1),by=ham.y-(ham.z||0)-(ham.jump>0?Math.sin(ham.jump*Math.PI)*18*s:0)-(ham.mode==='walk'?Math.abs(Math.sin(T*14))*3*s:0);
  const hid=ham.mode==='hidden'||ham.mode==='hidein'||ham.mode==='peek'||ham.on==='swing'||(ham.mode==='bump'&&L.bump&&L.bump.me);
- if(!inWheel&&!sleepHouse&&!hid){const lift=ham.y-by,sh=Math.max(.45,1-lift/(40*s));c.save();c.globalAlpha=sh;c.save();c.translate(ham.x,ham.y);c.scale(sh,sh*.24);const gg=c.createRadialGradient(0,0,1,0,0,r);gg.addColorStop(0,'rgba(90,50,20,.35)');gg.addColorStop(1,'rgba(90,50,20,0)');ell(c,0,0,r,r,gg);c.restore();c.restore();const ho=hamOpts();if(ham.jump>0)ho.sq=1+Math.cos(ham.jump*Math.PI)*.12;drawHam(c,ham.x,by,r,ho)}
+ if(!inWheel&&!sleepHouse&&!hid){const lift=ham.y-by,sh=Math.max(.45,1-lift/(40*s));c.save();c.globalAlpha=sh;c.save();c.translate(ham.x,ham.y);c.scale(sh,sh*.24);const gg=c.createRadialGradient(0,0,1,0,0,r);gg.addColorStop(0,'rgba(90,50,20,.35)');gg.addColorStop(1,'rgba(90,50,20,0)');ell(c,0,0,r,r,gg);c.restore();c.restore();const ho=hamOpts();if(ham.jump>0)ho.sq=1+Math.cos(ham.jump*Math.PI)*.12;c.save();pfSquash(c,ham.x,ham.y);drawHam(c,ham.x,by,r,ho);c.restore()}
+ drawBud(c,1);
  drawFac(c,1);
  const nd=need();if(nd&&!hid&&ham.mode!=='eat'&&ham.mode!=='drink'){const bx=(inWheel?L.wheel.x:ham.x)+r*.9,bb=(inWheel?L.wheel.y:ham.y-r*2.2)-10*s+Math.sin(T*3)*3*s;
   c.fillStyle='#fff';c.strokeStyle='#D9C2AE';c.lineWidth=2*s;ell(c,bx-r*.35,bb+r*.55,4*s,4*s,'#fff',1);ell(c,bx-r*.15,bb+r*.3,6*s,6*s,'#fff',1);ell(c,bx+12*s,bb-6*s,24*s,20*s,'#fff',1);
@@ -1625,7 +1628,7 @@ function drawHome(c){
 function homeOverlay(c){if(S.job){const l=Math.max(0,S.job.end-Date.now())/1000,J=JOBS.find(j=>j.id===S.job.id)||JOBS[0];const tx=`${J.e} ${S.name}正在${J.n} · 还剩 ${fmtT(l)}`;c.font=`bold ${15*s}px sans-serif`;const w=c.measureText(tx).width+28*s,y=(L.wt||120)+56*s;rr(c,W/2-w/2,y-18*s,w,36*s,18*s);c.fillStyle='rgba(255,255,255,.92)';c.fill();c.fillStyle='#8C5A2B';c.textAlign='center';c.textBaseline='middle';c.fillText(tx,W/2,y);c.textBaseline='alphabetic'}
  if(S.sleeping){c.fillStyle='rgba(30,25,80,.45)';c.fillRect(0,0,W,H);c.font=`${40*s}px ${EMO}`;c.textAlign='center';c.fillText('🌙',W*.85,L.floor*.55);
   for(let i=0;i<6;i++){c.globalAlpha=.5+.5*Math.sin(T*2+i);c.fillText('✨'.slice(0),W*(.1+i*.14),L.floor*(.35+(i%3)*.15));}c.globalAlpha=1}
- c.save();c.translate(-camX,0);drawP(c);c.restore();
+ c.save();c.translate(-camX,0);drawP(c);drawPF(c);c.restore();
  if(fade>0){c.fillStyle=`rgba(60,35,40,${Math.sin(fade*Math.PI).toFixed(3)})`;c.fillRect(0,0,W,H)}
 }
 const RIDE_SC={carou:.55,train:.5,ferris:.5,rock:.62};
@@ -3687,6 +3690,74 @@ function upHam(dt){
  if(S.ball){const b=S.ball;b.x+=b.vx*dt;b.vx*=Math.pow(.35,dt);b.a+=b.vx*dt/(14*s);if(b.x<20*s||b.x>WW-20*s){b.vx*=-1;b.x=clamp(b.x,20*s,WW-20*s)}}
  upFac(dt);S.wheelA+=S.wheelV*dt;S.wheelV*=Math.pow(.3,dt);
 }
+/* ---------- 伙伴：跟着走 / 一起吃玩睡 / 听指令 / 可以骑 ---------- */
+const bd={x:0,y:0,tx:0,ty:0,dir:1,mode:'follow',t:0,cb:null,jump:0,init:0,ride:0,wt:0,say:0};
+function budS(){if(!S.bud)S.bud={name:SP==='cat'?'咪咪':SP==='dog'?'旺财':'团团',aff:0,col:S.col==='white'?'gray':'white'};return S.bud}
+function budOn(){return S.scene==='home'&&!S.fl&&!S.job}
+function budR(){return hr()*(bd.ride?1.45:1.1)}
+function budSay(t){const r=budR();ftext(t,bd.x,bd.y-r*2.3,'#7A5CC8')}
+function budAff(n){const b=budS();b.aff=Math.min(999,b.aff+n)}
+function budGo(x,y,cb){[bd.tx,bd.ty]=inRange(x,y);bd.cb=cb||null;bd.walk=1}
+function budNear(){return[ham.x-(ham.dir||1)*hr()*1.9,clamp(ham.y+8*s,L.gy0,L.gy1)]}
+function budMount(){if(S.sleeping)wake();cancelAct();idle(8);bd.mode='follow';
+ budGo(ham.x+hr()*.2,ham.y,()=>{bd.ride=1;bd.mode='ride';bd.wt=1.5;ham.mode='ride';ham.t=1e9;ham.dir=bd.dir;ham.jump=1;SFX.boing&&SFX.boing();budSay('坐稳啦！');budAff(2);toast('点地板，它会驮你过去 🐾',2200)})}
+function budDown(){if(!bd.ride)return;bd.ride=0;bd.mode='follow';ham.z=0;ham.y=clamp(bd.y+10*s,L.gy0,L.gy1);idle(.6);ham.jump=1;budSay('到啦~')}
+function budMenu(){const b=budS();closeM();
+ menu(`🐾 ${b.name} · 好感 ${b.aff}`,[
+  ['🚶','跟着我',()=>{budDown();bd.mode='follow';budSay('来啦！')}],
+  ['✋','原地等',()=>{budDown();bd.mode='stay';budSay('我在这等你')}],
+  ['🌻','捡瓜子',()=>{budDown();bd.mode='busy';const x=clamp(bd.x+rnd(-W*.8,W*.8),40*s,WW-40*s),y=rnd(L.gy0,L.gy1);budSay('我去找找！');budGo(x,y,()=>{bd.jump=1;emit({k:'e',e:'🌻',x:bd.x,y:bd.y-budR()*1.6,vy:-40*s,r:22*s,life:1});const n=1+(Math.random()*3|0);budGo(...budNear(),()=>{S.hearts+=n;ftext('+'+n+' ❤️',bd.x,bd.y-budR()*2.3);SFX.coin();budAff(1);bd.mode='follow';ui()})})}],
+  ['🤸','表演',()=>{budDown();bd.mode='show';bd.t=2.4;SFX.whee&&SFX.whee();budSay('看我的！');add('happy',8);budAff(1)}],
+  ['🧹','打扫',()=>{budDown();bd.mode='busy';budSay('我来打扫！');const x0=40*s,x1=WW-40*s,y=(L.gy0+L.gy1)/2;budGo(bd.x<WW/2?x1:x0,y,()=>{add('clean',20);SFX.rustle&&SFX.rustle();budSay('干净啦✨');budAff(1);bd.mode='follow';ui()})}],
+  ['💃','一起跳舞',()=>{budDown();bd.mode='show';bd.t=3;try{dance()}catch(e){}budAff(1)}],
+  ['🤗','抱抱',()=>{budDown();bd.mode='busy';budGo(ham.x+(ham.dir||1)*hr()*1.1,ham.y,()=>{bd.dir=ham.x>bd.x?1:-1;hearts(4);add('happy',10);budAff(2);SFX.squeak();budSay('抱抱❤️');bd.mode='follow'})}],
+  [bd.ride?'⬇️':'🐎',bd.ride?'下来':'骑上它',()=>bd.ride?budDown():budMount()],
+  ['🎨','换颜色',()=>{const sw={djung:'🩶',gold:'🧡',white:'🤍',gray:'🩶',tea:'🤎',black:'🖤'};closeM();menu('🎨 '+b.name+' 的颜色',Object.keys(COL).map(k=>[sw[k]||'🎨',COL[k].n+(b.col===k?' ✓':''),()=>{b.col=k;bd.jump=1;SFX.squeak();budSay('好看吗？');save&&save()}]))}],
+  ['✏️','改名字',()=>{const n=prompt('给伙伴取个名字',b.name);if(n&&n.trim()){b.name=n.trim().slice(0,8);budSay('我叫'+b.name+'！')}}]])}
+function upBud(dt){if(!budOn())return;const b=budS();
+ if(!bd.init){bd.init=1;const p=budNear();bd.x=p[0];bd.y=p[1];bd.tx=bd.x;bd.ty=bd.y}
+ bd.jump=Math.max(0,bd.jump-dt*2.2);bd.say-=dt;
+ if(bd.ride){if(ham.mode!=='ride'){bd.ride=0;bd.mode='follow'}else{ham.t=1e9;bd.wt-=dt;if(!bd.walk&&bd.wt<=0){bd.wt=rnd(2.5,5);if(Math.random()<.6)budGo(clamp(bd.x+rnd(-W*.5,W*.5),40*s,WW-40*s),rnd(L.gy0,L.gy1))}}}
+ if(!bd.walk&&!bd.ride){
+  if(S.sleeping)bd.mode=bd.mode==='stay'?'stay':'sleep';else if(bd.mode==='sleep')bd.mode='follow';
+  if(bd.mode==='sleep'){const sx=(ham.spot==='bed'?L.bed.x:L.house.x)+hr()*1.6,sy=(ham.spot==='bed'?L.bed.y:L.house.y)+12*s;if(Math.hypot(sx-bd.x,sy-bd.y)>8*s)budGo(sx,sy)}
+  else if(bd.mode==='follow'){let p=budNear();if(ham.mode==='eat'&&L.bowl)p=[L.bowl.x+(ham.x<L.bowl.x?1:-1)*44*s,L.bowl.y-2*s];if(Math.hypot(p[0]-bd.x,p[1]-bd.y)>hr()*1.4)budGo(p[0],p[1]);else if(Math.random()<dt*.08&&bd.say<=0){bd.say=8;budSay((SP==='cat'?['喵~','一起玩！','好饿哦']:SP==='dog'?['汪！','一起玩！','好开心']:['吱~','一起玩！','好开心']) [Math.random()*3|0])}}
+  else if(bd.mode==='show'){bd.t-=dt;if(bd.t<=0){bd.mode='follow';hearts(2)}}}
+ if(bd.walk){const dx=bd.tx-bd.x,dy=bd.ty-bd.y,d=Math.hypot(dx,dy),sp=(bd.ride?70:95)*s*dt*Math.min(3,1+d/(240*s));if(Math.abs(dx)>2)bd.dir=dx>0?1:-1;
+  if(d<=sp){bd.x=bd.tx;bd.y=bd.ty;bd.walk=0;const c=bd.cb;bd.cb=null;c&&c()}else{bd.x+=dx/d*sp;bd.y+=dy/d*sp}}
+ if(bd.ride){ham.x=bd.x;ham.y=bd.y;ham.dir=bd.dir;ham.z=budR()*1.45+(bd.walk?Math.abs(Math.sin(T*12))*3*s:0)}}
+function drawBud(c,layer){if(!budOn())return;const front=!!(bd.ride||bd.y<=ham.y);if(front!==(layer===0))return;const b=budS(),r=budR()*(.88+.24*clamp((bd.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1));
+ const sl=bd.mode==='sleep'&&!bd.walk,show=bd.mode==='show',by=bd.y-(bd.jump>0?Math.sin(bd.jump*Math.PI)*16*s:0)-(show?Math.abs(Math.sin(T*7))*22*s:0)-(bd.walk?Math.abs(Math.sin(T*14))*3*s:0);
+ c.save();c.translate(bd.x,bd.y);c.scale(1,.24);ell(c,0,0,r,r,'rgba(90,50,20,.25)');c.restore();
+ const o={dir:bd.dir,t:T+1.7,col:b.col,sp:SP,closed:sl,sleep:sl,sq:1,mood:80,sniff:!bd.walk&&!sl,run:bd.walk?14:0,spin:show?(T*6)%6.283:0,puff:ham.mode==='eat'&&bd.mode==='follow'&&!bd.walk?.6+.3*Math.sin(T*12):0};
+ try{SP==='ham'?drawHam2D(c,bd.x,by,r,o):drawPet2D(c,bd.x,by,r,o)}catch(e){}
+ c.save();const fz=Math.max(11,13*s);c.font=`bold ${fz}px sans-serif`;c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(b.name).width+fz,ty=by-r*2.3-(bd.ride?hr()*2:0);rr(c,bd.x-tw/2,ty-fz*.75,tw,fz*1.5,fz*.75);c.fillStyle='rgba(255,255,255,.85)';c.fill();c.fillStyle='#7A5CC8';c.fillText(b.name,bd.x,ty);c.restore();
+ if(sl){c.font=`${16*s}px ${EMO}`;c.textAlign='center';c.fillText('💤',bd.x+r*.8,by-r*1.8-Math.sin(T*2)*4*s)}}
+window.__bud={bd,budMenu,budMount,budDown,drawBud,budR,budOn};
+/* ---------- 撸毛效果：小手跟着手指、毛被压出痕、呼噜声、轻震 ---------- */
+const PF={on:0,a:0,x:0,y:0,lx:0,ly:0,ang:0,dist:0,press:0,tr:[],vib:0,pur:0};
+function pfStart(wx,y){PF.on=1;PF.x=PF.lx=wx;PF.y=PF.ly=y;PF.dist=0}
+function pfMove(wx,y){if(!PF.on)return;const dx=wx-PF.lx,dy=y-PF.ly,d=Math.hypot(dx,dy);PF.x=wx;PF.y=y;if(d<1.5)return;
+ PF.ang=Math.atan2(dy,dx);PF.dist+=d;PF.lx=wx;PF.ly=y;PF.tr.push({x:wx,y,a:PF.ang,t:0});if(PF.tr.length>60)PF.tr.shift();
+ const nw=performance.now();if(PF.dist>40&&nw-PF.vib>120){PF.vib=nw;PF.dist=0;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+ if(nw-PF.pur>420){PF.pur=nw;try{SP==='cat'?tone(48,.38,'sawtooth',40,.05):SP==='dog'?tone(140,.2,'triangle',110,.05):tone(1300,.07,'sine',1650,.05)}catch(e){}}}
+function pfEnd(){PF.on=0}window.__pf=PF;window.__cam=()=>[camX,hr()];
+function pfTick(dt){PF.a+=((PF.on?1:0)-PF.a)*Math.min(1,dt*(PF.on?14:6));PF.press+=((PF.on?1:0)-PF.press)*Math.min(1,dt*10);for(const p of PF.tr)p.t+=dt;while(PF.tr.length&&PF.tr[0].t>1.1)PF.tr.shift()}
+function pfSquash(c,x,y){const p=PF.press;if(p<.01)return;c.translate(x,y);c.scale(1+.07*p,1-.09*p);c.translate(-x,-y)}
+function drawPF(c){if(PF.a<.02&&!PF.tr.length)return;const r=hr();c.save();c.lineCap='round';
+ for(const p of PF.tr){const al=Math.max(0,1-p.t/1.1);if(al<=0||Math.hypot(p.x-ham.x,(p.y-(ham.y-r*.8))*1.3)>r*1.5)continue;const nx=-Math.sin(p.a),ny=Math.cos(p.a),L=r*.28;
+  for(let k=-2;k<=2;k++){const ox=nx*k*r*.13,oy=ny*k*r*.13;c.strokeStyle=`rgba(255,255,255,${(.55*al).toFixed(3)})`;c.lineWidth=Math.max(1,r*.05);c.beginPath();c.moveTo(p.x+ox-Math.cos(p.a)*L,p.y+oy-Math.sin(p.a)*L);c.lineTo(p.x+ox,p.y+oy);c.stroke();
+   c.strokeStyle=`rgba(70,40,20,${(.25*al).toFixed(3)})`;c.beginPath();c.moveTo(p.x+ox+nx*r*.03-Math.cos(p.a)*L,p.y+oy+ny*r*.03-Math.sin(p.a)*L);c.lineTo(p.x+ox+nx*r*.03,p.y+oy+ny*r*.03);c.stroke()}}
+ if(PF.a>.02){const s2=Math.max(r,22)*1.25,x=PF.x,y=PF.y;c.globalAlpha=PF.a;c.translate(x,y+s2*.1);c.rotate(-.35+Math.sin(T*10)*.05*PF.press);
+  const skin='#FFDCC6',ln='#D9967A';c.lineWidth=Math.max(1.5,s2*.06);c.strokeStyle=ln;
+  c.fillStyle='#9FC3E8';c.beginPath();c.moveTo(-s2*.42,s2*.55);c.lineTo(s2*.42,s2*.55);c.lineTo(s2*.5,s2*2.2);c.lineTo(-s2*.5,s2*2.2);c.closePath();c.fill();c.strokeStyle='#7FA6CF';c.stroke();
+  c.fillStyle='#BFD7F0';c.beginPath();c.ellipse(0,s2*.62,s2*.47,s2*.14,0,0,7);c.fill();c.stroke();c.strokeStyle=ln;
+  const fg=[[-.3,-.62,.13,.42],[-.1,-.78,.14,.5],[.12,-.74,.14,.48],[.32,-.56,.12,.38]];c.fillStyle=skin;
+  for(const f of fg){c.beginPath();c.ellipse(f[0]*s2,f[1]*s2,f[2]*s2,f[3]*s2,f[0]*.5,0,7);c.fill();c.stroke()}
+  c.beginPath();c.ellipse(-s2*.45,s2*.05,s2*.13,s2*.3,-.9,0,7);c.fill();c.stroke();
+  c.beginPath();c.ellipse(0,s2*.15,s2*.43,s2*.45,0,0,7);c.fill();c.stroke();
+  c.fillStyle='rgba(255,160,160,.35)';for(const f of fg){c.beginPath();c.ellipse(f[0]*s2,(f[1]-f[3]*.6)*s2,f[2]*s2*.6,f[2]*s2*.45,0,0,7);c.fill()}}
+ c.restore()}
 /* ---------- care actions ---------- */
 const add=(k,v)=>S[k]=clamp(S[k]+v,0,100);
 function reward(task,h){h=h||2;S.hearts+=h;S.exp+=12;if(task)S.task[task]++;ftext('+'+h+' ❤️',ham.x,ham.y-hr()*2.4);SFX.coin();checkLv();ui()}
@@ -3707,7 +3778,7 @@ function pet(){if(ham.petCd>0)return;ham.petCd=.6;hearts(3);SFX.squeak();add('ha
  reward('pet',1)}
 function goSleep(byBtn){const bed=S.on.bed;goTo(bed?L.bed.x:L.house.x,bed?L.bed.y+4*s:L.house.y+6*s,()=>{S.sleeping=true;ham.spot=bed?'bed':'house';ham.mode='sleep';if(byBtn)reward(null,1)})}
 function wake(){if(!S.sleeping)return;S.sleeping=false;ham.y=clamp(ham.y+(ham.spot==='bed'?0:10*s),L.gy0,L.gy1);ham.spot=null;SFX.squeak();idle(1);ham.jump=1;ui()}
-function action(a){followT=0;if(S.job){jobInfo();return}if(S.fl&&a!=='pet'&&a!=='sleep'&&a!=='play'){goFloor(0,()=>action(a));return}if(S.fl===1&&a==='sleep'&&!S.sleeping){f2act('bed');return}if(S.fl>=2&&a==='sleep'&&!S.sleeping){goFloor(1,()=>f2act('bed'));return}
+function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo();return}if(S.fl&&a!=='pet'&&a!=='sleep'&&a!=='play'){goFloor(0,()=>action(a));return}if(S.fl===1&&a==='sleep'&&!S.sleeping){f2act('bed');return}if(S.fl>=2&&a==='sleep'&&!S.sleeping){goFloor(1,()=>f2act('bed'));return}
  if(S.scene!=='home')return;SFX.click();
  if(S.sleeping&&a!=='sleep')wake();
  if(a!=='pet'&&a!=='sleep'&&ham.mode!=='idle'&&ham.mode!=='walk'&&ham.mode!=='pet'){cancelAct();idle(.5)}
@@ -3720,6 +3791,7 @@ function action(a){followT=0;if(S.job){jobInfo();return}if(S.fl&&a!=='pet'&&a!==
  else if(a==='sleep'){if(S.sleeping){wake()}else{S.bowl=null;S.tray=false;S.ball=null;goSleep(1)}}
 }
 $$('.x-act').forEach(b=>b.addEventListener('click',()=>action(b.dataset.a)));
+$('#x-bud').addEventListener('click',()=>{if(S.scene!=='home')return;SFX.click();if(S.fl||S.job){toast('伙伴在一楼等你哦 🐾');return}budMenu()});
 
 /* ---------- modals ---------- */
 const modal=$('#x-modal'),sheet=$('#x-sheet');
@@ -3809,18 +3881,19 @@ cv.addEventListener('pointerdown',e=>{down=true;try{cv.setPointerCapture(e.point
  if(S.sleeping){wake();return}
  const wx=e.clientX+camX;
  if(tapPile(wx,e.clientY)){drag={pet:1,done:1};return}
- if(!S.job&&hitHam(wx,e.clientY)){const nw=performance.now();if(nw-(window._lt||0)<350){spinJump()}else pet();window._lt=nw;drag={pet:1,t0:nw,x0:e.clientX,y0:e.clientY,lx:e.clientX,sg:0,rev:0};return}
+ if(!S.job&&hitHam(wx,e.clientY)){pfStart(wx,e.clientY);const nw=performance.now();if(nw-(window._lt||0)<350){spinJump()}else pet();window._lt=nw;drag={pet:1,t0:nw,x0:e.clientX,y0:e.clientY,lx:e.clientX,sg:0,rev:0};return}
  drag={x0:e.clientX,y0:e.clientY,c0:camX,moved:false,lx:e.clientX,v:0}});
 cv.addEventListener('pointermove',e=>{if(S.scene==='game'){if(down||e.pointerType==='mouse')G.tx=e.clientX;return}
  if(!down||S.scene!=='home'||!drag)return;
- if(drag.pet){if(drag.done)return;const dx=e.clientX-drag.lx;if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)>10)drag.mv=1;if(Math.abs(dx)>6){const sg=Math.sign(dx);if(drag.sg&&sg!==drag.sg){drag.rev++;if(drag.rev>=4){drag.rev=0;tickle()}}drag.sg=sg;drag.lx=e.clientX}if(hitHam(e.clientX+camX,e.clientY))pet();return}
+ if(drag.pet){if(drag.done)return;const dx=e.clientX-drag.lx;if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)>10)drag.mv=1;if(Math.abs(dx)>6){const sg=Math.sign(dx);if(drag.sg&&sg!==drag.sg){drag.rev++;if(drag.rev>=4){drag.rev=0;tickle()}}drag.sg=sg;drag.lx=e.clientX}if(hitHam(e.clientX+camX,e.clientY)){if(!PF.on)pfStart(e.clientX+camX,e.clientY);pfMove(e.clientX+camX,e.clientY);pet()}else pfEnd();return}
  if(!drag.moved){if(Math.abs(e.clientX-drag.x0)>6){drag.moved=true;drag.x0=e.clientX;drag.c0=camX;drag.lt=performance.now();drag.lx=e.clientX;camV=0}else return}
  const mx=Math.max(0,WW-W);let cx2=drag.c0-(e.clientX-drag.x0);if(cx2<0)cx2*=.35;else if(cx2>mx)cx2=mx+(cx2-mx)*.35;camX=cx2;followT=4;
  const nw=performance.now(),ddt=Math.max(1,nw-drag.lt);const v=-(e.clientX-drag.lx)/ddt*1000;drag.v=drag.v*.6+v*.4;drag.lt=nw;drag.lx=e.clientX});
 function endDrag(e){if(drag&&drag.moved){camV=(performance.now()-drag.lt<120)?clamp(drag.v,-3500,3500):0;followT=4}if(drag&&!drag.pet&&!drag.moved&&S.scene==='home'&&e&&!S.sleeping&&!S.hide){const f=hitFac(e.clientX+camX,e.clientY);if(f&&S.job){jobInfo();drag=null;return}if(f){cancelAct();idle(.1);followT=0;SFX.click();f();drag=null;return}}
+ if(drag&&!drag.pet&&!drag.moved&&S.scene==='home'&&e&&bd.ride&&e.clientY>L.gy0-20*s){budGo(e.clientX+camX,e.clientY);bd.wt=4;followT=0;drag=null;return}
  if(drag&&!drag.pet&&!drag.moved&&S.scene==='home'&&e&&!S.hide&&e.clientY>L.gy0-20*s&&(ham.mode==='idle'||(ham.mode==='walk'&&!ham.cb))&&!S.sleeping){goTo(e.clientX+camX,e.clientY);followT=0}
  drag=null}
-addEventListener('pointerup',e=>{down=false;endDrag(e)});addEventListener('pointercancel',()=>{down=false;drag=null});
+addEventListener('pointerup',e=>{down=false;pfEnd();endDrag(e)});addEventListener('pointercancel',()=>{down=false;pfEnd();drag=null});
 
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.x-sheet'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -3855,17 +3928,17 @@ function restTick(dt){const nw=Date.now();if(RS.until>nw){if(restEl.style.displa
  if(S.scene!=='start'&&!document.hidden){RS.play+=dt;rsAcc+=dt;if(rsAcc>5){rsAcc=0;saveRS()}if(!RS.lim){RS.play=0}else if(RS.play>=LIM()){RS.until=nw+RESTS()*1000;$('#rs-t').textContent=`玩了 ${RS.lim} 分钟啦，休息一下吧`;RS.play=0;saveRS();if(S.scene==='game'||S.scene==='result'){S.scene='home';app.dataset.scene='home'}}
   else if(RS.play>=LIM()-60&&!RS.warned){RS.warned=1;toast('还能玩 1 分钟，马上要休息啦',2500)}}
  if(!RS.lim||RS.play<LIM()-60)RS.warned=0;return false}
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(restTick(dt)){requestAnimationFrame(loop);return}T+=dt;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(restTick(dt)){requestAnimationFrame(loop);return}T+=dt;pfTick(dt);
  cx.setTransform(dpr,0,0,dpr,0,0);stepP(dt);
  if(S.scene==='start'){drawPreview()}
  else if(S.scene==='game'){upGame(dt);if(S.scene==='game'||S.scene==='result')drawGame(cx)}
  else if(S.scene==='result'){drawGame(cx)}
- else{idleTick(dt);if(drag&&drag.pet&&drag.t0&&!drag.long&&!drag.mv&&performance.now()-drag.t0>650){drag.long=1;bellyUp()}decay(dt);if(!S.job)upHam(dt);jobTick();if(!drag||!drag.moved){const mx=Math.max(0,WW-W);if(Math.abs(camV)>4){camX+=camV*dt;camV*=Math.pow(.12,dt)}else camV=0;if(camX<0||camX>mx){const bd=camX<0?0:mx;camX+=(bd-camX)*Math.min(1,dt*10);camV*=Math.pow(.001,dt);if(Math.abs(camX-bd)<.5)camX=bd}
+ else{idleTick(dt);if(drag&&drag.pet&&drag.t0&&!drag.long&&!drag.mv&&performance.now()-drag.t0>650){drag.long=1;bellyUp()}decay(dt);if(!S.job)upHam(dt);upBud(dt);jobTick();if(!drag||!drag.moved){const mx=Math.max(0,WW-W);if(Math.abs(camV)>4){camX+=camV*dt;camV*=Math.pow(.12,dt)}else camV=0;if(camX<0||camX>mx){const bd=camX<0?0:mx;camX+=(bd-camX)*Math.min(1,dt*10);camV*=Math.pow(.001,dt);if(Math.abs(camX-bd)<.5)camX=bd}
  followT=Math.max(0,followT-dt);if(followT<=0&&!camV){const hx=ham.mode==='wheel'?L.wheel.x:(ham.mode==='bump'&&L.bump&&L.bump.me)?L.bump.x+L.bump.me.x*s:ham.x;camX+=(clamp(hx-W/2,0,mx)-camX)*Math.min(1,dt*1.8)}}camX=clamp(camX,-W*.3,Math.max(0,WW-W)+W*.3);drawHome(cx);uiT-=dt;if(uiT<=0){uiT=.25;ui()}}
  requestAnimationFrame(loop)}
 addEventListener('resize',resize);$('#x-name').style.cursor='pointer';$('#x-name').addEventListener('click',callHam);
 /* ---------- save / load (localStorage) ---------- */
-const SK=SP==='ham'?'hamster-save-v1':SP+'-save-v1',KEYS=['col','name','hunger','happy','clean','energy','thirst','hearts','exp','lv','own','on','task','claimed','sound','seeds','pend','up','job','stamp','mm','chefs','edu','gifts','visited','boats','veh'];
+const SK=SP==='ham'?'hamster-save-v1':SP+'-save-v1',KEYS=['col','name','hunger','happy','clean','energy','thirst','hearts','exp','lv','own','on','task','claimed','sound','seeds','pend','up','job','stamp','mm','chefs','edu','gifts','visited','boats','veh','bud'];
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function save(){if(S.scene==='start')return;try{const o={at:Date.now(),day:today()};KEYS.forEach(k=>o[k]=S[k]);localStorage.setItem(SK,JSON.stringify(o))}catch(e){}}
 let hasSave=false;
