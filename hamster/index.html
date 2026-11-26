@@ -3758,6 +3758,71 @@ function drawPF(c){if(PF.a<.02&&!PF.tr.length)return;const r=hr();c.save();c.lin
   c.beginPath();c.ellipse(0,s2*.15,s2*.43,s2*.45,0,0,7);c.fill();c.stroke();
   c.fillStyle='rgba(255,160,160,.35)';for(const f of fg){c.beginPath();c.ellipse(f[0]*s2,(f[1]-f[3]*.6)*s2,f[2]*s2*.6,f[2]*s2*.45,0,0,7);c.fill()}}
  c.restore()}
+/* ---------- 真实撸仓鼠：俯视真实仓鼠 + 真手 + 毛被顺着压过去再弹回 ---------- */
+function rpView(){if(document.getElementById('rp-root'))return;
+ const root=document.createElement('div');root.id='rp-root';root.style.cssText='position:absolute;inset:0;z-index:60;overflow:hidden;background:#cdb89a url(rh/bg.webp) center/cover;touch-action:none';
+ root.innerHTML='<div id="rp-sh" style="position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(40,25,10,.5),rgba(40,25,10,0));pointer-events:none"></div><canvas id="rp-gl" style="position:absolute;inset:0;width:100%;height:100%"></canvas><canvas id="rp-2d" style="position:absolute;inset:0;width:100%;height:100%"></canvas>'+
+ '<div id="rp-top" style="position:absolute;left:12px;top:10px;display:flex;gap:8px;align-items:center;font:700 15px sans-serif;color:#5a3a22;pointer-events:none"><span style="background:rgba(255,255,255,.82);padding:5px 12px;border-radius:14px" id="rp-nm"></span><span style="background:rgba(255,255,255,.82);padding:5px 10px;border-radius:14px">舒服 <i style="display:inline-block;width:90px;height:9px;border-radius:5px;background:#eee;vertical-align:middle;overflow:hidden"><b id="rp-bar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#FFB0C8,#FF6F9C)"></b></i></span></div>'+
+ '<div id="rp-tip" style="position:absolute;left:0;right:0;bottom:14px;text-align:center;font:700 15px sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none">顺着毛，从头往屁股慢慢摸 🤚</div>'+
+ '<button id="rp-x" aria-label="关闭" style="position:absolute;right:10px;top:8px;width:40px;height:40px;border-radius:50%;border:0;background:#E5484D;color:#fff;font:700 22px sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.3)">✕</button>';
+ app.appendChild(root);window._rpOn=1;
+ const gcv=root.querySelector('#rp-gl'),cv2=root.querySelector('#rp-2d'),c2=cv2.getContext('2d');root.querySelector('#rp-nm').textContent='🐹 '+S.name;
+ const gl=gcv.getContext('webgl',{premultipliedAlpha:false,alpha:true,antialias:true});
+ let W2=0,H2=0,DPR=Math.min(2,devicePixelRatio||1),dead=0,last=performance.now(),comfy=0,rw=0,rx=0,ry=0,rh=0,hx=-999,hy=-999,ha=0,hp=0,down=0,lx=0,ly=0,vib=0,snd=0,rew=0,wig=0,hint=0,fx=[];
+ const IA=900/486,GW=64,GH=34,D=new Float32Array(GW*GH*3),PX=new Uint8Array(GW*GH*4),hand=new Image();hand.src='rh/hand.webp';
+ function rs(){W2=root.clientWidth;H2=root.clientHeight;for(const c of[gcv,cv2]){c.width=W2*DPR;c.height=H2*DPR}rw=Math.min(W2*.5,H2*.46);rh=rw/IA;rx=(W2-rw)/2;ry=(H2-rh)/2+H2*.03;const sd=root.querySelector('#rp-sh');Object.assign(sd.style,{left:rx+rw*.02+'px',top:ry+rh*.14+'px',width:rw*.98+'px',height:rh*.98+'px'});if(gl)gl.viewport(0,0,gcv.width,gcv.height)}
+ rs();addEventListener('resize',rs);
+ /* --- WebGL: hamster quad with fur displacement --- */
+ let prog,tex,dtx,uL={},ok=!!gl,himg=new Image();
+ if(ok){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  try{prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec2 p;uniform vec4 R;uniform vec2 S;uniform float br;varying vec2 uv;void main(){uv=p;vec2 c=vec2(.5,.52);vec2 q=c+(p-c)*vec2(1.+br*.6,1.+br);vec2 px=R.xy+q*R.zw;gl_Position=vec4(px.x/S.x*2.-1.,1.-px.y/S.y*2.,0,1);}'));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 uv;uniform sampler2D T,Dm;uniform float md,wg;uniform vec3 tc;uniform float tm;void main(){vec4 d=texture2D(Dm,uv);vec2 dv=(d.rg*2.-1.);float pr=d.b;vec2 u=uv-dv*md*vec2(1.,1.85)+vec2(0.,sin(uv.x*40.+wg*30.)*.004*wg);vec4 c=texture2D(T,u);float L=length(dv);float lit=1.+.25*dot(dv,vec2(-.6,-.8))+.16*L-.18*pr;vec3 col=c.rgb*lit;float g=dot(col,vec3(.3,.59,.11));col=mix(col,vec3(g)*tc,tm);gl_FragColor=vec4(col,c.a);}'));
+  gl.linkProgram(prog);gl.useProgram(prog);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,0,1,1,0,1,1]),gl.STATIC_DRAW);const ap=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
+  for(const k of['R','S','br','T','Dm','md','wg','tc','tm'])uL[k]=gl.getUniformLocation(prog,k);
+  const mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+  tex=mk();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));dtx=mk();
+  himg.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,himg)};himg.src='rh/ham.webp';
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  const TC={gold:[1,1,1,0],white:[1.28,1.24,1.2,.85],gray:[.92,.92,1,.9],black:[.42,.4,.42,.9],tea:[1.02,.9,.78,.5],djung:[.9,.88,.88,.85]}[S.col]||[1,1,1,0];gl.uniform3f(uL.tc,TC[0],TC[1],TC[2]);gl.uniform1f(uL.tm,TC[3]);
+  }catch(e){console.warn('rp gl',e);ok=false}}
+ if(!ok){root.querySelector('#rp-tip').textContent='这台设备不支持真实模式';}
+ /* --- stroking --- */
+ function stroke(x,y,dx,dy){const u=(x-rx)/rw,v=(y-ry)/rh,d=Math.hypot(dx,dy);if(u<-.1||u>1.1||v<-.1||v>1.1||d<.5)return 0;
+  const nx=dx/d,ny=dy/d,rad=.15,k=Math.min(1,d/12)*.8;let on=0;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const gx=(i+.5)/GW,gy=(j+.5)/GH,ex=(gx-u),ey=(gy-v)/IA*1.0,q=1-(ex*ex+ey*ey)/(rad*rad);if(q<=0)continue;const f=q*q,o=(j*GW+i)*3;
+   D[o]+=nx*k*f;D[o+1]+=ny*k*f;D[o+2]=Math.min(1,D[o+2]+f*.5);const L=Math.hypot(D[o],D[o+1]);if(L>1){D[o]/=L;D[o+1]/=L}on=1}
+  return on}
+ function onHam(x,y){const u=(x-rx)/rw-.5,v=(y-ry)/rh-.5;return u*u/.22+v*v/.2<1}
+ function pd(e){const r=root.getBoundingClientRect();down=1;lx=hx=e.clientX-r.left;ly=hy=e.clientY-r.top;try{gcv.setPointerCapture(e.pointerId)}catch(_){}}
+ function pm(e){const r=root.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;hx=x;hy=y;if(!down)return;const dx=x-lx,dy=y-ly;lx=x;ly=y;
+  if(onHam(x,y)&&stroke(x,y,dx,dy)){const nw=performance.now(),sp=Math.hypot(dx,dy);ha+=(Math.max(-.45,Math.min(.45,dx*.012))-ha)*.2;
+   if(dx<-3&&Math.abs(dx)>Math.abs(dy)){wig=Math.min(1,wig+.08);if(nw-snd>500){snd=nw;try{SFX.squeak()}catch(_){}fx.push({t:'吱！',x,y:y-60,a:0})}comfy=Math.max(0,comfy-.004);return}
+   comfy=Math.min(1,comfy+sp*.5/rw);if(nw-vib>110){vib=nw;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}}
+   if(nw-snd>380){snd=nw;try{tone(1250+Math.random()*350,.06,'sine',1600,.035);if(Math.random()<.4)tone(1500,.05,'sine',1900,.03,.08)}catch(_){}}
+   if(Math.random()<.06)fx.push({h:1,x:x+(Math.random()-.5)*60,y:y-50,a:0});
+   if(nw-rew>1500){rew=nw;try{add('happy',3);S.task.pet++;S.hearts++;ui()}catch(_){}}}}
+ function pu(){down=0}
+ gcv.addEventListener('pointerdown',pd);cv2.style.pointerEvents='none';gcv.addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
+ function close(){dead=1;window._rpOn=0;removeEventListener('resize',rs);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);root.remove();if(comfy>.3){try{hearts(5);reward('pet',2)}catch(_){}}}
+ root.querySelector('#rp-x').onclick=e=>{e.stopPropagation();try{SFX.click()}catch(_){}close()};
+ function loop(now){if(dead)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  const rl=Math.exp(-dt*1.6),pl=Math.exp(-dt*3.5);for(let i=0,n=GW*GH;i<n;i++){const o=i*3;D[o]*=rl;D[o+1]*=rl;D[o+2]*=pl;PX[i*4]=(D[o]*.5+.5)*255;PX[i*4+1]=(D[o+1]*.5+.5)*255;PX[i*4+2]=D[o+2]*255;PX[i*4+3]=255}
+  wig*=Math.exp(-dt*3);comfy=Math.max(0,comfy-dt*.015);hp+=((down?1:0)-hp)*Math.min(1,dt*12);
+  if(ok){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dtx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GW,GH,0,gl.RGBA,gl.UNSIGNED_BYTE,PX);gl.uniform1i(uL.Dm,1);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(uL.T,0);gl.uniform4f(uL.R,rx*DPR,ry*DPR,rw*DPR,rh*DPR);gl.uniform2f(uL.S,gcv.width,gcv.height);
+   gl.uniform1f(uL.br,Math.sin(now/1000*(2.2+comfy*.8))*.012-hp*.012*(onHam(hx,hy)?1:0));gl.uniform1f(uL.md,.06);gl.uniform1f(uL.wg,wig*Math.sin(now/40));gl.drawArrays(gl.TRIANGLES,0,6)}
+  c2.setTransform(DPR,0,0,DPR,0,0);c2.clearRect(0,0,W2,H2);
+  for(const f of fx){f.a+=dt;f.y-=dt*40;const al=Math.max(0,1-f.a/1.3);c2.globalAlpha=al;c2.textAlign='center';c2.textBaseline='middle';if(f.h){c2.font=`${22+f.a*8}px ${EMO}`;c2.fillText(Math.random()<.5?'💗':'💕',f.x,f.y)}else{c2.font='bold 20px sans-serif';c2.fillStyle='#fff';c2.strokeStyle='rgba(120,60,40,.7)';c2.lineWidth=4;c2.strokeText(f.t,f.x,f.y);c2.fillText(f.t,f.x,f.y)}}
+  fx=fx.filter(f=>f.a<1.3);c2.globalAlpha=1;
+  if(hand.complete&&hand.naturalWidth&&hx>-900){const hh=Math.min(H2*.68,W2*.9),hw=hh*hand.naturalWidth/hand.naturalHeight,lift=1-hp;
+   c2.save();c2.translate(hx+10+lift*12,hy+hh*.32+14+lift*16);c2.rotate(ha);c2.scale(1+lift*.05,1+lift*.05);c2.globalAlpha=.28-lift*.1;c2.filter='blur(10px)';c2.fillStyle='#2a1a10';c2.beginPath();c2.ellipse(0,-hh*.05,hw*.42,hh*.3,0,0,7);c2.fill();c2.restore();
+   c2.save();c2.translate(hx,hy+hh*.32);c2.rotate(ha);const sc=1+lift*.05;c2.scale(sc,sc);c2.drawImage(hand,-hw/2,-hh*.62,hw,hh);c2.restore()}
+  ha*=Math.exp(-dt*1.5);const bar=root.querySelector('#rp-bar');if(bar)bar.style.width=(comfy*100).toFixed(1)+'%';
+  if(comfy>.95&&!hint){hint=1;root.querySelector('#rp-tip').textContent=S.name+'舒服得睡着啦 💤';try{SFX.chime()}catch(_){}}
+  requestAnimationFrame(loop)}
+ hx=W2*.72;hy=H2*.6;requestAnimationFrame(loop);
+ window.__rp={D,get comfy(){return comfy},stroke,close,get rect(){return[rx,ry,rw,rh]}}}
 /* ---------- care actions ---------- */
 const add=(k,v)=>S[k]=clamp(S[k]+v,0,100);
 function reward(task,h){h=h||2;S.hearts+=h;S.exp+=12;if(task)S.task[task]++;ftext('+'+h+' ❤️',ham.x,ham.y-hr()*2.4);SFX.coin();checkLv();ui()}
@@ -3787,7 +3852,7 @@ function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo()
  else if(a==='play'){const F1=fn=>()=>{if(S.fl)goFloor(0,()=>setTimeout(fn,250));else fn()};
  if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.pool[0],FE.pool[1],F1(usePool)],[FE.piano[0],FE.piano[1],F1(usePiano)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],['🏖️','沙坑堆城堡',F1(useSand)],['🐴','摇摇马',F1(useRock)],['🚂','坐小火车',F1(useTrain)],['🎡','摩天轮',F1(useFerris)],['🚗','碰碰车',F1(useBump)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['☕','咖啡杯',useCups],['🏎️','卡丁车',useKart],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
  else if(a==='bath')bath();
- else if(a==='pet')pet();
+ else if(a==='pet'){if(SP==='ham'){if(S.sleeping)wake();rpView()}else pet()}
  else if(a==='sleep'){if(S.sleeping){wake()}else{S.bowl=null;S.tray=false;S.ball=null;goSleep(1)}}
 }
 $$('.x-act').forEach(b=>b.addEventListener('click',()=>action(b.dataset.a)));
@@ -3928,7 +3993,7 @@ function restTick(dt){const nw=Date.now();if(RS.until>nw){if(restEl.style.displa
  if(S.scene!=='start'&&!document.hidden){RS.play+=dt;rsAcc+=dt;if(rsAcc>5){rsAcc=0;saveRS()}if(!RS.lim){RS.play=0}else if(RS.play>=LIM()){RS.until=nw+RESTS()*1000;$('#rs-t').textContent=`玩了 ${RS.lim} 分钟啦，休息一下吧`;RS.play=0;saveRS();if(S.scene==='game'||S.scene==='result'){S.scene='home';app.dataset.scene='home'}}
   else if(RS.play>=LIM()-60&&!RS.warned){RS.warned=1;toast('还能玩 1 分钟，马上要休息啦',2500)}}
  if(!RS.lim||RS.play<LIM()-60)RS.warned=0;return false}
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(restTick(dt)){requestAnimationFrame(loop);return}T+=dt;pfTick(dt);
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window._rpOn){requestAnimationFrame(loop);return}if(restTick(dt)){requestAnimationFrame(loop);return}T+=dt;pfTick(dt);
  cx.setTransform(dpr,0,0,dpr,0,0);stepP(dt);
  if(S.scene==='start'){drawPreview()}
  else if(S.scene==='game'){upGame(dt);if(S.scene==='game'||S.scene==='result')drawGame(cx)}
