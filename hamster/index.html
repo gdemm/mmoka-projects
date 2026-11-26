@@ -818,6 +818,28 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       #x-app[data-scene=start] .x-top,#x-app[data-scene=start] .x-bottom,#x-app[data-scene=game] .x-top,#x-app[data-scene=game] .x-bottom,#x-app:not([data-scene=game]) .x-ghud,#x-app:not([data-scene=game]) .x-hint,#x-app:not([data-scene=start]) .x-start{display:none}
     </style>
   <style id="x-fix">
+#x-app .x-tools{display:flex;gap:4px}
+#x-app .x-rail{display:none}
+#x-app .x-ib.dot{position:relative}#x-app .x-ib.dot::after{content:'';position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#FF4D4F;border:2px solid #fff}
+#x-app.x-narrow .x-rail{display:flex;position:absolute;right:10px;top:calc(100% + 0px);pointer-events:auto}
+#x-app.x-narrow .x-rail .x-tools{flex-direction:column;gap:8px}
+#x-app.x-narrow .x-rail .x-ib{width:44px;height:44px;min-width:44px;padding:0;justify-content:center;font-size:21px}
+#x-app.x-narrow .x-row1 .x-pill,#x-app.x-narrow .x-row1 .x-ib{height:40px}
+#x-app.x-narrow .x-name{border-radius:999px 0 0 999px;padding:0 8px 0 14px}
+#x-app.x-narrow .x-lv{border-radius:0 999px 999px 0;margin-left:-4px;padding:0 12px 0 8px!important;font-size:14px!important}
+#x-app.x-narrow .x-row1 .x-sp{display:none}
+#x-app.x-narrow .x-row1>.x-tools{display:flex;gap:0;background:rgba(255,255,255,.92);border-radius:999px;box-shadow:0 2px 0 rgba(90,58,34,.12);height:40px;align-items:center;padding:0 2px}
+#x-app.x-narrow .x-row1>.x-tools .x-ib{background:none;box-shadow:none;width:34px;min-width:34px;height:40px;padding:0;justify-content:center;font-size:19px}
+#x-app.x-narrow .x-row1{gap:4px!important}
+#x-app.x-narrow .x-row1 .x-hp,#x-app.x-narrow .x-row1 #x-farm{min-width:0;padding:0 6px}
+#x-app.x-narrow .x-name{min-width:0;flex-shrink:1}
+@media (max-width:380px){#x-app.x-narrow .x-name{font-size:15px!important;padding:0 6px 0 11px!important}#x-app.x-narrow .x-lv{font-size:12px!important;padding:0 9px 0 6px!important}#x-app.x-narrow .x-row1 .x-hp,#x-app.x-narrow .x-row1 #x-farm,#x-app.x-narrow #x-pend{font-size:15px!important;gap:3px}#x-app.x-narrow .x-row1 .x-hp,#x-app.x-narrow .x-row1 #x-farm{padding:0 3px}#x-app.x-narrow .x-row1>.x-tools .x-ib{width:30px;min-width:30px;font-size:17px}#x-app.x-narrow .x-row1 .x-sndb{width:34px;min-width:34px}#x-app.x-narrow .x-row1{gap:3px!important}}
+#x-app.x-narrow #x-pend{font-size:17px!important;font-weight:700}
+#x-app.x-narrow .x-row1 .x-hp,#x-app.x-narrow .x-row1 #x-farm{flex:1;justify-content:center;gap:6px;font-size:17px}
+#x-app.x-narrow .x-row1 .x-sndb{width:40px;min-width:40px;padding:0;justify-content:center}
+#x-app.x-narrow .x-bars{background:rgba(255,255,255,.92);border-radius:20px;padding:8px 8px 8px 10px;box-shadow:0 2px 0 rgba(90,58,34,.12);column-gap:10px;row-gap:6px}
+#x-app.x-narrow .x-bar{background:none;padding:0;height:24px;border-radius:0}
+#x-app.x-narrow .x-face{width:54px;height:54px;font-size:36px;background:#FFF4E6;border-radius:16px}
 #x-app .x-modal{z-index:7}
 #x-app .x-toast,#x-app .x-banner{z-index:8}
 #x-app .x-toast{white-space:normal;max-width:min(86vw,420px);text-align:center;line-height:1.4}
@@ -839,12 +861,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           <div class="x-row x-row1">
             <div class="x-pill x-name" id="x-name" style="pointer-events:auto">豆豆</div>
             <div class="x-pill x-lv" id="x-lv">宝宝</div>
-            <div class="x-pill">❤️ <span id="x-hearts">10</span></div>
+            <div class="x-pill x-hp">❤️ <span id="x-hearts">10</span></div>
             <div class="x-sp"></div>
             <button class="x-ib" id="x-farm" aria-label="瓜子仓库">🌻<span id="x-pend" style="font-size:14px">0</span></button>
-            <button class="x-ib" id="x-bud" aria-label="伙伴">🐾</button>
-            <button class="x-ib" id="x-shop" aria-label="商店">🛍️</button>
-            <button class="x-ib" id="x-task" aria-label="任务">📋</button>
+            <span class="x-tools" id="x-tools"><button class="x-ib" id="x-bud" aria-label="伙伴">🐾</button><button class="x-ib" id="x-shop" aria-label="商店">🛍️</button><button class="x-ib" id="x-task" aria-label="任务">📋</button></span>
             <button class="x-ib x-sndb" aria-label="声音">🔊</button>
           </div>
           <div class="x-bars">
@@ -854,6 +874,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             <div class="x-bar" id="b-clean">🛁 干净<i><b style="background:#6EC6FF"></b></i></div>
             <div class="x-bar" id="b-energy">⚡ 精力<i><b style="background:#9BD770"></b></i></div>
           </div>
+          <div class="x-rail" id="x-row3"></div>
         </div>
         <div class="x-bottom">
           <button class="x-act" data-a="feed" style="background:#FFD9A0"><span>🌻</span>喂食</button>
@@ -3600,9 +3621,9 @@ function goFloor(n,cb){if(S.fl===n){if(cb)cb();else toast('就在'+FLN[n]+'呀')
 const elv=document.createElement('button');elv.className='x-ib';elv.style.cssText='position:absolute;right:10px;z-index:5;font-size:16px;height:40px;pointer-events:auto';app.appendChild(elv);
 const odr=document.createElement('button');odr.className='x-ib';odr.style.cssText='position:absolute;right:10px;z-index:5;font-size:16px;height:40px;pointer-events:auto';odr.textContent='🚪 出门';app.appendChild(odr);
 odr.onclick=()=>{const o=[];for(const k of Object.keys(GF).sort((a,b)=>(GF[b].park?1:0)-(GF[a].park?1:0)||a-b))if(+k>=200&&!GF[k].mall)o.push([+k===S.fl?'📍':GF[k].deco[0],GF[k].name,()=>goFloor(+k)]);o.push(['🏠','回家（1F）',()=>goFloor(0)]);menu('🚪 出门去哪儿玩？',o)};
-function elvUI(){elv.textContent=S.fl>=200?(GF[S.fl].mall?'🛍️ ':'🌳 ')+GF[S.fl].name:'🛗 '+(S.fl+1)+'F';elv.style.top=(L.wt||120)+6+'px';const v=app.dataset.scene==='home'||!app.dataset.scene?'flex':'none';elv.style.display=v;odr.style.top=(L.wt||120)+52+'px';odr.style.display=v}
+function elvUI(){elv.textContent=S.fl>=200?(GF[S.fl].mall?'🛍️ ':'🌳 ')+GF[S.fl].name:'🛗 '+(S.fl+1)+'F';elv.style.top=(L.wt||120)+6+(window.__rh||0)+'px';const v=app.dataset.scene==='home'||!app.dataset.scene?'flex':'none';elv.style.display=v;odr.style.top=(L.wt||120)+52+(window.__rh||0)+'px';odr.style.display=v}
 elv.onclick=()=>{const o=[];for(let i=0;i<=TOPF;i++)o.push([['🛋️','🛏️','🛍️','🏫','🕹️'][i]||'🔘',(i+1)+'F '+(i===0?'客厅':i===1?'卧室':GF[i].name)+(i===S.fl?' 📍':''),()=>goFloor(i)]);menu('🛗 电梯：去几楼？',o)};
-setInterval(elvUI,500);{const kb=elv.cloneNode(false);kb.id='x-kgb';kb.textContent='🏫 上课';kb.onclick=e=>{e.stopPropagation();kgMenu()};elv.parentNode.appendChild(kb);setInterval(()=>{const on=S.fl===3&&elv.style.display!=='none';kb.style.display=on?'flex':'none';kb.style.top=(L.wt||120)+98+'px'},400)}
+setInterval(elvUI,500);{const kb=elv.cloneNode(false);kb.id='x-kgb';kb.textContent='🏫 上课';kb.onclick=e=>{e.stopPropagation();kgMenu()};elv.parentNode.appendChild(kb);setInterval(()=>{const on=S.fl===3&&elv.style.display!=='none';kb.style.display=on?'flex':'none';kb.style.top=(L.wt||120)+98+(window.__rh||0)+'px'},400)}
 function WWf(f){return f===0?WW1:f===1?WW2:(GF[f]&&GF[f].wm?Math.round(WW3*GF[f].wm):WW3)}
 function f2act(id){const f=L.f2;BUMP[id]=T;
  if(id==='hole')return goDown();
@@ -3702,6 +3723,8 @@ function budNear(){return[ham.x-(ham.dir||1)*hr()*1.9,clamp(ham.y+8*s,L.gy0,L.gy
 function budMount(){if(S.sleeping)wake();cancelAct();idle(8);bd.mode='follow';
  budGo(ham.x+hr()*.2,ham.y,()=>{bd.ride=1;bd.mode='ride';bd.wt=1.5;ham.mode='ride';ham.t=1e9;ham.dir=bd.dir;ham.jump=1;SFX.boing&&SFX.boing();budSay('坐稳啦！');budAff(2);toast('点地板，它会驮你过去 🐾',2200)})}
 function budDown(){if(!bd.ride)return;bd.ride=0;bd.mode='follow';ham.z=0;ham.y=clamp(bd.y+10*s,L.gy0,L.gy1);idle(.6);ham.jump=1;budSay('到啦~')}
+function budTrick(fx,t,say,go){budDown();bd.mode='busy';bd.fx='';bd.kk=0;const run=()=>{bd.mode='trick';bd.fx=fx;bd.t=t;bd.jump=1;say&&budSay(say);budAff(1)};go?budGo(go[0],go[1],run):run()}
+function budPlace(o,dx,dy){return o?[clamp(o.x+(dx||0)*s,40*s,WW-40*s),clamp((o.y||L.gy0)+(dy||0)*s,L.gy0,L.gy1)]:null}
 function budMenu(){const b=budS();closeM();
  menu(`🐾 ${b.name} · 好感 ${b.aff}`,[
   ['🚶','跟着我',()=>{budDown();bd.mode='follow';budSay('来啦！')}],
@@ -3712,6 +3735,20 @@ function budMenu(){const b=budS();closeM();
   ['💃','一起跳舞',()=>{budDown();bd.mode='show';bd.t=3;try{dance()}catch(e){}budAff(1)}],
   ['🤗','抱抱',()=>{budDown();bd.mode='busy';budGo(ham.x+(ham.dir||1)*hr()*1.1,ham.y,()=>{bd.dir=ham.x>bd.x?1:-1;hearts(4);add('happy',10);budAff(2);SFX.squeak();budSay('抱抱❤️');bd.mode='follow'})}],
   [bd.ride?'⬇️':'🐎',bd.ride?'下来':'骑上它',()=>bd.ride?budDown():budMount()],
+  ['🌀','转圈圈',()=>budTrick('spin',1.8,'转呀转~')],
+  ['🐇','跳一跳',()=>budTrick('jump',2.2,'嘿咻！')],
+  ['🤸‍♀️','打个滚',()=>budTrick('roll',1.6,'咕噜噜~')],
+  ['😵','装死',()=>budTrick('dead',3,'啊…我不行了')],
+  ['🙏','作揖',()=>budTrick('beg',2.4,'恭喜发财！',[ham.x+(ham.dir||1)*hr()*1.6,ham.y])],
+  ['🤝','握握手',()=>budTrick('shake',1.6,'握手！',[ham.x+(ham.x>bd.x?-1:1)*hr()*1.3,ham.y])],
+  ['📣','叫一声',()=>{bd.jump=1;SFX.squeak();budSay(SP==='cat'?'喵呜！':SP==='dog'?'汪汪！':'吱吱！');budAff(1)}],
+  ['🍚','去吃饭',()=>budTrick('eat',2.6,'好香！',budPlace(L.bowl,-40,0))],
+  ['💧','去喝水',()=>budTrick('drink',2.4,'咕噜咕噜',budPlace(L.bottle,0,40))],
+  ['🎡','去跑轮',()=>budTrick('wheel',3.5,'冲冲冲！',L.wheel?[L.wheel.x,clamp(L.wheel.base+6*s,L.gy0,L.gy1)]:null)],
+  ['⚽','踢球',()=>{if(!S.ball){toast('先在玩耍里拿出小球哦 ⚽');return}budTrick('kick',1,'看球！',[S.ball.x-(S.ball.x>WW/2?-1:1)*30*s,S.ball.y])}],
+  ['🏃','赛跑',()=>{budDown();bd.mode='busy';const far=bd.x<WW/2?WW-50*s:50*s,y=bd.y;budSay('比比谁快！');budGo(far,y,()=>budGo(...budNear(),()=>{budSay('我赢啦！');hearts(2);budAff(1);bd.mode='follow'}))}],
+  ['🙈','躲猫猫',()=>budTrick('hide',4,'来找我呀~',L.house?[L.house.x,clamp(L.house.y+10*s,L.gy0,L.gy1)]:null)],
+  ['🏠','回窝睡',()=>{budDown();bd.mode='busy';budSay('我去睡啦');budGo(L.house?L.house.x+hr()*1.4:bd.x,L.house?clamp(L.house.y+12*s,L.gy0,L.gy1):bd.y,()=>{bd.mode='nap'})}],
   ['🎨','换颜色',()=>{const sw={djung:'🩶',gold:'🧡',white:'🤍',gray:'🩶',tea:'🤎',black:'🖤'};closeM();menu('🎨 '+b.name+' 的颜色',Object.keys(COL).map(k=>[sw[k]||'🎨',COL[k].n+(b.col===k?' ✓':''),()=>{b.col=k;bd.jump=1;SFX.squeak();budSay('好看吗？');save&&save()}]))}],
   ['✏️','改名字',()=>{const n=prompt('给伙伴取个名字',b.name);if(n&&n.trim()){b.name=n.trim().slice(0,8);budSay('我叫'+b.name+'！')}}]])}
 function upBud(dt){if(!budOn())return;const b=budS();
@@ -3722,15 +3759,23 @@ function upBud(dt){if(!budOn())return;const b=budS();
   if(S.sleeping)bd.mode=bd.mode==='stay'?'stay':'sleep';else if(bd.mode==='sleep')bd.mode='follow';
   if(bd.mode==='sleep'){const sx=(ham.spot==='bed'?L.bed.x:L.house.x)+hr()*1.6,sy=(ham.spot==='bed'?L.bed.y:L.house.y)+12*s;if(Math.hypot(sx-bd.x,sy-bd.y)>8*s)budGo(sx,sy)}
   else if(bd.mode==='follow'){let p=budNear();if(ham.mode==='eat'&&L.bowl)p=[L.bowl.x+(ham.x<L.bowl.x?1:-1)*44*s,L.bowl.y-2*s];if(Math.hypot(p[0]-bd.x,p[1]-bd.y)>hr()*1.4)budGo(p[0],p[1]);else if(Math.random()<dt*.08&&bd.say<=0){bd.say=8;budSay((SP==='cat'?['喵~','一起玩！','好饿哦']:SP==='dog'?['汪！','一起玩！','好开心']:['吱~','一起玩！','好开心']) [Math.random()*3|0])}}
+  else if(bd.mode==='trick'){bd.t-=dt;const f=bd.fx;
+   if(f==='jump'&&bd.jump<=0)bd.jump=1;
+   if(f==='wheel'&&S.wheelV!=null)S.wheelV=Math.max(S.wheelV,7);
+   if(f==='kick'&&S.ball&&!bd.kk){bd.kk=1;S.ball.vx=(S.ball.x>bd.x?1:-1)*320*s;SFX.boing&&SFX.boing()}
+   if((f==='eat'||f==='drink')&&Math.random()<dt*2){f==='eat'?SFX.nom&&SFX.nom():SFX.drink&&SFX.drink()}
+   if(f==='shake'&&!bd.kk){bd.kk=1;hearts(3);add('happy',6)}
+   if(bd.t<=0){if(f==='hide'){bd.jump=1;budSay('找到我啦？')}if(f==='dead'){bd.jump=1;budSay('骗你的~')}bd.mode='follow';bd.fx='';bd.kk=0;hearts(1)}}
   else if(bd.mode==='show'){bd.t-=dt;if(bd.t<=0){bd.mode='follow';hearts(2)}}}
  if(bd.walk){const dx=bd.tx-bd.x,dy=bd.ty-bd.y,d=Math.hypot(dx,dy),sp=(bd.ride?70:95)*s*dt*Math.min(3,1+d/(240*s));if(Math.abs(dx)>2)bd.dir=dx>0?1:-1;
   if(d<=sp){bd.x=bd.tx;bd.y=bd.ty;bd.walk=0;const c=bd.cb;bd.cb=null;c&&c()}else{bd.x+=dx/d*sp;bd.y+=dy/d*sp}}
  if(bd.ride){ham.x=bd.x;ham.y=bd.y;ham.dir=bd.dir;ham.z=budR()*1.45+(bd.walk?Math.abs(Math.sin(T*12))*3*s:0)}}
 function drawBud(c,layer){if(!budOn())return;const front=!!(bd.ride||bd.y<=ham.y);if(front!==(layer===0))return;const b=budS(),r=budR()*(.88+.24*clamp((bd.y-L.gy0)/Math.max(1,L.gy1-L.gy0),0,1));
- const sl=bd.mode==='sleep'&&!bd.walk,show=bd.mode==='show',by=bd.y-(bd.jump>0?Math.sin(bd.jump*Math.PI)*16*s:0)-(show?Math.abs(Math.sin(T*7))*22*s:0)-(bd.walk?Math.abs(Math.sin(T*14))*3*s:0);
+ if(bd.mode==='trick'&&bd.fx==='hide')return;const tf=bd.mode==='trick'?bd.fx:'',sl=(bd.mode==='sleep'||bd.mode==='nap'||tf==='dead')&&!bd.walk,show=bd.mode==='show',by=bd.y-(bd.jump>0?Math.sin(bd.jump*Math.PI)*16*s:0)-(show?Math.abs(Math.sin(T*7))*22*s:0)-(bd.walk?Math.abs(Math.sin(T*14))*3*s:0);
  c.save();c.translate(bd.x,bd.y);c.scale(1,.24);ell(c,0,0,r,r,'rgba(90,50,20,.25)');c.restore();
- const o={dir:bd.dir,t:T+1.7,col:b.col,sp:SP,closed:sl,sleep:sl,sq:1,mood:80,sniff:!bd.walk&&!sl,run:bd.walk?14:0,spin:show?(T*6)%6.283:0,puff:ham.mode==='eat'&&bd.mode==='follow'&&!bd.walk?.6+.3*Math.sin(T*12):0};
- try{SP==='ham'?drawHam2D(c,bd.x,by,r,o):drawPet2D(c,bd.x,by,r,o)}catch(e){}
+ const o={dir:bd.dir,t:T+1.7,col:b.col,sp:SP,closed:sl,sleep:sl,sq:1,mood:80,sniff:!bd.walk&&!sl,run:bd.walk?14:0,spin:show||tf==='spin'?(T*(tf?9:6))%6.283:0,puff:(tf==='eat'||(ham.mode==='eat'&&bd.mode==='follow'))&&!bd.walk?.6+.3*Math.sin(T*12):0};
+ const rot=tf==='roll'?(1.6-bd.t)/1.6*6.283*bd.dir:tf==='dead'?1.45*bd.dir:tf==='beg'?Math.sin(T*8)*.18:0,bx=tf==='beg'?0:0,by2=by-(tf==='beg'?Math.abs(Math.sin(T*8))*6*s:0);
+ c.save();if(rot){c.translate(bd.x,by2-r*.5);c.rotate(rot);c.translate(-bd.x,-(by2-r*.5))}try{SP==='ham'?drawHam2D(c,bd.x,by2,r,o):drawPet2D(c,bd.x,by2,r,o)}catch(e){}c.restore();
  c.save();const fz=Math.max(11,13*s);c.font=`bold ${fz}px sans-serif`;c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(b.name).width+fz,ty=by-r*2.3-(bd.ride?hr()*2:0);rr(c,bd.x-tw/2,ty-fz*.75,tw,fz*1.5,fz*.75);c.fillStyle='rgba(255,255,255,.85)';c.fill();c.fillStyle='#7A5CC8';c.fillText(b.name,bd.x,ty);c.restore();
  if(sl){c.font=`${16*s}px ${EMO}`;c.textAlign='center';c.fillText('💤',bd.x+r*.8,by-r*1.8-Math.sin(T*2)*4*s)}}
 window.__bud={bd,budMenu,budMount,budDown,drawBud,budR,budOn};
@@ -3815,7 +3860,7 @@ function rpView(){if(document.getElementById('rp-root'))return;
   c2.setTransform(DPR,0,0,DPR,0,0);c2.clearRect(0,0,W2,H2);
   for(const f of fx){f.a+=dt;f.y-=dt*40;const al=Math.max(0,1-f.a/1.3);c2.globalAlpha=al;c2.textAlign='center';c2.textBaseline='middle';if(f.h){c2.font=`${22+f.a*8}px ${EMO}`;c2.fillText(Math.random()<.5?'💗':'💕',f.x,f.y)}else{c2.font='bold 20px sans-serif';c2.fillStyle='#fff';c2.strokeStyle='rgba(120,60,40,.7)';c2.lineWidth=4;c2.strokeText(f.t,f.x,f.y);c2.fillText(f.t,f.x,f.y)}}
   fx=fx.filter(f=>f.a<1.3);c2.globalAlpha=1;
-  if(hand.complete&&hand.naturalWidth&&hx>-900){const hh=Math.min(H2*.68,W2*.9),hw=hh*hand.naturalWidth/hand.naturalHeight,lift=1-hp;
+  if(hand.complete&&hand.naturalWidth&&hx>-900){const hh=Math.min(H2*.52,W2*.7),hw=hh*hand.naturalWidth/hand.naturalHeight,lift=1-hp;
    c2.save();c2.translate(hx+10+lift*12,hy+hh*.32+14+lift*16);c2.rotate(ha);c2.scale(1+lift*.05,1+lift*.05);c2.globalAlpha=.28-lift*.1;c2.filter='blur(10px)';c2.fillStyle='#2a1a10';c2.beginPath();c2.ellipse(0,-hh*.05,hw*.42,hh*.3,0,0,7);c2.fill();c2.restore();
    c2.save();c2.translate(hx,hy+hh*.32);c2.rotate(ha);const sc=1+lift*.05;c2.scale(sc,sc);c2.drawImage(hand,-hw/2,-hh*.62,hw,hh);c2.restore()}
   ha*=Math.exp(-dt*1.5);const bar=root.querySelector('#rp-bar');if(bar)bar.style.width=(comfy*100).toFixed(1)+'%';
@@ -3905,7 +3950,7 @@ function ui(){$('#x-name').textContent=S.name;$('#x-lv').textContent=LV[S.lv];$(
  for(const k of['hunger','happy','clean','energy']){const e=$('#b-'+k);e.querySelector('b').style.width=S[k]+'%';e.classList.toggle('low',S[k]<25)}
  const m=Math.min(S.hunger,S.happy,S.clean,S.energy),av=(S.hunger+S.happy+S.clean+S.energy)/4;
  $('#x-face').textContent=S.sleeping?'😴':m<20?'😢':m<40?'🙁':av>75?'😄':'🙂';
- const ready=TASKS.some(t=>S.task[t.id]>=t.c&&!S.claimed[t.id]);$('#x-task').textContent=ready?'📋❗':'📋'}
+ const ready=TASKS.some(t=>S.task[t.id]>=t.c&&!S.claimed[t.id]);$('#x-task').classList.toggle('dot',ready)}
 function decay(dt){const f=S.sleeping?.5:1;add('hunger',-.0243*dt*f);add('thirst',-.0277*dt*f);add('happy',-.019*dt*f);add('clean',-.0133*dt*f);
  if(S.sleeping){add('energy',3*dt);if(S.energy>=100)wake()}else add('energy',-.0143*dt*(ham.mode==='wheel'?3:1));
  if(S.sleeping&&Math.random()<dt*1.2)emit({k:'z',t:'Z',x:(ham.spot==='bed'?L.bed.x:L.house.x)+10*s,y:(ham.spot==='bed'?L.bed.y-30*s:L.house.y-40*s),vy:-30*s,vx:12*s,r:rnd(16,26)*s,c:'#8E6BE0',life:2})}
@@ -4179,4 +4224,8 @@ if(SP!=='ham'){
     </script>
   
 
+<script>(function(){const app=document.getElementById('x-app'),t=document.getElementById('x-tools'),r1=t.parentNode,snd=r1.querySelector('.x-sndb'),r3=document.getElementById('x-row3');
+function lay(){const n=innerWidth<560&&innerHeight>innerWidth;if(n===app.classList.contains('x-narrow')&&t.parentNode===r1)return;app.classList.toggle('x-narrow',n);r1.insertBefore(t,snd);dispatchEvent(new Event('resize'))}
+setInterval(()=>{window.__rh=app.classList.contains('x-narrow')&&r3.offsetHeight?r3.offsetHeight+8:0},300);
+lay();addEventListener('resize',()=>setTimeout(lay,30));addEventListener('orientationchange',()=>setTimeout(lay,200))})();</script>
 </body></html>
