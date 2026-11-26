@@ -8,3 +8,7 @@ routes = [{ pattern = "hamster.mokaa.ccwu.cc", custom_domain = true }]
 type = "Text"
 globs = ["**/*.html"]
 fallthrough = true
+[[rules]]
+type = "Data"
+globs = ["**/*.webp"]
+fallthrough = true
