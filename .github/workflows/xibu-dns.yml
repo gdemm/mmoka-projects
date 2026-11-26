@@ -1,0 +1,16 @@
+name: xibu-dns
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          H="Authorization: Bearer $CF"
+          Z=$(curl -s -H "$H" "https://api.cloudflare.com/client/v4/zones?name=mokaa.ccwu.cc" | jq -r '.result[0].id')
+          echo "zone=$Z"
+          curl -s -H "$H" "https://api.cloudflare.com/client/v4/zones/$Z/dns_records?name=xibu.mokaa.ccwu.cc" | jq -c '.success,.errors,[.result[]|{id,type,content,proxied}]'
+          curl -s -H "$H" "https://api.cloudflare.com/client/v4/zones/$Z/settings/ssl" | jq -c '.success,.result.value,.errors'
+          R=$(curl -s -H "$H" "https://api.cloudflare.com/client/v4/zones/$Z/dns_records?name=xibu.mokaa.ccwu.cc" | jq -r '.result[0].id')
+          curl -s -X PATCH -H "$H" -H "Content-Type: application/json" "https://api.cloudflare.com/client/v4/zones/$Z/dns_records/$R" -d '{"proxied":true}' | jq -c '.success,.errors,.result.proxied'
