@@ -852,6 +852,21 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
  #x-app .x-start input{height:44px}
 }
 </style>
+<style id="x-ux">
+.x-act{position:relative}
+.x-act.need{animation:x-need 1.1s ease-in-out infinite}
+.x-act.need::after{content:'!';position:absolute;top:4px;right:8px;width:18px;height:18px;border-radius:50%;background:#E5484D;color:#fff;font-size:13px;line-height:18px;font-weight:800}
+@keyframes x-need{50%{transform:translateY(-3px) scale(1.04);box-shadow:0 7px 0 rgba(90,58,34,.2),0 0 0 4px rgba(229,72,77,.25)}}
+.x-bar{position:relative}
+.x-pop{position:absolute;right:6px;top:-2px;color:#2fa84f;font-weight:900;font-size:14px;text-shadow:0 1px 0 #fff,0 0 4px #fff;pointer-events:none;animation:x-pop 1.3s ease-out forwards}
+@keyframes x-pop{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-22px)}}
+.x-opt .x-sub{font-size:11px;font-weight:700;color:#B07A4A;background:rgba(255,255,255,.7);border-radius:8px;padding:1px 6px;line-height:1.4}
+.x-start .x-sw{flex-wrap:nowrap;gap:8px}
+.x-start .x-sw button{width:min(48px,12vw);height:min(48px,12vw);border-width:3px}
+.x-start .x-sw label{font-size:12px;white-space:nowrap}
+#x-go{min-width:200px;min-height:60px;font-size:24px;letter-spacing:6px;background:linear-gradient(180deg,#FF9FC0,#FF7AA3);box-shadow:0 6px 0 #D9658A,0 10px 20px rgba(217,101,138,.35);animation:x-go 1.6s ease-in-out infinite}
+@keyframes x-go{50%{transform:scale(1.05)}}
+</style>
 </head>
   <body>
     <div class="page" id="top">
@@ -1729,7 +1744,7 @@ function hitFac(wx,wy){{const b=hitBal(wx,wy);if(b)return b}if(S.fl>=2)return hi
  if(Math.abs(wx-ho.x)<52*s&&wy>ho.y-110*s&&wy<ho.y+12*s)return hideHouse;
  if(Math.hypot(wx-wh.x,wy-wh.y)<wh.R+12*s)return wheel;
  if(Math.abs(wx-bt.x)<24*s&&wy>bt.y-132*s&&wy<bt.y+10*s)return drink;
- if(Math.abs(wx-bw.x)<38*s&&Math.abs(wy-bw.y)<28*s)return ()=>menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f)]));
+ if(Math.abs(wx-bw.x)<38*s&&Math.abs(wy-bw.y)<28*s)return ()=>menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
  return null}
 function upFac(dt){{const pk=!!(GF[S.fl]&&GF[S.fl].park);if(pk!==!!L._pk)parkSwap(pk)}upPark(dt);upRoad(dt);upKG(dt);upBal(dt);upFac2(dt);upF3(dt);const m=ham.mode,p=ham.dur?clamp(1-ham.t/ham.dur,0,1):0;
  if(m==='climb'){const sl=L.slide;ham.x=sl.x0+13*s;ham.z=sl.h*p;ham.y=sl.base+4*s}
@@ -3939,7 +3954,8 @@ function rpView(){if(document.getElementById('rp-root'))return;
  hx=W2*.72;hy=H2*.6;requestAnimationFrame(loop);
  window.__rp={D,get comfy(){return comfy},stroke,close,get rect(){return[rx,ry,rw,rh]}}}
 /* ---------- care actions ---------- */
-const add=(k,v)=>S[k]=clamp(S[k]+v,0,100);
+const add=(k,v)=>{const o=S[k];S[k]=clamp(o+v,0,100);const d=S[k]-o;if(d>=3)statPop(k,d);return S[k]};
+function statPop(k,d){try{if(S.scene==='start')return;const b=document.getElementById('b-'+k);if(!b||!b.offsetParent)return;const e=document.createElement('span');e.className='x-pop';e.textContent='+'+Math.round(d);b.appendChild(e);setTimeout(()=>e.remove(),1300)}catch(e){}}
 function reward(task,h){h=h||2;S.hearts+=h;S.exp+=12;if(task)S.task[task]++;ftext('+'+h+' ❤️',ham.x,ham.y-hr()*2.4);SFX.coin();checkLv();ui()}
 function checkLv(){while(S.lv<2&&S.exp>=LVX[S.lv+1]){S.lv++;celebrate()}}
 function celebrate(){confetti();SFX.chime();const b=$('#x-banner');b.innerHTML=`长大啦！<small>${S.name}变成${LV[S.lv]}啦 🎉</small>`;b.classList.add('on');ham.jump=1;hearts(8);setTimeout(()=>b.classList.remove('on'),2800)}
@@ -3962,7 +3978,7 @@ function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo()
  if(S.scene!=='home')return;SFX.click();
  if(S.sleeping&&a!=='sleep')wake();
  if(a!=='pet'&&a!=='sleep'&&ham.mode!=='idle'&&ham.mode!=='walk'&&ham.mode!=='pet'){cancelAct();idle(.5)}
- if(a==='feed')menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f)]));
+ if(a==='feed')menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
  else if(a==='drink')drink();
  else if(a==='play'){const F1=fn=>()=>{if(S.fl)goFloor(0,()=>setTimeout(fn,250));else fn()};
  if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.pool[0],FE.pool[1],F1(usePool)],[FE.piano[0],FE.piano[1],F1(usePiano)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],['🏖️','沙坑堆城堡',F1(useSand)],['🐴','摇摇马',F1(useRock)],['🚂','坐小火车',F1(useTrain)],['🎡','摩天轮',F1(useFerris)],['🚗','碰碰车',F1(useBump)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['☕','咖啡杯',useCups],['🏎️','卡丁车',useKart],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
@@ -3987,10 +4003,10 @@ function jobInfo(){const J=JOBS.find(j=>j.id===S.job.id)||JOBS[0],l=Math.max(0,S
 function jobTick(){if(!S.job||Date.now()<S.job.end)return;const J=JOBS.find(j=>j.id===S.job.id)||JOBS[0];S.job=null;S.seeds+=J.sd;S.hearts+=J.ht;add('energy',-15);add('hunger',-12);S.exp+=J.ht*3;idle(.5);ham.jump=1;
  if(S.fl){S.fl=0;WW=WWf(0);ham.x=W/2;ham.y=(L.gy0+L.gy1)/2;camX=0}SFX.chime();hearts(5);ui();save();
  setTimeout(()=>openM(`<h2>🏠 打工回来啦！</h2><div style="font-size:18px;margin:10px 0 14px">${S.name}${J.n}辛苦啦<br>带回 🌻 ${J.sd} 颗瓜子、❤️ ${J.ht} 颗爱心</div><button class="x-big x-close">太棒了</button>`)||(sheet.querySelector('.x-close').onclick=()=>closeM()),400)}
-function openM(html){sheet.innerHTML=html;modal.classList.add('on')}
+function openM(html){sheet.innerHTML=html;modal.classList.add('on');const t=document.getElementById('x-toast');if(t)t.style.display='none'}
 function closeM(){modal.classList.remove('on')}
 modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
-function menu(title,opts){openM(`<h2>${title}</h2><div class="x-opts${opts.length>8?' x-opts3':''}">${opts.map((o,i)=>`<button class="x-opt" data-i="${i}"><span>${o[0]}</span>${o[1]}</button>`).join('')}</div><button class="x-big x-close">关闭</button>`);
+function menu(title,opts){openM(`<h2>${title}</h2><div class="x-opts${opts.length>8?' x-opts3':''}">${opts.map((o,i)=>`<button class="x-opt" data-i="${i}"><span>${o[0]}</span>${o[1]}${o[3]?`<small class="x-sub">${o[3]}</small>`:''}</button>`).join('')}</div><button class="x-big x-close">关闭</button>`);
  sheet.querySelectorAll('.x-opt').forEach(b=>b.onclick=()=>{closeM();opts[+b.dataset.i][2]()});sheet.querySelector('.x-close').onclick=()=>{SFX.click();closeM()}}
 const SHOP=[{id:'wheel',e:'🌈',n:'彩虹轮子',d:'轮子变成彩虹色',p:15},{id:'flower',e:'🌷',n:'小花盆',d:'放在小窝里',p:10},{id:'tunnel',e:'🟢',n:'钻钻隧道',d:'绿色小隧道',p:20},{id:'hammock',e:'🧶',n:'小吊床',d:'挂在墙上',p:25},{id:'bed',e:'🛏️',n:'软软小床',d:'在小床上睡觉',p:20},{id:'hat',e:'🎉',n:'小帽子',d:'戴在头上',w:1,p:15},{id:'bow',e:'🎀',n:'蝴蝶结',d:'戴在耳朵上',w:1,p:12},
  {id:'crown',e:'👑',n:'小皇冠',d:'戴在头上',w:2,slot:'head',p:30},{id:'flw',e:'🌸',n:'头上小花',d:'戴在头上',w:2,slot:'head',p:10},{id:'phones',e:'🎧',n:'小耳机',d:'戴在头上',w:2,slot:'head',p:22},
@@ -4020,7 +4036,8 @@ function ui(){$('#x-name').textContent=S.name;$('#x-lv').textContent=LV[S.lv];$(
  for(const k of['hunger','happy','clean','energy']){const e=$('#b-'+k);e.querySelector('b').style.width=S[k]+'%';e.classList.toggle('low',S[k]<25)}
  const m=Math.min(S.hunger,S.happy,S.clean,S.energy),av=(S.hunger+S.happy+S.clean+S.energy)/4;
  $('#x-face').textContent=S.sleeping?'😴':m<20?'😢':m<40?'🙁':av>75?'😄':'🙂';
- const ready=TASKS.some(t=>S.task[t.id]>=t.c&&!S.claimed[t.id]);$('#x-task').classList.toggle('dot',ready)}
+ const ready=TASKS.some(t=>S.task[t.id]>=t.c&&!S.claimed[t.id]);$('#x-task').classList.toggle('dot',ready);
+ {const nd={feed:S.hunger<35,drink:(S.thirst??100)<35,play:S.happy<35,bath:S.clean<35,sleep:!S.sleeping&&S.energy<25};for(const b of document.querySelectorAll('.x-act'))b.classList.toggle('need',!!nd[b.dataset.a])}}
 function decay(dt){const f=S.sleeping?.5:1;add('hunger',-.0243*dt*f);add('thirst',-.0277*dt*f);add('happy',-.019*dt*f);add('clean',-.0133*dt*f);
  if(S.sleeping){add('energy',3*dt);if(S.energy>=100)wake()}else add('energy',-.0143*dt*(ham.mode==='wheel'?3:1));
  if(S.sleeping&&Math.random()<dt*1.2)emit({k:'z',t:'Z',x:(ham.spot==='bed'?L.bed.x:L.house.x)+10*s,y:(ham.spot==='bed'?L.bed.y-30*s:L.house.y-40*s),vy:-30*s,vx:12*s,r:rnd(16,26)*s,c:'#8E6BE0',life:2})}
