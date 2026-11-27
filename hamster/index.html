@@ -3763,7 +3763,10 @@ const _rw=reward;reward=function(task,h){_rw(task,h);if(task==='play'&&S.up.whee
 /* ---------- behaviour ---------- */
 let T=0;
 function inRange(x,y){y=clamp(y,L.gy0,L.gy1);const ins=W*.09*(1-(y-L.floor)/(H-L.floor))+30*s;return[clamp(x,ins,WW-ins),y]}
-function goTo(x,y,cb){[ham.tx,ham.ty]=inRange(x,y);ham.mode='walk';ham.cb=cb||null;ham.end=null}
+function goTo(x,y,cb){[ham.tx,ham.ty]=inRange(x,y);ham.mode='walk';ham.cb=cb||null;ham.end=null;
+ /* 2026-11-27 远距离直接“嗖”过去：超过 2 屏宽，短暂淡出后落在目标旁边，再走最后一小段 */
+ const d=Math.abs(ham.tx-ham.x);if(cb&&W&&d>2*W&&!ham.zip){ham.zip=1;const tx=ham.tx,dir=tx>ham.x?1:-1;fade=1;try{SFX.click()}catch(e){}
+  setTimeout(()=>{ham.zip=0;if(ham.mode!=='walk'||ham.tx!==tx)return;ham.x=clamp(tx-dir*120*s,30*s,WW-30*s);ham.dir=dir;camX=clamp(ham.x-W/2,0,Math.max(0,WW-W));followT=0;ham.jump=1;fade=1},220)}}
 function startM(m,d,end){try{stampOf(m)}catch(e){}ham.mode=m;ham.t=d;ham.dur=d;ham.end=end||null;ham.snd=0;if(RV_IDS.includes(m))setTimeout(()=>{try{rideView(m)}catch(e){}},0)}
 function idle(t){ham.on=null;ham.z=0;ham.mode='idle';ham.t=t||rnd(1.5,3.5);ham.puff=0}
 function auto(){
