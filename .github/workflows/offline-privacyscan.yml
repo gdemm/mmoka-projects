@@ -1,0 +1,13 @@
+name: offline-privacyscan
+on: workflow_dispatch
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    env:
+      CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACC: 9544cf66d90c8407200e54e81bd4cbf4
+    steps:
+      - name: delete worker (removes its domain too)
+        run: |
+          curl -s -X DELETE -H "Authorization: Bearer $CF" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/privacyscan?force=true" | head -c 300; echo
+          curl -s -H "Authorization: Bearer $CF" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/privacyscan" | head -c 200; echo
