@@ -785,6 +785,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-modal.on{display:flex}
       .x-sheet{background:#FFFBF4;border-radius:28px;padding:18px;width:min(440px,92vw);max-height:82vh;overflow:auto;touch-action:pan-y;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center}
       .x-sheet h2{margin:0 0 12px;font-size:24px;color:#5A3A22}
+      .x-ed{border:0;border-radius:14px;padding:9px 14px;font-size:16px;font-weight:700;background:#FFE3C2;color:#5A3A22}.x-edok{background:#9BD770;color:#fff}
       .x-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.x-opts3{grid-template-columns:1fr 1fr 1fr;gap:8px}.x-opts3 .x-opt{min-height:74px;font-size:15px}
       .x-opt{min-height:84px;border:0;border-radius:20px;background:#FFE7C7;font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 rgba(90,58,34,.18)}
       .x-opt span{font-size:36px;line-height:1}
@@ -4025,6 +4026,7 @@ const SHOP=[{id:'wheel',e:'🌈',n:'彩虹轮子',d:'轮子变成彩虹色',p:15
  {id:'cshoe',e:'👟',n:'小球鞋',d:'穿在脚上',w:2,slot:'feet',p:12},{id:'boots',e:'👢',n:'小雨靴',d:'穿在脚上',w:2,slot:'feet',p:14},{id:'ballet',e:'🩰',n:'芭蕾鞋',d:'穿在脚上',w:2,slot:'feet',p:16},{id:'flip',e:'🩴',n:'人字拖',d:'穿在脚上',w:2,slot:'feet',p:8},
  {id:'globe',e:'🎈',n:'气球',d:'挂在一楼墙上',dec:.30,p:10},{id:'piano',e:'🎹',n:'小钢琴',d:'放在一楼墙边',dec:.39,p:26},{id:'aqua',e:'🐠',n:'小鱼缸',d:'放在一楼墙边',dec:.55,p:22},{id:'clock',e:'🕰️',n:'老座钟',d:'放在一楼墙边',dec:.72,p:20},{id:'tree',e:'🎄',n:'圣诞树',d:'放在一楼墙边',dec:.88,p:24},
  {id:'icecream',e:'🍦',n:'冰淇淋',d:'开心 +20，口渴 +10',use:{happy:20,thirst:10},p:6},{id:'apple',e:'🍎',n:'大苹果',d:'饱饱 +25，口渴 +10',use:{hunger:25,thirst:10},p:5},{id:'milk',e:'🥛',n:'小牛奶',d:'口渴 +30，精力 +10',use:{thirst:30,energy:10},p:6},{id:'cupcake',e:'🧁',n:'纸杯蛋糕',d:'饱饱 +30，开心 +15',use:{hunger:30,happy:15},p:9},{id:'ball',e:'⚽',n:'小足球',d:'开心 +30，精力 -5',use:{happy:30,energy:-5},p:6},{id:'spa',e:'🛁',n:'泡泡浴缸',d:'干净 +60，开心 +10',use:{clean:60,happy:10},p:10}];
+const CUSK='ham_custom_items';let CUS=[];try{CUS=JSON.parse(localStorage.getItem(CUSK)||'[]')}catch(e){CUS=[]}CUS.forEach(it=>SHOP.push(it));function saveCUS(){try{localStorage.setItem(CUSK,JSON.stringify(CUS))}catch(e){}}
 let shopCat='👗 服装';function shop(){const GN=it=>it.w?'👗 服装':it.use?'🍰 吃的用的':'🏠 小窝摆设',CATS=['👗 服装','🏠 小窝摆设','🍰 吃的用的'];openM(`<h2>🛍️ 商店 <small style="font-size:16px">❤️ ${S.hearts}</small></h2><div style="display:flex;gap:6px;margin:0 2px 8px;position:sticky;top:-2px;z-index:2;background:inherit;padding:4px 0">${CATS.map(c=>`<button data-cat="${c}" style="flex:1;border:0;border-radius:14px;padding:9px 2px;font:bold 14px sans-serif;white-space:nowrap;background:${c===shopCat?'#FF8FB1':'#f3e6ea'};color:${c===shopCat?'#fff':'#a66'}">${c}</button>`).join('')}</div>${SHOP.filter(it=>(!(it.mall||it.kg)||S.own[it.id])&&GN(it)===shopCat).map(it=>{let b;const hd='';
  if(it.use||!S.own[it.id])b=`<button data-b="${it.id}" ${S.hearts<it.p?'disabled':''}>❤️ ${it.p}</button>`;
  else b=`<button data-t="${it.id}" class="${S.on[it.id]?'off':''}">${S.on[it.id]?(it.w?'摘下':'收起'):(it.w?'戴上':'摆出')}</button>`;
@@ -4040,7 +4042,50 @@ function tasks(){const all=TASKS.every(t=>S.claimed[t.id]);openM(`<h2>📋 今�
  sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const t=TASKS.find(x=>x.id===b.dataset.c);S.claimed[t.id]=true;S.hearts+=t.r;SFX.chime();confetti();ui();tasks()});
  const ag=sheet.querySelector('#x-again');if(ag)ag.onclick=()=>{S.claimed={};for(const k in S.task)S.task[k]=0;SFX.pop();tasks()};
  sheet.querySelector('.x-close').onclick=()=>{SFX.click();closeM()}}
-$('#x-shop').onclick=()=>{SFX.click();shop()};$('#x-task').onclick=()=>{SFX.click();tasks()};
+$('#x-shop').onclick=()=>{SFX.click();shop()};
+function addItem(){const inp='flex:1;height:38px;border-radius:12px;border:2px solid #E8D5BE;padding:0 10px;font-size:17px;min-width:0';
+ const row=(l,h)=>`<label style="display:flex;align-items:center;gap:8px;margin:7px 0;font-weight:700;color:#5A3A22;text-align:left"><span style="width:64px;flex:none">${l}</span>${h}</label>`;
+ const KS=[['head','👒 戴头上'],['face','👓 戴脸上'],['neck','📿 挂脖子'],['body','👗 穿身上'],['feet','👟 穿脚上'],['dec','🏠 小窝摆设'],['use','🍰 吃的用的']];
+ const SS=[['hunger','🌻 饱饱'],['happy','💗 开心'],['clean','🛁 干净'],['energy','⚡ 精力'],['thirst','💧 口渴'],['seeds','🌻 瓜子']];
+ const list=CUS.length?CUS.map(it=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0;text-align:left"><span style="font-size:26px">${it.e}</span><span style="flex:1">${it.n} · ❤️${it.p}</span><button class="x-ed" data-del="${it.id}">删除</button></div>`).join(''):'<p style="color:#a66;margin:6px 0">还没有自己加的东西</p>';
+ openM(`<h2>➕ 商店加东西</h2>`+row('图标',`<input id="ai-e" maxlength="4" value="🍓" style="${inp}">`)+row('名字',`<input id="ai-n" maxlength="8" placeholder="比如：草莓" style="${inp}">`)
+ +row('价格',`<input id="ai-p" type="number" min="0" max="999" value="10" style="${inp}">`)
+ +row('种类',`<select id="ai-k" style="${inp}">${KS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select>`)
+ +`<div id="ai-u" style="display:none">`+row('效果',`<select id="ai-s" style="${inp}">${SS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select><input id="ai-v" type="number" value="30" style="${inp};flex:.6">`)+`</div>`
+ +`<div style="display:flex;gap:8px;justify-content:center;margin:12px 0"><button class="x-ed x-edok" id="ai-ok">✅ 加到商店</button><button class="x-ed" id="ai-back">返回</button></div><h3 style="margin:8px 0;color:#5A3A22">我加的东西</h3>${list}`);
+ const k=$('#ai-k');k.onchange=()=>$('#ai-u').style.display=k.value==='use'?'block':'none';
+ $('#ai-back').onclick=()=>{SFX.click&&SFX.click();editor()};
+ sheet.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;CUS=CUS.filter(x=>x.id!==id);const i=SHOP.findIndex(x=>x.id===id);if(i>=0)SHOP.splice(i,1);delete S.own[id];delete S.on[id];saveCUS();save();addItem()});
+ $('#ai-ok').onclick=()=>{const e=$('#ai-e').value.trim(),n=$('#ai-n').value.trim(),p=Math.max(0,Math.min(999,parseInt($('#ai-p').value,10)||0)),kv=k.value;
+  if(!e||!n){toast('图标和名字都要填哦',1400);return}
+  const it={id:'cu_'+Date.now().toString(36),e,n,p,cu:1};
+  if(kv==='use'){const st=$('#ai-s').value,v=parseInt($('#ai-v').value,10)||0;it.use={[st]:v};it.d=(SS.find(x=>x[0]===st)[1].split(' ')[1])+' '+(v>=0?'+':'')+v}
+  else if(kv==='dec'){const used=SHOP.filter(x=>x.dec).map(x=>x.dec);let best=.5,bd=-1;for(let f=.1;f<=.95;f+=.01){const d=Math.min(...used.map(u=>Math.abs(u-f)));if(d>bd){bd=d;best=f}}it.dec=+best.toFixed(2);it.d='放在一楼墙边'}
+  else{it.w=2;it.slot=kv;it.d=KS.find(x=>x[0]===kv)[1].split(' ')[1]}
+  CUS.push(it);SHOP.push(it);saveCUS();SFX.chime&&SFX.chime();toast(`${e} ${n} 已上架`,1400);addItem()}}
+function editor(){const ST=[['hunger','🌻 饱饱'],['happy','💗 开心'],['clean','🛁 干净'],['energy','⚡ 精力'],['thirst','💧 口渴']];
+ const row=(l,h)=>`<label style="display:flex;align-items:center;gap:8px;margin:7px 0;font-weight:700;color:#5A3A22;text-align:left"><span style="width:76px;flex:none">${l}</span>${h}</label>`;
+ const num=(id,v)=>`<input id="ed-${id}" type="number" min="0" max="99999" value="${v}" style="flex:1;height:38px;border-radius:12px;border:2px solid #E8D5BE;padding:0 10px;font-size:17px">`;
+ openM(`<h2>🛠️ 控制台</h2>`+row('名字',`<input id="ed-name" maxlength="8" value="${String(S.name).replace(/"/g,'')}" style="flex:1;height:38px;border-radius:12px;border:2px solid #E8D5BE;padding:0 10px;font-size:17px">`)
+ +row('❤️ 爱心',num('hearts',S.hearts))+row('🌻 瓜子',num('seeds',S.seeds||0))
+ +row('⭐ 成长',`<select id="ed-lv" style="flex:1;height:38px;border-radius:12px;border:2px solid #E8D5BE;font-size:17px">${LV.map((n,i)=>`<option value="${i}" ${S.lv===i?'selected':''}>${n}</option>`).join('')}</select>`)
+ +ST.map(([k,l])=>row(l,`<input id="ed-${k}" type="range" min="0" max="100" value="${Math.round(S[k]||0)}" style="flex:1"><b id="edv-${k}" style="width:34px">${Math.round(S[k]||0)}</b>`)).join('')
+ +`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px">
+ <button class="x-ed" data-x="full">全部加满</button><button class="x-ed" data-x="unlock">商店全解锁</button><button class="x-ed" data-x="off">全部收起</button><button class="x-ed" data-x="add">➕ 商店加东西</button></div>
+ <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="x-ed x-edok" data-x="ok">✅ 保存</button><button class="x-ed" data-x="no">取消</button></div>`);
+ ST.forEach(([k])=>{const r=$('#ed-'+k);r.oninput=()=>$('#edv-'+k).textContent=r.value});
+ sheet.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;SFX.click&&SFX.click();
+  if(x==='full'){ST.forEach(([k])=>{$('#ed-'+k).value=100;$('#edv-'+k).textContent=100});return}
+  if(x==='unlock'){SHOP.forEach(it=>{if(!it.use)S.own[it.id]=true});toast('商店东西全部解锁啦',1400);save();return}
+  if(x==='off'){S.on={};toast('全部收起啦',1200);ui();save();return}
+  if(x==='no'){closeM();return}if(x==='add'){addItem();return}
+  const n=$('#ed-name').value.trim();if(n)S.name=n;
+  const cl=v=>Math.max(0,Math.min(99999,parseInt(v,10)||0));S.hearts=cl($('#ed-hearts').value);S.seeds=cl($('#ed-seeds').value);
+  const lv=+$('#ed-lv').value;if(lv!==S.lv){S.lv=lv;S.exp=Math.max(S.exp||0,LVX[lv]);if(S.exp>=(LVX[lv+1]||1e9))S.exp=LVX[lv]}
+  ST.forEach(([k])=>S[k]=+$('#ed-'+k).value);closeM();ui();save();toast('改好啦 ✨',1200)})}
+{const eb=document.createElement('button');eb.className='x-ib';eb.id='x-edit';eb.setAttribute('aria-label','控制台');eb.style.cssText='position:absolute;right:10px;z-index:5;font-size:16px;height:40px;pointer-events:auto';eb.textContent='🛠️ 控制台';app.appendChild(eb);eb.onclick=e=>{e.stopPropagation();SFX.click();editor()};
+ setInterval(()=>{const v=elv.style.display;eb.style.display=v==='none'?'none':'flex';eb.style.top=(L.wt||120)+(S.fl===3?144:98)+(window.__rh||0)+'px'},500)}
+$('#x-task').onclick=()=>{SFX.click();tasks()};
 
 /* ---------- HUD ---------- */
 function ui(){$('#x-name').textContent=S.name;$('#x-lv').textContent=LV[S.lv];$('#x-hearts').textContent=S.hearts;
