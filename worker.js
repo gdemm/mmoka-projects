@@ -52,7 +52,10 @@ async function handleMedia(req, url) {
   if (referer) { headers.set('referer', referer); try { headers.set('origin', new URL(referer).origin) } catch {} }
   const range = req.headers.get('range')
   if (range) headers.set('range', range)
-  const r = await fetch(target, { headers, redirect: 'follow' })
+  let r
+  try { r = await fetch(target, { headers, redirect: 'follow' }) } catch { r = null }
+  // 部分片源 CDN 屏蔽 Cloudflare 机房（region denied），改让浏览器直连
+  if (!r || r.status === 403 || r.status === 451) return new Response(null, { status: 302, headers: { ...CORS, location: target } })
   const out = new Headers(CORS)
   for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'last-modified', 'etag']) {
     const v = r.headers.get(k); if (v) out.set(k, v)

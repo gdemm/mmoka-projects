@@ -1,5 +1,5 @@
 diff --git a/src/mobile/native-bridge.ts b/src/mobile/native-bridge.ts
-index 3718fb0..c9ada8b 100644
+index 3718fb0..fc46cf3 100644
 --- a/src/mobile/native-bridge.ts
 +++ b/src/mobile/native-bridge.ts
 @@ -117,6 +117,8 @@ export interface ProxyFetchResult {
@@ -11,7 +11,24 @@ index 3718fb0..c9ada8b 100644
  
  export async function proxyFetch(url: string, options: ProxyFetchOptions = {}): Promise<ProxyFetchResult> {
    const cfg = getNativeConfigSync()
-@@ -200,7 +202,7 @@ export function proxyMediaUrl(rawUrl: string, referer?: string): string {
+@@ -161,6 +163,16 @@ export async function proxyFetch(url: string, options: ProxyFetchOptions = {}):
+     throw new Error(`Proxy rejected request (${res.status})`)
+   }
+   const upstreamStatus = Number(res.headers.get('x-upstream-status') || res.status)
++  // 网页版：Worker 被片源屏蔽（403/网络错误）时，改由浏览器直连（需对方允许跨域）
++  if (WEB && (upstreamStatus === 403 || upstreamStatus === 0) && (options.method ?? 'GET') === 'GET') {
++    try {
++      const direct = await fetch(url, { signal: options.signal })
++      const buf = new Uint8Array(await direct.arrayBuffer())
++      const dh: Record<string, string> = {}
++      direct.headers.forEach((v, k) => { dh[k.toLowerCase()] = v })
++      return { status: direct.status, url: direct.url || url, headers: dh, bytes: buf, text: options.binary ? '' : utf8Decoder.decode(buf).replace(/^\uFEFF/, '') }
++    } catch { /* fall through to proxy result */ }
++  }
+   const upstreamUrl = res.headers.get('x-upstream-url') || url
+   let headers: Record<string, string> = {}
+   const rawHeaders = res.headers.get('x-upstream-headers')
+@@ -200,7 +212,7 @@ export function proxyMediaUrl(rawUrl: string, referer?: string): string {
  
  export async function registerPlaylist(m3u8Text: string): Promise<string> {
    const cfg = getNativeConfigSync()
@@ -20,7 +37,7 @@ index 3718fb0..c9ada8b 100644
      const blob = new Blob([m3u8Text], { type: 'application/vnd.apple.mpegurl' })
      return URL.createObjectURL(blob)
    }
-@@ -219,7 +221,7 @@ export async function registerPlaylist(m3u8Text: string): Promise<string> {
+@@ -219,7 +231,7 @@ export async function registerPlaylist(m3u8Text: string): Promise<string> {
  
  export async function storageRead(key: string): Promise<string | null> {
    const cfg = getNativeConfigSync()
@@ -29,7 +46,7 @@ index 3718fb0..c9ada8b 100644
      try { return window.localStorage.getItem(`panda:${key}`) } catch { return null }
    }
    try {
-@@ -237,7 +239,7 @@ export async function storageRead(key: string): Promise<string | null> {
+@@ -237,7 +249,7 @@ export async function storageRead(key: string): Promise<string | null> {
  
  export async function storageWrite(key: string, value: string): Promise<void> {
    const cfg = getNativeConfigSync()
@@ -38,7 +55,7 @@ index 3718fb0..c9ada8b 100644
      try { window.localStorage.setItem(`panda:${key}`, value) } catch { /* ignore */ }
      return
    }
-@@ -253,7 +255,18 @@ export async function storageWrite(key: string, value: string): Promise<void> {
+@@ -253,7 +265,18 @@ export async function storageWrite(key: string, value: string): Promise<void> {
  
  export async function nativeAction(name: 'fullscreen' | 'orientation' | 'open-url', payload: Record<string, unknown>): Promise<void> {
    const cfg = getNativeConfigSync()
