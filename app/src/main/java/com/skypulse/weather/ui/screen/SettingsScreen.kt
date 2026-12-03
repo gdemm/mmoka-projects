@@ -207,23 +207,6 @@ fun SettingsScreen(
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // 会员卡片（统一形态：非会员引导卡 / 会员金色状态卡）
-                // 点击右侧按钮进入权益对比页
-                Box(modifier = Modifier.padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)) {
-                    if (isPremium) {
-                        VipStatusCard(
-                            deviceId = deviceId,
-                            onMembershipCenter = { subPage = SettingsSubPage.MembershipCompare }
-                        )
-                    } else {
-                        FreeUserCard(
-                            onUpgrade = { subPage = SettingsSubPage.MembershipCompare }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
                 // 彩云 Token（自编译版用）
                 run {
                     val tokenPrefs = remember {
@@ -515,10 +498,6 @@ fun SettingsScreen(
                         },
                         onClick = { if (!isChecking) onCheckUpdate() }
                     )
-                    IosDivider()
-                    SimpleItem("联系作者") {
-                        subPage = SettingsSubPage.ContactAuthor
-                    }
                 }
 
                 // Update result
