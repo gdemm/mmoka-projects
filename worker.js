@@ -42,13 +42,14 @@ async function handleFetch(req) {
   }
 }
 
-async function handleMedia(req, url) {
+async function handleMedia(req, url, isImg) {
   const u = url.searchParams.get('u')
   if (!u) return new Response('missing u', { status: 400 })
   let target, referer
   try { target = b64urlDecode(u); referer = url.searchParams.get('r') ? b64urlDecode(url.searchParams.get('r')) : '' } catch { return new Response('bad u', { status: 400 }) }
   if (!/^https?:\/\//i.test(target)) return new Response('bad url', { status: 400 })
   const headers = new Headers({ 'user-agent': UA })
+  if (isImg) { headers.set('referer', 'https://movie.douban.com/'); headers.set('accept', 'image/webp,image/apng,image/*,*/*;q=0.8') }
   if (referer) { headers.set('referer', referer); try { headers.set('origin', new URL(referer).origin) } catch {} }
   const range = req.headers.get('range')
   if (range) headers.set('range', range)
@@ -60,6 +61,7 @@ async function handleMedia(req, url) {
   for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'last-modified', 'etag']) {
     const v = r.headers.get(k); if (v) out.set(k, v)
   }
+  if (isImg && r.ok) out.set('cache-control', 'public, max-age=86400')
   return new Response(r.body, { status: r.status, headers: out })
 }
 
@@ -77,7 +79,8 @@ export default {
       if (req.headers.get('x-panda-token') !== TOKEN) return new Response('forbidden', { status: 403 })
       return handleFetch(req)
     }
-    if (path === `/__panda/img/${TOKEN}` || path === `/__panda/seg/${TOKEN}`) return handleMedia(req, url)
+    if (path === `/__panda/img/${TOKEN}`) return handleMedia(req, url, true)
+    if (path === `/__panda/seg/${TOKEN}`) return handleMedia(req, url, false)
     if (path.startsWith('/__panda/')) return new Response('not found', { status: 404, headers: CORS })
     return env.ASSETS.fetch(req)
   },
