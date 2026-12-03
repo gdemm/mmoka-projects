@@ -45,7 +45,8 @@ fun LocationHeader(
     refreshPhase: RefreshPhase = RefreshPhase.Idle,
     onListClick: (() -> Unit)? = null,
     onSettingsClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    centerContent: (@Composable () -> Unit)? = null
 ) {
     val isActive = refreshPhase != RefreshPhase.Idle
     val textOffsetY by animateDpAsState(
@@ -62,7 +63,7 @@ fun LocationHeader(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f, fill = false)
+                modifier = Modifier.weight(1f, fill = centerContent != null)
             ) {
                 Box(modifier = Modifier.size(22.dp), contentAlignment = Alignment.Center) {
                     androidx.compose.animation.AnimatedVisibility(
@@ -149,7 +150,16 @@ fun LocationHeader(
                 }
             }
 
-            Row {
+            if (centerContent != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                centerContent()
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+
+            Row(
+                modifier = if (centerContent != null) Modifier.weight(1f) else Modifier,
+                horizontalArrangement = Arrangement.End
+            ) {
                 if (onListClick != null) {
                     Box(
                         modifier = Modifier

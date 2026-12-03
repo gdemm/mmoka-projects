@@ -386,7 +386,13 @@ fun WeatherScreen(
                                         } else {
                                             null
                                         },
-                                        onSettingsClick = { viewModel.navigateToSettings() }
+                                        onSettingsClick = { viewModel.navigateToSettings() },
+                                        centerContent = run {
+                                            val headerCity = effectiveCities.getOrNull(pagerState.currentPage)
+                                            val headerHourly = headerCity?.let { cityWeatherMap[it.id]?.weather?.result?.hourly }
+                                            val headerWindTip = remember(headerHourly) { WindTipPolicy.evaluate(headerHourly) }
+                                            headerWindTip?.let { info -> @Composable { WindTipCard(info = info) } }
+                                        }
                                     )
 
                                     CityDotBar(
@@ -699,7 +705,6 @@ private fun WeatherContentBody(
     val result = state.weather.result
     val realtime = result?.realtime
     val todayTemp = WeatherUtils.todayTemperature(result?.daily)
-    val windTipInfo = remember(result?.hourly) { WindTipPolicy.evaluate(result?.hourly) }
     val alertContents = remember(result?.alert?.content) {
         result?.alert?.content.orEmpty().sortedByPublishTimeDescending()
     }
@@ -777,15 +782,6 @@ private fun WeatherContentBody(
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
 
-            windTipInfo?.let { info ->
-                WindTipCard(
-                    info = info,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
-                )
-                Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
-            }
 
             val minutelyData = result?.minutely?.precipitation_2h
             val showMinutely = !minutelyData.isNullOrEmpty() && minutelyData.any { it != 0.0 }

@@ -43,7 +43,7 @@ fun WindTipCard(
 
     // X 式胶囊提醒：居中小胶囊，点开看详情
     Box(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -51,18 +51,18 @@ fun WindTipCard(
                 .clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
                 .background(LocalWeatherTheme.current.glass.tintFallback)
                 .clickable { showDetail = true }
-                .padding(horizontal = 14.dp, vertical = 7.dp),
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             LucideIcon(
                 name = "wind",
                 contentDescription = "防风提醒",
                 tint = TextPrimary,
-                size = 16.dp
+                size = 14.dp
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(5.dp))
             Text(
-                text = "明天${info.level}级大风 · 注意防风",
+                text = "明天${info.level}级风",
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                 fontWeight = FontWeight.SemiBold,
                 color = TextPrimary,
