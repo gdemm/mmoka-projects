@@ -27,7 +27,7 @@ fun MembershipDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("会员") },
-        text = { Text("这是自编译测试版，不含会员功能。需要会员请使用作者的官方版本。") },
+        text = { Text("自用版，全部功能已解锁。") },
         confirmButton = { TextButton(onClick = onDismiss) { Text("知道了") } }
     )
 }
@@ -36,8 +36,8 @@ fun MembershipDialog(
 fun FreeUserCard(onUpgrade: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text("自编译测试版", style = MaterialTheme.typography.titleMedium)
-            Text("不含会员功能", style = MaterialTheme.typography.bodySmall)
+            Text("自用版", style = MaterialTheme.typography.titleMedium)
+            Text("全部功能已解锁", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

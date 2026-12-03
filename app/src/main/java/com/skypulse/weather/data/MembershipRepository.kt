@@ -10,17 +10,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** 自编译版占位：公开源码未包含会员模块，此处固定为非会员，不提供激活。 */
+/** 自编译版：公开源码未包含会员模块，自用版全部功能直接解锁（用自己的彩云 Token）。 */
 enum class ActivationResult { SUCCESS, INVALID_CODE, DEVICE_MISMATCH, NETWORK_ERROR }
 
 @Singleton
 class MembershipRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
-    private val _isPremium = MutableStateFlow(false)
+    private val _isPremium = MutableStateFlow(true)
     val isPremium: StateFlow<Boolean> = _isPremium.asStateFlow()
 
-    fun activateCode(code: String): ActivationResult = ActivationResult.INVALID_CODE
+    fun activateCode(code: String): ActivationResult = ActivationResult.SUCCESS
 
     @SuppressLint("HardwareIds")
     fun getDeviceId(): String =
