@@ -39,61 +39,32 @@ fun WindTipCard(
 ) {
     var showDetail by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.card))
-            .background(WindTipCardBg)
-            .clickable { showDetail = true }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+    // X 式胶囊提醒：居中小胶囊，点开看详情
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(WindTipGreen.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center
-        ) {
-            LucideIcon(
-                name = "wind",
-                contentDescription = "防风提醒",
-                tint = WindTipGreen,
-                size = 22.dp
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "明天注意防风",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = WindTipTitle
-            )
-            Spacer(modifier = Modifier.height(3.dp))
-            Text(
-                text = info.summary,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                color = WindTipSubtitle
-            )
-        }
-
-        Spacer(modifier = Modifier.width(10.dp))
-
-        Box(
+        Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
                 .background(WindTipGreen)
                 .clickable { showDetail = true }
                 .padding(horizontal = 14.dp, vertical = 7.dp),
-            contentAlignment = Alignment.Center
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            LucideIcon(
+                name = "wind",
+                contentDescription = "防风提醒",
+                tint = Color.White,
+                size = 16.dp
+            )
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "详情",
+                text = "明天${info.level}级大风 · 注意防风",
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                color = Color.White
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+                maxLines = 1
             )
         }
     }
