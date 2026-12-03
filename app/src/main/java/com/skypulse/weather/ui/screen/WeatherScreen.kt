@@ -386,13 +386,7 @@ fun WeatherScreen(
                                         } else {
                                             null
                                         },
-                                        onSettingsClick = { viewModel.navigateToSettings() },
-                                        centerContent = run {
-                                            val headerCity = effectiveCities.getOrNull(pagerState.currentPage)
-                                            val headerHourly = headerCity?.let { cityWeatherMap[it.id]?.weather?.result?.hourly }
-                                            val headerWindTip = remember(headerHourly) { WindTipPolicy.evaluate(headerHourly) }
-                                            headerWindTip?.let { info -> @Composable { WindTipCard(info = info) } }
-                                        }
+                                        onSettingsClick = { viewModel.navigateToSettings() }
                                     )
 
                                     CityDotBar(
@@ -409,6 +403,10 @@ fun WeatherScreen(
                                                 skipLifecycleCardAnimation
                                             )
                                     ) {
+                                        val headerCity = effectiveCities.getOrNull(pagerState.currentPage)
+                                        val headerHourly = headerCity?.let { cityWeatherMap[it.id]?.weather?.result?.hourly }
+                                        val headerWindTip = remember(headerHourly) { WindTipPolicy.evaluate(headerHourly) }
+                                        Box(modifier = Modifier.fillMaxSize()) {
                                         HorizontalPager(
                                             state = pagerState,
                                             modifier = Modifier.fillMaxSize(),
@@ -476,6 +474,14 @@ fun WeatherScreen(
                                             } else {
                                                 LoadingShimmer(modifier = Modifier.fillMaxSize())
                                             }
+                                        }
+                                        // X 式悬浮胶囊：浮在内容上方，滑入出现
+                                        headerWindTip?.let {
+                                            WindTipCard(
+                                                info = it,
+                                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
+                                            )
+                                        }
                                         }
                                     }
                                 }

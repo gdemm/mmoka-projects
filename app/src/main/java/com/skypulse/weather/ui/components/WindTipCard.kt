@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,30 +42,40 @@ fun WindTipCard(
     modifier: Modifier = Modifier
 ) {
     var showDetail by remember { mutableStateOf(false) }
+    // 出现时从上方滑入（X 新帖胶囊效果）
+    val appear = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(info) {
+        appear.snapTo(0f)
+        appear.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 300f))
+    }
 
     // X 式胶囊提醒：居中小胶囊，点开看详情
     Box(
-        modifier = modifier,
+        modifier = modifier.graphicsLayer {
+            translationY = (1f - appear.value) * -160f
+            alpha = appear.value.coerceIn(0f, 1f)
+        },
         contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
+                .shadow(8.dp, RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
                 .clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
-                .background(LocalWeatherTheme.current.glass.tintFallback)
+                .background(Color(0xFF1D9BF0))
                 .clickable { showDetail = true }
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             LucideIcon(
                 name = "wind",
                 contentDescription = "防风提醒",
                 tint = TextPrimary,
-                size = 14.dp
+                size = 16.dp
             )
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "明天${info.level}级风",
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
                 fontWeight = FontWeight.SemiBold,
                 color = TextPrimary,
                 maxLines = 1
