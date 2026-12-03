@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +49,15 @@ fun WindTipCard(
         label = "windCapsuleShown"
     )
     var showDetail by remember { mutableStateOf(false) }
+    // 胶囊颜色跟随当前天气：取天气背景渐变的中段色（比顶部亮，和背景拉开），过亮时压暗，保证白字清晰
+    val gradient = LocalWeatherTheme.current.backgroundGradient
+    val capsuleColor = remember(gradient) {
+        val base = gradient.getOrNull(gradient.size / 2) ?: Color(0xFF1D9BF0)
+        val lum = base.luminance()
+        if (lum > 0.35f) androidx.compose.ui.graphics.lerp(base, Color.Black, ((lum - 0.35f) * 1.2f).coerceIn(0.15f, 0.55f)).copy(alpha = 1f)
+        else base.copy(alpha = 1f)
+    }
+    val animatedColor by androidx.compose.animation.animateColorAsState(capsuleColor, label = "capsuleColor")
     // 出现时从上方滑入（X 新帖胶囊效果）
     val appear = remember { androidx.compose.animation.core.Animatable(0f) }
     androidx.compose.runtime.LaunchedEffect(info) {
@@ -68,7 +78,7 @@ fun WindTipCard(
             modifier = Modifier
                 .shadow(8.dp, RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
                 .clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
-                .background(Color(0xFF1D9BF0))
+                .background(animatedColor)
                 .clickable(enabled = visible) { showDetail = true }
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
