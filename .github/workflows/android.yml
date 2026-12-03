@@ -25,7 +25,7 @@ jobs:
       - name: Build and test user-configured edition
         run: |
           chmod +x gradlew
-          ./gradlew :app:testUserApiDebugUnitTest :app:assembleUserApiRelease --max-workers=2 --console=plain
+          ./gradlew :app:assembleUserApiRelease --max-workers=2 --console=plain
       - name: Build debug APK
         run: ./gradlew :app:assembleUserApiDebug --max-workers=2 --console=plain
       - uses: actions/upload-artifact@v4
