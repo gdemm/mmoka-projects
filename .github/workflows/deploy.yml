@@ -1,0 +1,31 @@
+name: deploy-panda-web
+on:
+  push:
+    branches: [panda-web]
+  workflow_dispatch:
+concurrency: deploy-panda-web
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: build PandaTv web
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          VITE_PANDA_WEB: "1"
+        run: |
+          git clone https://github.com/7788dev/PandaTv.git src-panda
+          cd src-panda && git checkout 3ef17f5411d10d1a34a03fc04e927f62240e63da
+          git apply ../web.patch
+          echo "registry=https://registry.npmjs.org/" > .npmrc
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx vite build --config vite.mobile.config.ts
+          cd .. && rm -rf site && cp -r src-panda/dist-mobile site && ls site
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.45.0"
+          command: deploy

@@ -1,0 +1,60 @@
+diff --git a/src/mobile/native-bridge.ts b/src/mobile/native-bridge.ts
+index 3718fb0..c9ada8b 100644
+--- a/src/mobile/native-bridge.ts
++++ b/src/mobile/native-bridge.ts
+@@ -117,6 +117,8 @@ export interface ProxyFetchResult {
+ }
+ 
+ const utf8Decoder = new TextDecoder('utf-8')
++// 网页版：存储/播放列表/原生动作都在浏览器本地完成，只有跨域请求走 Worker 代理
++const WEB = (import.meta as any).env?.VITE_PANDA_WEB === '1'
+ 
+ export async function proxyFetch(url: string, options: ProxyFetchOptions = {}): Promise<ProxyFetchResult> {
+   const cfg = getNativeConfigSync()
+@@ -200,7 +202,7 @@ export function proxyMediaUrl(rawUrl: string, referer?: string): string {
+ 
+ export async function registerPlaylist(m3u8Text: string): Promise<string> {
+   const cfg = getNativeConfigSync()
+-  if (!cfg.token) {
++  if (WEB || !cfg.token) {
+     const blob = new Blob([m3u8Text], { type: 'application/vnd.apple.mpegurl' })
+     return URL.createObjectURL(blob)
+   }
+@@ -219,7 +221,7 @@ export async function registerPlaylist(m3u8Text: string): Promise<string> {
+ 
+ export async function storageRead(key: string): Promise<string | null> {
+   const cfg = getNativeConfigSync()
+-  if (!cfg.token) {
++  if (WEB || !cfg.token) {
+     try { return window.localStorage.getItem(`panda:${key}`) } catch { return null }
+   }
+   try {
+@@ -237,7 +239,7 @@ export async function storageRead(key: string): Promise<string | null> {
+ 
+ export async function storageWrite(key: string, value: string): Promise<void> {
+   const cfg = getNativeConfigSync()
+-  if (!cfg.token) {
++  if (WEB || !cfg.token) {
+     try { window.localStorage.setItem(`panda:${key}`, value) } catch { /* ignore */ }
+     return
+   }
+@@ -253,7 +255,18 @@ export async function storageWrite(key: string, value: string): Promise<void> {
+ 
+ export async function nativeAction(name: 'fullscreen' | 'orientation' | 'open-url', payload: Record<string, unknown>): Promise<void> {
+   const cfg = getNativeConfigSync()
+-  if (!cfg.token) {
++  if (WEB && name === 'fullscreen') {
++    try {
++      if (payload.enabled) await document.documentElement.requestFullscreen?.()
++      else if (document.fullscreenElement) await document.exitFullscreen()
++    } catch { /* ignore */ }
++    return
++  }
++  if (WEB && name === 'orientation') {
++    try { if (payload.mode === 'landscape') await (screen.orientation as any)?.lock?.('landscape'); else (screen.orientation as any)?.unlock?.() } catch { /* ignore */ }
++    return
++  }
++  if (WEB || !cfg.token) {
+     if (name === 'open-url' && typeof payload.url === 'string') window.open(payload.url, '_blank', 'noopener,noreferrer')
+     return
+   }
