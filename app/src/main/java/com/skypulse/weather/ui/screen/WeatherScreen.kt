@@ -289,9 +289,51 @@ fun WeatherScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         when (val state = uiState) {
                             is WeatherUiState.Loading -> {
-                                LoadingShimmer(
-                                    modifier = Modifier.fillMaxSize().statusBarsPadding()
-                                )
+                                var loadingTooLong by remember { mutableStateOf(false) }
+                                LaunchedEffect(Unit) {
+                                    kotlinx.coroutines.delay(10_000)
+                                    loadingTooLong = true
+                                }
+                                if (!loadingTooLong) {
+                                    LoadingShimmer(
+                                        modifier = Modifier.fillMaxSize().statusBarsPadding()
+                                    )
+                                } else {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .statusBarsPadding()
+                                            .padding(24.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        LocationHeader(
+                                            locationName = "还没拿到天气",
+                                            isLocating = false,
+                                            refreshPhase = RefreshPhase.Idle,
+                                            onListClick = { viewModel.navigateToCityList() },
+                                            onSettingsClick = { viewModel.navigateToSettings() }
+                                        )
+                                        Spacer(modifier = Modifier.weight(1f))
+                                        Text(
+                                            text = "请点右上角设置 → 数据源 → 彩云天气 Token 填入你的 Token，并允许定位，然后点重试。",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = TextPrimary,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                        Button(
+                                            onClick = {
+                                                loadingTooLong = false
+                                                viewModel.fetchWeather()
+                                            },
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Text("重试")
+                                        }
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
                             }
                             is WeatherUiState.Success -> {
                                 val pagerState = rememberPagerState(
