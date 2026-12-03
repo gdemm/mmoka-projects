@@ -777,6 +777,16 @@ private fun WeatherContentBody(
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
 
+            windTipInfo?.let { info ->
+                WindTipCard(
+                    info = info,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
+                )
+                Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
+            }
+
             val minutelyData = result?.minutely?.precipitation_2h
             val showMinutely = !minutelyData.isNullOrEmpty() && minutelyData.any { it != 0.0 }
 
@@ -813,16 +823,6 @@ private fun WeatherContentBody(
             )
 
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
-
-            windTipInfo?.let { info ->
-                WindTipCard(
-                    info = info,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
-                )
-                Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
-            }
 
             if (isPremium && settings.showCardDetail) {
                 WeatherDetailCards(
