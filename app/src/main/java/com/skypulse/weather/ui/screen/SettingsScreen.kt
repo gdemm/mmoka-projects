@@ -83,6 +83,9 @@ fun SettingsScreen(
     onShowCardMinutelyChange: (Boolean) -> Unit,
     onShowCardTyphoonChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onWindCapsuleEnabledChange: (Boolean) -> Unit = {},
+    onWindCapsuleHideOnScrollChange: (Boolean) -> Unit = {},
+    onWindCapsuleMinLevelChange: (Int) -> Unit = {},
     onVersionDoubleTap: () -> Boolean = { false },
     onDeveloperModeToggle: (Boolean) -> Unit = {},
     onDebugWeatherPresetChange: (DebugWeatherPreset?) -> Unit = {},
@@ -377,6 +380,26 @@ fun SettingsScreen(
                         locked = !isPremium,
                         onLockedClick = { showMembershipDialog = true }
                     )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // 风力胶囊（首页顶部蓝色胶囊）
+                SectionHeader("风力胶囊")
+                IosCard {
+                    ToggleItem("显示风力胶囊", settings.windCapsuleEnabled, onWindCapsuleEnabledChange)
+                    if (settings.windCapsuleEnabled) {
+                        IosDivider()
+                        ToggleItem("下滑时隐藏", settings.windCapsuleHideOnScroll, onWindCapsuleHideOnScrollChange)
+                        listOf(5, 6, 7).forEach { lv ->
+                            IosDivider()
+                            RadioItem(
+                                title = "明天${lv}级及以上提醒",
+                                selected = settings.windCapsuleMinLevel == lv,
+                                onClick = { onWindCapsuleMinLevelChange(lv) }
+                            )
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))

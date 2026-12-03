@@ -39,8 +39,14 @@ private val WindTipSubtitle = Color(0xFF5F7D6E)
 @Composable
 fun WindTipCard(
     info: WindTipInfo,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    visible: Boolean = true
 ) {
+    val shown by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(220),
+        label = "windCapsuleShown"
+    )
     var showDetail by remember { mutableStateOf(false) }
     // 出现时从上方滑入（X 新帖胶囊效果）
     val appear = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -52,8 +58,9 @@ fun WindTipCard(
     // X 式胶囊提醒：居中小胶囊，点开看详情
     Box(
         modifier = modifier.graphicsLayer {
-            translationY = (1f - appear.value) * -160f
-            alpha = appear.value.coerceIn(0f, 1f)
+            val p = appear.value * shown
+            translationY = (1f - p) * -160f
+            alpha = p.coerceIn(0f, 1f)
         },
         contentAlignment = Alignment.Center
     ) {
@@ -62,7 +69,7 @@ fun WindTipCard(
                 .shadow(8.dp, RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
                 .clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
                 .background(Color(0xFF1D9BF0))
-                .clickable { showDetail = true }
+                .clickable(enabled = visible) { showDetail = true }
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

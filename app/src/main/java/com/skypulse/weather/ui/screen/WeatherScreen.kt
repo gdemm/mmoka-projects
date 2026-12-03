@@ -405,7 +405,23 @@ fun WeatherScreen(
                                     ) {
                                         val headerCity = effectiveCities.getOrNull(pagerState.currentPage)
                                         val headerHourly = headerCity?.let { cityWeatherMap[it.id]?.weather?.result?.hourly }
-                                        val headerWindTip = remember(headerHourly) { WindTipPolicy.evaluate(headerHourly) }
+                                        val headerWindTip = remember(headerHourly, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
+                                            if (settings.windCapsuleEnabled) WindTipPolicy.evaluate(headerHourly, settings.windCapsuleMinLevel) else null
+                                        }
+                                        // 下滑隐藏、上滑/回顶显示
+                                        val headerScroll = scrollStates[headerCity?.id ?: "current_location"]
+                                        var capsuleScrolledAway by remember { mutableStateOf(false) }
+                                        LaunchedEffect(headerScroll) {
+                                            capsuleScrolledAway = false
+                                            val st = headerScroll ?: return@LaunchedEffect
+                                            var last = st.value
+                                            snapshotFlow { st.value }.collect { v ->
+                                                if (v <= 0) capsuleScrolledAway = false
+                                                else if (v > last + 6) capsuleScrolledAway = true
+                                                else if (v < last - 6) capsuleScrolledAway = false
+                                                last = v
+                                            }
+                                        }
                                         Box(modifier = Modifier.fillMaxSize()) {
                                         HorizontalPager(
                                             state = pagerState,
@@ -479,6 +495,7 @@ fun WeatherScreen(
                                         headerWindTip?.let {
                                             WindTipCard(
                                                 info = it,
+                                                visible = !(settings.windCapsuleHideOnScroll && capsuleScrolledAway),
                                                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
                                             )
                                         }
@@ -545,6 +562,9 @@ fun WeatherScreen(
                     onShowCardMinutelyChange = { settingsViewModel.setShowCardMinutely(it) },
                     onShowCardTyphoonChange = { settingsViewModel.setShowCardTyphoon(it) },
                     onThemeModeChange = { settingsViewModel.setThemeMode(it) },
+                    onWindCapsuleEnabledChange = { settingsViewModel.setWindCapsuleEnabled(it) },
+                    onWindCapsuleHideOnScrollChange = { settingsViewModel.setWindCapsuleHideOnScroll(it) },
+                    onWindCapsuleMinLevelChange = { settingsViewModel.setWindCapsuleMinLevel(it) },
                     onVersionDoubleTap = { settingsViewModel.onVersionDoubleTap() },
                     onDeveloperModeToggle = { settingsViewModel.setDeveloperModeEnabled(it) },
                     onDebugWeatherPresetChange = { settingsViewModel.setDebugWeatherPreset(it) },

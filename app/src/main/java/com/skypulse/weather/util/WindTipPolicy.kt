@@ -28,7 +28,7 @@ object WindTipPolicy {
 
     private const val THRESHOLD_KMH = 39.0
 
-    fun evaluate(hourly: HourlyForecast?): WindTipInfo? {
+    fun evaluate(hourly: HourlyForecast?, minLevel: Int = 6): WindTipInfo? {
         val gusts = hourly?.gust.orEmpty()
             .filter { WeatherUtils.isTomorrow(it.datetime) && it.value != null }
         val winds = hourly?.wind.orEmpty()
@@ -51,9 +51,8 @@ object WindTipPolicy {
             peakSpeed = windSpeed ?: return null
             peakDateTime = maxWind?.datetime
         }
-        if (peakSpeed < THRESHOLD_KMH) return null
-
         val level = WindText.level(peakSpeed) ?: return null
+        if (level < minLevel) return null
         val hour = WeatherUtils.extractHour(peakDateTime)
         val period = when (hour) {
             in 6..17 -> WindTipPeriod.DAY
