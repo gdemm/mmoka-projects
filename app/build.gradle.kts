@@ -38,6 +38,10 @@ android {
         sourceSets.getByName("main").assets.srcDir(privateAssets)
     }
     buildTypes {
+        debug {
+            applicationIdSuffix = ".windtest"
+            versionNameSuffix = "-windtest"
+        }
         release {
             // Intentionally unsigned. Keep signing material outside Git and sign locally.
             optimization { enable = false }
