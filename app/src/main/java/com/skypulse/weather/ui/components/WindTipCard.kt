@@ -24,6 +24,8 @@ import com.skypulse.weather.ui.theme.IosCardBg
 import com.skypulse.weather.ui.theme.IosTextPrimary
 import com.skypulse.weather.ui.theme.IosTextSecondary
 import com.skypulse.weather.ui.theme.SkyPulseDesignSystem
+import com.skypulse.weather.ui.theme.LocalWeatherTheme
+import com.skypulse.weather.ui.theme.TextPrimary
 import com.skypulse.weather.util.WeatherUtils
 import com.skypulse.weather.util.WindTipInfo
 
@@ -47,7 +49,7 @@ fun WindTipCard(
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.pill))
-                .background(WindTipGreen)
+                .background(LocalWeatherTheme.current.glass.tintFallback)
                 .clickable { showDetail = true }
                 .padding(horizontal = 14.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -55,7 +57,7 @@ fun WindTipCard(
             LucideIcon(
                 name = "wind",
                 contentDescription = "防风提醒",
-                tint = Color.White,
+                tint = TextPrimary,
                 size = 16.dp
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -63,7 +65,7 @@ fun WindTipCard(
                 text = "明天${info.level}级大风 · 注意防风",
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = TextPrimary,
                 maxLines = 1
             )
         }
