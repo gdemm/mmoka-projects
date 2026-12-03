@@ -9,3 +9,6 @@ captures/
 *.apk
 *.aab
 .kotlin/
+signing/
+TASK.md
+TASK2.md

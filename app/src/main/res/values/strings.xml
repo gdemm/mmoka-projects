@@ -89,6 +89,17 @@
     <string name="about_license_libusb_title">libusb: GNU Lesser General Public License 2.1</string>
     <string name="dialog_cancel">Cancel</string>
     <string name="dialog_done">Done</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_found_title">New version %1$s available</string>
+    <string name="update_button">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_ignore">Ignore this version</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update_allow_install">Allow installing unknown apps, then try again.</string>
+    <string name="update_latest">You are up to date</string>
+    <string name="update_check_failed">Could not check for updates</string>
     <string name="colour_opt_colour">Colour</string>
     <string name="colour_opt_gray">Grayscale (black and white)</string>
     <string name="orientation_hint">Auto follows the first page. Landscape turns the content a quarter turn counter-clockwise.</string>
@@ -152,6 +163,8 @@
     <string name="job_failed">Printing failed</string>
     <string name="job_cancelled">Cancelled.</string>
     <string name="err_open_file">Could not open the file</string>
+    <string name="office_unsupported">This file type isn\'t supported. Save old .xls/.doc files as .xlsx/.docx or PDF first.</string>
+    <string name="office_failed">Couldn\'t read this file. It may be damaged or password-protected.</string>
     <string name="diag_title">Printer diagnostics and tools</string>
     <string name="diag_desc">Hardware utilities for inspecting USB endpoints, IPP query responses, and raw test prints.</string>
     <string name="diag_usb">USB interfaces</string>

@@ -3,6 +3,7 @@ package crescentric.freeprint.otg.ui
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -51,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +70,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import crescentric.freeprint.otg.PrintViewModel
 import crescentric.freeprint.otg.R
+import crescentric.freeprint.otg.UpdateInfo
+import crescentric.freeprint.otg.Updater
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -94,9 +99,12 @@ private enum class LicenseDoc(val asset: String, @StringRes val titleRes: Int) {
 @Composable
 fun AboutScreen(vm: PrintViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
     var showing by remember { mutableStateOf<LicenseDoc?>(null) }
     var showDiagnostics by remember { mutableStateOf(false) }
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var update by remember { mutableStateOf<UpdateInfo?>(null) }
 
     Scaffold(
         topBar = {
@@ -130,6 +138,32 @@ fun AboutScreen(vm: PrintViewModel, onBack: () -> Unit) {
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     if (version.isNotEmpty()) {
                         Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(
+                        onClick = {
+                            if (checkingUpdate) return@TextButton
+                            checkingUpdate = true
+                            scope.launch {
+                                val result = runCatching { Updater.check(context) }
+                                checkingUpdate = false
+                                result.onSuccess { info ->
+                                    if (info == null) {
+                                        Toast.makeText(context, R.string.update_latest, Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        update = info
+                                    }
+                                }.onFailure {
+                                    Toast.makeText(context, R.string.update_check_failed, Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
+                        enabled = !checkingUpdate,
+                    ) {
+                        if (checkingUpdate) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(stringResource(R.string.update_check))
                     }
                     Text(stringResource(R.string.about_developed_by), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.about_tagline), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
@@ -193,6 +227,7 @@ fun AboutScreen(vm: PrintViewModel, onBack: () -> Unit) {
 
     if (showDiagnostics) DiagnosticsBottomSheet(vm = vm, onDismiss = { showDiagnostics = false })
     showing?.let { doc -> LicenseDialog(doc) { showing = null } }
+    update?.let { info -> UpdateDialog(info, onDismiss = { update = null }) }
 }
 
 /**

@@ -2,4 +2,6 @@
 <paths>
     <!-- Scanned pages and the PDFs built from them live here until the app next starts. -->
     <cache-path name="scans" path="scans/" />
+    <!-- Downloaded update APKs. -->
+    <cache-path name="update" path="update/" />
 </paths>

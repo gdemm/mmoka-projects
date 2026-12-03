@@ -1,5 +1,6 @@
 package crescentric.freeprint.otg
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -34,11 +35,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import crescentric.freeprint.otg.scan.ScanViewModel
 import crescentric.freeprint.otg.ui.AboutScreen
 import crescentric.freeprint.otg.ui.HomeScreen
+import crescentric.freeprint.otg.ui.UpdateDialog
 
 /** The screens: the home screen (print and scan tabs) and the About page, which opens on top and slides back. */
 private enum class Screen { HOME, ABOUT }
@@ -64,6 +67,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             val dark = isSystemInDarkTheme()
             val ctx = LocalContext.current
+            var update by remember { mutableStateOf<UpdateInfo?>(null) }
+            // At most one automatic check every 12 hours; a manual check from About ignores this.
+            LaunchedEffect(Unit) {
+                val prefs = ctx.getSharedPreferences(Updater.PREFS, Context.MODE_PRIVATE)
+                val now = System.currentTimeMillis()
+                if (now - prefs.getLong(Updater.KEY_LAST_CHECK, 0L) < 12L * 60 * 60 * 1000) return@LaunchedEffect
+                val result = runCatching { Updater.check(ctx) }
+                result.onSuccess { info ->
+                    prefs.edit().putLong(Updater.KEY_LAST_CHECK, now).apply()
+                    if (info != null && info.versionCode != prefs.getLong(Updater.KEY_IGNORED_VERSION, 0L)) update = info
+                }
+            }
             val scheme = when {
                 Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
                 dark -> darkColorScheme()
@@ -100,6 +115,17 @@ class MainActivity : ComponentActivity() {
                 }
               }
             }
+            update?.let { info ->
+                UpdateDialog(
+                    info = info,
+                    onDismiss = { update = null },
+                    onIgnore = {
+                        ctx.getSharedPreferences(Updater.PREFS, Context.MODE_PRIVATE).edit()
+                            .putLong(Updater.KEY_IGNORED_VERSION, info.versionCode).apply()
+                        update = null
+                    },
+                )
+            }
         }
     }
 
@@ -109,7 +135,7 @@ class MainActivity : ComponentActivity() {
         handleIncoming(intent)
     }
 
-    /** Opens what was shared to the app or opened with it: PDFs, pictures and text. Anything else is ignored. */
+    /** Opens what was shared to the app or opened with it: PDFs, pictures, text, Excel and Word. Anything else is ignored. */
     private fun handleIncoming(intent: Intent?) {
         val uris: List<Uri> = when (intent?.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))

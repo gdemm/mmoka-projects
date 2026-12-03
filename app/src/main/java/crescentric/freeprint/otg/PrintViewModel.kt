@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import android.util.LruCache
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,6 +28,7 @@ import crescentric.freeprint.otg.print.CompositeSource
 import crescentric.freeprint.otg.print.DuplexPlan
 import crescentric.freeprint.otg.print.JobExecutor
 import crescentric.freeprint.otg.print.Orientation
+import crescentric.freeprint.otg.print.OfficePdf
 import crescentric.freeprint.otg.print.SheetComposer
 import crescentric.freeprint.otg.print.PageSource
 import crescentric.freeprint.otg.print.PageSelection
@@ -285,25 +287,66 @@ class PrintViewModel(app: Application) : AndroidViewModel(app) {
     fun openFromOutside(uris: List<Uri>, text: String? = null, subject: String? = null) {
         val ctx = getApplication<Application>()
         viewModelScope.launch {
-            // Shared text, and shared text files, become a PDF first so they print like everything else
+            var unsupported = false
+            var failed = false
+            // Shared text, shared text files, and Excel/Word documents become a PDF first so they print like everything else
             val ready = withContext(Dispatchers.IO) {
                 val out = ArrayList<Uri>()
                 if (!text.isNullOrBlank()) out += Uri.fromFile(TextPdf.render(ctx, text, subject))
                 for (u in uris) {
                     val type = runCatching { ctx.contentResolver.getType(u) }.getOrNull()
-                    if (type != null && type.startsWith("text/")) {
-                        val body = runCatching { ctx.contentResolver.openInputStream(u)?.bufferedReader()?.use { it.readText() } }.getOrNull()
-                        val shownName = runCatching {
-                            ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                                ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-                        }.getOrNull()
-                        if (!body.isNullOrBlank()) out += Uri.fromFile(TextPdf.render(ctx, body, null, fileName = shownName)) else out += u
-                    } else out += u
+                    val shownName = runCatching {
+                        ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                    }.getOrNull() ?: u.lastPathSegment
+                    when (val kind = OfficePdf.kindOf(type, shownName)) {
+                        OfficePdf.Kind.XLSX, OfficePdf.Kind.DOCX -> {
+                            val pdf = runCatching {
+                                if (kind == OfficePdf.Kind.XLSX) OfficePdf.xlsxToPdf(ctx, u, shownName)
+                                else OfficePdf.docxToPdf(ctx, u, shownName)
+                            }.getOrNull()
+                            if (pdf != null) out += Uri.fromFile(pdf) else failed = true
+                        }
+                        OfficePdf.Kind.LEGACY_XLS, OfficePdf.Kind.LEGACY_DOC -> unsupported = true
+                        null -> when {
+                            type != null && type.startsWith("text/") -> {
+                                val body = runCatching { ctx.contentResolver.openInputStream(u)?.bufferedReader()?.use { it.readText() } }.getOrNull()
+                                if (!body.isNullOrBlank()) out += Uri.fromFile(TextPdf.render(ctx, body, null, fileName = shownName)) else out += u
+                            }
+                            type == "application/octet-stream" -> {
+                                if (!looksPrintable(shownName)) unsupported = true
+                                else if (isTextName(shownName)) {
+                                    val body = runCatching { ctx.contentResolver.openInputStream(u)?.bufferedReader()?.use { it.readText() } }.getOrNull()
+                                    if (!body.isNullOrBlank()) out += Uri.fromFile(TextPdf.render(ctx, body, null, fileName = shownName)) else out += u
+                                } else out += u
+                            }
+                            else -> out += u
+                        }
+                    }
                 }
                 out
             }
+            if (unsupported) Toast.makeText(ctx, R.string.office_unsupported, Toast.LENGTH_LONG).show()
+            if (failed) Toast.makeText(ctx, R.string.office_failed, Toast.LENGTH_LONG).show()
             if (ready.isNotEmpty()) { replaceFiles(ready); externalOpenTick++ }
         }
+    }
+
+    private fun isTextName(name: String?): Boolean {
+        val ext = name?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        if (ext.isEmpty()) return false
+        val mime = runCatching { MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) }.getOrNull()
+        return mime?.startsWith("text/") == true ||
+            ext in setOf("txt", "csv", "md", "log", "json", "xml", "html", "htm", "yaml", "yml", "ini", "conf", "tsv")
+    }
+
+    private fun looksPrintable(name: String?): Boolean {
+        val ext = name?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        if (ext.isEmpty()) return false
+        if (ext == "pdf") return true
+        if (isTextName(name)) return true
+        val mime = runCatching { MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) }.getOrNull()
+        return mime?.startsWith("image/") == true || ext in setOf("png", "jpg", "jpeg", "gif", "webp", "bmp", "heic", "heif", "svg")
     }
 
     /** Replaces the chosen files. */
@@ -342,11 +385,15 @@ class PrintViewModel(app: Application) : AndroidViewModel(app) {
     /** Reads a file's name, type and page count (opening it proves it is readable). */
     private fun describe(ctx: Application, uri: Uri): Doc {
         // A file:// address (a PDF built from a scan, a file opened with the app) has no content type from the resolver; go by its extension
-        val mime = ctx.contentResolver.getType(uri)
-            ?: MimeTypeMap.getFileExtensionFromUrl(uri.toString()).lowercase().takeIf { it.isNotEmpty() }
-                ?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
         val name = ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: uri.lastPathSegment ?: "document"
+        // WeChat and some others hand files over as application/octet-stream: then go by the file name's extension
+        val resolved = ctx.contentResolver.getType(uri)?.takeIf { it != "application/octet-stream" }
+        val mime = resolved
+            ?: name.substringAfterLast('.', "").lowercase().takeIf { it.isNotEmpty() }
+                ?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+            ?: MimeTypeMap.getFileExtensionFromUrl(uri.toString()).lowercase().takeIf { it.isNotEmpty() }
+                ?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
         PageSource.open(ctx, uri, mime).use { return Doc(uri, name, mime, it.pageCount) }
     }
 
