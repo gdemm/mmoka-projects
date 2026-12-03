@@ -29,7 +29,7 @@ object WindText {
     }
 
     fun dailyWind(wind: DailyWind?): String {
-        val speed = wind?.max?.speed ?: wind?.avg?.speed
+        val speed = wind?.avg?.speed ?: wind?.max?.speed  // 与彩云官方一致：风力取日均风速，阵风另行显示
         val directionDeg = wind?.avg?.direction ?: wind?.max?.direction
         val directionText = direction(directionDeg)
         val level = level(speed)
