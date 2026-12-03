@@ -31,13 +31,18 @@ class CaiyunApiService @Inject constructor(
         hourlySteps: Int,
         lang: String
     ): WeatherResponse {
+        val userToken = settingsRepository.caiyunToken()
+        // 用户自填的开发者 Token 小时数据有条数上限，带 dailystart=-1 时小时数据会从昨天 0 点算起，
+        // 过滤掉过去的小时后只剩当天几小时。所以用户 Token 不请求昨天，并显式要 16 天。
+        val usingUserToken = userToken.isNotBlank()
         return caiyunApi.getWeather(
-            token = settingsRepository.caiyunToken().ifBlank { BuildConfig.CAIYUN_TOKEN },
+            token = userToken.ifBlank { BuildConfig.CAIYUN_TOKEN },
             longitude = longitude,
             latitude = latitude,
             span = span,
             alert = alert,
-            dailyStart = dailyStart,
+            dailyStart = if (usingUserToken) null else dailyStart,
+            dailySteps = if (usingUserToken) span else null,
             hourlySteps = hourlySteps,
             lang = lang,
             version = APP_VERSION

@@ -15,6 +15,7 @@ interface CaiyunApi {
         @Query("span") span: Int = 16,
         @Query("alert") alert: Boolean = true,
         @Query("dailystart") dailyStart: Int? = null,
+        @Query("dailysteps") dailySteps: Int? = null,
         @Query("hourlysteps") hourlySteps: Int = 24,
         @Query("lang") lang: String = "zh_CN",
         @Query("version") version: String = "7.59.0"
