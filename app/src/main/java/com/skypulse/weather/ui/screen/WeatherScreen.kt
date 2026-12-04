@@ -794,7 +794,9 @@ private fun WeatherContentBody(
                 skyconOverride = debugSkycon
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            com.skypulse.weather.ui.components.WeatherFeedbackEntry(location = state.weather.location)
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             result?.forecastKeypoint?.let { keypoint ->
                 GlassCard(modifier = Modifier.padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)) {

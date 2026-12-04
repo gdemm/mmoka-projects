@@ -56,8 +56,8 @@ android {
         applicationId = "com.skypulse.weather"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1058
-        versionName = "3.5.47"
+        versionCode = 1059
+        versionName = "3.5.48"
 
         vectorDrawables {
             useSupportLibrary = true
