@@ -91,7 +91,7 @@ fun WindTipCard(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "明天${info.level}级风",
+                text = info.short,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
                 fontWeight = FontWeight.SemiBold,
                 color = TextPrimary,
@@ -109,33 +109,33 @@ fun WindTipCard(
             shape = RoundedCornerShape(14.dp),
             title = {
                 Text(
-                    text = "明天风力详情",
+                    text = "注意防风",
                     style = MaterialTheme.typography.titleMedium,
                     color = IosTextPrimary
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = info.summary,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = IosTextPrimary
+                    )
                     if (gustSpeed != null) {
                         Text(
                             text = "阵风最大值：${formatSpeed(gustSpeed)} km/h",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = IosTextPrimary
+                            color = IosTextSecondary
                         )
                         Text(
                             text = "出现时间：$gustTime",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = IosTextPrimary
+                            color = IosTextSecondary
                         )
                     }
                     Text(
                         text = "峰值风速：${info.level}级（${formatSpeed(info.peakSpeedKmh)} km/h）",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = IosTextSecondary
-                    )
-                    Text(
-                        text = info.summary,
-                        style = MaterialTheme.typography.bodySmall,
                         color = IosTextSecondary
                     )
                 }
