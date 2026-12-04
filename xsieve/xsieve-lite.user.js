@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X滤
 // @namespace    https://github.com/realchendahuang/feedsieve
-// @version      0.4.3
+// @version      0.4.4
 // @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论、折叠疑似 AI 评论。只读页面已加载的数据，不上传。
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -1334,6 +1334,25 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
       if (isAdArticle(a)) { cell.classList.add('xs-ad'); adHidden++; } else a.dataset.xsad = '0' + adIds.size;
     }
   }
+  // 移动网页版时间线顶部的「获取应用 / 马上下载」推广卡
+  const APP_H = /^(获取应用|獲取應用程式|取得應用程式|Get the app|Get the X app|アプリを入手|앱 받기)$/;
+  const APP_B = /^(马上下载|立即下载|馬上下載|立即下載|Download now|Get the app|Download|今すぐダウンロード|지금 다운로드)$/;
+  function hideAppPromo() {
+    if (!cfg.hideAds) return;
+    for (const el of document.querySelectorAll('h1, h2, span, div')) {
+      if (el.childElementCount > 1) continue;
+      if (!APP_H.test((el.textContent || '').trim())) continue;
+      if (el.closest('article, .xs-ad, #xs-panel')) continue;
+      let box = null, n = el.parentElement;
+      for (let i = 0; n && i < 10; i++, n = n.parentElement) {
+        if (box && (n.textContent || '').length > (box.textContent || '').length + 4) break;
+        if (n === document.body || n.matches('main, [data-testid="primaryColumn"]') || n.querySelector('article') || (n.textContent || '').length > 220) break;
+        const hasBtn = [...n.querySelectorAll('a, [role="button"], button, span')].some(b => APP_B.test((b.textContent || '').trim()) && b !== el);
+        if (hasBtn) box = n;
+      }
+      if (box) { (box.closest('[data-testid="cellInnerDiv"]') || box).classList.add('xs-ad'); }
+    }
+  }
   function walk(o, pinned, at, depth = 0) {
     if (!o || typeof o !== 'object' || depth > 80) return;
     if (Array.isArray(o)) { for (const x of o) walk(x, pinned, at, depth + 1); return; }
@@ -1511,6 +1530,7 @@ article.xs-fold [data-testid="tweetText"],article.xs-fold [data-testid="tweetPho
   const aiResults = () => LS.get('ai', {});
   function render() {
     try { hideAds(); } catch {}
+    try { hideAppPromo(); } catch {}
     const now = Date.now(), ai = aiResults();
     for (const a of document.querySelectorAll('article[data-testid="tweet"]')) {
       const id = tweetIdOf(a); if (!id) continue;
