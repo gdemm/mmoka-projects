@@ -248,7 +248,7 @@
     // 2026-12 X 改版：「广告」标签移到右上角「…」旁，不再挂在 User-Name 下。扫描帖子正文以外的叶子文字。
     const tw = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
     for (let t = tw.nextNode(); t; t = tw.nextNode()) {
-      const tx = (t.nodeValue || '').trim();
+      const tx = (t.nodeValue || '').replace(/[\u200b-\u200f\u2060\ufeff·•]/g, '').trim();
       if (!tx || tx.length > 6 || !AD_LABEL.test(tx)) continue;
       const el = t.parentElement; if (!el) continue;
       if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"], [role="link"][href*="/status/"] [data-testid="tweetText"]')) continue;
@@ -271,6 +271,14 @@
       if (!cfg.hideAds) { if (cell.classList.contains('xs-ad')) cell.classList.remove('xs-ad'); continue; }
       if (cell.classList.contains('xs-ad') || a.dataset.xsad === adIds.size + ':' + (a.textContent || '').length) continue;
       if (isAdArticle(a)) { cell.classList.add('xs-ad'); adHidden++; } else a.dataset.xsad = adIds.size + ':' + (a.textContent || '').length;
+    }
+    // 兜底：不是 <article> 结构的推广帖（移动网页版对话页等），按格子里「广告」标签判断
+    if (!cfg.hideAds) return;
+    for (const c of document.querySelectorAll('[data-testid="cellInnerDiv"]:not(.xs-ad)')) {
+      const k = 'c' + (c.textContent || '').length;
+      if (c.dataset.xsad === k) continue;
+      if (c.querySelector('[data-testid="User-Name"], [data-testid="caret"], a[href^="/"] img') && adLabelIn(c)) { c.classList.add('xs-ad'); adHidden++; }
+      else c.dataset.xsad = k;
     }
   }
   // 移动网页版时间线顶部的「获取应用 / 马上下载」推广卡
