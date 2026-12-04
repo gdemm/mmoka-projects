@@ -244,14 +244,25 @@
     for (const k in o) markAd(o[k], d + 1);
   }
   const AD_LABEL = /^(Ad|Ads|Promoted|広告|プロモーション|广告|推广|已推广|廣告|推廣|已推廣|광고)$/;
+  function adLabelIn(a) {
+    // 2026-12 X 改版：「广告」标签移到右上角「…」旁，不再挂在 User-Name 下。扫描帖子正文以外的叶子文字。
+    for (const el of a.querySelectorAll('span, div')) {
+      if (el.childElementCount) continue;
+      const tx = (el.textContent || '').trim();
+      if (!tx || tx.length > 6 || !AD_LABEL.test(tx)) continue;
+      if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"], [role="link"][href*="/status/"] [data-testid="tweetText"]')) continue;
+      return true;
+    }
+    return false;
+  }
   function isAdArticle(a) {
     for (const l of a.querySelectorAll('a[href*="/status/"]')) { const m = l.getAttribute('href').match(/status\/(\d+)/); if (m && adIds.has(m[1])) return true; }
+    if (adLabelIn(a)) return true;
     if (a.querySelector('a[href*="/status/"] time')) return false; // 普通帖子都有发帖时间，广告没有
-    for (const sp of a.querySelectorAll('[data-testid="User-Name"] ~ * span, [data-testid="User-Name"] span, div[dir] > span')) if (AD_LABEL.test((sp.textContent || '').trim())) return true;
     return !!a.querySelector('[data-testid="placementTracking"]') && !!a.querySelector('[data-testid="User-Name"]');
   }
   function hideAds() {
-    const arts = document.querySelectorAll('article[data-testid="tweet"]');
+    const arts = document.querySelectorAll('article[data-testid="tweet"], article[role="article"], [data-testid="cellInnerDiv"] article');
     for (const a of arts) {
       const cell = a.closest('[data-testid="cellInnerDiv"]') || a;
       if (!cfg.hideAds) { if (cell.classList.contains('xs-ad')) cell.classList.remove('xs-ad'); continue; }
@@ -263,7 +274,7 @@
     if (!o || typeof o !== 'object' || depth > 80) return;
     if (Array.isArray(o)) { for (const x of o) walk(x, pinned, at, depth + 1); return; }
     if (o.type === 'TimelinePinEntry') pinned = true;
-    if (o.promotedMetadata || (typeof o.entryId === 'string' && /promoted/i.test(o.entryId))) markAd(o, 0);
+    if (o.promotedMetadata || o.promoted_metadata || o.promotedContent || (typeof o.entryId === 'string' && /promoted|-ad-|^ad-/i.test(o.entryId)) || (typeof o.__typename === 'string' && /Promoted/i.test(o.__typename))) markAd(o, 0);
     if (o.__typename === 'User' && o.rest_id) pickUser(o);
     if (o.rest_id && o.legacy && typeof o.legacy.full_text === 'string' && o.core) addTweet(o, pinned, at);
     for (const k in o) walk(o[k], pinned, at, depth + 1);
