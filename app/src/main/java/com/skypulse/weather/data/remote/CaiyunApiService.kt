@@ -15,7 +15,7 @@ import javax.inject.Singleton
 @Singleton
 class CaiyunApiService @Inject constructor(
     private val caiyunApi: CaiyunApi,
-    private val openMeteoApi: OpenMeteoApi,
+    private val okHttpClient: okhttp3.OkHttpClient,
     private val settingsRepository: SettingsRepository
 ) : WeatherApiService {
 
@@ -49,6 +49,6 @@ class CaiyunApiService @Inject constructor(
             version = APP_VERSION
         )
         // 免费 Token 逐日只有 3 天，缺的天用 Open-Meteo 补齐
-        return DailyGapFiller.fill(resp, openMeteoApi, longitude, latitude, if (span >= 16) 15 else span)
+        return DailyGapFiller.fill(resp, okHttpClient, longitude, latitude, if (span >= 16) 15 else span)
     }
 }

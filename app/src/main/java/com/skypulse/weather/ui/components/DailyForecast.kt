@@ -98,6 +98,15 @@ fun DailyForecastCard(
                 color = TextPrimary,
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
+            val gapErr = com.skypulse.weather.data.remote.DailyGapFiller.lastError
+            if (gapErr != null && allTemperatures.size < 10) {
+                Text(
+                    text = gapErr,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextTertiary,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(22.dp))
 

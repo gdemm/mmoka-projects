@@ -2,7 +2,6 @@ package com.skypulse.weather.data.remote
 
 import com.skypulse.weather.model.*
 import com.skypulse.weather.util.FileLogger
-import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 
 /**
@@ -12,16 +11,52 @@ import java.util.Locale
 object DailyGapFiller {
     private const val TAG = "DailyGapFiller"
 
-    suspend fun fill(resp: WeatherResponse, api: OpenMeteoApi, lon: Double, lat: Double, want: Int): WeatherResponse {
+    /** 最近一次补数据的结果，显示在多日预报卡片上便于排查（null = 成功或无需补） */
+    @Volatile var lastError: String? = null
+
+    private class Om(j: org.json.JSONObject) {
+        private val d = j.getJSONObject("daily")
+        private fun dl(k: String): List<Double?>? = d.optJSONArray(k)?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.optDouble(it) } }
+        private fun sl(k: String): List<String?>? = d.optJSONArray(k)?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.optString(it) } }
+        val time = sl("time")?.filterNotNull()
+        val weather_code = dl("weather_code")?.map { it?.toInt() }
+        val temperature_2m_max = dl("temperature_2m_max"); val temperature_2m_min = dl("temperature_2m_min")
+        val precipitation_sum = dl("precipitation_sum"); val precipitation_probability_max = dl("precipitation_probability_max")
+        val wind_speed_10m_max = dl("wind_speed_10m_max"); val wind_speed_10m_mean = dl("wind_speed_10m_mean")
+        val wind_gusts_10m_max = dl("wind_gusts_10m_max"); val wind_direction_10m_dominant = dl("wind_direction_10m_dominant")
+        val sunrise = sl("sunrise"); val sunset = sl("sunset"); val relative_humidity_2m_mean = dl("relative_humidity_2m_mean")
+    }
+
+    private const val FIELDS = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_speed_10m_mean,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,relative_humidity_2m_mean"
+
+    private fun fetch(client: okhttp3.OkHttpClient, lat: Double, lon: Double): Om {
+        val url = String.format(Locale.US, "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&timezone=auto&forecast_days=16&wind_speed_unit=kmh&daily=%s", lat, lon, FIELDS)
+        val c = client.newBuilder().connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS).readTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build()
+        c.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r ->
+            val body = r.body?.string().orEmpty()
+            if (!r.isSuccessful) throw RuntimeException("HTTP ${r.code} ${body.take(80)}")
+            return Om(org.json.JSONObject(body))
+        }
+    }
+
+    suspend fun fill(resp: WeatherResponse, client: okhttp3.OkHttpClient, lon: Double, lat: Double, want: Int): WeatherResponse {
         val result = resp.result ?: return resp
         val d = result.daily ?: return resp
         val have = d.temperature.orEmpty()
-        if (have.size >= want.coerceAtMost(15)) return resp
-        val om = withTimeoutOrNull(8000) {
-            try { api.daily(lat, lon) } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { FileLogger.w(TAG, "Open-Meteo 失败: ${e.message}"); null }
-        }?.daily ?: return resp
-        val days = om.time ?: return resp
+        if (have.size >= want.coerceAtMost(15)) { lastError = null; return resp }
+        var err: String? = null
+        var om: Om? = null
+        for (attempt in 1..2) {
+            om = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { fetch(client, lat, lon) }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Throwable) { err = "${e.javaClass.simpleName}: ${e.message}"; FileLogger.w(TAG, "Open-Meteo 失败($attempt): $err"); null }
+            if (om != null) break
+        }
+        if (om == null) { lastError = "后续天数获取失败（$err）"; return resp }
+        lastError = null
+        val o: Om = om
+        val days = o.time ?: return resp
         val haveDates = have.mapNotNull { it.date?.take(10) }.toSet()
         val lastHave = haveDates.maxOrNull() ?: ""
         val tz = offsetStr(resp.tzshift ?: 28800)
@@ -31,19 +66,19 @@ object DailyGapFiller {
 
         fun date(i: Int) = days[i] + "T00:00" + tz
         fun <T> at(l: List<T?>?, i: Int): T? = l?.getOrNull(i)
-        val temps = idx.map { DailyTemperature(date(it), at(om.temperature_2m_max, it), at(om.temperature_2m_min, it),
-            avgOf(at(om.temperature_2m_max, it), at(om.temperature_2m_min, it))) }
+        val temps = idx.map { DailyTemperature(date(it), at(o.temperature_2m_max, it), at(o.temperature_2m_min, it),
+            avgOf(at(o.temperature_2m_max, it), at(o.temperature_2m_min, it))) }
         val winds = idx.map { i ->
-            val dir = at(om.wind_direction_10m_dominant, i)
-            DailyWind(date(i), Wind(at(om.wind_speed_10m_max, i), dir), null, Wind(at(om.wind_speed_10m_mean, i) ?: at(om.wind_speed_10m_max, i), dir))
+            val dir = at(o.wind_direction_10m_dominant, i)
+            DailyWind(date(i), Wind(at(o.wind_speed_10m_max, i), dir), null, Wind(at(o.wind_speed_10m_mean, i) ?: at(o.wind_speed_10m_max, i), dir))
         }
-        val skycons = idx.map { DailySkycon(date(it), wmoToSkycon(at(om.weather_code, it))) }
+        val skycons = idx.map { DailySkycon(date(it), wmoToSkycon(at(o.weather_code, it))) }
         val precs = idx.map { i ->
-            val sum = at(om.precipitation_sum, i)
-            DailyPrecipitation(date(i), sum, 0.0, sum?.div(24.0), at(om.precipitation_probability_max, i))
+            val sum = at(o.precipitation_sum, i)
+            DailyPrecipitation(date(i), sum, 0.0, sum?.div(24.0), at(o.precipitation_probability_max, i))
         }
-        val astro = idx.map { i -> DailyAstro(date(i), AstroTime(at(om.sunrise, i)?.substringAfter('T')), AstroTime(at(om.sunset, i)?.substringAfter('T'))) }
-        val hum = idx.map { i -> at(om.relative_humidity_2m_mean, i)?.div(100.0).let { DailyValue(date(i), it, it, it) } }
+        val astro = idx.map { i -> DailyAstro(date(i), AstroTime(at(o.sunrise, i)?.substringAfter('T')), AstroTime(at(o.sunset, i)?.substringAfter('T'))) }
+        val hum = idx.map { i -> at(o.relative_humidity_2m_mean, i)?.div(100.0).let { DailyValue(date(i), it, it, it) } }
 
         fun <T> plus(a: List<T>?, b: List<T>) = if (a == null) null else a + b
         val newDaily = d.copy(
@@ -65,7 +100,7 @@ object DailyGapFiller {
         val newHourly = hourly?.gust?.let { g ->
             val gDates = g.mapNotNull { it.datetime?.take(10) }.toSet()
             val extra = idx.filter { days[it] !in gDates }.mapNotNull { i ->
-                at(om.wind_gusts_10m_max, i)?.let { HourlyValue(days[i] + "T12:00" + tz, it) }
+                at(o.wind_gusts_10m_max, i)?.let { HourlyValue(days[i] + "T12:00" + tz, it) }
             }
             hourly.copy(gust = g + extra)
         } ?: hourly

@@ -76,16 +76,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOpenMeteoApi(client: OkHttpClient, moshi: Moshi): com.skypulse.weather.data.remote.OpenMeteoApi =
-        Retrofit.Builder()
-            .baseUrl("https://api.open-meteo.com/")
-            .client(client)
-            .addConverterFactory(MoshiConverterFactory.create(moshi))
-            .build()
-            .create(com.skypulse.weather.data.remote.OpenMeteoApi::class.java)
-
-    @Provides
-    @Singleton
     fun provideGithubApi(client: OkHttpClient, moshi: Moshi): GithubApi =
         Retrofit.Builder()
             .baseUrl("https://api.github.com/")
