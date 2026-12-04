@@ -1109,7 +1109,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 (function(){
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const app=$('#x-app'),cv=$('#x-cv'),cx=cv.getContext('2d'),pcv=$('#x-pcv'),pc=pcv.getContext('2d');
-const COL={djung:{n:'加卡利亚',b:'#958981',d:'#4A403C',l:'#F7F3EE'},gold:{n:'金黄',b:'#F7B860',d:'#B9773A',l:'#FFF0D6'},white:{n:'雪白',b:'#FFFFFF',d:'#B8A594',l:'#FFF6EC'},gray:{n:'灰灰',b:'#A9A9B8',d:'#626275',l:'#ECECF3'},tea:{n:'奶茶',b:'#D8B08A',d:'#8E6644',l:'#F8EAD8'},black:{n:'纯黑',b:'#242026',d:'#0A090B',l:'#2E2A30'}};
+const COL={djung:{n:'加卡利亚',b:'#958981',d:'#4A403C',l:'#F7F3EE'},gold:{n:'金黄',b:'#F7B860',d:'#B9773A',l:'#FFF0D6'},jsx:{n:'金丝熊',b:'#E39A4C',d:'#9A5A24',l:'#FFF1DC'},gray:{n:'灰灰',b:'#A9A9B8',d:'#626275',l:'#ECECF3'},tea:{n:'奶茶',b:'#D8B08A',d:'#8E6644',l:'#F8EAD8'},black:{n:'纯黑',b:'#242026',d:'#0A090B',l:'#2E2A30'}};
 const LV=['宝宝','少年','成年'],LVX=[0,120,320],LVS=[.72,.9,1.08];
 const S={scene:'start',col:'gold',name:'豆豆',hunger:80,happy:80,clean:80,energy:80,thirst:80,hearts:10,exp:0,lv:0,own:{},on:{},task:{feed:0,pet:0,bath:0,play:0,drink:0},claimed:{},sound:true,sleeping:false,wheelA:0,wheelV:0,bowl:null,ball:null,tray:false};
 const EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -2004,7 +2004,7 @@ function kartRace(){if(document.getElementById('kr-root'))return;
 <div id="kr-end"><div class="p"><div class="t" id="kr-et"></div><div class="s" id="kr-es"></div><table id="kr-tb"></table><button id="kr-ok">🎡 回乐园</button></div></div>`;
  document.body.appendChild(root);const $=q=>root.querySelector(q),cv=$('#kr-c'),cx=cv.getContext('2d'),mm=$('#kr-m'),mx=mm.getContext('2d');
  let CW=0,CH=0,DP=1;function rs(){DP=Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=CW*DP;cv.height=CH*DP;mm.width=240;mm.height=160}rs();addEventListener('resize',rs);
- const AIS=[['旺旺','dog','gold','#5AB0FF'],['咪咪','cat','gray','#7ED957'],['豆包','dog','white','#FF9F43'],['煤球','cat','black','#4DD6C8'],['奶茶','dog','tea','#F78FE0']];
+ const AIS=[['旺旺','dog','gold','#5AB0FF'],['咪咪','cat','gray','#7ED957'],['豆包','dog','tea','#FF9F43'],['煤球','cat','black','#4DD6C8'],['奶茶','dog','tea','#F78FE0']];
  const mk=(slot,o)=>{const row=slot>>1,lane=slot&1?1:-1,i=(10+row*9)%N,x=PX[i]+(-TY[i])*lane*44-TX[i]*(lane>0?18:0),y=PY[i]+TX[i]*lane*40-TY[i]*(lane>0?18:0);return Object.assign({x,y,vx:0,vy:0,a:Math.atan2(TY[i],TX[i]),idx:i,prog:0,lap:0,cp:0,cpa:0,fin:0,ft:0,off:0,lost:0,boost:0,bcd:0,lt:0,best:0,lane:R(-30,30),lt0:0},o)};
  const ORD=[5,0,1,2,3,4];// 玩家排最后一排出发
  const me=mk(ORD[0],{me:1,c:'#B58CFF',nm:'我'});const cars=[me];AIS.forEach((a,k)=>cars.push(mk(ORD[k+1],{nm:a[0],sp:a[1],col:a[2],c:a[3],sk:.86+k*.025+R(-.01,.01),lt0:R(0,9)})));
@@ -3802,7 +3802,7 @@ function upHam(dt){
 }
 /* ---------- 伙伴：跟着走 / 一起吃玩睡 / 听指令 / 可以骑 ---------- */
 const bd={x:0,y:0,tx:0,ty:0,dir:1,mode:'follow',t:0,cb:null,jump:0,init:0,ride:0,wt:0,say:0};
-function budS(){if(!S.bud)S.bud={name:SP==='cat'?'咪咪':SP==='dog'?'旺财':'团团',aff:0,col:S.col==='white'?'gray':'white'};return S.bud}
+function budS(){if(!S.bud)S.bud={name:SP==='cat'?'咪咪':SP==='dog'?'旺财':'团团',aff:0,col:S.col==='gray'?'tea':'gray'};return S.bud}
 function budOn(){return S.scene==='home'&&!S.fl&&!S.job}
 function budR(){return hr()*(bd.ride?1.45:1.1)}
 function budSay(t){const r=budR();ftext(t,bd.x,bd.y-r*2.3,'#7A5CC8')}
@@ -3838,7 +3838,7 @@ function budMenu(){const b=budS();closeM();
   ['🏃','赛跑',()=>{budDown();bd.mode='busy';const far=bd.x<WW/2?WW-50*s:50*s,y=bd.y;budSay('比比谁快！');budGo(far,y,()=>budGo(...budNear(),()=>{budSay('我赢啦！');hearts(2);budAff(1);bd.mode='follow'}))}],
   ['🙈','躲猫猫',()=>budTrick('hide',4,'来找我呀~',L.house?[L.house.x,clamp(L.house.y+10*s,L.gy0,L.gy1)]:null)],
   ['🏠','回窝睡',()=>{budDown();bd.mode='busy';budSay('我去睡啦');budGo(L.house?L.house.x+hr()*1.4:bd.x,L.house?clamp(L.house.y+12*s,L.gy0,L.gy1):bd.y,()=>{bd.mode='nap'})}],
-  ['🎨','换颜色',()=>{const sw={djung:'🩶',gold:'🧡',white:'🤍',gray:'🩶',tea:'🤎',black:'🖤'};closeM();menu('🎨 '+b.name+' 的颜色',Object.keys(COL).map(k=>[sw[k]||'🎨',COL[k].n+(b.col===k?' ✓':''),()=>{b.col=k;bd.jump=1;SFX.squeak();budSay('好看吗？');save&&save()}]))}],
+  ['🎨','换颜色',()=>{const sw={djung:'🩶',gold:'🧡',jsx:'🐹',gray:'🩶',tea:'🤎',black:'🖤'};closeM();menu('🎨 '+b.name+' 的颜色',Object.keys(COL).map(k=>[sw[k]||'🎨',COL[k].n+(b.col===k?' ✓':''),()=>{b.col=k;bd.jump=1;SFX.squeak();budSay('好看吗？');save&&save()}]))}],
   ['✏️','改名字',()=>{const n=prompt('给伙伴取个名字',b.name);if(n&&n.trim()){b.name=n.trim().slice(0,8);budSay('我叫'+b.name+'！')}}]])}
 function upBud(dt){if(!budOn())return;const b=budS();
  if(!bd.init){bd.init=1;const p=budNear();bd.x=p[0];bd.y=p[1];bd.tx=bd.x;bd.ty=bd.y}
@@ -3918,7 +3918,7 @@ function rpView(){if(document.getElementById('rp-root'))return;
   tex=mk();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));dtx=mk();
   himg.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,himg)};himg.src='rh/ham.webp';
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  const TC={gold:[1,1,1,0],white:[1.28,1.24,1.2,.85],gray:[.92,.92,1,.9],black:[.42,.4,.42,.9],tea:[1.02,.9,.78,.5],djung:[.9,.88,.88,.85]}[S.col]||[1,1,1,0];gl.uniform3f(uL.tc,TC[0],TC[1],TC[2]);gl.uniform1f(uL.tm,TC[3]);
+  const TC={gold:[1,1,1,0],jsx:[1.1,.88,.68,.55],gray:[.92,.92,1,.9],black:[.42,.4,.42,.9],tea:[1.02,.9,.78,.5],djung:[.9,.88,.88,.85]}[S.col]||[1,1,1,0];gl.uniform3f(uL.tc,TC[0],TC[1],TC[2]);gl.uniform1f(uL.tm,TC[3]);
   }catch(e){console.warn('rp gl',e);ok=false}}
  if(!ok){root.querySelector('#rp-tip').textContent='这台设备不支持真实模式';}
  /* --- stroking --- */
@@ -4154,7 +4154,7 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 
 /* ---------- start screen ---------- */
 const sw=$('#x-sw');
-sw.innerHTML=Object.entries(COL).filter(([k])=>k!=='djung'||SP==='ham').map(([k,v])=>`<div><button data-c="${k}" style="background:${v.b}" aria-label="${v.n}" class="${k===S.col?'on':''}"></button><label>${v.n}</label></div>`).join('');
+sw.innerHTML=Object.entries(COL).filter(([k])=>(k!=='djung'&&k!=='jsx')||SP==='ham').map(([k,v])=>`<div><button data-c="${k}" style="background:${v.b}" aria-label="${v.n}" class="${k===S.col?'on':''}"></button><label>${v.n}</label></div>`).join('');
 {const sp=$('#x-spp');for(const [k,e] of [['ham','🐹'],['dog','🐶'],['cat','🐱']]){const b=document.createElement('button');b.className='x-ib';b.style.cssText='font-size:16px;height:40px;padding:0 12px'+(k===SP?';background:#FFD36E':'');b.textContent=e+' '+SPN[k];b.onclick=()=>{if(k===SP)return;try{localStorage.setItem('pet-species',k)}catch(e){}location.reload()};sp.appendChild(b)}
  $('#x-h1').textContent='我的'+SPN[SP];document.title='我的'+SPN[SP];if(SP!=='ham'){const v=$('#x-in');if(v.value==='豆豆')v.value=SP==='dog'?'旺仔':'咪咪'}}
 sw.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.col=b.dataset.c;sw.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));SFX.squeak()});
@@ -4201,7 +4201,7 @@ try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&o.name){KEYS.forE
  ['hunger','happy','clean','energy','thirst'].forEach(k=>{S[k]=Math.max(Math.min(S[k],30),S[k]-mins*0.5)});
  {const up=S.up||{farm:1,barn:1},cap=Math.round(up.farm*.6*60*capH(up.barn)),before=S.pend||0;const rawM=Math.max(0,(Date.now()-(o.at||Date.now()))/60000);S.pend=Math.min(cap,before+rawM*up.farm*.6);window._offN=Math.floor(S.pend-before);window._offM=rawM}
  if(o.day!==today()){S.task={feed:0,pet:0,bath:0,play:0,drink:0};S.claimed={}}}}catch(e){}
-if(SP==='ham'&&!localStorage.getItem('ham-djung')){S.col='djung';try{localStorage.setItem('ham-djung','1')}catch(e){}}
+if(!COL[S.col])S.col=SP==='ham'?'jsx':'gold';if(S.bud&&!COL[S.bud.col])S.bud.col='gray';if(SP==='ham'&&!localStorage.getItem('ham-djung')){S.col='djung';try{localStorage.setItem('ham-djung','1')}catch(e){}}
 sw.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===S.col));
 if(hasSave){$('#x-in').value=S.name;$('#x-go').textContent='继续照顾 '+S.name;sw.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===S.col));
  const nb=document.createElement('button');nb.textContent='换一只新仓鼠';nb.style.cssText='margin-top:12px;background:none;border:0;color:#A08060;font-size:15px;text-decoration:underline;min-height:44px';
