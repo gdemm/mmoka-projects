@@ -1,0 +1,25 @@
+name: deploy-xsieve
+on:
+  push:
+    branches: [main]
+    paths: ["xsieve/worker.js"]
+  workflow_dispatch:
+concurrency: deploy-xsieve
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: find worker bound to xs.mokaa.ccwu.cc and upload
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: 9544cf66d90c8407200e54e81bd4cbf4
+        run: |
+          set -e
+          NAME=$(curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/workers/domains" | jq -r '.result[] | select(.hostname=="xs.mokaa.ccwu.cc") | .service' | head -1)
+          echo "worker=$NAME"; test -n "$NAME"
+          MAIN=$(grep -q "export default" xsieve/worker.js && echo module || echo sw)
+          if [ "$MAIN" = module ]; then META='{"main_module":"worker.js","compatibility_date":"2024-11-01"}'; CT='application/javascript+module'; else META='{"body_part":"worker.js","compatibility_date":"2024-11-01"}'; CT='application/javascript'; fi
+          curl -sf -X PUT -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/$NAME" \
+            -F "metadata=$META;type=application/json" -F "worker.js=@xsieve/worker.js;type=$CT" | jq '.success'
+          sleep 5; curl -s https://xs.mokaa.ccwu.cc/xsieve.user.js | grep -m1 '@version'
