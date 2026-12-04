@@ -246,10 +246,11 @@
   const AD_LABEL = /^(Ad|Ads|Promoted|広告|プロモーション|广告|推广|已推广|廣告|推廣|已推廣|광고)$/;
   function adLabelIn(a) {
     // 2026-12 X 改版：「广告」标签移到右上角「…」旁，不再挂在 User-Name 下。扫描帖子正文以外的叶子文字。
-    for (const el of a.querySelectorAll('span, div')) {
-      if (el.childElementCount) continue;
-      const tx = (el.textContent || '').trim();
+    const tw = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+      const tx = (t.nodeValue || '').trim();
       if (!tx || tx.length > 6 || !AD_LABEL.test(tx)) continue;
+      const el = t.parentElement; if (!el) continue;
       if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"], [role="link"][href*="/status/"] [data-testid="tweetText"]')) continue;
       return true;
     }
@@ -259,15 +260,17 @@
     for (const l of a.querySelectorAll('a[href*="/status/"]')) { const m = l.getAttribute('href').match(/status\/(\d+)/); if (m && adIds.has(m[1])) return true; }
     if (adLabelIn(a)) return true;
     if (a.querySelector('a[href*="/status/"] time')) return false; // 普通帖子都有发帖时间，广告没有
-    return !!a.querySelector('[data-testid="placementTracking"]') && !!a.querySelector('[data-testid="User-Name"]');
+    if (a.querySelector('time')) return false;
+    if (a.querySelector('[data-testid="placementTracking"]') && a.querySelector('[data-testid="User-Name"]')) return true;
+    return !!a.querySelector('[data-testid="User-Name"]') && !!a.querySelector('[data-testid="caret"]') && (a.textContent || '').length > 20;
   }
   function hideAds() {
     const arts = document.querySelectorAll('article[data-testid="tweet"], article[role="article"], [data-testid="cellInnerDiv"] article');
     for (const a of arts) {
       const cell = a.closest('[data-testid="cellInnerDiv"]') || a;
       if (!cfg.hideAds) { if (cell.classList.contains('xs-ad')) cell.classList.remove('xs-ad'); continue; }
-      if (cell.classList.contains('xs-ad') || a.dataset.xsad === '0' + adIds.size) continue;
-      if (isAdArticle(a)) { cell.classList.add('xs-ad'); adHidden++; } else a.dataset.xsad = '0' + adIds.size;
+      if (cell.classList.contains('xs-ad') || a.dataset.xsad === adIds.size + ':' + (a.textContent || '').length) continue;
+      if (isAdArticle(a)) { cell.classList.add('xs-ad'); adHidden++; } else a.dataset.xsad = adIds.size + ':' + (a.textContent || '').length;
     }
   }
   // 移动网页版时间线顶部的「获取应用 / 马上下载」推广卡
