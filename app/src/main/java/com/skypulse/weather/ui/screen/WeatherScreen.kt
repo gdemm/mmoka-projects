@@ -408,6 +408,10 @@ fun WeatherScreen(
                                         val headerWindTip = remember(headerHourly, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
                                             if (settings.windCapsuleEnabled) WindTipPolicy.evaluate(headerHourly, settings.windCapsuleMinLevel) else null
                                         }
+                                        // 有预警时胶囊下移到预警行下方，避免遮住预警
+                                        val headerHasAlert = headerCity?.let { c ->
+                                            cityWeatherMap[c.id]?.weather?.result?.alert?.content?.any { !it.title.isNullOrBlank() }
+                                        } == true
                                         // 下滑隐藏、上滑/回顶显示
                                         val headerScroll = scrollStates[headerCity?.id ?: "current_location"]
                                         var capsuleScrolledAway by remember { mutableStateOf(false) }
@@ -485,7 +489,9 @@ fun WeatherScreen(
                                                             showMembershipDialog = true
                                                         }
                                                     },
-                                                    onRadarClick = { viewModel.navigateToRadarMap() }
+                                                    onRadarClick = { viewModel.navigateToRadarMap() },
+                                                    reserveCapsuleSpace = settings.windCapsuleEnabled &&
+                                                        WindTipPolicy.evaluate(contentState.weather.result?.hourly, settings.windCapsuleMinLevel) != null
                                                 )
                                             } else {
                                                 LoadingShimmer(modifier = Modifier.fillMaxSize())
@@ -496,7 +502,7 @@ fun WeatherScreen(
                                             WindTipCard(
                                                 info = it,
                                                 visible = !(settings.windCapsuleHideOnScroll && capsuleScrolledAway),
-                                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
+                                                modifier = Modifier.align(Alignment.TopCenter).padding(top = if (headerHasAlert) 44.dp else 8.dp)
                                             )
                                         }
                                         }
@@ -726,7 +732,8 @@ private fun WeatherContentBody(
     showBookmark: Boolean = false,
     isBookmarked: Boolean = false,
     onBookmarkClick: () -> Unit = {},
-    onRadarClick: () -> Unit = {}
+    onRadarClick: () -> Unit = {},
+    reserveCapsuleSpace: Boolean = false
 ) {
     val result = state.weather.result
     val realtime = result?.realtime
@@ -786,6 +793,11 @@ private fun WeatherContentBody(
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onAlertClick(idx)
             }, showBookmark = showBookmark, isBookmarked = isBookmarked, onBookmarkClick = onBookmarkClick)
+
+            // 预警和防风胶囊同时出现时，给胶囊留出一行位置
+            if (reserveCapsuleSpace && alerts.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(44.dp))
+            }
 
             CurrentWeather(
                 realtime = realtime,
