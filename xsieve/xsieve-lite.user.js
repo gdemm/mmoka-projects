@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X滤
 // @namespace    https://github.com/realchendahuang/feedsieve
-// @version      0.4.8
+// @version      0.4.9
 // @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论、折叠疑似 AI 评论。只读页面已加载的数据，不上传。
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -15,8 +15,8 @@
 // @inject-into  page
 // @sandbox      JavaScript
 // @license      MIT
-// @downloadURL  https://xs.mmoka.cc.cd/xsieve-lite.user.js
-// @updateURL    https://xs.mmoka.cc.cd/xsieve-lite.meta.js
+// @downloadURL  https://xs.mokaa.ccwu.cc/xsieve-lite.user.js
+// @updateURL    https://xs.mokaa.ccwu.cc/xsieve-lite.meta.js
 // ==/UserScript==
 /*
  * X滤 — MIT License。
@@ -1321,14 +1321,14 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
     return false;
   }
   // 2026-12 新版广告：名字旁无「广告」标签，靠正文下方「来自 <域名> 的广告」披露行标识（doodles.toys 那类）
-  const AD_FROM = /^(?:来自|來自)\s*\S{1,80}?\s*的(?:广告|廣告)$/;
+  const AD_FROM = /(?:来自|來自)\s*\S{1,80}?\s*的(?:广告|廣告)/;
   function adFromIn(a) {
     // 披露行在真实 DOM 里被拆成多个节点（「来自 」+域名链接+「 的广告」），单文本节点匹配不到，
     // 改为逐元素聚合 textContent 整行匹配；披露行所在元素整行就只有这句话。
     for (const el of a.querySelectorAll('div, span, a')) {
       if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"]')) continue;
       const tx = (el.textContent || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
-      if (!tx || tx.length > 90 || !AD_FROM.test(tx)) continue;
+      if (!tx || tx.length > 140 || !AD_FROM.test(tx)) continue;
       return true;
     }
     return false;

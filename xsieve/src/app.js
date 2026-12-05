@@ -257,14 +257,14 @@
     return false;
   }
   // 2026-12 新版广告：名字旁无「广告」标签，靠正文下方「来自 <域名> 的广告」披露行标识（doodles.toys 那类）
-  const AD_FROM = /^(?:来自|來自)\s*\S{1,80}?\s*的(?:广告|廣告)$/;
+  const AD_FROM = /(?:来自|來自)\s*\S{1,80}?\s*的(?:广告|廣告)/;
   function adFromIn(a) {
     // 披露行在真实 DOM 里被拆成多个节点（「来自 」+域名链接+「 的广告」），单文本节点匹配不到，
     // 改为逐元素聚合 textContent 整行匹配；披露行所在元素整行就只有这句话。
     for (const el of a.querySelectorAll('div, span, a')) {
       if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"]')) continue;
       const tx = (el.textContent || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
-      if (!tx || tx.length > 90 || !AD_FROM.test(tx)) continue;
+      if (!tx || tx.length > 140 || !AD_FROM.test(tx)) continue;
       return true;
     }
     return false;
