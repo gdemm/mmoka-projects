@@ -256,9 +256,23 @@
     }
     return false;
   }
+  // 2026-12 新版广告：名字旁无「广告」标签，靠正文下方「来自 <域名> 的广告」披露行标识（doodles.toys 那类）
+  const AD_FROM = /^(?:来自|來自)\s*\S{1,80}?\s*的(?:广告|廣告)$/;
+  function adFromIn(a) {
+    // 披露行在真实 DOM 里被拆成多个节点（「来自 」+域名链接+「 的广告」），单文本节点匹配不到，
+    // 改为逐元素聚合 textContent 整行匹配；披露行所在元素整行就只有这句话。
+    for (const el of a.querySelectorAll('div, span, a')) {
+      if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"]')) continue;
+      const tx = (el.textContent || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
+      if (!tx || tx.length > 90 || !AD_FROM.test(tx)) continue;
+      return true;
+    }
+    return false;
+  }
   function isAdArticle(a) {
     for (const l of a.querySelectorAll('a[href*="/status/"]')) { const m = l.getAttribute('href').match(/status\/(\d+)/); if (m && adIds.has(m[1])) return true; }
     if (adLabelIn(a)) return true;
+    if (adFromIn(a)) return true;
     if (a.querySelector('a[href*="/status/"] time')) return false; // 普通帖子都有发帖时间，广告没有
     if (a.querySelector('time')) return false;
     if (a.querySelector('[data-testid="placementTracking"]') && a.querySelector('[data-testid="User-Name"]')) return true;
@@ -277,7 +291,7 @@
     for (const c of document.querySelectorAll('[data-testid="cellInnerDiv"]:not(.xs-ad)')) {
       const k = 'c' + (c.textContent || '').length;
       if (c.dataset.xsad === k) continue;
-      if (c.querySelector('[data-testid="User-Name"], [data-testid="caret"], a[href^="/"] img') && adLabelIn(c)) { c.classList.add('xs-ad'); adHidden++; }
+      if (c.querySelector('[data-testid="User-Name"], [data-testid="caret"], a[href^="/"] img') && (adLabelIn(c) || adFromIn(c))) { c.classList.add('xs-ad'); adHidden++; }
       else c.dataset.xsad = k;
     }
   }
