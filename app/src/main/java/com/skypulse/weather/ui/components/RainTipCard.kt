@@ -40,14 +40,14 @@ fun RainTipCard(
     modifier: Modifier = Modifier
 ) {
     GlassCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(vertical = 16.dp)) {
+        Column(modifier = Modifier.padding(vertical = 14.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 16.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(RainGreenLight),
                     contentAlignment = Alignment.Center
@@ -56,20 +56,20 @@ fun RainTipCard(
                         name = "volume-2",
                         contentDescription = "降水提醒",
                         tint = RainGreen,
-                        size = 22.dp
+                        size = 19.dp
                     )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = info.message,
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
                     fontWeight = FontWeight.SemiBold,
                     color = TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             RainCurveChart(
                 info = info,
@@ -84,7 +84,7 @@ private fun RainCurveChart(info: RainTipInfo, modifier: Modifier = Modifier) {
     val bins = info.binsMmH
     if (bins.size < 2) return
     val maxVal = (bins.maxOrNull() ?: 0.0).coerceAtLeast(0.01)
-    val chartHeight = 96.dp
+    val chartHeight = 68.dp
 
     Row(modifier = modifier.fillMaxWidth()) {
         // 左侧水滴档位轴
@@ -95,9 +95,9 @@ private fun RainCurveChart(info: RainTipInfo, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LucideIcon(name = "droplet", contentDescription = null, tint = CurveLabelGreen, size = 13.dp)
-            LucideIcon(name = "droplet", contentDescription = null, tint = CurveLabelGreen.copy(alpha = 0.7f), size = 11.dp)
-            LucideIcon(name = "droplet", contentDescription = null, tint = CurveLabelGreen.copy(alpha = 0.45f), size = 9.dp)
+            LucideIcon(name = "droplet", contentDescription = null, tint = CurveLabelGreen, size = 12.dp)
+            LucideIcon(name = "droplet", contentDescription = null, tint = CurveLabelGreen.copy(alpha = 0.7f), size = 10.dp)
+            LucideIcon(name = "droplet", contentDescription = null, tint = CurveLabelGreen.copy(alpha = 0.45f), size = 8.dp)
         }
         Spacer(modifier = Modifier.width(6.dp))
         Column(modifier = Modifier.weight(1f)) {
