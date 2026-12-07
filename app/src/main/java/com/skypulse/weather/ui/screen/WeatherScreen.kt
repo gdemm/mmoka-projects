@@ -771,6 +771,15 @@ private fun WeatherContentBody(
     val capsuleScope = rememberCoroutineScope()
     // 照参考视频：下滑超过一小段后胶囊收缩成图标小药丸，滑回顶部重新展开
     val capsuleCollapsed by remember { derivedStateOf { scrollState.value > 140 } }
+    // 下雪时开启卡片顶部积雪特效（借鉴彩云天气）：雪越大积雪越厚、层数越多
+    val snowCapLevel = when {
+        realtime?.skycon?.contains("HEAVY_SNOW") == true ||
+            realtime?.skycon?.contains("STORM_SNOW") == true -> 3
+        realtime?.skycon?.contains("MODERATE_SNOW") == true -> 2
+        realtime?.skycon?.contains("LIGHT_SNOW") == true -> 1
+        realtime?.skycon?.contains("SNOW") == true -> 2
+        else -> 0
+    }
 
     // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警
     val capsulePrecipNow = realtime?.skycon?.let { sc ->
@@ -852,6 +861,7 @@ private fun WeatherContentBody(
             .fillMaxSize()
             .pullRefresh(pullRefreshState)
     ) {
+        CompositionLocalProvider(LocalSnowCap provides snowCapLevel) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1016,6 +1026,7 @@ private fun WeatherContentBody(
                 }
             }
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
+        }
         }
 
         if (capsuleText != null) {

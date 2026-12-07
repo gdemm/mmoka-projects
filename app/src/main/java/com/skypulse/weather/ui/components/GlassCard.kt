@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -62,7 +63,13 @@ fun GlassCard(
                 } else {
                     Modifier.background(glass.tintFallback)
                 }
-            ),
-        content = content
-    )
+            )
+    ) {
+        content()
+        // 下雪时卡片顶部积雪（见 SnowCap.kt），被卡片圆角裁剪成坐在上沿的样子
+        val snowLevel = LocalSnowCap.current
+        if (snowLevel > 0) {
+            SnowCapEdge(level = snowLevel, modifier = Modifier.align(Alignment.TopCenter))
+        }
+    }
 }
