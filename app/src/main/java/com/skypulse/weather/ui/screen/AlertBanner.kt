@@ -18,11 +18,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import com.skypulse.weather.ui.components.LucideIcon
-import com.skypulse.weather.ui.theme.TextSecondary
+import com.skypulse.weather.ui.theme.AlertBlue
+import com.skypulse.weather.ui.theme.AlertOrange
+import com.skypulse.weather.ui.theme.AlertRed
+import com.skypulse.weather.ui.theme.AlertYellow
+import com.skypulse.weather.ui.theme.CardSurface
+import com.skypulse.weather.ui.theme.TextPrimary
 import kotlinx.coroutines.delay
 
 internal data class AlertItem(val title: String, val level: String?)
+
+/** 预警等级色：与全局 Alert* 色板一致，认不出等级时用橙色。 */
+private fun alertLevelColor(level: String?): Color = when {
+    level == null -> AlertOrange
+    level.contains("红") -> AlertRed
+    level.contains("橙") -> AlertOrange
+    level.contains("黄") -> AlertYellow
+    level.contains("蓝") -> AlertBlue
+    else -> AlertOrange
+}
 
 @Composable
 internal fun AlertBannerSlot(
@@ -71,32 +88,30 @@ internal fun AlertBanner(alerts: List<AlertItem>, onClick: (Int) -> Unit = {}) {
 
     Surface(
         onClick = { onClick(if (alerts.size == 1) 0 else safeAlertIndex) },
-        modifier = Modifier.padding(start = 20.dp).offset(y = (-4).dp),
-        shape = RoundedCornerShape(6.dp),
-        color = Color.White.copy(alpha = 0.08f)
+        modifier = Modifier.padding(start = 20.dp),
+        shape = RoundedCornerShape(percent = 50),
+        color = CardSurface
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
         ) {
-            Box(
-                modifier = Modifier.size(itemHeightDp),
-                contentAlignment = Alignment.Center
-            ) {
-                LucideIcon(
-                    name = "triangle-alert",
-                    contentDescription = "预警",
-                    tint = TextSecondary,
-                    size = 17.dp
-                )
-            }
-            Spacer(modifier = Modifier.width(4.dp))
+            LucideIcon(
+                name = "triangle-alert",
+                contentDescription = "预警",
+                tint = alertLevelColor(currentAlert.level),
+                size = 16.dp
+            )
+            Spacer(modifier = Modifier.width(6.dp))
 
             if (alerts.size == 1) {
                 Text(
                     text = alerts[0].title,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.clickable { onClick(0) }
                 )
             } else {
@@ -127,7 +142,10 @@ internal fun AlertBanner(alerts: List<AlertItem>, onClick: (Int) -> Unit = {}) {
                     Text(
                         text = alert.title,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        fontWeight = FontWeight.Medium,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.wrapContentHeight(Alignment.CenterVertically)
                     )
                 }
