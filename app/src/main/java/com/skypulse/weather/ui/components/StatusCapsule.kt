@@ -3,10 +3,7 @@ package com.skypulse.weather.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -62,9 +59,9 @@ private val FrostBlue = Color(0xFFBFE8FF)
 private val FrostWhite = Color(0xFFEAF9FF)
 
 /**
- * 冰冻特效（道路结冰预警）：在胶囊上叠一层霜——
- * 两端霜雾、上沿一排冰晶小点、十几朵四角霜花缓慢闪烁，
- * 再有一道冰蓝流光斜着扫过，像表面结了一层薄冰。
+ * 冰冻特效（道路结冰预警，静态版）：在胶囊上叠一层霜——
+ * 两端霜雾、十几朵四角霜花（明暗固定）、一道停住的冰蓝流光，
+ * 像表面结了一层薄冰；不闪烁、不扫动。
  */
 private fun DrawScope.drawFrostOverlay(phase: Float) {
     val w = size.width
@@ -95,27 +92,7 @@ private fun DrawScope.drawFrostOverlay(phase: Float) {
         ),
         size = size
     )
-    // 上沿冰晶点：大小/位置按序号伪随机（确定性）
-    val spacing = 11.dp.toPx()
-    var i = 3
-    var x = spacing * 0.5f
-    while (x < w + spacing) {
-        val h1 = ((i * 2654435761L) % 100L).toFloat() / 100f
-        val r = (1.1f + h1 * 1.3f).dp.toPx()
-        val c = Offset(x, 1.4.dp.toPx())
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(FrostWhite.copy(alpha = 0.5f + h1 * 0.3f), Color.Transparent),
-                center = c,
-                radius = r
-            ),
-            radius = r,
-            center = c
-        )
-        x += spacing
-        i++
-    }
-    // 霜花：四角星，带相位差闪烁，多分布在两侧
+    // 霜花：四角星，明暗按序号固定（静态），多分布在两侧
     for (s in 0 until 14) {
         val h1 = ((s * 40503L + 11L) % 100L).toFloat() / 100f
         val h2 = ((s * 196613L + 29L) % 100L).toFloat() / 100f
@@ -172,14 +149,8 @@ fun StatusCapsule(
     )
     // 收缩态至少留一个图标：无天气图标时用预警三角标兜底
     val showAlertIcon = showAlert || (collapsed && iconType == null)
-    // 冰冻特效的流光相位（慢速扫过 + 霜花闪烁）
-    val frostTransition = rememberInfiniteTransition(label = "capsuleFrost")
-    val frostPhase by frostTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(durationMillis = 4200, easing = LinearEasing)),
-        label = "capsuleFrostPhase"
-    )
+    // 冰冻特效改为静态：固定相位（流光停在中段、霜花明暗按序号固定），不再扫动/闪烁
+    val frostPhase = 2.2f
     val frostModifier = if (effect == CapsuleEffect.ICE) {
         Modifier.drawWithContent {
             drawContent()

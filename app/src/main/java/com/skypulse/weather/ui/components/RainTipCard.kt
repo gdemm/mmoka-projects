@@ -60,13 +60,24 @@ fun RainTipCard(
                     )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = info.message,
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = info.message,
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary
+                    )
+                    // 累计降水量：曲线是 mm/h（5 分钟一格），总量 = Σ强度 ÷ 12
+                    val totalMm = info.binsMmH.sum() / 12.0
+                    if (info.binsMmH.isNotEmpty() && totalMm >= 0.05) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "未来2小时累计约 %.1f mm".format(totalMm),
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                            color = TextSecondary
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
