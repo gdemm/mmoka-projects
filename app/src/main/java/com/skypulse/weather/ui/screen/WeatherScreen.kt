@@ -1023,7 +1023,9 @@ private fun WeatherContentBody(
                             }
                         }
                         .clickable {
-                            if (rainTip != null) {
+                            if (alerts.isNotEmpty()) {
+                                onAlertClick(0)
+                            } else if (rainTip != null) {
                                 capsuleScope.launch { scrollState.animateScrollTo(rainTipCardOffsetY) }
                             }
                         }

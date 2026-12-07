@@ -14,9 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.skypulse.weather.ui.theme.TextPrimary
 
-private val AlertOrange = Color(0xFFF5A623)
+private val AlertOrange = Color(0xFFFF9F0A)
 
 /**
  * 悬浮状态胶囊：借鉴常见天气 App 顶部的悬浮小药丸。
@@ -31,29 +30,29 @@ fun StatusCapsule(
 ) {
     Row(
         modifier = modifier
-            .shadow(6.dp, RoundedCornerShape(percent = 50))
+            .shadow(8.dp, RoundedCornerShape(percent = 50))
             .clip(RoundedCornerShape(percent = 50))
-            .background(Color.White.copy(alpha = 0.88f))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .background(Color.Black.copy(alpha = 0.62f))
+            .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (iconType != null) {
-            WeatherIcon(iconType = iconType, size = 20.dp, animated = false)
-            Spacer(modifier = Modifier.width(6.dp))
+            WeatherIcon(iconType = iconType, size = 22.dp, animated = false)
+            Spacer(modifier = Modifier.width(7.dp))
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-            fontWeight = FontWeight.Medium,
-            color = TextPrimary
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White
         )
         if (showAlert) {
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(7.dp))
             LucideIcon(
                 name = "triangle-alert",
                 contentDescription = "预警",
                 tint = AlertOrange,
-                size = 16.dp
+                size = 17.dp
             )
         }
     }
