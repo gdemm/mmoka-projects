@@ -30,6 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
@@ -760,6 +766,44 @@ private fun WeatherContentBody(
             ?: RainTipPolicy.evaluateFallback(result?.hourly, result?.minutely?.description, realtime?.skycon)
     }
     var minutelyCardOffsetY by remember { mutableStateOf(0) }
+    var rainTipCardOffsetY by remember { mutableStateOf(0) }
+    var capsuleOffset by remember { mutableStateOf(IntOffset.Zero) }
+    var capsuleBoxSize by remember { mutableStateOf(IntSize.Zero) }
+    var capsuleSize by remember { mutableStateOf(IntSize.Zero) }
+    val capsuleScope = rememberCoroutineScope()
+
+    // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警
+    val capsulePrecipNow = realtime?.skycon?.let { sc ->
+        sc.contains("RAIN") || sc.contains("SNOW") || sc.contains("SLEET") || sc.contains("HAIL")
+    } == true || (realtime?.precipitation?.local?.intensity ?: 0.0) > 0.0
+    val capsuleText: String? = when {
+        capsulePrecipNow -> when {
+            realtime?.skycon?.contains("SNOW") == true -> "正在降雪"
+            realtime?.skycon?.contains("SLEET") == true -> "正在下雨夹雪"
+            realtime?.skycon?.contains("HAIL") == true -> "正在下冰雹"
+            else -> "正在下雨"
+        }
+        rainTip != null -> when {
+            rainTip.message.contains("雨夹雪") -> "即将下雨夹雪"
+            rainTip.message.contains("雪") -> "即将降雪"
+            else -> "即将下雨"
+        }
+        alerts.isNotEmpty() -> alerts.first().title
+        else -> null
+    }
+    val capsuleIconType: String? = when {
+        capsulePrecipNow ->
+            WeatherUtils.getWeatherInfo(realtime?.skycon, java.time.LocalTime.now().hour).icon
+        rainTip != null -> WeatherUtils.getWeatherInfo(
+            when {
+                rainTip.message.contains("雨夹雪") -> "SLEET"
+                rainTip.message.contains("雪") -> "LIGHT_SNOW"
+                else -> "LIGHT_RAIN"
+            },
+            java.time.LocalTime.now().hour
+        ).icon
+        else -> null
+    }
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
@@ -841,6 +885,12 @@ private fun WeatherContentBody(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
+                        .onGloballyPositioned {
+                            val parentCoords = it.parentLayoutCoordinates
+                            if (parentCoords != null) {
+                                rainTipCardOffsetY = parentCoords.localPositionOf(it, Offset.Zero).y.toInt()
+                            }
+                        }
                 )
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
@@ -946,5 +996,39 @@ private fun WeatherContentBody(
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
         }
 
+        if (capsuleText != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onSizeChanged { capsuleBoxSize = it }
+            ) {
+                StatusCapsule(
+                    iconType = capsuleIconType,
+                    text = capsuleText,
+                    showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 10.dp)
+                        .onSizeChanged { capsuleSize = it }
+                        .offset { capsuleOffset }
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                val maxX = ((capsuleBoxSize.width - capsuleSize.width) / 2).coerceAtLeast(0)
+                                val maxY = (capsuleBoxSize.height - capsuleSize.height - 20).coerceAtLeast(0)
+                                capsuleOffset = IntOffset(
+                                    (capsuleOffset.x + dragAmount.x.roundToInt()).coerceIn(-maxX, maxX),
+                                    (capsuleOffset.y + dragAmount.y.roundToInt()).coerceIn(0, maxY)
+                                )
+                            }
+                        }
+                        .clickable {
+                            if (rainTip != null) {
+                                capsuleScope.launch { scrollState.animateScrollTo(rainTipCardOffsetY) }
+                            }
+                        }
+                )
+            }
+        }
     }
 }
