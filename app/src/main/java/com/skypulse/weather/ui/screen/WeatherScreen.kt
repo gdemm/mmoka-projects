@@ -804,6 +804,21 @@ private fun WeatherContentBody(
         ).icon
         else -> null
     }
+    val capsuleTone = when {
+        capsulePrecipNow -> when {
+            realtime?.skycon?.contains("SNOW") == true -> CapsuleTone.SNOW
+            realtime?.skycon?.contains("SLEET") == true -> CapsuleTone.SLEET
+            realtime?.skycon?.contains("HAIL") == true -> CapsuleTone.SLEET
+            else -> CapsuleTone.RAIN
+        }
+        rainTip != null -> when {
+            rainTip.message.contains("雨夹雪") -> CapsuleTone.SLEET
+            rainTip.message.contains("雪") -> CapsuleTone.SNOW
+            else -> CapsuleTone.RAIN
+        }
+        alerts.isNotEmpty() -> CapsuleTone.ALERT
+        else -> CapsuleTone.RAIN
+    }
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
@@ -1006,6 +1021,7 @@ private fun WeatherContentBody(
                     iconType = capsuleIconType,
                     text = capsuleText,
                     showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
+                    tone = capsuleTone,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)
