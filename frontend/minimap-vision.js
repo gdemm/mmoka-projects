@@ -21,6 +21,16 @@ export function minimapVisionSources(game,team,gameScale=1){
 }
 
 let fogCanvas=null;
+let fogLastAt=0;
+// Cached fog: vision moves slowly, so recompute the radial-gradient fog at
+// most every 100ms (~10Hz) and blit the cached layer in between. The first
+// call, and any call 100ms+ after the last recompute, redraws fully, so the
+// output after each recompute is identical to drawMinimapVision.
+export function drawMinimapVisionCached(ctx,sources,point,pxPerNative,now=0){
+ if(!ctx)return;
+ if(!fogCanvas||now-fogLastAt>=100){drawMinimapVision(ctx,sources,point,pxPerNative);fogLastAt=now;return;}
+ ctx.drawImage(fogCanvas,0,0);
+}
 // point(x,y) maps game coords to minimap px; pxPerNative converts native radius to px.
 export function drawMinimapVision(ctx,sources,point,pxPerNative,size=224,alpha=MINIMAP_FOG_ALPHA){
  if(!ctx)return;
