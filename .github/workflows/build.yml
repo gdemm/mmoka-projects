@@ -27,3 +27,12 @@ jobs:
           rm -f "$RUNNER_TEMP/tianqi.keystore"
       - uses: actions/upload-artifact@v4
         with: { name: skypulse-debug, path: app/build/outputs/apk/debug/*.apk }
+      - name: Install CJK fonts for screenshot rendering
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+      - name: Render key-page screenshots (Robolectric + Roborazzi)
+        continue-on-error: true
+        run: ./gradlew :app:testDebugUnitTest --tests "com.skypulse.weather.ui.AppScreenshots" --no-daemon --stacktrace
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: skypulse-screenshots, path: app/build/outputs/screenshots/*.png, if-no-files-found: warn }
