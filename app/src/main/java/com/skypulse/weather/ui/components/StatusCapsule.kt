@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.pow
 import kotlin.math.sin
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -23,7 +22,6 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,137 +60,6 @@ private fun toneColor(tone: CapsuleTone): Color = when (tone) {
 
 private val FrostBlue = Color(0xFFBFE8FF)
 private val FrostWhite = Color(0xFFEAF9FF)
-
-/**
- * 胶囊里的动态天气图标：图标本身是静态图，按天气类别加一层动效——
- * 晴：呼吸缩放 + 暖色光晕；月夜：星光闪烁；雨：图标下方雨丝循环落下；
- * 雪：小雪点飘落；雷雨：偶发闪光；多云/大风：图标缓慢漂移；雾：透明度呼吸。
- */
-@Composable
-private fun CapsuleWeatherIcon(iconType: String) {
-    val category = when {
-        iconType.contains("thunderstorms") -> "THUNDER"
-        iconType.contains("rain") -> "RAIN"
-        iconType.contains("snow") -> "SNOW"
-        iconType == "clear-day" -> "SUN"
-        iconType == "clear-night" -> "MOON"
-        iconType.contains("fog") || iconType.contains("haze") -> "FOG"
-        iconType.contains("wind") -> "WIND"
-        iconType.contains("cloud") || iconType.contains("overcast") -> "CLOUD"
-        else -> "NONE"
-    }
-    val transition = rememberInfiniteTransition(label = "capsuleIconAnim")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(durationMillis = 3000, easing = LinearEasing)),
-        label = "capsuleIconPhase"
-    )
-    val cycle = phase / (2 * PI).toFloat()
-    val driftDp = when (category) {
-        "CLOUD", "WIND" -> sin(phase) * 2f
-        "FOG" -> sin(phase * 0.7f) * 1.2f
-        else -> 0f
-    }
-    val pulse = if (category == "SUN") 1f + 0.05f * sin(phase) else 1f
-    val fogAlpha = if (category == "FOG") 0.82f + 0.18f * sin(phase) else 1f
-    Box(
-        modifier = Modifier.size(26.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        // 图标背后的光晕（晴/雷雨/月夜星光）
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val cx = size.width / 2f
-            val cy = size.height / 2f
-            when (category) {
-                "SUN" -> {
-                    val r = size.width * (0.46f + 0.05f * sin(phase))
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color(0xFFFFD54F).copy(alpha = 0.28f), Color.Transparent),
-                            center = Offset(cx, cy),
-                            radius = r
-                        ),
-                        radius = r,
-                        center = Offset(cx, cy)
-                    )
-                }
-                "THUNDER" -> {
-                    val flash = maxOf(0f, sin(phase * 2f)).pow(12)
-                    if (flash > 0.01f) {
-                        val r = size.width * 0.52f
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    Color(0xFFFFE082).copy(alpha = 0.30f * flash),
-                                    Color.Transparent
-                                ),
-                                center = Offset(cx, cy),
-                                radius = r
-                            ),
-                            radius = r,
-                            center = Offset(cx, cy)
-                        )
-                    }
-                }
-                "MOON" -> {
-                    for (s in 0 until 3) {
-                        val sx = size.width * (0.16f + 0.34f * s)
-                        val sy = size.height * (0.14f + 0.22f * ((s * 7) % 3))
-                        val a = 0.35f + 0.55f * kotlin.math.abs(sin(phase + s * 2.1f))
-                        drawCircle(
-                            color = Color.White.copy(alpha = a),
-                            radius = 1.1.dp.toPx(),
-                            center = Offset(sx, sy)
-                        )
-                    }
-                }
-            }
-        }
-        WeatherIcon(
-            iconType = iconType,
-            size = 22.dp,
-            modifier = Modifier.graphicsLayer {
-                translationX = driftDp.dp.toPx()
-                scaleX = pulse
-                scaleY = pulse
-                alpha = fogAlpha
-            }
-        )
-        // 图标下半部的降水动画（雨丝/雪点循环落下）
-        if (category == "RAIN" || category == "SNOW") {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                if (category == "RAIN") {
-                    for (j in 0 until 3) {
-                        val fx = (cycle + j * 0.37f) % 1f
-                        val x = w * (0.30f + 0.20f * j)
-                        val y = h * 0.58f + fx * h * 0.40f
-                        drawLine(
-                            color = Color(0xFF9FD8FF).copy(alpha = (1f - fx) * 0.9f),
-                            start = Offset(x, y),
-                            end = Offset(x - 1.4.dp.toPx(), y + 3.6.dp.toPx()),
-                            strokeWidth = 1.2.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-                    }
-                } else {
-                    for (j in 0 until 4) {
-                        val fx = (cycle * 0.8f + j * 0.27f) % 1f
-                        val x = w * (0.22f + 0.19f * j) + sin(phase * 2f + j * 1.8f) * 1.6.dp.toPx()
-                        val y = h * 0.52f + fx * h * 0.46f
-                        drawCircle(
-                            color = Color.White.copy(alpha = (1f - fx) * 0.95f),
-                            radius = 1.15.dp.toPx(),
-                            center = Offset(x, y)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 /**
  * 冰冻特效（道路结冰预警）：在胶囊上叠一层霜——
@@ -339,7 +206,7 @@ fun StatusCapsule(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (iconType != null) {
-            CapsuleWeatherIcon(iconType = iconType)
+            WeatherIcon(iconType = iconType, size = 22.dp, animated = false)
         }
         AnimatedVisibility(
             visible = !collapsed,
