@@ -15,6 +15,7 @@ import com.skypulse.weather.model.WeatherResponse
 import com.skypulse.weather.repository.WeatherRepository
 import com.skypulse.weather.sync.SyncResult
 import com.skypulse.weather.util.FileLogger
+import com.skypulse.weather.util.LauncherIconSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.async
@@ -227,6 +228,15 @@ class WeatherViewModel @Inject constructor(
     private var locationCalibrationJob: Job? = null
 
     init {
+        // 桌面图标随当前天气同步（打开 App 时）
+        viewModelScope.launch {
+            uiState.collect { state ->
+                if (state is WeatherUiState.Success) {
+                    LauncherIconSync.apply(appContext, state.weather.result?.realtime?.skycon)
+                }
+            }
+        }
+
         // Observe saved onboarding status
         viewModelScope.launch {
             val completed = permissionDataStore.isOnboardingCompleted()

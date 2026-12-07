@@ -11,6 +11,7 @@ import com.skypulse.weather.repository.WeatherRepository
 import com.skypulse.weather.sync.RefreshManager
 import com.skypulse.weather.sync.SyncReason
 import com.skypulse.weather.util.FileLogger
+import com.skypulse.weather.util.LauncherIconSync
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
@@ -89,6 +90,11 @@ class WeatherWidgetWorker @AssistedInject constructor(
                     FileLogger.i(TAG, "doWork: 同步后仍无可信当前位置，保持定位中状态")
                     WeatherWidgetUpdater.updateLoading(applicationContext, freshName)
                 }
+                // 桌面图标随天气同步（后台刷新时）
+                LauncherIconSync.apply(
+                    applicationContext,
+                    freshWeather?.result?.realtime?.skycon ?: cached?.result?.realtime?.skycon
+                )
 
             } else {
                 FileLogger.w(TAG, "doWork: 无城市数据，渲染空状态")

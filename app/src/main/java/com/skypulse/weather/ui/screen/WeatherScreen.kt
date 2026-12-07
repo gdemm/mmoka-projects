@@ -900,19 +900,6 @@ private fun WeatherContentBody(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            result?.forecastKeypoint?.let { keypoint ->
-                GlassCard(modifier = Modifier.padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)) {
-                    Text(
-                        text = keypoint,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
-            }
-
-
             val minutelyData = result?.minutely?.precipitation_2h
             val showMinutely = !minutelyData.isNullOrEmpty() && minutelyData.any { it != 0.0 }
 
@@ -946,6 +933,19 @@ private fun WeatherContentBody(
                             }
                         }
                 )
+                Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
+            }
+
+            // 天气要点（如「小雪，今天凌晨…雪停」）放在短时降水卡下面
+            result?.forecastKeypoint?.let { keypoint ->
+                GlassCard(modifier = Modifier.padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)) {
+                    Text(
+                        text = keypoint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
 
