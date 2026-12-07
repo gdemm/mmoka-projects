@@ -828,6 +828,11 @@ private fun WeatherContentBody(
         alerts.isNotEmpty() -> CapsuleTone.ALERT
         else -> CapsuleTone.RAIN
     }
+    // 胶囊特效按预警类型：道路结冰→冰冻霜花
+    val capsuleEffect = when {
+        alerts.any { it.title.contains("结冰") } -> CapsuleEffect.ICE
+        else -> CapsuleEffect.NONE
+    }
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
@@ -1041,6 +1046,7 @@ private fun WeatherContentBody(
                     showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
                     tone = capsuleTone,
                     collapsed = capsuleCollapsed,
+                    effect = capsuleEffect,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)

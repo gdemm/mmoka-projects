@@ -3,6 +3,19 @@ package com.skypulse.weather.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -35,11 +48,97 @@ private val AlertOrange = Color(0xFFFF9F0A)
 /** 胶囊色调：随天气变化，均为深色底，保证白字可读。 */
 enum class CapsuleTone { RAIN, SNOW, SLEET, ALERT }
 
+/** 胶囊特效：按预警类型叠加（道路结冰→冰冻霜花，NONE=无特效）。 */
+enum class CapsuleEffect { NONE, ICE }
+
 private fun toneColor(tone: CapsuleTone): Color = when (tone) {
     CapsuleTone.RAIN -> Color(0xFF274B63)
     CapsuleTone.SNOW -> Color(0xFF3A5A78)
     CapsuleTone.SLEET -> Color(0xFF2F5D6B)
     CapsuleTone.ALERT -> Color(0xFF8A3A14)
+}
+
+private val FrostBlue = Color(0xFFBFE8FF)
+private val FrostWhite = Color(0xFFEAF9FF)
+
+/**
+ * 冰冻特效（道路结冰预警）：在胶囊上叠一层霜——
+ * 两端霜雾、上沿一排冰晶小点、十几朵四角霜花缓慢闪烁，
+ * 再有一道冰蓝流光斜着扫过，像表面结了一层薄冰。
+ */
+private fun DrawScope.drawFrostOverlay(phase: Float) {
+    val w = size.width
+    val h = size.height
+    // 两端霜雾
+    listOf(0f, w).forEach { cx ->
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(FrostBlue.copy(alpha = 0.30f), Color.Transparent),
+                center = Offset(cx, h / 2f),
+                radius = w * 0.42f
+            ),
+            radius = w * 0.42f,
+            center = Offset(cx, h / 2f)
+        )
+    }
+    // 冰蓝流光：随相位从左到右斜扫
+    val sweepX = ((phase / (2 * PI).toFloat()) % 1f) * (w * 1.6f) - w * 0.3f
+    drawRect(
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color.Transparent,
+                FrostWhite.copy(alpha = 0.13f),
+                Color.Transparent
+            ),
+            start = Offset(sweepX, h),
+            end = Offset(sweepX + w * 0.35f, 0f)
+        ),
+        size = size
+    )
+    // 上沿冰晶点：大小/位置按序号伪随机（确定性）
+    val spacing = 11.dp.toPx()
+    var i = 3
+    var x = spacing * 0.5f
+    while (x < w + spacing) {
+        val h1 = ((i * 2654435761L) % 100L).toFloat() / 100f
+        val r = (1.1f + h1 * 1.3f).dp.toPx()
+        val c = Offset(x, 1.4.dp.toPx())
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(FrostWhite.copy(alpha = 0.5f + h1 * 0.3f), Color.Transparent),
+                center = c,
+                radius = r
+            ),
+            radius = r,
+            center = c
+        )
+        x += spacing
+        i++
+    }
+    // 霜花：四角星，带相位差闪烁，多分布在两侧
+    for (s in 0 until 14) {
+        val h1 = ((s * 40503L + 11L) % 100L).toFloat() / 100f
+        val h2 = ((s * 196613L + 29L) % 100L).toFloat() / 100f
+        val edgeBias = if (s % 2 == 0) h1 * 0.30f else 1f - h1 * 0.30f
+        val cx = w * edgeBias
+        val cy = h * (0.18f + h2 * 0.64f)
+        val len = (2.4f + h1 * 2.6f).dp.toPx()
+        val twinkle = 0.55f + 0.45f * sin(phase * 1.4f + s * 1.93f)
+        val color = FrostWhite.copy(alpha = 0.5f * twinkle)
+        val sw = 1.1.dp.toPx()
+        for (a in 0 until 4) {
+            val ang = a * (PI / 4).toFloat() + h2 * 0.6f
+            val dx = cos(ang) * len
+            val dy = sin(ang) * len
+            drawLine(
+                color = color,
+                start = Offset(cx - dx, cy - dy),
+                end = Offset(cx + dx, cy + dy),
+                strokeWidth = sw,
+                cap = StrokeCap.Round
+            )
+        }
+    }
 }
 
 /**
@@ -56,6 +155,7 @@ fun StatusCapsule(
     showAlert: Boolean,
     tone: CapsuleTone = CapsuleTone.RAIN,
     collapsed: Boolean = false,
+    effect: CapsuleEffect = CapsuleEffect.NONE,
     modifier: Modifier = Modifier
 ) {
     var appeared by remember { mutableStateOf(false) }
@@ -72,6 +172,22 @@ fun StatusCapsule(
     )
     // 收缩态至少留一个图标：无天气图标时用预警三角标兜底
     val showAlertIcon = showAlert || (collapsed && iconType == null)
+    // 冰冻特效的流光相位（慢速扫过 + 霜花闪烁）
+    val frostTransition = rememberInfiniteTransition(label = "capsuleFrost")
+    val frostPhase by frostTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(durationMillis = 4200, easing = LinearEasing)),
+        label = "capsuleFrostPhase"
+    )
+    val frostModifier = if (effect == CapsuleEffect.ICE) {
+        Modifier.drawWithContent {
+            drawContent()
+            drawFrostOverlay(frostPhase)
+        }
+    } else {
+        Modifier
+    }
     Row(
         modifier = modifier
             .graphicsLayer {
@@ -82,6 +198,7 @@ fun StatusCapsule(
             .shadow(8.dp, RoundedCornerShape(percent = 50))
             .clip(RoundedCornerShape(percent = 50))
             .background(bgColor)
+            .then(frostModifier)
             .animateContentSize(
                 animationSpec = spring(dampingRatio = 0.82f, stiffness = 320f)
             )
