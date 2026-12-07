@@ -78,6 +78,8 @@ import kotlinx.coroutines.launch
 val LocalSkipCardAnimation = compositionLocalOf { false }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterialApi::class)
+internal data class AlertItem(val title: String, val level: String?)
+
 @Composable
 fun WeatherScreen(
     viewModel: WeatherViewModel = hiltViewModel(),
@@ -417,10 +419,6 @@ fun WeatherScreen(
                                         val headerWindTip = remember(headerHourly, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
                                             if (settings.windCapsuleEnabled) WindTipPolicy.evaluate(headerHourly, settings.windCapsuleMinLevel) else null
                                         }
-                                        // 有预警时胶囊下移到预警行下方，避免遮住预警
-                                        val headerHasAlert = headerCity?.let { c ->
-                                            cityWeatherMap[c.id]?.weather?.result?.alert?.content?.any { !it.title.isNullOrBlank() }
-                                        } == true
                                         // 下滑隐藏、上滑/回顶显示
                                         val headerScroll = scrollStates[headerCity?.id ?: "current_location"]
                                         var capsuleScrolledAway by remember { mutableStateOf(false) }
@@ -511,7 +509,7 @@ fun WeatherScreen(
                                             WindTipCard(
                                                 info = it,
                                                 visible = !(settings.windCapsuleHideOnScroll && capsuleScrolledAway),
-                                                modifier = Modifier.align(Alignment.TopCenter).padding(top = if (headerHasAlert) 44.dp else 8.dp)
+                                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
                                             )
                                         }
                                         }
@@ -861,12 +859,19 @@ private fun WeatherContentBody(
                 .verticalScroll(scrollState)
                 .graphicsLayer { translationY = displayedPullOffsetPx.value }
         ) {
-            AlertBannerSlot(alerts = alerts, onClick = { idx ->
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                onAlertClick(idx)
-            }, showBookmark = showBookmark, isBookmarked = isBookmarked, onBookmarkClick = onBookmarkClick)
+            // 原版预警条已去掉：预警统一走悬浮胶囊（点胶囊打开详情）。
+            // 这一行只保留收藏按钮（需要时才出现）。
+            if (showBookmark) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(36.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BookmarkBanner(isBookmarked = isBookmarked, onClick = onBookmarkClick)
+                }
+            }
 
-            // 预警和防风胶囊同时出现时，给胶囊留出一行位置
+            // 防风胶囊出现时，给胶囊留出一行位置
             if (reserveCapsuleSpace && alerts.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(44.dp))
             }
