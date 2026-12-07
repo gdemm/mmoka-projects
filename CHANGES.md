@@ -28,6 +28,31 @@
 - 修改 `ui/screen/WeatherScreen.kt`
   - 在 15 天预报卡之后按需渲染 `WindTipCard`；无提醒时不显示。
 
+## 功能 3：首页短时降雨弹窗（3.5.50）
+
+参照彩云天气 App 的分钟级降水提醒弹窗：白色圆角弹窗，顶部喇叭图标 + 一句话提醒，中间未来 2 小时降水曲线，底部「查看降水图」按钮。
+
+- 新增 `util/RainTipPolicy.kt`
+  - 输入彩云 `minutely.precipitation_2h`（逐分钟 120 个点，缺失时回退 `precipitation`），全部为 0 时不弹。
+  - 文案按数据生成：下到 2 小时末尾为「一直在下X，出门记得带伞哦」；中途停且 ≤60 分钟为「X快停了，大约 N 分钟后停」，更久为「还在下X，大约 N 分钟后停，出门记得带伞哦」；未开始为「大约 N 分钟后开始下X，出门记得带伞哦」。X 的强度词按峰值强度划分（<2.5 小雨、2.5–8 中雨、8–16 大雨、≥16 暴雨，口径与分钟级降水卡一致），雪天换雪名并改保暖提醒，雨夹雪单独处理。
+  - 正在下但中间有 ≥20 分钟长间断时，优先用彩云自带 `minutely.description` 拼接提醒尾巴。
+  - 曲线数据为 5 分钟一格取平均 ×25（与 `MinutelyPrecipitationCard` 同口径），共 24 格；峰值标注取最高格，离它 ≥30 分钟且不低于其一半的次高峰再标一个，标注值为该格 5 分钟降水量（mm）。
+  - 去重键为 `description + precipitation_2h 内容哈希`，同一份数据只弹一次。
+- 新增 `ui/components/RainTipDialog.kt`
+  - `Dialog` + 白色圆角卡（`IosCardBg`、24dp 圆角），点弹窗外或右上角 × 关闭。
+  - 曲线用 Compose `Canvas` 自绘平滑曲线（中点二次贝塞尔）+ 渐变填充、虚线网格、左侧三档水滴轴、峰值毫米标注、时间轴「现在 / 1小时 / 2小时」。
+  - 「查看降水图」关闭弹窗并滚动到首页已有的分钟级降水卡（卡片未渲染时回退滚到顶部）。App 内没有现成分享工具，按约定省略「分享降水曲线」按钮。
+- 新增图标 `app/src/main/assets/lucide/volume-2.svg`（喇叭，与现有 lucide 资源同格式）。
+- 修改 `ui/screen/WeatherScreen.kt`
+  - `WeatherContentBody` 中按 `RainTipPolicy` 结果渲染弹窗，关闭状态用 `rememberSaveable` 按数据键保存；分钟级降水卡位置用 `onGloballyPositioned` 记录，供弹窗按钮滚动定位。
+- 版本号：3.5.49 (1060) → 3.5.50 (1061)。
+
+未验证项（功能 3）：
+
+- 本环境无 Android SDK / Java，无法本地编译，已人工检查 import、类型与括号配对，以 GitHub CI 的 assembleDebug 结果为准。
+- 弹窗真机视觉效果（曲线平滑度、峰值标注位置）未在真机验证。
+- 降水强度 ×25 换算沿用首页分钟级降水卡的既有口径，未另行核对彩云原始单位。
+
 ## 逐小时数据长度核对
 
 已 grep 全部 `hourly` 使用处：

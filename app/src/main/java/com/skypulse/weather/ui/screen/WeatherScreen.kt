@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
@@ -53,6 +54,7 @@ import com.skypulse.weather.domain.CitySelectionPolicy
 import com.skypulse.weather.model.sortedByPublishTimeDescending
 import com.skypulse.weather.util.DayPhase
 import com.skypulse.weather.util.WeatherUtils
+import com.skypulse.weather.util.RainTipPolicy
 import com.skypulse.weather.util.WindTipPolicy
 import com.skypulse.weather.ui.components.RadarMapCard
 import com.skypulse.weather.ui.components.*
@@ -750,6 +752,14 @@ private fun WeatherContentBody(
         if (!title.isNullOrBlank()) AlertItem(title, content.level) else null
     }
 
+    // 短时降雨弹窗：有降水时弹一次，关掉后同一份数据不再重复弹
+    val rainTip = remember(result?.minutely, realtime?.skycon) {
+        RainTipPolicy.evaluate(result?.minutely, realtime?.skycon)
+    }
+    var rainTipDismissedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var minutelyCardOffsetY by remember { mutableStateOf(0) }
+    val bodyScope = rememberCoroutineScope()
+
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
         refreshing = false,
@@ -830,6 +840,7 @@ private fun WeatherContentBody(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
+                        .onGloballyPositioned { minutelyCardOffsetY = it.positionInParent().y.toInt() }
                 )
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
@@ -916,6 +927,17 @@ private fun WeatherContentBody(
                 }
             }
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
+        }
+
+        if (rainTip != null && rainTipDismissedKey != rainTip.key) {
+            RainTipDialog(
+                info = rainTip,
+                onDismiss = { rainTipDismissedKey = rainTip.key },
+                onViewChart = {
+                    rainTipDismissedKey = rainTip.key
+                    bodyScope.launch { scrollState.animateScrollTo(minutelyCardOffsetY) }
+                }
+            )
         }
     }
 }
