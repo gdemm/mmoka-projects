@@ -6,7 +6,6 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.ksp)
     id("com.google.dagger.hilt.android")
-    alias(libs.plugins.roborazzi)
 }
 
 val localProperties = Properties().apply {
