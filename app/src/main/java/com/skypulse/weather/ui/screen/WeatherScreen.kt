@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -840,7 +841,13 @@ private fun WeatherContentBody(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
-                        .onGloballyPositioned { minutelyCardOffsetY = it.positionInParent().y.toInt() }
+                        .onGloballyPositioned {
+                            // Compose UI 1.7 没有 positionInParent()（1.8 才加），用 parentLayoutCoordinates + localPositionOf 等价实现
+                            val parentCoords = it.parentLayoutCoordinates
+                            if (parentCoords != null) {
+                                minutelyCardOffsetY = parentCoords.localPositionOf(it, Offset.Zero).y.toInt()
+                            }
+                        }
                 )
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
