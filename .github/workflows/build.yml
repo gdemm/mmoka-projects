@@ -53,7 +53,12 @@ jobs:
           script: |
             adb install -r apk/app-debug.apk
             "$HOME/.maestro/bin/maestro" test .maestro/skypulse.yaml || true
+            mkdir -p shots-out
+            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-settings; do
+              find . -name "$f.png" -exec cp {} shots-out/ \;
+            done
+            ls -la shots-out/
       - name: Upload emulator screenshots
         if: always()
         uses: actions/upload-artifact@v4
-        with: { name: skypulse-screenshots, path: shots/*.png, if-no-files-found: warn }
+        with: { name: skypulse-screenshots, path: shots-out/*.png, if-no-files-found: warn }
