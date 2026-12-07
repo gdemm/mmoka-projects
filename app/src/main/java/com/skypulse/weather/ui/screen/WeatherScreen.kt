@@ -756,8 +756,9 @@ private fun WeatherContentBody(
     // 短时降雨弹窗：有降水时弹一次，关掉后同一份数据不再重复弹。
     // 关闭状态只记内存（单次会话）：rememberSaveable 会把「已关闭」跨进程/跨升级保留，
     // 雪天数据长时间不变、去重键不变时弹窗会被永久压住（3.5.50 实测不弹），故不用它。
-    val rainTip = remember(result?.minutely, realtime?.skycon) {
+    val rainTip = remember(result?.minutely, result?.hourly, realtime?.skycon) {
         RainTipPolicy.evaluate(result?.minutely, realtime?.skycon)
+            ?: RainTipPolicy.evaluateFallback(result?.hourly, result?.minutely?.description, realtime?.skycon)
     }
     var rainTipDismissedKey by remember { mutableStateOf<String?>(null) }
     var minutelyCardOffsetY by remember { mutableStateOf(0) }

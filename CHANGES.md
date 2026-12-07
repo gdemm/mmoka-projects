@@ -60,6 +60,13 @@
 - 修改 `ui/screen/WeatherScreen.kt`：`rainTipDismissedKey` 改用普通 `remember`，关闭只在本次会话内有效，冷启动后有降水会重新弹。
 - 版本号：3.5.50 (1061) → 3.5.51 (1062)。
 
+## 功能 5：降雨弹窗增加逐小时数据兜底触发（3.5.52）
+
+- 背景：3.5.50/3.5.51 在真机上始终不弹窗。代码复查确认触发逻辑、接线、弹窗组件均无误；弹窗唯一数据源为彩云 minutely.precipitation_2h，而本机数据走 wrapper 接口 + 用户自填 Token，该通道下分钟级数组疑似不返回（此前误把彩云官方 App 的分钟卡截图当作本应用的卡，证据链断裂）。
+- 修改 `util/RainTipPolicy.kt`：新增 `evaluateFallback`——分钟级数组无数据时，改用逐小时 skycon + 降水量/概率判断未来 2 小时降水并生成弹窗（文案优先用 minutely.description，曲线由逐小时降水量铺格，无量时按现象等级估算）。
+- 修改 `ui/screen/WeatherScreen.kt`：`rainTip` 改为先走分钟级评估、无结果再走逐小时兜底。
+- 版本号：3.5.51 (1062) → 3.5.52 (1063)。
+
 ## 逐小时数据长度核对
 
 已 grep 全部 `hourly` 使用处：
