@@ -771,6 +771,8 @@ private fun WeatherContentBody(
     var capsuleBoxSize by remember { mutableStateOf(IntSize.Zero) }
     var capsuleSize by remember { mutableStateOf(IntSize.Zero) }
     val capsuleScope = rememberCoroutineScope()
+    // 照参考视频：下滑超过一小段后胶囊收缩成图标小药丸，滑回顶部重新展开
+    val capsuleCollapsed by remember { derivedStateOf { scrollState.value > 140 } }
 
     // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警
     val capsulePrecipNow = realtime?.skycon?.let { sc ->
@@ -1022,6 +1024,7 @@ private fun WeatherContentBody(
                     text = capsuleText,
                     showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
                     tone = capsuleTone,
+                    collapsed = capsuleCollapsed,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)
