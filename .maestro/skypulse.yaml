@@ -1,0 +1,50 @@
+appId: com.skypulse.weather.windtest
+name: SkyPulse key pages
+---
+# 首次启动：截首屏，点掉可能出现的引导/权限弹窗（可选，点不到不报错）
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/01-first-screen
+- tapOn:
+    text: "同意|跳过|知道了|以后再说|暂不|取消"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "拒绝|不允许|取消"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: shots/02-home
+# 首页下滑，看卡片区（胶囊、短时降水卡、预报卡）
+- swipe:
+    start: 50%, 75%
+    end: 50%, 35%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/03-home-scrolled
+- swipe:
+    start: 50%, 75%
+    end: 50%, 35%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/04-home-scrolled2
+# 回到顶部，进设置页（入口文字因版本而异，点不到就只保留首页图）
+- swipe:
+    start: 50%, 30%
+    end: 50%, 80%
+    duration: 600
+- swipe:
+    start: 50%, 30%
+    end: 50%, 80%
+    duration: 600
+- tapOn:
+    text: "设置"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/05-settings

@@ -1,6 +1,6 @@
 ## 3.5.67 (1078) - 2026-12-08
 工程：
-20. CI 加自动截图：GitHub Actions 构建时用 Robolectric + Roborazzi 把关键组件（雪天冰冻胶囊、下雨胶囊、短时降水卡、首页顶部组合）按手机尺寸（360dp 宽）真实渲染成 PNG，作为 skypulse-screenshots artifact 与 APK 一起产出（AppScreenshots 测试，固定雪天假数据）。界面无变化。
+20. CI 加自动截图：GitHub Actions 出包后另起一个 job，在 Ubuntu 机器上开安卓模拟器（x86_64、pixel_6 竖屏 1080×2400），装上刚打好的 APK，用 Maestro 脚本（.maestro/skypulse.yaml）点过首屏、首页与下滑卡片区、设置页并逐页截图，作为 skypulse-screenshots artifact 与 APK 一起产出。界面无变化。
 
 ## 3.5.66 (1077) - 2026-12-08
 调整：
