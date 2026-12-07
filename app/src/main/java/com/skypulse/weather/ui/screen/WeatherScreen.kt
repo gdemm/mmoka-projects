@@ -753,16 +753,13 @@ private fun WeatherContentBody(
         if (!title.isNullOrBlank()) AlertItem(title, content.level) else null
     }
 
-    // 短时降雨弹窗：有降水时弹一次，关掉后同一份数据不再重复弹。
-    // 关闭状态只记内存（单次会话）：rememberSaveable 会把「已关闭」跨进程/跨升级保留，
-    // 雪天数据长时间不变、去重键不变时弹窗会被永久压住（3.5.50 实测不弹），故不用它。
+    // 短时降水提醒卡：未来 2 小时有降水时在信息流里显示一张卡（不弹窗）。
+    // 优先用分钟级数据；该通道无数据时用逐小时数据兜底。
     val rainTip = remember(result?.minutely, result?.hourly, realtime?.skycon) {
         RainTipPolicy.evaluate(result?.minutely, realtime?.skycon)
             ?: RainTipPolicy.evaluateFallback(result?.hourly, result?.minutely?.description, realtime?.skycon)
     }
-    var rainTipDismissedKey by remember { mutableStateOf<String?>(null) }
     var minutelyCardOffsetY by remember { mutableStateOf(0) }
-    val bodyScope = rememberCoroutineScope()
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
@@ -837,6 +834,16 @@ private fun WeatherContentBody(
 
             val minutelyData = result?.minutely?.precipitation_2h
             val showMinutely = !minutelyData.isNullOrEmpty() && minutelyData.any { it != 0.0 }
+
+            if (rainTip != null && settings.showCardMinutely) {
+                RainTipCard(
+                    info = rainTip,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
+                )
+                Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
+            }
 
             if (isPremium && settings.showCardMinutely && showMinutely) {
                 MinutelyPrecipitationCard(
@@ -939,15 +946,5 @@ private fun WeatherContentBody(
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
         }
 
-        if (rainTip != null && rainTipDismissedKey != rainTip.key) {
-            RainTipDialog(
-                info = rainTip,
-                onDismiss = { rainTipDismissedKey = rainTip.key },
-                onViewChart = {
-                    rainTipDismissedKey = rainTip.key
-                    bodyScope.launch { scrollState.animateScrollTo(minutelyCardOffsetY) }
-                }
-            )
-        }
     }
 }

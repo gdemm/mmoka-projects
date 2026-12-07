@@ -67,6 +67,14 @@
 - 修改 `ui/screen/WeatherScreen.kt`：`rainTip` 改为先走分钟级评估、无结果再走逐小时兜底。
 - 版本号：3.5.51 (1062) → 3.5.52 (1063)。
 
+## 功能 6：降水提醒由弹窗改为信息流卡片（3.5.53）
+
+- 用户要求：提醒做成彩云那种嵌在页面里的卡片、跟其他界面一致，不需要弹到软件上层。
+- 新增 `ui/components/RainTipCard.kt`：GlassCard 样式，一句话提醒 + 2 小时降水曲线（曲线绘制自原弹窗组件迁入）。
+- 删除 `ui/components/RainTipDialog.kt`（弹窗实现下线）。
+- 修改 `ui/screen/WeatherScreen.kt`：移除 Dialog 渲染与关闭状态，在首页信息流逐小时卡之前按 `settings.showCardMinutely` 渲染 RainTipCard（不再要求会员）。
+- 版本号：3.5.52 (1063) → 3.5.53 (1064)。
+
 ## 逐小时数据长度核对
 
 已 grep 全部 `hourly` 使用处：

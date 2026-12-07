@@ -2,10 +2,8 @@ package com.skypulse.weather.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,11 +20,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import com.skypulse.weather.ui.theme.IosCardBg
-import com.skypulse.weather.ui.theme.IosTextPrimary
-import com.skypulse.weather.ui.theme.IosTextSecondary
+import com.skypulse.weather.ui.theme.TextPrimary
 import com.skypulse.weather.ui.theme.TextSecondary
 import com.skypulse.weather.util.RainTipInfo
 
@@ -37,27 +31,20 @@ private val CurveLabelGreen = Color(0xFF558B2F)
 private val GridLine = Color(0xFFE3E3E3)
 
 /**
- * 短时降雨弹窗：参照彩云天气的分钟级降水提醒。
- * 顶部一句话提醒 + 未来 2 小时降水曲线，点弹窗外或右上角 × 关闭。
+ * 短时降水提醒卡：嵌在首页信息流里（不弹窗），样式与分钟级降水卡一致。
+ * 顶部一句话提醒 + 未来 2 小时降水曲线。
  */
 @Composable
-fun RainTipDialog(
+fun RainTipCard(
     info: RainTipInfo,
-    onDismiss: () -> Unit,
-    onViewChart: () -> Unit
+    modifier: Modifier = Modifier
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(IosCardBg)
-                .padding(20.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    GlassCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(vertical = 16.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            ) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
@@ -67,7 +54,7 @@ fun RainTipDialog(
                 ) {
                     LucideIcon(
                         name = "volume-2",
-                        contentDescription = "降雨提醒",
+                        contentDescription = "降水提醒",
                         tint = RainGreen,
                         size = 22.dp
                     )
@@ -77,59 +64,29 @@ fun RainTipDialog(
                     text = info.message,
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
                     fontWeight = FontWeight.SemiBold,
-                    color = IosTextPrimary,
+                    color = TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .clickable { onDismiss() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    LucideIcon(
-                        name = "x",
-                        contentDescription = "关闭",
-                        tint = IosTextSecondary,
-                        size = 18.dp
-                    )
-                }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            RainCurveChart(info = info)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(RainGreen)
-                    .clickable { onViewChart() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "查看降水图",
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
-            }
+            RainCurveChart(
+                info = info,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
         }
     }
 }
 
 @Composable
-private fun RainCurveChart(info: RainTipInfo) {
+private fun RainCurveChart(info: RainTipInfo, modifier: Modifier = Modifier) {
     val bins = info.binsMmH
     if (bins.size < 2) return
     val maxVal = (bins.maxOrNull() ?: 0.0).coerceAtLeast(0.01)
     val chartHeight = 96.dp
 
-    Row(modifier = Modifier.fillMaxWidth()) {
+    Row(modifier = modifier.fillMaxWidth()) {
         // 左侧水滴档位轴
         Column(
             modifier = Modifier
