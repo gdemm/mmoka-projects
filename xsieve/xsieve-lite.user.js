@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X滤
 // @namespace    https://github.com/realchendahuang/feedsieve
-// @version      0.4.9
+// @version      0.5.0
 // @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论、折叠疑似 AI 评论。只读页面已加载的数据，不上传。
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -1325,7 +1325,8 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
   function adFromIn(a) {
     // 披露行在真实 DOM 里被拆成多个节点（「来自 」+域名链接+「 的广告」），单文本节点匹配不到，
     // 改为逐元素聚合 textContent 整行匹配；披露行所在元素整行就只有这句话。
-    for (const el of a.querySelectorAll('div, span, a')) {
+    // 0.5.0：元素范围放宽到全部元素（bomtoon.tw 那条披露行在图片下方的卡片结构里，容器不一定是 div/span/a）。
+    for (const el of a.querySelectorAll('*')) {
       if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"]')) continue;
       const tx = (el.textContent || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
       if (!tx || tx.length > 140 || !AD_FROM.test(tx)) continue;
@@ -1348,7 +1349,8 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
       const cell = a.closest('[data-testid="cellInnerDiv"]') || a;
       if (!cfg.hideAds) { if (cell.classList.contains('xs-ad')) cell.classList.remove('xs-ad'); continue; }
       if (cell.classList.contains('xs-ad') || a.dataset.xsad === adIds.size + ':' + (a.textContent || '').length) continue;
-      if (isAdArticle(a)) { cell.classList.add('xs-ad'); adHidden++; } else a.dataset.xsad = adIds.size + ':' + (a.textContent || '').length;
+      // 0.5.0：没有时间戳的帖子不盖「已查」章——广告没有时间戳，披露行又常迟到渲染，盖了章就永远漏检。
+      if (isAdArticle(a)) { cell.classList.add('xs-ad'); adHidden++; } else if (a.querySelector('time')) a.dataset.xsad = adIds.size + ':' + (a.textContent || '').length;
     }
     // 兜底：不是 <article> 结构的推广帖（移动网页版对话页等），按格子里「广告」标签判断
     if (!cfg.hideAds) return;
@@ -1356,7 +1358,7 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
       const k = 'c' + (c.textContent || '').length;
       if (c.dataset.xsad === k) continue;
       if (c.querySelector('[data-testid="User-Name"], [data-testid="caret"], a[href^="/"] img') && (adLabelIn(c) || adFromIn(c))) { c.classList.add('xs-ad'); adHidden++; }
-      else c.dataset.xsad = k;
+      else if (c.querySelector('time')) c.dataset.xsad = k;
     }
   }
   // 移动网页版时间线顶部的「获取应用 / 马上下载」推广卡
