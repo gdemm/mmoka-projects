@@ -2,8 +2,7 @@ appId: com.skypulse.weather.windtest
 name: SkyPulse key pages
 ---
 # 首次启动：截首屏；关掉模拟器桌面进程的无响应弹窗；过权限页进首页
-- launchApp:
-    clearState: true
+- launchApp
 - waitForAnimationToEnd:
     timeout: 8000
 - tapOn:
@@ -28,11 +27,13 @@ name: SkyPulse key pages
 - tapOn:
     text: "Wait"
     optional: true
+- waitForAnimationToEnd:
+    timeout: 45000
 - tapOn:
     text: "重试"
     optional: true
 - waitForAnimationToEnd:
-    timeout: 30000
+    timeout: 20000
 - takeScreenshot: shots/02-home
 # 首页下滑，看卡片区（胶囊、短时降水卡、预报卡）
 - swipe:

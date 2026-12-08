@@ -54,6 +54,7 @@ jobs:
             adb install -r apk/app-debug.apk
             adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_FINE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.POST_NOTIFICATIONS; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_BACKGROUND_LOCATION; true
             adb emu geo fix 116.4074 39.9042; true
+            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<float name="cached_lat" value="39.9042" />\n<float name="cached_lon" value="116.4074" />\n<string name="cached_name">北京市</string>\n<long name="cached_time" value="1796000000000" />\n<float name="cached_accuracy" value="30.0" />\n</map>\n' > location_cache.xml; adb push location_cache.xml /data/local/tmp/location_cache.xml; adb shell run-as com.skypulse.weather.windtest mkdir -p shared_prefs; adb shell run-as com.skypulse.weather.windtest cp /data/local/tmp/location_cache.xml shared_prefs/location_cache.xml; true
             "$HOME/.maestro/bin/maestro" test .maestro/skypulse.yaml || true
             mkdir -p shots-out && adb shell ping -c 2 wrapper.cyapi.cn > shots-out/net.txt 2>&1; adb logcat -d > shots-out/logcat.txt 2>&1; true
             for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
