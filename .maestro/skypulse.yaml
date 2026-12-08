@@ -62,6 +62,12 @@ name: SkyPulse key pages
     start: 50%, 30%
     end: 50%, 80%
     duration: 600
+- swipe:
+    start: 50%, 30%
+    end: 50%, 80%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     text: "Wait"
     optional: true
