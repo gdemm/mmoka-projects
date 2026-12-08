@@ -52,6 +52,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r apk/app-debug.apk
+            adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_FINE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.POST_NOTIFICATIONS; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_BACKGROUND_LOCATION; true
             "$HOME/.maestro/bin/maestro" test .maestro/skypulse.yaml || true
             mkdir -p shots-out && for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
       - name: Upload emulator screenshots
