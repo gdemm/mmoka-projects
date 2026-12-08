@@ -55,8 +55,9 @@ jobs:
             adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_FINE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.POST_NOTIFICATIONS; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_BACKGROUND_LOCATION; true
             adb emu geo fix 116.4074 39.9042; true
             "$HOME/.maestro/bin/maestro" test .maestro/skypulse.yaml || true
-            mkdir -p shots-out && for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
+            mkdir -p shots-out && adb shell ping -c 2 wrapper.cyapi.cn > shots-out/net.txt 2>&1; adb logcat -d > shots-out/logcat.txt 2>&1; true
+            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
       - name: Upload emulator screenshots
         if: always()
         uses: actions/upload-artifact@v4
-        with: { name: skypulse-screenshots, path: shots-out/*.png, if-no-files-found: warn }
+        with: { name: skypulse-screenshots, path: shots-out/, if-no-files-found: warn }
