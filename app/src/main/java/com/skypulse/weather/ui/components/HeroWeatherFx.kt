@@ -20,7 +20,7 @@ import kotlin.math.sin
 /**
  * 全屏天气场景特效（照小米天气）：整页背景就是一片天气场景——
  * 按天气着色的天空罩染 + 动态粒子（雪/雨/雷电/雨夹雪/冰雹/雾/霾/晴/夜/阴），
- * 内容卡片以毛玻璃浮在场景之上。结冰时整屏四边结霜（ScreenFrost）。
+ * 内容卡片以毛玻璃浮在场景之上。结冰霜效不在场景层，单独走胶囊与短时卡（CardFrost）。
  */
 
 enum class HeroFxMode {
@@ -335,17 +335,17 @@ fun WeatherSceneFx(mode: HeroFxMode, level: Int, modifier: Modifier = Modifier) 
 }
 
 /**
- * 整屏结霜（静态，无动画无闪烁）：四角霜团最厚、向中心消退，四边霜带，
- * 边缘霜晶与角部霜枝。结冰预警时罩在整个首页之上，像一块冻住的玻璃。
+ * 卡片结霜（静态，无动画无闪烁）：四角霜团 + 四边霜带 + 稀疏霜晶。
+ * 只用在短时降水卡（提醒卡 / 分钟级卡）上，罩在卡片内容之上。
  */
 @Composable
-fun ScreenFrost(modifier: Modifier = Modifier) {
+fun CardFrost(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
         val dpPx = density
         val minDim = minOf(w, h)
-        val cornerR = minDim * 0.62f
+        val cornerR = minDim * 0.9f
 
         val corners = listOf(
             Offset(0f, 0f), Offset(w, 0f), Offset(0f, h), Offset(w, h)
@@ -354,8 +354,8 @@ fun ScreenFrost(modifier: Modifier = Modifier) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFFEAF9FF).copy(alpha = 0.34f),
-                        Color(0xFFBFE8FF).copy(alpha = 0.12f),
+                        Color(0xFFEAF9FF).copy(alpha = 0.30f),
+                        Color(0xFFBFE8FF).copy(alpha = 0.10f),
                         Color.Transparent
                     ),
                     center = c,
@@ -365,30 +365,29 @@ fun ScreenFrost(modifier: Modifier = Modifier) {
                 center = c
             )
         }
-        // 四边霜带
-        val band = minDim * 0.10f
+        val band = minDim * 0.16f
         drawRect(
-            brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), startY = 0f, endY = band),
+            brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent), startY = 0f, endY = band),
             size = size
         )
         drawRect(
-            brush = Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.16f)), startY = h - band, endY = h),
+            brush = Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.14f)), startY = h - band, endY = h),
             size = size
         )
         drawRect(
-            brush = Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.Transparent), startX = 0f, endX = band),
+            brush = Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.11f), Color.Transparent), startX = 0f, endX = band),
             size = size
         )
         drawRect(
-            brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.13f)), startX = w - band, endX = w),
+            brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.11f)), startX = w - band, endX = w),
             size = size
         )
-        // 边缘霜晶：按序号轮转四边，越靠边越密
-        for (i in 0 until 110) {
-            val s1 = hash01(21000 + i * 5 + 1)
-            val s2 = hash01(21000 + i * 5 + 2)
-            val s3 = hash01(21000 + i * 5 + 3)
-            val s4 = hash01(21000 + i * 5 + 4)
+        // 稀疏霜晶，靠边分布
+        for (i in 0 until 30) {
+            val s1 = hash01(31000 + i * 5 + 1)
+            val s2 = hash01(31000 + i * 5 + 2)
+            val s3 = hash01(31000 + i * 5 + 3)
+            val s4 = hash01(31000 + i * 5 + 4)
             val edgeBias = s4 * s4
             val x = when (i % 4) {
                 0 -> s1 * w * edgeBias
@@ -400,52 +399,14 @@ fun ScreenFrost(modifier: Modifier = Modifier) {
                 3 -> h - s2 * h * edgeBias
                 else -> s2 * h
             }
-            val r = (0.8f + 1.8f * s3) * dpPx
-            val a = 0.25f + 0.45f * s3
+            val r = (0.8f + 1.6f * s3) * dpPx
+            val a = 0.22f + 0.4f * s3
             if (i % 3 == 0) {
-                val arm = r * 2.4f
+                val arm = r * 2.2f
                 drawLine(Color.White.copy(alpha = a), Offset(x - arm, y), Offset(x + arm, y), strokeWidth = 1f * dpPx, cap = StrokeCap.Round)
                 drawLine(Color.White.copy(alpha = a), Offset(x, y - arm), Offset(x, y + arm), strokeWidth = 1f * dpPx, cap = StrokeCap.Round)
             } else {
                 drawCircle(Color.White.copy(alpha = a), radius = r, center = Offset(x, y))
-            }
-        }
-        // 角部霜枝：每角 6 条短线向内伸展
-        for ((ci, c) in corners.withIndex()) {
-            val inwardX = if (c.x == 0f) 1f else -1f
-            val inwardY = if (c.y == 0f) 1f else -1f
-            for (k in 0 until 6) {
-                val s1 = hash01(22000 + ci * 100 + k * 7 + 1)
-                val s2 = hash01(22000 + ci * 100 + k * 7 + 2)
-                val ang = (s1 * 0.9f + 0.05f) * (PI.toFloat() / 2f)
-                val len = (14f + 26f * s2) * dpPx
-                val dx = cos(ang) * inwardX
-                val dy = sin(ang) * inwardY
-                val start = Offset(c.x + dx * cornerR * 0.12f * s2, c.y + dy * cornerR * 0.12f * s2)
-                drawLine(
-                    color = Color(0xFFEAF9FF).copy(alpha = 0.30f),
-                    start = start,
-                    end = Offset(start.x + dx * len, start.y + dy * len),
-                    strokeWidth = 1.1f * dpPx,
-                    cap = StrokeCap.Round
-                )
-                val mx = start.x + dx * len * 0.55f
-                val my = start.y + dy * len * 0.55f
-                val bl = len * 0.35f
-                drawLine(
-                    color = Color(0xFFEAF9FF).copy(alpha = 0.22f),
-                    start = Offset(mx, my),
-                    end = Offset(mx + dx * bl * 0.7f + dy * bl * 0.7f, my + dy * bl * 0.7f - dx * bl * 0.7f),
-                    strokeWidth = 0.9f * dpPx,
-                    cap = StrokeCap.Round
-                )
-                drawLine(
-                    color = Color(0xFFEAF9FF).copy(alpha = 0.22f),
-                    start = Offset(mx, my),
-                    end = Offset(mx + dx * bl * 0.7f - dy * bl * 0.7f, my + dy * bl * 0.7f + dx * bl * 0.7f),
-                    strokeWidth = 0.9f * dpPx,
-                    cap = StrokeCap.Round
-                )
             }
         }
     }

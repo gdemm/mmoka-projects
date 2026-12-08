@@ -839,7 +839,7 @@ private fun WeatherContentBody(
         alerts.isNotEmpty() -> CapsuleTone.ALERT
         else -> CapsuleTone.RAIN
     }
-    // 冰冻霜效（照小米天气）：结冰预警时整屏四边结霜
+    // 冰冻霜效：只显示在悬浮胶囊和短时降水卡上（用户 2026-12-09 定）
     val iceAlert = alerts.any { it.title.contains("结冰") }
     val frostOn = iceAlert || demoIce
 
@@ -919,35 +919,53 @@ private fun WeatherContentBody(
             val showMinutely = !minutelyData.isNullOrEmpty() && minutelyData.any { it != 0.0 }
 
             if (rainTip != null && settings.showCardMinutely) {
-                RainTipCard(
-                    info = rainTip,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
-                        .onGloballyPositioned {
-                            val parentCoords = it.parentLayoutCoordinates
-                            if (parentCoords != null) {
-                                rainTipCardOffsetY = parentCoords.localPositionOf(it, Offset.Zero).y.toInt()
+                ) {
+                    RainTipCard(
+                        info = rainTip,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned {
+                                val parentCoords = it.parentLayoutCoordinates
+                                if (parentCoords != null) {
+                                    rainTipCardOffsetY = parentCoords.localPositionOf(it, Offset.Zero).y.toInt()
+                                }
                             }
-                        }
-                )
+                    )
+                    // 冰冻霜效只上胶囊和短时降水卡
+                    if (frostOn) {
+                        CardFrost(modifier = Modifier.matchParentSize())
+                    }
+                }
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
 
             if (isPremium && settings.showCardMinutely && showMinutely) {
-                MinutelyPrecipitationCard(
-                    minutely = result?.minutely,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
-                        .onGloballyPositioned {
+                ) {
+                    MinutelyPrecipitationCard(
+                        minutely = result?.minutely,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned {
                             // Compose UI 1.7 没有 positionInParent()（1.8 才加），用 parentLayoutCoordinates + localPositionOf 等价实现
                             val parentCoords = it.parentLayoutCoordinates
                             if (parentCoords != null) {
                                 minutelyCardOffsetY = parentCoords.localPositionOf(it, Offset.Zero).y.toInt()
                             }
                         }
-                )
+                    )
+                    // 冰冻霜效只上胶囊和短时降水卡
+                    if (frostOn) {
+                        CardFrost(modifier = Modifier.matchParentSize())
+                    }
+                }
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
 
@@ -1049,11 +1067,6 @@ private fun WeatherContentBody(
         }
         }
 
-        // 结冰霜效：整屏四边结霜，罩在内容之上、胶囊之下
-        if (frostOn) {
-            ScreenFrost(modifier = Modifier.matchParentSize())
-        }
-
         if (capsuleText != null) {
             Box(
                 modifier = Modifier
@@ -1066,7 +1079,7 @@ private fun WeatherContentBody(
                     showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
                     tone = capsuleTone,
                     collapsed = capsuleCollapsed,
-                    effect = CapsuleEffect.NONE,
+                    effect = if (frostOn) CapsuleEffect.ICE else CapsuleEffect.NONE,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)
