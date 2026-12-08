@@ -28,6 +28,11 @@ name: SkyPulse key pages
 - tapOn:
     text: "Wait"
     optional: true
+- tapOn:
+    text: "重试"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 15000
 - takeScreenshot: shots/02-home
 # 首页下滑，看卡片区（胶囊、短时降水卡、预报卡）
 - swipe:
