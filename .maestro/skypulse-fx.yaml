@@ -1,15 +1,38 @@
 appId: com.skypulse.weather.windtest
+name: SkyPulse FX shot
 ---
-# 特效演示流程：CI 里靠 fx_demo 偏好强制指定 skycon 后启动截图，
-# 验证顶部天气区的场景特效（雪/霜/雨/雷电/雾）。应用数据已由主流程备好。
+# 特效/旧版对比截图流程：天气模式已由 CI 脚本种进偏好（新版 fx_demo / 旧版 debug preset）。
+# 到达首页的步骤与主流程 skypulse.yaml 一致：固定等待 + 可选弹窗处理，不做硬断言
+# （模拟器桌面进程的无响应弹窗会挡住界面树，断言必失败）。
 - launchApp
+- waitForAnimationToEnd:
+    timeout: 8000
 - tapOn:
     text: "Wait"
     optional: true
-- extendedWaitUntil:
-    visible:
-      text: "北京市"
+- tapOn:
+    text: "开启权限并继续"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "仅在使用时允许|在使用应用时|始终允许|允许"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Wait"
+    optional: true
+- waitForAnimationToEnd:
     timeout: 45000
+- tapOn:
+    text: "重试"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- tapOn:
+    text: "Wait"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: shots/07-fx
