@@ -4,291 +4,328 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.unit.dp
 import kotlin.math.PI
-import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
 
-/** 顶部天气区场景特效模式（借鉴小米天气的动态天气场景）。 */
-enum class HeroFxMode { NONE, SNOW, RAIN, THUNDER, SLEET, HAIL, FOG, HAZE, CLEAR_DAY, CLEAR_NIGHT, CLOUDY }
-
-/** skycon → 特效模式。 */
-fun heroFxMode(skycon: String?): HeroFxMode = when {
-    skycon == null -> HeroFxMode.NONE
-    skycon.contains("THUNDER") -> HeroFxMode.THUNDER
-    skycon.contains("SLEET") -> HeroFxMode.SLEET
-    skycon.contains("HAIL") -> HeroFxMode.HAIL
-    skycon.contains("SNOW") -> HeroFxMode.SNOW
-    skycon.contains("RAIN") -> HeroFxMode.RAIN
-    skycon == "FOG" -> HeroFxMode.FOG
-    skycon.contains("HAZE") || skycon == "DUST" || skycon == "SAND" -> HeroFxMode.HAZE
-    skycon == "CLEAR_DAY" -> HeroFxMode.CLEAR_DAY
-    skycon == "CLEAR_NIGHT" -> HeroFxMode.CLEAR_NIGHT
-    skycon.contains("CLOUDY") -> HeroFxMode.CLOUDY
-    else -> HeroFxMode.NONE
-}
-
-/** skycon → 特效强度 1–3（粒子数量/密度）。 */
-fun heroFxLevel(skycon: String?): Int = when {
-    skycon == null -> 2
-    skycon.contains("STORM") || skycon.contains("HEAVY") -> 3
-    skycon.contains("MODERATE") -> 2
-    skycon.contains("LIGHT") -> 1
-    else -> 2
-}.coerceIn(1, 3)
-
-// 确定性种子哈希（与 SnowCap / StatusCapsule 同一写法），保证每帧粒子身份稳定
-private fun hashA(i: Int): Float = ((i * 2654435761L) % 100L).toFloat() / 100f
-private fun hashB(i: Int): Float = ((i * 40503L + 77L) % 100L).toFloat() / 100f
-private fun hashC(i: Int): Float = ((i * 196613L + 29L) % 100L).toFloat() / 100f
-
-/** y 向回绕：粒子从顶部上方落到画面下方再循环。 */
-private fun wrapY(seed: Float, span: Float, speedPx: Float, t: Float, margin: Float): Float {
-    val raw = seed * span + t * speedPx
-    val m = raw % span
-    return (if (m < 0f) m + span else m) - margin
-}
-
-/** x 向回绕（横向漂移用）。 */
-private fun wrapX(seed: Float, span: Float, speedPx: Float, t: Float, margin: Float): Float {
-    val raw = seed * span + t * speedPx
-    val m = raw % span
-    return (if (m < 0f) m + span else m) - margin
-}
-
-/** 三角脉冲（闪电强度曲线）。 */
-private fun pulse(x: Float, a: Float, b: Float, peak: Float): Float {
-    if (x < a || x > b) return 0f
-    val mid = (a + b) / 2f
-    return peak * (1f - abs(x - mid) / ((b - a) / 2f))
-}
-
-private val RainColor = Color(0xFFCFE8FF)
-private val HailColor = Color(0xFFF2FAFF)
-private val HazeTint = Color(0xFFD8CBB4)
-private val SunTint = Color(0xFFFFF3C4)
-private val MoonTint = Color(0xFFE8F1FF)
-private val CloudShade = Color(0xFF9FB6CC)
-
 /**
- * 首页顶部天气区的动态场景层：按天气模式绘制飘雪（三层景深）、雨丝、
- * 雷电闪光、雨夹雪、冰雹、雾团、霾尘、晴天日晕、晴夜星空、阴天云影。
- * 只覆盖顶部天气区（由 WeatherScreen 包在 CurrentWeather 外层的 Box 决定范围），
- * 粒子位置全部由时间与种子无状态算出，不维护可变粒子列表。
+ * 全屏天气场景特效（照小米天气）：整页背景就是一片天气场景——
+ * 按天气着色的天空罩染 + 动态粒子（雪/雨/雷电/雨夹雪/冰雹/雾/霾/晴/夜/阴），
+ * 内容卡片以毛玻璃浮在场景之上。结冰时整屏四边结霜（ScreenFrost）。
  */
+
+enum class HeroFxMode {
+    NONE, SNOW, RAIN, THUNDER, SLEET, HAIL, FOG, HAZE, CLEAR_DAY, CLEAR_NIGHT, CLOUDY
+}
+
+fun sceneFxMode(skycon: String?): HeroFxMode {
+    if (skycon.isNullOrBlank()) return HeroFxMode.NONE
+    val s = skycon.uppercase()
+    return when {
+        s.contains("THUNDER") -> HeroFxMode.THUNDER
+        s.contains("SLEET") -> HeroFxMode.SLEET
+        s.contains("HAIL") -> HeroFxMode.HAIL
+        s.contains("SNOW") -> HeroFxMode.SNOW
+        s.contains("RAIN") -> HeroFxMode.RAIN
+        s.contains("FOG") -> HeroFxMode.FOG
+        s.contains("HAZE") || s.contains("DUST") || s.contains("SAND") -> HeroFxMode.HAZE
+        s.contains("CLEAR_DAY") -> HeroFxMode.CLEAR_DAY
+        s.contains("CLEAR_NIGHT") -> HeroFxMode.CLEAR_NIGHT
+        s.contains("CLOUDY") -> HeroFxMode.CLOUDY
+        else -> HeroFxMode.NONE
+    }
+}
+
+/** 强度 1..3：LIGHT=1，MODERATE=2，HEAVY/STORM=3，无修饰默认 2。 */
+fun sceneFxLevel(skycon: String?): Int {
+    if (skycon.isNullOrBlank()) return 2
+    val s = skycon.uppercase()
+    return when {
+        s.contains("STORM") || s.contains("HEAVY") -> 3
+        s.contains("MODERATE") -> 2
+        s.contains("LIGHT") -> 1
+        else -> 2
+    }.coerceIn(1, 3)
+}
+
+// 确定性伪随机（0..1），保证每帧同一粒子参数一致
+private fun hash01(seed: Int): Float {
+    var x = seed * 1103515245 + 12345
+    x = x xor (x shr 13)
+    x *= -1640531527
+    x = x xor (x shr 16)
+    return ((x ushr 8) and 0xFFFF) / 65535f
+}
+
+private fun mod1(v: Float): Float {
+    val f = v - v.toInt()
+    return if (f < 0f) f + 1f else f
+}
+
 @Composable
-fun HeroWeatherFx(mode: HeroFxMode, level: Int, modifier: Modifier = Modifier) {
+fun WeatherSceneFx(mode: HeroFxMode, level: Int, modifier: Modifier = Modifier) {
     if (mode == HeroFxMode.NONE) return
-    var tSec by remember(mode) { mutableFloatStateOf(0f) }
+    var frameMs by remember { mutableLongStateOf(0L) }
     LaunchedEffect(mode) {
-        var start = -1L
         while (true) {
-            withFrameMillis { frame ->
-                if (start < 0L) start = frame
-                tSec = (frame - start) / 1000f
-            }
+            withFrameMillis { frameMs = it }
         }
     }
-    val t = tSec
-    val lv = level.coerceIn(1, 3)
+    val t = frameMs / 1000f
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        fun drawSnowLayer(count: Int, rMin: Float, rMax: Float, vMin: Float, vMax: Float, alpha: Float, swayAmpDp: Float, soft: Boolean, seedBase: Int) {
-            val margin = 16.dp.toPx()
-            val span = h + 2 * margin
+        val dpPx = density
+
+        // —— 天空罩染：半透明竖直渐变压在应用自带天空渐变上，与顶部栏不留硬界 ——
+        val wash = when (mode) {
+            HeroFxMode.SNOW -> listOf(
+                Color(0xFF5E6FA8).copy(alpha = 0.50f),
+                Color(0xFF8B9BD0).copy(alpha = 0.42f),
+                Color(0xFFB9C6E6).copy(alpha = 0.30f)
+            )
+            HeroFxMode.RAIN, HeroFxMode.THUNDER, HeroFxMode.SLEET, HeroFxMode.HAIL -> listOf(
+                Color(0xFF2C4A66).copy(alpha = 0.48f),
+                Color(0xFF476B8C).copy(alpha = 0.38f),
+                Color(0xFF7E9BB8).copy(alpha = 0.26f)
+            )
+            HeroFxMode.FOG -> listOf(
+                Color(0xFF8E9BA8).copy(alpha = 0.44f),
+                Color(0xFFAFBAC4).copy(alpha = 0.36f),
+                Color(0xFFCBD2D9).copy(alpha = 0.28f)
+            )
+            HeroFxMode.HAZE -> listOf(
+                Color(0xFF9A8A6C).copy(alpha = 0.40f),
+                Color(0xFFBBAE92).copy(alpha = 0.32f),
+                Color(0xFFD5CBB4).copy(alpha = 0.24f)
+            )
+            HeroFxMode.CLEAR_DAY -> listOf(
+                Color(0xFFFFE9B8).copy(alpha = 0.30f),
+                Color(0xFFFFF6DC).copy(alpha = 0.16f),
+                Color.Transparent
+            )
+            HeroFxMode.CLEAR_NIGHT -> listOf(
+                Color(0xFF101A38).copy(alpha = 0.42f),
+                Color(0xFF1D2C52).copy(alpha = 0.30f),
+                Color(0xFF2C3E66).copy(alpha = 0.18f)
+            )
+            HeroFxMode.CLOUDY -> listOf(
+                Color(0xFF5D7186).copy(alpha = 0.34f),
+                Color(0xFF8296AB).copy(alpha = 0.26f),
+                Color(0xFFA9BAC9).copy(alpha = 0.18f)
+            )
+            HeroFxMode.NONE -> emptyList()
+        }
+        if (wash.isNotEmpty()) {
+            drawRect(brush = Brush.verticalGradient(wash), size = size)
+        }
+
+        fun snowLayer(count: Int, rMin: Float, rMax: Float, vMin: Float, vMax: Float, alpha: Float, seedBase: Int, near: Boolean) {
             for (i in 0 until count) {
-                val idx = seedBase + i
-                val speed = (vMin + hashB(idx) * (vMax - vMin)).dp.toPx()
-                val y = wrapY(hashC(idx), span, speed, t, margin)
-                val sway = sin(t * (0.5f + hashA(idx) * 0.6f) + hashB(idx) * 6.28f) * swayAmpDp.dp.toPx()
-                val x = hashA(idx) * w + sway
-                val r = (rMin + hashC(idx + 999) * (rMax - rMin)).dp.toPx()
-                val center = Offset(x, y)
-                if (soft) {
+                val s1 = hash01(seedBase + i * 7 + 1)
+                val s2 = hash01(seedBase + i * 7 + 2)
+                val s3 = hash01(seedBase + i * 7 + 3)
+                val s4 = hash01(seedBase + i * 7 + 4)
+                val r = (rMin + (rMax - rMin) * s3) * dpPx
+                val speed = (vMin + (vMax - vMin) * s4) * dpPx
+                val fall = mod1(s2 + t * speed / h)
+                val y = fall * (h + 4 * r) - 2 * r
+                val sway = sin(t * (0.5f + s1 * 0.7f) + s1 * 6.283f) * 14f * dpPx * (0.5f + s3)
+                val x = mod1(s1 + sway / w) * w
+                if (near) {
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(Color.White.copy(alpha = alpha), Color.White.copy(alpha = 0f)),
-                            center = center,
+                            colors = listOf(Color.White.copy(alpha = alpha), Color.White.copy(alpha = alpha * 0.25f)),
+                            center = Offset(x, y),
                             radius = r
                         ),
                         radius = r,
-                        center = center
+                        center = Offset(x, y)
                     )
                 } else {
-                    drawCircle(color = Color.White.copy(alpha = alpha), radius = r, center = center)
+                    drawCircle(color = Color.White.copy(alpha = alpha), radius = r, center = Offset(x, y))
                 }
             }
         }
-        fun drawRain(count: Int, seedBase: Int) {
-            val margin = 30.dp.toPx()
-            val span = h + 2 * margin
+
+        fun rainLayer(count: Int, seedBase: Int, alphaScale: Float) {
             for (i in 0 until count) {
-                val idx = seedBase + i
-                val len = (11f + hashA(idx) * 8f).dp.toPx()
-                val speed = (520f + hashB(idx) * 240f).dp.toPx()
-                val y = wrapY(hashC(idx), span, speed, t, margin)
-                val x = hashA(idx + 555) * w + t * 26.dp.toPx() % w
-                val a = 0.28f + hashB(idx + 333) * 0.22f
+                val s1 = hash01(seedBase + i * 5 + 1)
+                val s2 = hash01(seedBase + i * 5 + 2)
+                val s3 = hash01(seedBase + i * 5 + 3)
+                val len = (11f + 8f * s3) * dpPx
+                val speed = (520f + 240f * s3) * dpPx
+                val y = mod1(s2 + t * speed / (h + len)) * (h + len) - len
+                val x = s1 * (w + len)
+                val a = (0.28f + 0.22f * s3) * alphaScale
                 drawLine(
-                    color = RainColor.copy(alpha = a),
+                    color = Color(0xFFCFE8FF).copy(alpha = a),
                     start = Offset(x, y),
-                    end = Offset(x + len * 0.22f, y + len),
-                    strokeWidth = 1.1.dp.toPx(),
+                    end = Offset(x - len * 0.22f, y + len),
+                    strokeWidth = 1.1f * dpPx,
                     cap = StrokeCap.Round
                 )
             }
         }
-        fun drawFogBanks(tint: Color, baseAlpha: Float) {
-            for (b in 0 until 4) {
-                val cx = hashA(b * 17 + 3) * w + sin(t * 0.05f + b * 1.7f) * 30.dp.toPx()
-                val cy = h * (0.35f + 0.18f * b)
-                val r = w * 0.55f
-                val center = Offset(cx, cy)
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(tint.copy(alpha = baseAlpha + b * 0.012f), tint.copy(alpha = 0f)),
-                        center = center,
-                        radius = r
-                    ),
-                    radius = r,
-                    center = center
-                )
-            }
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, tint.copy(alpha = 0.10f)),
-                    startY = h * 0.62f,
-                    endY = h
-                ),
-                topLeft = Offset(0f, h * 0.62f),
-                size = Size(w, h * 0.38f)
-            )
-        }
+
         when (mode) {
             HeroFxMode.SNOW -> {
-                drawSnowLayer(26 * lv, 1.0f, 1.8f, 14f, 22f, 0.45f, 6f, soft = false, seedBase = 0)
-                drawSnowLayer(16 * lv, 2.0f, 3.2f, 24f, 36f, 0.65f, 10f, soft = false, seedBase = 1000)
-                drawSnowLayer(7 * lv, 3.6f, 5.6f, 38f, 55f, 0.9f, 14f, soft = true, seedBase = 2000)
+                snowLayer(40 * level, 1.0f, 1.8f, 14f, 22f, 0.45f, 1000, near = false)
+                snowLayer(24 * level, 2.0f, 3.2f, 24f, 36f, 0.65f, 2000, near = false)
+                snowLayer(11 * level, 3.6f, 5.6f, 38f, 55f, 0.9f, 3000, near = true)
             }
-            HeroFxMode.RAIN -> drawRain(45 * lv, 0)
+            HeroFxMode.RAIN -> rainLayer(55 * level, 5000, 1f)
             HeroFxMode.THUNDER -> {
-                val local = t % 8f
-                val flash = pulse(local, 0f, 0.14f, 0.20f) + pulse(local, 0.22f, 0.40f, 0.12f)
-                if (flash > 0.003f) {
-                    drawRect(color = Color.White.copy(alpha = flash), size = size)
+                rainLayer(110, 6000, 1f)
+                val cyc = t % 8f
+                val flash = when {
+                    cyc < 0.45f -> {
+                        val p = cyc / 0.45f
+                        (if (p < 0.5f) p * 2f else (1f - p) * 2f) * 0.20f
+                    }
+                    cyc in 0.7f..1.0f -> {
+                        val p = (cyc - 0.7f) / 0.3f
+                        (if (p < 0.5f) p * 2f else (1f - p) * 2f) * 0.12f
+                    }
+                    else -> 0f
                 }
-                drawRain(90, 3000)
+                if (flash > 0.005f) {
+                    drawRect(color = Color(0xFFEAF2FF).copy(alpha = flash), size = size)
+                }
             }
             HeroFxMode.SLEET -> {
-                drawRain(22 * lv, 4000)
-                drawSnowLayer(8 * lv, 2.0f, 3.2f, 24f, 36f, 0.65f, 10f, soft = false, seedBase = 5000)
+                rainLayer(28 * level, 7000, 0.9f)
+                snowLayer(18 * level, 2.0f, 3.2f, 24f, 36f, 0.65f, 8000, near = false)
             }
             HeroFxMode.HAIL -> {
-                val margin = 16.dp.toPx()
-                val span = h + 2 * margin
-                for (i in 0 until 22 * lv) {
-                    val idx = 6000 + i
-                    val speed = (430f + hashB(idx) * 190f).dp.toPx()
-                    val y = wrapY(hashC(idx), span, speed, t, margin)
-                    val len = 7.dp.toPx()
-                    val x = hashA(idx) * w
+                for (i in 0 until 26 * level) {
+                    val s1 = hash01(9000 + i * 5 + 1)
+                    val s2 = hash01(9000 + i * 5 + 2)
+                    val s3 = hash01(9000 + i * 5 + 3)
+                    val len = (7f + 5f * s3) * dpPx
+                    val speed = (430f + 190f * s3) * dpPx
+                    val y = mod1(s2 + t * speed / (h + len)) * (h + len) - len
+                    val x = s1 * (w + len)
                     drawLine(
-                        color = HailColor.copy(alpha = 0.8f),
+                        color = Color(0xFFF2FAFF).copy(alpha = 0.8f),
                         start = Offset(x, y),
-                        end = Offset(x + len * 0.06f, y + len),
-                        strokeWidth = (1.6f + hashA(idx + 111) * 1.0f).dp.toPx(),
+                        end = Offset(x - len * 0.15f, y + len),
+                        strokeWidth = 1.6f * dpPx,
                         cap = StrokeCap.Round
                     )
                 }
             }
-            HeroFxMode.FOG -> drawFogBanks(Color.White, 0.055f)
-            HeroFxMode.HAZE -> {
-                drawFogBanks(HazeTint, 0.05f)
-                val spanX = w + 8.dp.toPx()
-                for (i in 0 until 40 * lv) {
-                    val idx = 7000 + i
-                    val speed = (10f + hashB(idx) * 16f).dp.toPx()
-                    val x = wrapX(hashA(idx), spanX, speed, t, 4.dp.toPx())
-                    val y = hashC(idx) * h
+            HeroFxMode.FOG, HeroFxMode.HAZE -> {
+                val bankColor = if (mode == HeroFxMode.FOG) Color(0xFFE8EEF2) else Color(0xFFD8CBB4)
+                for (i in 0 until 5) {
+                    val s1 = hash01(11000 + i * 3 + 1)
+                    val s2 = hash01(11000 + i * 3 + 2)
+                    val cx = mod1(s1 + t * (0.006f + s2 * 0.008f) * (if (i % 2 == 0) 1f else -1f)) * (w * 1.3f) - w * 0.15f
+                    val cy = h * (0.12f + 0.72f * s2)
+                    val r = w * (0.42f + 0.3f * s1)
                     drawCircle(
-                        color = HazeTint.copy(alpha = 0.25f),
-                        radius = (0.8f + hashA(idx + 222) * 0.6f).dp.toPx(),
-                        center = Offset(x, y)
+                        brush = Brush.radialGradient(
+                            colors = listOf(bankColor.copy(alpha = 0.13f), Color.Transparent),
+                            center = Offset(cx, cy),
+                            radius = r
+                        ),
+                        radius = r,
+                        center = Offset(cx, cy)
                     )
+                }
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, bankColor.copy(alpha = 0.16f)),
+                        startY = h * 0.55f,
+                        endY = h
+                    ),
+                    size = size
+                )
+                if (mode == HeroFxMode.HAZE) {
+                    for (i in 0 until 40 * level) {
+                        val s1 = hash01(12000 + i * 5 + 1)
+                        val s2 = hash01(12000 + i * 5 + 2)
+                        val x = mod1(s1 + t * 0.02f * (0.5f + s2)) * w
+                        val y = s2 * h
+                        drawCircle(color = Color(0xFFEDE3CC).copy(alpha = 0.35f), radius = 1.3f * dpPx, center = Offset(x, y))
+                    }
                 }
             }
             HeroFxMode.CLEAR_DAY -> {
-                val breathe = 1f + 0.08f * sin(t * (2f * PI.toFloat() / 7f))
-                val center = Offset(w * 0.78f, h * 0.16f)
-                val r = w * 0.5f
+                val pulse = 0.24f + 0.04f * sin(t * 0.6f)
+                val cx = w * 0.82f
+                val cy = h * 0.10f
+                val r = w * 0.55f
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(SunTint.copy(alpha = 0.26f * breathe), SunTint.copy(alpha = 0f)),
-                        center = center,
+                        colors = listOf(Color(0xFFFFF3C4).copy(alpha = pulse), Color.Transparent),
+                        center = Offset(cx, cy),
                         radius = r
                     ),
                     radius = r,
-                    center = center
+                    center = Offset(cx, cy)
                 )
-                for (i in 0 until 5) {
-                    val idx = 8000 + i
+                for (i in 0 until 6) {
+                    val s1 = hash01(13000 + i * 3 + 1)
+                    val s2 = hash01(13000 + i * 3 + 2)
+                    val tw = 0.5f + 0.5f * sin(t * (0.7f + s1) + s1 * 6.283f)
                     drawCircle(
-                        color = SunTint.copy(alpha = 0.10f),
-                        radius = (1.2f + hashA(idx) * 1.2f).dp.toPx(),
-                        center = Offset(hashA(idx) * w, hashB(idx) * h * 0.5f)
+                        color = Color(0xFFFFF8DC).copy(alpha = 0.10f + 0.14f * tw),
+                        radius = (1.2f + 1.2f * s2) * dpPx,
+                        center = Offset(s1 * w, s2 * h * 0.5f)
                     )
                 }
             }
             HeroFxMode.CLEAR_NIGHT -> {
-                val glowCenter = Offset(w * 0.80f, h * 0.14f)
-                val gr = w * 0.30f
+                val cx = w * 0.82f
+                val cy = h * 0.10f
+                val r = w * 0.4f
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(MoonTint.copy(alpha = 0.14f), MoonTint.copy(alpha = 0f)),
-                        center = glowCenter,
-                        radius = gr
+                        colors = listOf(Color(0xFFF4F7FF).copy(alpha = 0.20f), Color.Transparent),
+                        center = Offset(cx, cy),
+                        radius = r
                     ),
-                    radius = gr,
-                    center = glowCenter
+                    radius = r,
+                    center = Offset(cx, cy)
                 )
-                for (i in 0 until 46) {
-                    val idx = 9000 + i
-                    val a = 0.35f + 0.30f * sin(t * (0.4f + hashC(idx) * 0.6f) + hashB(idx) * 6.28f)
+                for (i in 0 until 60) {
+                    val s1 = hash01(14000 + i * 3 + 1)
+                    val s2 = hash01(14000 + i * 3 + 2)
+                    val s3 = hash01(14000 + i * 3 + 3)
+                    val tw = 0.5f + 0.5f * sin(t * (0.5f + s3 * 0.8f) + s1 * 6.283f)
                     drawCircle(
-                        color = Color.White.copy(alpha = a.coerceIn(0.05f, 0.65f)),
-                        radius = (0.8f + hashA(idx) * 0.8f).dp.toPx(),
-                        center = Offset(hashA(idx + 444) * w, hashB(idx + 555) * h * 0.72f)
+                        color = Color.White.copy(alpha = 0.25f + 0.5f * tw * s3),
+                        radius = (0.8f + 1.3f * s2) * dpPx,
+                        center = Offset(s1 * w, s2 * h * 0.7f)
                     )
                 }
             }
             HeroFxMode.CLOUDY -> {
-                for (b in 0 until 3) {
-                    val idx = 9500 + b * 13
-                    val r = w * (0.4f + hashA(idx) * 0.2f)
-                    val speed = (4f + hashB(idx) * 4f).dp.toPx()
-                    val cx = wrapX(hashA(idx + 7), w + 2 * r, speed, t, r)
-                    val cy = h * (0.05f + hashC(idx) * 0.30f)
-                    val tint = if (b % 2 == 0) Color.White.copy(alpha = 0.045f) else CloudShade.copy(alpha = 0.05f)
-                    val center = Offset(cx, cy)
+                for (i in 0 until 4) {
+                    val s1 = hash01(15000 + i * 3 + 1)
+                    val s2 = hash01(15000 + i * 3 + 2)
+                    val cx = mod1(s1 + t * 0.005f * (if (i % 2 == 0) 1f else -0.7f)) * (w * 1.4f) - w * 0.2f
+                    val cy = h * (0.08f + 0.4f * s2)
+                    val r = w * (0.5f + 0.35f * s1)
+                    val c = if (i % 2 == 0) Color.White else Color(0xFF9FB6CC)
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(tint, tint.copy(alpha = 0f)),
-                            center = center,
+                            colors = listOf(c.copy(alpha = 0.055f), Color.Transparent),
+                            center = Offset(cx, cy),
                             radius = r
                         ),
                         radius = r,
-                        center = center
+                        center = Offset(cx, cy)
                     )
                 }
             }
@@ -297,29 +334,28 @@ fun HeroWeatherFx(mode: HeroFxMode, level: Int, modifier: Modifier = Modifier) {
     }
 }
 
-private val FrostBlue = Color(0xFFBFE8FF)
-private val FrostWhite = Color(0xFFEAF9FF)
-
 /**
- * 冰冻霜效（结冰预警时，静态）：铺在顶部天气区，模拟冻住的玻璃——
- * 四角与四边结霜、边角最厚向中间渐薄，霜晶向边缘偏聚；不动画。
- * 原先在胶囊上的霜效按「借鉴小米天气」的方案移到这里。
+ * 整屏结霜（静态，无动画无闪烁）：四角霜团最厚、向中心消退，四边霜带，
+ * 边缘霜晶与角部霜枝。结冰预警时罩在整个首页之上，像一块冻住的玻璃。
  */
 @Composable
-fun HeroFrost(modifier: Modifier = Modifier) {
+fun ScreenFrost(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        // 四角霜
-        val cornerR = maxOf(w, h) * 0.38f
-        listOf(
+        val dpPx = density
+        val minDim = minOf(w, h)
+        val cornerR = minDim * 0.62f
+
+        val corners = listOf(
             Offset(0f, 0f), Offset(w, 0f), Offset(0f, h), Offset(w, h)
-        ).forEach { c ->
+        )
+        for (c in corners) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        FrostWhite.copy(alpha = 0.34f),
-                        FrostBlue.copy(alpha = 0.12f),
+                        Color(0xFFEAF9FF).copy(alpha = 0.34f),
+                        Color(0xFFBFE8FF).copy(alpha = 0.12f),
                         Color.Transparent
                     ),
                     center = c,
@@ -330,70 +366,84 @@ fun HeroFrost(modifier: Modifier = Modifier) {
             )
         }
         // 四边霜带
-        val bandX = w * 0.14f
-        val bandY = h * 0.14f
+        val band = minDim * 0.10f
         drawRect(
-            brush = Brush.verticalGradient(listOf(FrostWhite.copy(alpha = 0.16f), Color.Transparent), startY = 0f, endY = bandY),
-            size = Size(w, bandY)
+            brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), startY = 0f, endY = band),
+            size = size
         )
         drawRect(
-            brush = Brush.verticalGradient(listOf(Color.Transparent, FrostWhite.copy(alpha = 0.16f)), startY = h - bandY, endY = h),
-            topLeft = Offset(0f, h - bandY),
-            size = Size(w, bandY)
+            brush = Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.16f)), startY = h - band, endY = h),
+            size = size
         )
         drawRect(
-            brush = Brush.horizontalGradient(listOf(FrostWhite.copy(alpha = 0.16f), Color.Transparent), startX = 0f, endX = bandX),
-            size = Size(bandX, h)
+            brush = Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.Transparent), startX = 0f, endX = band),
+            size = size
         )
         drawRect(
-            brush = Brush.horizontalGradient(listOf(Color.Transparent, FrostWhite.copy(alpha = 0.16f)), startX = w - bandX, endX = w),
-            topLeft = Offset(w - bandX, 0f),
-            size = Size(bandX, h)
+            brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.13f)), startX = w - band, endX = w),
+            size = size
         )
-        // 霜晶：向边缘偏聚，约 1/3 画四角星，其余画圆点
-        val band = minOf(w, h) * 0.16f
-        for (i in 0 until 90) {
-            val along = hashA(i + 20000)
-            val distFrac = hashB(i + 20000).let { it * it }
-            val dist = distFrac * band
-            val pos = when (i % 4) {
-                0 -> Offset(along * w, dist)
-                1 -> Offset(along * w, h - dist)
-                2 -> Offset(dist, along * h)
-                else -> Offset(w - dist, along * h)
+        // 边缘霜晶：按序号轮转四边，越靠边越密
+        for (i in 0 until 110) {
+            val s1 = hash01(21000 + i * 5 + 1)
+            val s2 = hash01(21000 + i * 5 + 2)
+            val s3 = hash01(21000 + i * 5 + 3)
+            val s4 = hash01(21000 + i * 5 + 4)
+            val edgeBias = s4 * s4
+            val x = when (i % 4) {
+                0 -> s1 * w * edgeBias
+                1 -> w - s1 * w * edgeBias
+                else -> s1 * w
             }
-            val a = (1f - distFrac) * 0.5f
-            val r = (0.8f + hashC(i + 20000) * 1.4f).dp.toPx()
+            val y = when (i % 4) {
+                2 -> s2 * h * edgeBias
+                3 -> h - s2 * h * edgeBias
+                else -> s2 * h
+            }
+            val r = (0.8f + 1.8f * s3) * dpPx
+            val a = 0.25f + 0.45f * s3
             if (i % 3 == 0) {
-                val color = FrostWhite.copy(alpha = a)
-                val sw = 0.9.dp.toPx()
-                drawLine(color, Offset(pos.x - r, pos.y), Offset(pos.x + r, pos.y), sw, StrokeCap.Round)
-                drawLine(color, Offset(pos.x, pos.y - r), Offset(pos.x, pos.y + r), sw, StrokeCap.Round)
+                val arm = r * 2.4f
+                drawLine(Color.White.copy(alpha = a), Offset(x - arm, y), Offset(x + arm, y), strokeWidth = 1f * dpPx, cap = StrokeCap.Round)
+                drawLine(Color.White.copy(alpha = a), Offset(x, y - arm), Offset(x, y + arm), strokeWidth = 1f * dpPx, cap = StrokeCap.Round)
             } else {
-                drawCircle(color = FrostWhite.copy(alpha = a), radius = r * 0.55f, center = pos)
+                drawCircle(Color.White.copy(alpha = a), radius = r, center = Offset(x, y))
             }
         }
-        // 角部枝晶：每角 6 条短线
-        val corners = listOf(
-            Offset(6.dp.toPx(), 6.dp.toPx()),
-            Offset(w - 6.dp.toPx(), 6.dp.toPx()),
-            Offset(6.dp.toPx(), h - 6.dp.toPx()),
-            Offset(w - 6.dp.toPx(), h - 6.dp.toPx())
-        )
-        for (c in corners.indices) {
-            for (j in 0 until 6) {
-                val idx = 21000 + c * 100 + j
-                val ang = hashA(idx) * PI.toFloat() * 2f
-                val len = (6f + hashB(idx) * 8f).dp.toPx()
-                val start = Offset(
-                    corners[c].x + (hashC(idx) - 0.5f) * band * 0.8f,
-                    corners[c].y + (hashA(idx + 31) - 0.5f) * band * 0.8f
+        // 角部霜枝：每角 6 条短线向内伸展
+        for ((ci, c) in corners.withIndex()) {
+            val inwardX = if (c.x == 0f) 1f else -1f
+            val inwardY = if (c.y == 0f) 1f else -1f
+            for (k in 0 until 6) {
+                val s1 = hash01(22000 + ci * 100 + k * 7 + 1)
+                val s2 = hash01(22000 + ci * 100 + k * 7 + 2)
+                val ang = (s1 * 0.9f + 0.05f) * (PI.toFloat() / 2f)
+                val len = (14f + 26f * s2) * dpPx
+                val dx = cos(ang) * inwardX
+                val dy = sin(ang) * inwardY
+                val start = Offset(c.x + dx * cornerR * 0.12f * s2, c.y + dy * cornerR * 0.12f * s2)
+                drawLine(
+                    color = Color(0xFFEAF9FF).copy(alpha = 0.30f),
+                    start = start,
+                    end = Offset(start.x + dx * len, start.y + dy * len),
+                    strokeWidth = 1.1f * dpPx,
+                    cap = StrokeCap.Round
+                )
+                val mx = start.x + dx * len * 0.55f
+                val my = start.y + dy * len * 0.55f
+                val bl = len * 0.35f
+                drawLine(
+                    color = Color(0xFFEAF9FF).copy(alpha = 0.22f),
+                    start = Offset(mx, my),
+                    end = Offset(mx + dx * bl * 0.7f + dy * bl * 0.7f, my + dy * bl * 0.7f - dx * bl * 0.7f),
+                    strokeWidth = 0.9f * dpPx,
+                    cap = StrokeCap.Round
                 )
                 drawLine(
-                    color = FrostWhite.copy(alpha = 0.30f),
-                    start = start,
-                    end = Offset(start.x + kotlin.math.cos(ang) * len, start.y + kotlin.math.sin(ang) * len),
-                    strokeWidth = 1.dp.toPx(),
+                    color = Color(0xFFEAF9FF).copy(alpha = 0.22f),
+                    start = Offset(mx, my),
+                    end = Offset(mx + dx * bl * 0.7f - dy * bl * 0.7f, my + dy * bl * 0.7f + dx * bl * 0.7f),
+                    strokeWidth = 0.9f * dpPx,
                     cap = StrokeCap.Round
                 )
             }

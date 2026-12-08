@@ -839,7 +839,7 @@ private fun WeatherContentBody(
         alerts.isNotEmpty() -> CapsuleTone.ALERT
         else -> CapsuleTone.RAIN
     }
-    // 冰冻霜效（借鉴小米天气）：结冰预警时在顶部天气区四边结霜，不再叠在胶囊上
+    // 冰冻霜效（照小米天气）：结冰预警时整屏四边结霜
     val iceAlert = alerts.any { it.title.contains("结冰") }
     val frostOn = iceAlert || demoIce
 
@@ -875,6 +875,12 @@ private fun WeatherContentBody(
             .fillMaxSize()
             .pullRefresh(pullRefreshState)
     ) {
+        // 全屏天气场景（照小米天气）：整页背景即天气场景，内容卡片浮在其上
+        WeatherSceneFx(
+            mode = sceneFxMode(fxSkycon),
+            level = sceneFxLevel(fxSkycon),
+            modifier = Modifier.matchParentSize()
+        )
         CompositionLocalProvider(LocalSnowCap provides snowCapLevel) {
         Column(
             modifier = Modifier
@@ -900,23 +906,12 @@ private fun WeatherContentBody(
                 Spacer(modifier = Modifier.height(44.dp))
             }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                CurrentWeather(
-                    realtime = realtime,
-                    todayHigh = todayTemp?.max,
-                    todayLow = todayTemp?.min,
-                    skyconOverride = fxSkycon
-                )
-                // 顶部天气区动态场景特效（借鉴小米天气）：飘雪/雨丝/雷电/雾等
-                HeroWeatherFx(
-                    mode = heroFxMode(fxSkycon),
-                    level = heroFxLevel(fxSkycon),
-                    modifier = Modifier.matchParentSize()
-                )
-                if (frostOn) {
-                    HeroFrost(modifier = Modifier.matchParentSize())
-                }
-            }
+            CurrentWeather(
+                realtime = realtime,
+                todayHigh = todayTemp?.max,
+                todayLow = todayTemp?.min,
+                skyconOverride = fxSkycon
+            )
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -1052,6 +1047,11 @@ private fun WeatherContentBody(
             }
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
         }
+        }
+
+        // 结冰霜效：整屏四边结霜，罩在内容之上、胶囊之下
+        if (frostOn) {
+            ScreenFrost(modifier = Modifier.matchParentSize())
         }
 
         if (capsuleText != null) {
