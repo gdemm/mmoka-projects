@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
+import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.pager.HorizontalPager
@@ -771,13 +772,23 @@ private fun WeatherContentBody(
     val capsuleScope = rememberCoroutineScope()
     // 照参考视频：下滑超过一小段后胶囊收缩成图标小药丸，滑回顶部重新展开
     val capsuleCollapsed by remember { derivedStateOf { scrollState.value > 140 } }
+    // 特效演示开关（仅 CI 截图用）：fx_demo 偏好可强制指定 skycon / 结冰霜效；
+    // 平时该偏好不存在，对正常使用没有任何影响
+    val bodyCtx = LocalContext.current
+    val fxDemo = remember(bodyCtx) {
+        runCatching { bodyCtx.getSharedPreferences("fx_demo", Context.MODE_PRIVATE) }.getOrNull()
+    }
+    val demoSkycon = fxDemo?.getString("skycon", null)
+    val demoIce = fxDemo?.getBoolean("ice", false) == true
+    val fxSkycon = debugSkycon ?: demoSkycon ?: realtime?.skycon
+
     // 下雪时开启卡片顶部积雪特效（借鉴彩云天气）：雪越大积雪越厚、层数越多
     val snowCapLevel = when {
-        realtime?.skycon?.contains("HEAVY_SNOW") == true ||
-            realtime?.skycon?.contains("STORM_SNOW") == true -> 3
-        realtime?.skycon?.contains("MODERATE_SNOW") == true -> 2
-        realtime?.skycon?.contains("LIGHT_SNOW") == true -> 1
-        realtime?.skycon?.contains("SNOW") == true -> 2
+        fxSkycon?.contains("HEAVY_SNOW") == true ||
+            fxSkycon?.contains("STORM_SNOW") == true -> 3
+        fxSkycon?.contains("MODERATE_SNOW") == true -> 2
+        fxSkycon?.contains("LIGHT_SNOW") == true -> 1
+        fxSkycon?.contains("SNOW") == true -> 2
         else -> 0
     }
 
@@ -828,11 +839,9 @@ private fun WeatherContentBody(
         alerts.isNotEmpty() -> CapsuleTone.ALERT
         else -> CapsuleTone.RAIN
     }
-    // 胶囊特效按预警类型：道路结冰→冰冻霜花
-    val capsuleEffect = when {
-        alerts.any { it.title.contains("结冰") } -> CapsuleEffect.ICE
-        else -> CapsuleEffect.NONE
-    }
+    // 冰冻霜效（借鉴小米天气）：结冰预警时在顶部天气区四边结霜，不再叠在胶囊上
+    val iceAlert = alerts.any { it.title.contains("结冰") }
+    val frostOn = iceAlert || demoIce
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
@@ -891,12 +900,23 @@ private fun WeatherContentBody(
                 Spacer(modifier = Modifier.height(44.dp))
             }
 
-            CurrentWeather(
-                realtime = realtime,
-                todayHigh = todayTemp?.max,
-                todayLow = todayTemp?.min,
-                skyconOverride = debugSkycon
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                CurrentWeather(
+                    realtime = realtime,
+                    todayHigh = todayTemp?.max,
+                    todayLow = todayTemp?.min,
+                    skyconOverride = fxSkycon
+                )
+                // 顶部天气区动态场景特效（借鉴小米天气）：飘雪/雨丝/雷电/雾等
+                HeroWeatherFx(
+                    mode = heroFxMode(fxSkycon),
+                    level = heroFxLevel(fxSkycon),
+                    modifier = Modifier.matchParentSize()
+                )
+                if (frostOn) {
+                    HeroFrost(modifier = Modifier.matchParentSize())
+                }
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -1046,7 +1066,7 @@ private fun WeatherContentBody(
                     showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
                     tone = capsuleTone,
                     collapsed = capsuleCollapsed,
-                    effect = capsuleEffect,
+                    effect = CapsuleEffect.NONE,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)

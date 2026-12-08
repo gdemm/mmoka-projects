@@ -1,0 +1,15 @@
+appId: com.skypulse.weather.windtest
+---
+# 特效演示流程：CI 里靠 fx_demo 偏好强制指定 skycon 后启动截图，
+# 验证顶部天气区的场景特效（雪/霜/雨/雷电/雾）。应用数据已由主流程备好。
+- launchApp
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "北京市"
+    timeout: 45000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: shots/07-fx
