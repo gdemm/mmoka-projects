@@ -36,6 +36,9 @@ name: SkyPulse key pages
     duration: 600
 - waitForAnimationToEnd:
     timeout: 3000
+- tapOn:
+    text: "Wait"
+    optional: true
 - takeScreenshot: shots/03-home-scrolled
 - swipe:
     start: 50%, 75%
@@ -44,7 +47,7 @@ name: SkyPulse key pages
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: shots/04-home-scrolled2
-# 回到顶部，进设置页（入口文字因版本而异，点不到就只保留首页图）
+# 回到顶部，点右上角 ⋮ 菜单进设置页
 - swipe:
     start: 50%, 30%
     end: 50%, 80%
@@ -54,8 +57,15 @@ name: SkyPulse key pages
     end: 50%, 80%
     duration: 600
 - tapOn:
+    point: "85%, 10%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
     text: "设置"
     optional: true
 - waitForAnimationToEnd:
     timeout: 4000
+- tapOn:
+    text: "Wait"
+    optional: true
 - takeScreenshot: shots/05-settings
