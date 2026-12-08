@@ -57,7 +57,7 @@ jobs:
             echo PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9InllcyIgPz4KPG1hcD4KPGZsb2F0IG5hbWU9ImNhY2hlZF9sYXQiIHZhbHVlPSIzOS45MDQyIiAvPgo8ZmxvYXQgbmFtZT0iY2FjaGVkX2xvbiIgdmFsdWU9IjExNi40MDc0IiAvPgo8c3RyaW5nIG5hbWU9ImNhY2hlZF9uYW1lIj7ljJfkuqzluII8L3N0cmluZz4KPGxvbmcgbmFtZT0iY2FjaGVkX3RpbWUiIHZhbHVlPSIxNzk2MDAwMDAwMDAwIiAvPgo8ZmxvYXQgbmFtZT0iY2FjaGVkX2FjY3VyYWN5IiB2YWx1ZT0iMzAuMCIgLz4KPC9tYXA+Cg== | base64 -d > location_cache.xml; timeout 30 adb push location_cache.xml /data/local/tmp/location_cache.xml; timeout 20 adb shell run-as com.skypulse.weather.windtest mkdir -p shared_prefs; timeout 20 adb shell run-as com.skypulse.weather.windtest cp /data/local/tmp/location_cache.xml shared_prefs/location_cache.xml; true
             timeout 900 "$HOME/.maestro/bin/maestro" test .maestro/skypulse.yaml || true
             mkdir -p shots-out && adb shell ping -c 2 wrapper.cyapi.cn > shots-out/net.txt 2>&1; adb logcat -d > shots-out/logcat.txt 2>&1; true
-            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
+            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-menu 06-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
       - name: Upload emulator screenshots
         if: always()
         uses: actions/upload-artifact@v4

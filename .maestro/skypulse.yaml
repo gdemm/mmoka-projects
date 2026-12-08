@@ -63,9 +63,10 @@ name: SkyPulse key pages
     end: 50%, 80%
     duration: 600
 - tapOn:
-    point: "85%, 10%"
+    point: "91%, 8%"
 - waitForAnimationToEnd:
     timeout: 3000
+- takeScreenshot: shots/05-menu
 - tapOn:
     text: "设置"
     optional: true
@@ -74,4 +75,4 @@ name: SkyPulse key pages
 - tapOn:
     text: "Wait"
     optional: true
-- takeScreenshot: shots/05-settings
+- takeScreenshot: shots/06-settings
