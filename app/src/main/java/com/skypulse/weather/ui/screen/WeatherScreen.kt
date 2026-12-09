@@ -382,6 +382,20 @@ fun WeatherScreen(
                                     { enabled: Boolean -> cityPagerScrollEnabled = enabled }
                                 }
 
+                                // 全屏天气场景铺在最外层：含状态栏与标题区，整页一个连续场景，
+                                // 不再在标题区下方出现分界横带（用户 2026-12-09：顶部改回老版统一颜色）
+                                val sceneCtx = LocalContext.current
+                                val sceneFxDemo = remember(sceneCtx) {
+                                    runCatching { sceneCtx.getSharedPreferences("fx_demo", Context.MODE_PRIVATE) }.getOrNull()
+                                }
+                                val outerSceneSkycon = debugPreset?.skycon ?: sceneFxDemo?.getString("skycon", null) ?: state.weather.result?.realtime?.skycon
+                                Box(modifier = Modifier.fillMaxSize()) {
+                                    WeatherSceneFx(
+                                        mode = sceneFxMode(outerSceneSkycon),
+                                        level = sceneFxLevel(outerSceneSkycon),
+                                        modifier = Modifier.matchParentSize()
+                                    )
+
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -515,6 +529,7 @@ fun WeatherScreen(
                                         }
                                         }
                                     }
+                                }
                                 }
                             }
                             is WeatherUiState.Error -> {
@@ -875,12 +890,7 @@ private fun WeatherContentBody(
             .fillMaxSize()
             .pullRefresh(pullRefreshState)
     ) {
-        // 全屏天气场景（照小米天气）：整页背景即天气场景，内容卡片浮在其上
-        WeatherSceneFx(
-            mode = sceneFxMode(fxSkycon),
-            level = sceneFxLevel(fxSkycon),
-            modifier = Modifier.matchParentSize()
-        )
+        // 天气场景已移到最外层铺满整屏（见 CityDetail 分支），这里不再重复绘制
         CompositionLocalProvider(LocalSnowCap provides snowCapLevel) {
         Column(
             modifier = Modifier
