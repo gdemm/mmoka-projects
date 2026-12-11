@@ -783,7 +783,7 @@ private fun WeatherContentBody(
     }
     var showWindDetail by remember { mutableStateOf(false) }
 
-    // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警 > 防风提醒
+    // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警；防风提醒单独一个胶囊排在下面
     val capsulePrecipNow = realtime?.skycon?.let { sc ->
         sc.contains("RAIN") || sc.contains("SNOW") || sc.contains("SLEET") || sc.contains("HAIL")
     } == true || (realtime?.precipitation?.local?.intensity ?: 0.0) > 0.0
@@ -800,7 +800,6 @@ private fun WeatherContentBody(
             else -> "即将下雨"
         }
         alerts.isNotEmpty() -> alerts.first().title
-        windTip != null -> windTip.short
         else -> null
     }
     val capsuleIconType: String? = when {
@@ -815,7 +814,6 @@ private fun WeatherContentBody(
             java.time.LocalTime.now().hour
         ).icon
         alerts.isNotEmpty() -> null
-        windTip != null -> "wind"
         else -> null
     }
     val capsuleTone = when {
@@ -837,7 +835,6 @@ private fun WeatherContentBody(
             alerts.first().title.contains("蓝色") || alerts.first().level?.contains("蓝") == true -> CapsuleTone.ALERT_BLUE
             else -> CapsuleTone.ALERT
         }
-        windTip != null -> CapsuleTone.WIND
         else -> CapsuleTone.RAIN
     }
     // 冰冻霜效：只显示在悬浮胶囊和短时降水卡上（用户 2026-12-09 定）
@@ -1058,21 +1055,16 @@ private fun WeatherContentBody(
         }
         }
 
-        val windShowing = !capsulePrecipNow && rainTip == null && alerts.isEmpty() && windTip != null
-        val capsuleHiddenByScroll = windShowing && settings.windCapsuleHideOnScroll && capsuleCollapsed
-        if (capsuleText != null && !capsuleHiddenByScroll) {
+        val windHiddenByScroll = windTip != null && settings.windCapsuleHideOnScroll && capsuleCollapsed
+        if (capsuleText != null || (windTip != null && !windHiddenByScroll)) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .onSizeChanged { capsuleBoxSize = it }
             ) {
-                StatusCapsule(
-                    iconType = capsuleIconType,
-                    text = capsuleText,
-                    showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
-                    tone = capsuleTone,
-                    collapsed = capsuleCollapsed,
-                    effect = if (frostOn) CapsuleEffect.ICE else CapsuleEffect.NONE,
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)
@@ -1089,16 +1081,36 @@ private fun WeatherContentBody(
                                 )
                             }
                         }
-                        .clickable {
-                            if (alerts.isNotEmpty() && !windShowing) {
-                                onAlertClick(0)
-                            } else if (rainTip != null && !windShowing) {
-                                capsuleScope.launch { scrollState.animateScrollTo(rainTipCardOffsetY) }
-                            } else if (windShowing) {
-                                showWindDetail = true
+                ) {
+                    if (capsuleText != null) {
+                        StatusCapsule(
+                            iconType = capsuleIconType,
+                            text = capsuleText,
+                            showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
+                            tone = capsuleTone,
+                            collapsed = capsuleCollapsed,
+                            effect = if (frostOn) CapsuleEffect.ICE else CapsuleEffect.NONE,
+                            modifier = Modifier.clickable {
+                                if (alerts.isNotEmpty()) {
+                                    onAlertClick(0)
+                                } else if (rainTip != null) {
+                                    capsuleScope.launch { scrollState.animateScrollTo(rainTipCardOffsetY) }
+                                }
                             }
-                        }
-                )
+                        )
+                    }
+                    if (windTip != null && !windHiddenByScroll) {
+                        StatusCapsule(
+                            iconType = "wind",
+                            text = windTip.short,
+                            showAlert = false,
+                            tone = CapsuleTone.WIND,
+                            collapsed = capsuleCollapsed,
+                            effect = CapsuleEffect.NONE,
+                            modifier = Modifier.clickable { showWindDetail = true }
+                        )
+                    }
+                }
             }
         }
         if (showWindDetail && windTip != null) {
