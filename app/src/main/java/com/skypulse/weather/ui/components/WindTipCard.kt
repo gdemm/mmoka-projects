@@ -101,10 +101,17 @@ fun WindTipCard(
     }
 
     if (showDetail) {
+        WindTipDialog(info = info, onDismiss = { showDetail = false })
+    }
+}
+
+@Composable
+fun WindTipDialog(info: WindTipInfo, onDismiss: () -> Unit) {
+    run {
         val gustSpeed = info.maxGustSpeedKmh
         val gustTime = WeatherUtils.formatHourShort(info.maxGustDateTime).ifBlank { "—" }
         AlertDialog(
-            onDismissRequest = { showDetail = false },
+            onDismissRequest = onDismiss,
             containerColor = IosCardBg,
             shape = RoundedCornerShape(14.dp),
             title = {
@@ -147,7 +154,7 @@ fun WindTipCard(
                     color = WindTipGreen,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { showDetail = false }
+                        .clickable { onDismiss() }
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }

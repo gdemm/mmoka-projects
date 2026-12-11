@@ -429,25 +429,6 @@ fun WeatherScreen(
                                                 skipLifecycleCardAnimation
                                             )
                                     ) {
-                                        val headerCity = effectiveCities.getOrNull(pagerState.currentPage)
-                                        val headerHourly = headerCity?.let { cityWeatherMap[it.id]?.weather?.result?.hourly }
-                                        val headerWindTip = remember(headerHourly, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
-                                            if (settings.windCapsuleEnabled) WindTipPolicy.evaluate(headerHourly, settings.windCapsuleMinLevel) else null
-                                        }
-                                        // 下滑隐藏、上滑/回顶显示
-                                        val headerScroll = scrollStates[headerCity?.id ?: "current_location"]
-                                        var capsuleScrolledAway by remember { mutableStateOf(false) }
-                                        LaunchedEffect(headerScroll) {
-                                            capsuleScrolledAway = false
-                                            val st = headerScroll ?: return@LaunchedEffect
-                                            var last = st.value
-                                            snapshotFlow { st.value }.collect { v ->
-                                                if (v <= 0) capsuleScrolledAway = false
-                                                else if (v > last + 6) capsuleScrolledAway = true
-                                                else if (v < last - 6) capsuleScrolledAway = false
-                                                last = v
-                                            }
-                                        }
                                         Box(modifier = Modifier.fillMaxSize()) {
                                         HorizontalPager(
                                             state = pagerState,
@@ -511,21 +492,11 @@ fun WeatherScreen(
                                                             showMembershipDialog = true
                                                         }
                                                     },
-                                                    onRadarClick = { viewModel.navigateToRadarMap() },
-                                                    reserveCapsuleSpace = settings.windCapsuleEnabled &&
-                                                        WindTipPolicy.evaluate(contentState.weather.result?.hourly, settings.windCapsuleMinLevel) != null
+                                                    onRadarClick = { viewModel.navigateToRadarMap() }
                                                 )
                                             } else {
                                                 LoadingShimmer(modifier = Modifier.fillMaxSize())
                                             }
-                                        }
-                                        // X 式悬浮胶囊：浮在内容上方，滑入出现
-                                        headerWindTip?.let {
-                                            WindTipCard(
-                                                info = it,
-                                                visible = !(settings.windCapsuleHideOnScroll && capsuleScrolledAway),
-                                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
-                                            )
                                         }
                                         }
                                     }
@@ -755,8 +726,7 @@ private fun WeatherContentBody(
     showBookmark: Boolean = false,
     isBookmarked: Boolean = false,
     onBookmarkClick: () -> Unit = {},
-    onRadarClick: () -> Unit = {},
-    reserveCapsuleSpace: Boolean = false
+    onRadarClick: () -> Unit = {}
 ) {
     val result = state.weather.result
     val realtime = result?.realtime
@@ -807,7 +777,13 @@ private fun WeatherContentBody(
         else -> 0
     }
 
-    // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警
+    // 防风提醒并入同一个悬浮胶囊（不再单独浮一个，避免两个胶囊重叠）
+    val windTip = remember(result?.hourly, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
+        if (settings.windCapsuleEnabled) WindTipPolicy.evaluate(result?.hourly, settings.windCapsuleMinLevel) else null
+    }
+    var showWindDetail by remember { mutableStateOf(false) }
+
+    // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警 > 防风提醒
     val capsulePrecipNow = realtime?.skycon?.let { sc ->
         sc.contains("RAIN") || sc.contains("SNOW") || sc.contains("SLEET") || sc.contains("HAIL")
     } == true || (realtime?.precipitation?.local?.intensity ?: 0.0) > 0.0
@@ -824,6 +800,7 @@ private fun WeatherContentBody(
             else -> "即将下雨"
         }
         alerts.isNotEmpty() -> alerts.first().title
+        windTip != null -> windTip.short
         else -> null
     }
     val capsuleIconType: String? = when {
@@ -837,6 +814,8 @@ private fun WeatherContentBody(
             },
             java.time.LocalTime.now().hour
         ).icon
+        alerts.isNotEmpty() -> null
+        windTip != null -> "wind"
         else -> null
     }
     val capsuleTone = when {
@@ -851,7 +830,14 @@ private fun WeatherContentBody(
             rainTip.message.contains("雪") -> CapsuleTone.SNOW
             else -> CapsuleTone.RAIN
         }
-        alerts.isNotEmpty() -> CapsuleTone.ALERT
+        alerts.isNotEmpty() -> when {
+            alerts.first().title.contains("红色") || alerts.first().level?.contains("红") == true -> CapsuleTone.ALERT_RED
+            alerts.first().title.contains("橙色") || alerts.first().level?.contains("橙") == true -> CapsuleTone.ALERT_ORANGE
+            alerts.first().title.contains("黄色") || alerts.first().level?.contains("黄") == true -> CapsuleTone.ALERT_YELLOW
+            alerts.first().title.contains("蓝色") || alerts.first().level?.contains("蓝") == true -> CapsuleTone.ALERT_BLUE
+            else -> CapsuleTone.ALERT
+        }
+        windTip != null -> CapsuleTone.WIND
         else -> CapsuleTone.RAIN
     }
     // 冰冻霜效：只显示在悬浮胶囊和短时降水卡上（用户 2026-12-09 定）
@@ -909,11 +895,6 @@ private fun WeatherContentBody(
                 ) {
                     BookmarkBanner(isBookmarked = isBookmarked, onClick = onBookmarkClick)
                 }
-            }
-
-            // 防风胶囊出现时，给胶囊留出一行位置
-            if (reserveCapsuleSpace && alerts.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(44.dp))
             }
 
             CurrentWeather(
@@ -1077,7 +1058,9 @@ private fun WeatherContentBody(
         }
         }
 
-        if (capsuleText != null) {
+        val windShowing = !capsulePrecipNow && rainTip == null && alerts.isEmpty() && windTip != null
+        val capsuleHiddenByScroll = windShowing && settings.windCapsuleHideOnScroll && capsuleCollapsed
+        if (capsuleText != null && !capsuleHiddenByScroll) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -1107,14 +1090,19 @@ private fun WeatherContentBody(
                             }
                         }
                         .clickable {
-                            if (alerts.isNotEmpty()) {
+                            if (alerts.isNotEmpty() && !windShowing) {
                                 onAlertClick(0)
-                            } else if (rainTip != null) {
+                            } else if (rainTip != null && !windShowing) {
                                 capsuleScope.launch { scrollState.animateScrollTo(rainTipCardOffsetY) }
+                            } else if (windShowing) {
+                                showWindDetail = true
                             }
                         }
                 )
             }
+        }
+        if (showWindDetail && windTip != null) {
+            WindTipDialog(info = windTip, onDismiss = { showWindDetail = false })
         }
     }
 }

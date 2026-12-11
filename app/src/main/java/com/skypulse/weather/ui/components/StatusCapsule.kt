@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.sp
 private val AlertOrange = Color(0xFFFF9F0A)
 
 /** 胶囊色调：随天气变化，均为深色底，保证白字可读。 */
-enum class CapsuleTone { RAIN, SNOW, SLEET, ALERT }
+enum class CapsuleTone { RAIN, SNOW, SLEET, ALERT, ALERT_BLUE, ALERT_YELLOW, ALERT_ORANGE, ALERT_RED, WIND }
 
 /** 胶囊特效：按预警类型叠加（道路结冰→冰冻霜花，NONE=无特效）。 */
 enum class CapsuleEffect { NONE, ICE }
@@ -53,7 +53,16 @@ private fun toneColor(tone: CapsuleTone): Color = when (tone) {
     CapsuleTone.SNOW -> Color(0xFF3A5A78)
     CapsuleTone.SLEET -> Color(0xFF2F5D6B)
     CapsuleTone.ALERT -> Color(0xFF8A3A14)
+    CapsuleTone.ALERT_BLUE -> Color(0xFF2E7DE6)
+    CapsuleTone.ALERT_YELLOW -> Color(0xFFFFC61A)
+    CapsuleTone.ALERT_ORANGE -> Color(0xFFFF7A1A)
+    CapsuleTone.ALERT_RED -> Color(0xFFE63B2E)
+    CapsuleTone.WIND -> Color(0xFF3D4A57)
 }
+
+/** 黄色预警底色亮，文字用深色；其余深色底白字。 */
+private fun toneTextColor(tone: CapsuleTone): Color =
+    if (tone == CapsuleTone.ALERT_YELLOW) Color(0xFF3A2E00) else Color.White
 
 private val FrostBlue = Color(0xFFBFE8FF)
 private val FrostWhite = Color(0xFFEAF9FF)
@@ -176,7 +185,14 @@ fun StatusCapsule(
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (iconType != null) {
+        if (iconType == "wind") {
+            LucideIcon(
+                name = "wind",
+                contentDescription = "防风提醒",
+                tint = toneTextColor(tone),
+                size = 18.dp
+            )
+        } else if (iconType != null) {
             WeatherIcon(iconType = iconType, size = 22.dp, animated = false)
         }
         AnimatedVisibility(
@@ -192,7 +208,7 @@ fun StatusCapsule(
                     text = text,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = toneTextColor(tone),
                     maxLines = 1
                 )
             }
@@ -206,7 +222,7 @@ fun StatusCapsule(
             LucideIcon(
                 name = "triangle-alert",
                 contentDescription = "预警",
-                tint = AlertOrange,
+                tint = if (tone == CapsuleTone.ALERT_YELLOW) toneTextColor(tone) else AlertOrange,
                 size = 17.dp
             )
         }
