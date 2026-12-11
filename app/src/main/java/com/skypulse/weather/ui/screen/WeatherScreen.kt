@@ -783,60 +783,79 @@ private fun WeatherContentBody(
     }
     var showWindDetail by remember { mutableStateOf(false) }
 
-    // 悬浮胶囊内容：正在降水 > 即将降水 > 生效预警；防风提醒单独一个胶囊排在下面
+    // 悬浮胶囊：降水/预警(可多条)/防风合并成一个，轮换显示
     val capsulePrecipNow = realtime?.skycon?.let { sc ->
         sc.contains("RAIN") || sc.contains("SNOW") || sc.contains("SLEET") || sc.contains("HAIL")
     } == true || (realtime?.precipitation?.local?.intensity ?: 0.0) > 0.0
-    val capsuleText: String? = when {
-        capsulePrecipNow -> when {
-            realtime?.skycon?.contains("SNOW") == true -> "正在降雪"
-            realtime?.skycon?.contains("SLEET") == true -> "正在下雨夹雪"
-            realtime?.skycon?.contains("HAIL") == true -> "正在下冰雹"
-            else -> "正在下雨"
+    data class CapsuleItem(val text: String, val iconType: String?, val tone: CapsuleTone, val kind: String, val alertIndex: Int = -1)
+    val capsuleItems = buildList {
+        if (capsulePrecipNow) {
+            add(CapsuleItem(
+                text = when {
+                    realtime?.skycon?.contains("SNOW") == true -> "正在降雪"
+                    realtime?.skycon?.contains("SLEET") == true -> "正在下雨夹雪"
+                    realtime?.skycon?.contains("HAIL") == true -> "正在下冰雹"
+                    else -> "正在下雨"
+                },
+                iconType = WeatherUtils.getWeatherInfo(realtime?.skycon, java.time.LocalTime.now().hour).icon,
+                tone = when {
+                    realtime?.skycon?.contains("SNOW") == true -> CapsuleTone.SNOW
+                    realtime?.skycon?.contains("SLEET") == true -> CapsuleTone.SLEET
+                    realtime?.skycon?.contains("HAIL") == true -> CapsuleTone.SLEET
+                    else -> CapsuleTone.RAIN
+                },
+                kind = "precip"
+            ))
+        } else if (rainTip != null) {
+            add(CapsuleItem(
+                text = when {
+                    rainTip.message.contains("雨夹雪") -> "即将下雨夹雪"
+                    rainTip.message.contains("雪") -> "即将降雪"
+                    else -> "即将下雨"
+                },
+                iconType = WeatherUtils.getWeatherInfo(
+                    when {
+                        rainTip.message.contains("雨夹雪") -> "SLEET"
+                        rainTip.message.contains("雪") -> "LIGHT_SNOW"
+                        else -> "LIGHT_RAIN"
+                    },
+                    java.time.LocalTime.now().hour
+                ).icon,
+                tone = when {
+                    rainTip.message.contains("雨夹雪") -> CapsuleTone.SLEET
+                    rainTip.message.contains("雪") -> CapsuleTone.SNOW
+                    else -> CapsuleTone.RAIN
+                },
+                kind = "rain"
+            ))
         }
-        rainTip != null -> when {
-            rainTip.message.contains("雨夹雪") -> "即将下雨夹雪"
-            rainTip.message.contains("雪") -> "即将降雪"
-            else -> "即将下雨"
+        alerts.forEachIndexed { index, alert ->
+            add(CapsuleItem(
+                text = alert.title,
+                iconType = null,
+                tone = when {
+                    alert.title.contains("红色") || alert.level?.contains("红") == true -> CapsuleTone.ALERT_RED
+                    alert.title.contains("橙色") || alert.level?.contains("橙") == true -> CapsuleTone.ALERT_ORANGE
+                    alert.title.contains("黄色") || alert.level?.contains("黄") == true -> CapsuleTone.ALERT_YELLOW
+                    alert.title.contains("蓝色") || alert.level?.contains("蓝") == true -> CapsuleTone.ALERT_BLUE
+                    else -> CapsuleTone.ALERT
+                },
+                kind = "alert",
+                alertIndex = index
+            ))
         }
-        alerts.isNotEmpty() -> alerts.first().title
-        else -> null
+        if (windTip != null) {
+            add(CapsuleItem(text = windTip.short, iconType = "wind", tone = CapsuleTone.WIND, kind = "wind"))
+        }
     }
-    val capsuleIconType: String? = when {
-        capsulePrecipNow ->
-            WeatherUtils.getWeatherInfo(realtime?.skycon, java.time.LocalTime.now().hour).icon
-        rainTip != null -> WeatherUtils.getWeatherInfo(
-            when {
-                rainTip.message.contains("雨夹雪") -> "SLEET"
-                rainTip.message.contains("雪") -> "LIGHT_SNOW"
-                else -> "LIGHT_RAIN"
-            },
-            java.time.LocalTime.now().hour
-        ).icon
-        alerts.isNotEmpty() -> null
-        else -> null
+    var capsuleIndex by remember(capsuleItems.map { it.text }) { mutableStateOf(0) }
+    LaunchedEffect(capsuleItems.size) {
+        while (capsuleItems.size > 1) {
+            kotlinx.coroutines.delay(4000)
+            capsuleIndex = (capsuleIndex + 1) % capsuleItems.size
+        }
     }
-    val capsuleTone = when {
-        capsulePrecipNow -> when {
-            realtime?.skycon?.contains("SNOW") == true -> CapsuleTone.SNOW
-            realtime?.skycon?.contains("SLEET") == true -> CapsuleTone.SLEET
-            realtime?.skycon?.contains("HAIL") == true -> CapsuleTone.SLEET
-            else -> CapsuleTone.RAIN
-        }
-        rainTip != null -> when {
-            rainTip.message.contains("雨夹雪") -> CapsuleTone.SLEET
-            rainTip.message.contains("雪") -> CapsuleTone.SNOW
-            else -> CapsuleTone.RAIN
-        }
-        alerts.isNotEmpty() -> when {
-            alerts.first().title.contains("红色") || alerts.first().level?.contains("红") == true -> CapsuleTone.ALERT_RED
-            alerts.first().title.contains("橙色") || alerts.first().level?.contains("橙") == true -> CapsuleTone.ALERT_ORANGE
-            alerts.first().title.contains("黄色") || alerts.first().level?.contains("黄") == true -> CapsuleTone.ALERT_YELLOW
-            alerts.first().title.contains("蓝色") || alerts.first().level?.contains("蓝") == true -> CapsuleTone.ALERT_BLUE
-            else -> CapsuleTone.ALERT
-        }
-        else -> CapsuleTone.RAIN
-    }
+    val capsuleItem = capsuleItems.getOrNull(capsuleIndex % maxOf(1, capsuleItems.size))
     // 冰冻霜效：只显示在悬浮胶囊和短时降水卡上（用户 2026-12-09 定）
     val iceAlert = alerts.any { it.title.contains("结冰") }
     val frostOn = iceAlert || demoIce
@@ -1055,16 +1074,21 @@ private fun WeatherContentBody(
         }
         }
 
-        val windHiddenByScroll = windTip != null && settings.windCapsuleHideOnScroll && capsuleCollapsed
-        if (capsuleText != null || (windTip != null && !windHiddenByScroll)) {
+        val capsuleHiddenByScroll = capsuleItem?.kind == "wind" && capsuleItems.size == 1 &&
+            settings.windCapsuleHideOnScroll && capsuleCollapsed
+        if (capsuleItem != null && !capsuleHiddenByScroll) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .onSizeChanged { capsuleBoxSize = it }
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                StatusCapsule(
+                    iconType = capsuleItem.iconType,
+                    text = capsuleItem.text,
+                    showAlert = capsuleItem.kind == "alert",
+                    tone = capsuleItem.tone,
+                    collapsed = capsuleCollapsed,
+                    effect = if (frostOn) CapsuleEffect.ICE else CapsuleEffect.NONE,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)
@@ -1081,36 +1105,14 @@ private fun WeatherContentBody(
                                 )
                             }
                         }
-                ) {
-                    if (capsuleText != null) {
-                        StatusCapsule(
-                            iconType = capsuleIconType,
-                            text = capsuleText,
-                            showAlert = alerts.isNotEmpty() && capsuleText != alerts.firstOrNull()?.title,
-                            tone = capsuleTone,
-                            collapsed = capsuleCollapsed,
-                            effect = if (frostOn) CapsuleEffect.ICE else CapsuleEffect.NONE,
-                            modifier = Modifier.clickable {
-                                if (alerts.isNotEmpty()) {
-                                    onAlertClick(0)
-                                } else if (rainTip != null) {
-                                    capsuleScope.launch { scrollState.animateScrollTo(rainTipCardOffsetY) }
-                                }
+                        .clickable {
+                            when (capsuleItem.kind) {
+                                "alert" -> onAlertClick(capsuleItem.alertIndex)
+                                "rain" -> capsuleScope.launch { scrollState.animateScrollTo(rainTipCardOffsetY) }
+                                "wind" -> showWindDetail = true
                             }
-                        )
-                    }
-                    if (windTip != null && !windHiddenByScroll) {
-                        StatusCapsule(
-                            iconType = "wind",
-                            text = windTip.short,
-                            showAlert = false,
-                            tone = CapsuleTone.WIND,
-                            collapsed = capsuleCollapsed,
-                            effect = CapsuleEffect.NONE,
-                            modifier = Modifier.clickable { showWindDetail = true }
-                        )
-                    }
-                }
+                        }
+                )
             }
         }
         if (showWindDetail && windTip != null) {
