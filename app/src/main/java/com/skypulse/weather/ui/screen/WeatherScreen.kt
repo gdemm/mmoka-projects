@@ -774,6 +774,7 @@ private fun WeatherContentBody(
         fxSkycon?.contains("MODERATE_SNOW") == true -> 2
         fxSkycon?.contains("LIGHT_SNOW") == true -> 1
         fxSkycon?.contains("SNOW") == true -> 2
+        fxSkycon?.contains("SLEET") == true -> 1
         else -> 0
     }
 
