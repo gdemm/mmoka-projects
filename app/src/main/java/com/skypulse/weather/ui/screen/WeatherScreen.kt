@@ -1096,6 +1096,7 @@ private fun WeatherContentBody(
                     tone = capsuleItem.tone,
                     collapsed = capsuleCollapsed,
                     effect = if (frostOn) CapsuleEffect.ICE else CapsuleEffect.NONE,
+                    snowLevel = visibleSnowCapLevel,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)

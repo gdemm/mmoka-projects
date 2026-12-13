@@ -142,6 +142,7 @@ fun StatusCapsule(
     tone: CapsuleTone = CapsuleTone.RAIN,
     collapsed: Boolean = false,
     effect: CapsuleEffect = CapsuleEffect.NONE,
+    snowLevel: Int = 0,
     modifier: Modifier = Modifier
 ) {
     var appeared by remember { mutableStateOf(false) }
@@ -168,7 +169,7 @@ fun StatusCapsule(
     } else {
         Modifier
     }
-    Row(
+    Box(
         modifier = modifier
             .graphicsLayer {
                 alpha = appear
@@ -182,7 +183,9 @@ fun StatusCapsule(
             .animateContentSize(
                 animationSpec = spring(dampingRatio = 0.82f, stiffness = 320f)
             )
-            .padding(horizontal = 16.dp, vertical = 9.dp),
+    ) {
+    Row(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (iconType == "wind") {
@@ -225,6 +228,11 @@ fun StatusCapsule(
                 tint = if (tone == CapsuleTone.ALERT_YELLOW) toneTextColor(tone) else AlertOrange,
                 size = 17.dp
             )
+        }
+    }
+        // 胶囊顶部积雪（用户 2026-12-13 定）：预报有雪时与卡片同款 SnowCap，被胶囊圆角裁剪
+        if (snowLevel > 0) {
+            SnowCapEdge(level = snowLevel, modifier = Modifier.align(Alignment.TopCenter))
         }
     }
 }
