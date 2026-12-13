@@ -768,7 +768,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       .x-row1 .x-pill:not(.x-name),.x-row1 .x-ib{padding:0 7px;font-size:15px}.x-row1 .x-ib{min-width:38px;font-size:18px}.x-row1{gap:4px!important}
       .x-lv{background:#FFD36E}
       .x-sp{flex:1}
-      .x-ib{min-width:44px;height:44px;border:0;border-radius:999px;background:#fff;font-size:20px;box-shadow:0 2px 0 rgba(90,58,34,.15);padding:0 10px;font-weight:700;display:flex;align-items:center;gap:2px}
+      .x-ib{min-width:38px;height:38px;border:0;border-radius:999px;background:#fff;font-size:20px;box-shadow:0 2px 0 rgba(90,58,34,.15);padding:0 10px;font-weight:700;display:flex;align-items:center;gap:2px}
       .x-ib:active,.x-act:active,.x-big:active,.x-opt:active{transform:translateY(2px)}
       .x-bars{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;pointer-events:auto;align-items:center}
       .x-bar{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.88);border-radius:14px;padding:4px 8px;font-size:13px;font-weight:700;height:30px}
@@ -824,7 +824,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 #x-app .x-ib.dot{position:relative}#x-app .x-ib.dot::after{content:'';position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#FF4D4F;border:2px solid #fff}
 #x-app.x-narrow .x-rail{display:flex;position:absolute;right:10px;top:calc(100% + 0px);pointer-events:auto}
 #x-app.x-narrow .x-rail .x-tools{flex-direction:column;gap:8px}
-#x-app.x-narrow .x-rail .x-ib{width:44px;height:44px;min-width:44px;padding:0;justify-content:center;font-size:21px}
+#x-app.x-narrow .x-rail .x-ib{width:38px;height:38px;min-width:44px;padding:0;justify-content:center;font-size:21px}
 #x-app.x-narrow .x-row1 .x-pill,#x-app.x-narrow .x-row1 .x-ib{height:40px}
 #x-app.x-narrow .x-name{border-radius:999px 0 0 999px;padding:0 8px 0 14px}
 #x-app.x-narrow .x-lv{border-radius:0 999px 999px 0;margin-left:-4px;padding:0 12px 0 8px!important;font-size:14px!important}
@@ -2672,7 +2672,7 @@ ${sb('arfl',186,26,48,'<span class=ae>⚡</span>')}${sb('arsn',196,86,48,'<span 
   const it=shopSel!=null?ITEMS[shopSel]:null;
   popin.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px"><span class=ae>🛒</span> 商店</b><b><span class=ae>💰</span> <span id="arsg"></span></b></div>
   <div id="arsok" style="margin:4px 0;font-size:12px"></div>
-  <div style="display:flex;gap:4px">${[0,1,2,3,4,5].map(i=>`<button data-s="${i}" class=ae style="width:44px;height:44px;border:0;border-radius:8px;background:#eef;font-size:22px;padding:0">${me.items[i]!==undefined?ITEMS[me.items[i]][0]:''}</button>`).join('')}</div>
+  <div style="display:flex;gap:4px">${[0,1,2,3,4,5].map(i=>`<button data-s="${i}" class=ae style="width:38px;height:38px;border:0;border-radius:8px;background:#eef;font-size:22px;padding:0">${me.items[i]!==undefined?ITEMS[me.items[i]][0]:''}</button>`).join('')}</div>
   <div style="font-size:11px;color:#999;margin:3px 0 6px">点格子卖出，返还 70%</div>
   ${it?`<div style="border:1px solid #eee;border-radius:12px;padding:8px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:6px"><span class=ae style="font-size:28px">${it[0]}</span><div><b style="font-size:15px">${it[1]}</b> <span style="font-size:11px;color:#fff;background:${['','#8a8','#59c','#c7a23a'][it.tier]};border-radius:6px;padding:1px 5px">${TN[it.tier]}</span><div style="font-size:12px">${it.desc}</div>${it.pas?`<div style="font-size:12px;color:#b07000">被动：${it.pas}</div>`:''}</div></div>
    ${it.rc?`<div style="font-size:11px;color:#999;margin:6px 0 2px">合成路线（点配件可单独买）</div>${treeHTML(shopSel)}`:''}
@@ -4579,12 +4579,12 @@ window.snowWorld=function(){
   root.style.cssText='position:fixed;inset:0;z-index:99999;background:#dff2fd;touch-action:none;overflow:hidden;font-family:sans-serif';
   root.innerHTML=`<canvas style="width:100%;height:100%;display:block"></canvas>
   <div style="position:absolute;top:10px;right:10px;display:flex;gap:8px">
-    <button id="sn-land" title="横屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⟳</button>
-    <button id="sn-fs" title="全屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>
-    <button id="sn-x" title="退出" style="width:44px;height:44px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button>
+    <button id="sn-land" title="横屏" style="width:38px;height:38px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⟳</button>
+    <button id="sn-fs" title="全屏" style="width:38px;height:38px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>
+    <button id="sn-x" title="退出" style="width:38px;height:38px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button>
   </div>
-  <button id="sn-throw" style="position:absolute;right:18px;bottom:22px;width:92px;height:92px;border:0;border-radius:50%;background:#2b8fd9;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(20,90,150,.4)">❄️<br>扔雪球</button>
-  <button id="sn-ski" style="position:absolute;left:16px;bottom:76px;border:0;border-radius:999px;background:#e6455a;color:#fff;font-size:18px;font-weight:700;padding:13px 22px;box-shadow:0 6px 18px rgba(180,40,70,.4)">🎿 滑雪</button>`;
+  <button id="sn-throw" style="position:absolute;right:14px;bottom:16px;width:68px;height:68px;border:0;border-radius:50%;background:rgba(43,143,217,.88);color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 12px rgba(20,90,150,.35)">❄️<br>扔雪球</button>
+  <button id="sn-ski" style="position:absolute;left:12px;bottom:16px;border:0;border-radius:999px;background:rgba(230,69,90,.88);color:#fff;font-size:15px;font-weight:700;padding:9px 15px;box-shadow:0 6px 18px rgba(180,40,70,.4)">🎿 滑雪</button>`;
   document.body.appendChild(root);
   cv=root.querySelector('canvas');ctx=cv.getContext('2d');
   resize();reset();addEventListener('resize',resize);
@@ -4655,24 +4655,21 @@ window.snowWorld=function(){
     root = document.createElement('div');
     root.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#bfe3f7;touch-action:none;overflow:hidden;font-family:sans-serif';
     root.innerHTML =
-      '<div id="sn-hud" style="position:absolute;top:12px;left:12px;background:rgba(20,70,115,.72);color:#fff;font-weight:700;font-size:min(16px,3.9vw);padding:12px 15px;border-radius:16px;pointer-events:none;max-width:calc(100vw - 186px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box"></div>' +
-      '<div id="sn-msg" style="position:absolute;bottom:252px;left:50%;transform:translateX(-50%);background:rgba(20,70,115,.78);color:#fff;font-weight:700;font-size:17px;padding:9px 18px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap"></div>' +
+      '<div id="sn-hud" style="position:absolute;top:10px;left:10px;background:rgba(20,70,115,.62);color:#fff;font-weight:700;font-size:min(14px,3.6vw);padding:8px 11px;border-radius:13px;pointer-events:none;max-width:calc(100vw - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box"></div>' +
+      '<div id="sn-msg" style="position:absolute;bottom:146px;left:50%;transform:translateX(-50%);background:rgba(20,70,115,.78);color:#fff;font-weight:700;font-size:15px;padding:7px 14px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap"></div>' +
       '<div style="position:absolute;top:10px;right:10px;display:flex;gap:8px">' +
-      '<button id="sn-land" title="横屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⟳</button>' +
-      '<button id="sn-fs" title="全屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>' +
-      '<button id="sn-x" title="退出" style="width:44px;height:44px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button></div>' +
-      '<button id="sn-throw" style="position:absolute;right:18px;bottom:22px;width:92px;height:92px;border:0;border-radius:50%;background:#2b8fd9;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(20,90,150,.4)">❄️<br>扔雪球</button>' +
-      '<div id="sn-modes" style="position:absolute;left:12px;top:72px;display:flex;flex-direction:column;gap:8px">' +
-      '<button data-mode="fight" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">⛄ 打雪仗</button>' +
-      '<button data-mode="ski" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">🎿 滑雪</button>' +
-      '<button data-mode="slide" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">🛝 冰滑梯</button>' +
-      '<button data-mode="moto" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">🏍️ 雪地摩托</button></div>' +
-      '<button id="sn-view" style="position:absolute;right:16px;bottom:126px;border:0;border-radius:999px;background:rgba(20,70,115,.8);color:#fff;font-size:16px;font-weight:700;padding:11px 18px;display:none">📷 第三人称</button>' +
-      '<div id="sn-dpad" style="position:absolute;left:14px;bottom:64px;width:168px;height:168px;display:none">' +
-      '<button data-k="up" class="sn-key" style="position:absolute;left:56px;top:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▲</button>' +
-      '<button data-k="left" class="sn-key" style="position:absolute;left:0;top:56px;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">◀</button>' +
-      '<button data-k="right" class="sn-key" style="position:absolute;right:0;top:56px;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▶</button>' +
-      '<button data-k="down" class="sn-key" style="position:absolute;left:56px;bottom:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▼</button></div>';
+      '<button id="sn-land" title="横屏" style="width:38px;height:38px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⟳</button>' +
+      '<button id="sn-fs" title="全屏" style="width:38px;height:38px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>' +
+      '<button id="sn-x" title="退出" style="width:38px;height:38px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button></div>' +
+      '<button id="sn-throw" style="position:absolute;right:14px;bottom:16px;width:68px;height:68px;border:0;border-radius:50%;background:rgba(43,143,217,.88);color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 12px rgba(20,90,150,.35)">❄️<br>扔雪球</button>' +
+      '<div id="sn-modes" style="position:absolute;left:10px;top:56px;display:flex;flex-direction:row;gap:6px">' +
+      '<button data-mode="fight" class="sn-mode" title="打雪仗" aria-label="打雪仗" style="width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.78);color:#17507e;font-size:19px;padding:0;box-shadow:0 3px 9px rgba(20,90,150,.25)">⛄</button>' +
+      '<button data-mode="ski" class="sn-mode" title="滑雪" aria-label="滑雪" style="width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.78);color:#17507e;font-size:19px;padding:0;box-shadow:0 3px 9px rgba(20,90,150,.25)">🎿</button>' +
+      '<button data-mode="slide" class="sn-mode" title="冰滑梯" aria-label="冰滑梯" style="width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.78);color:#17507e;font-size:19px;padding:0;box-shadow:0 3px 9px rgba(20,90,150,.25)">🛝</button>' +
+      '<button data-mode="moto" class="sn-mode" title="雪地摩托" aria-label="雪地摩托" style="width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.78);color:#17507e;font-size:19px;padding:0;box-shadow:0 3px 9px rgba(20,90,150,.25)">🏍️</button></div>' +
+      '<button id="sn-view" style="position:absolute;right:14px;bottom:94px;border:0;border-radius:999px;background:rgba(20,70,115,.68);color:#fff;font-size:13px;font-weight:700;padding:7px 12px;display:none">📷 第三人称</button>' +
+      '<div id="sn-joy" style="position:absolute;width:96px;height:96px;border-radius:50%;background:rgba(20,70,115,.16);border:2px solid rgba(255,255,255,.5);display:none;pointer-events:none;transform:translate(-50%,-50%);z-index:5">' +
+      '<div id="sn-joy-knob" style="position:absolute;left:50%;top:50%;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)"></div></div>';
     document.body.appendChild(root);
     var hud = root.querySelector('#sn-hud'), msgEl = root.querySelector('#sn-msg');
 
@@ -5227,9 +5224,9 @@ window.snowWorld=function(){
       slideG.visible = m === 'slide';
       motoG.visible = m === 'moto';
       root.querySelector('#sn-throw').style.display = m === 'fight' ? '' : 'none';
-      root.querySelector('#sn-dpad').style.display = m === 'slide' ? 'none' : '';
+      var _j = root.querySelector('#sn-joy'); if (_j) _j.style.display = 'none';
       root.querySelector('#sn-view').style.display = m === 'ski' ? '' : 'none';
-      root.querySelectorAll('.sn-mode').forEach(function (b) { var on = b.getAttribute('data-mode') === m; b.style.background = on ? '#2b8fd9' : 'rgba(255,255,255,.88)'; b.style.color = on ? '#fff' : '#17507e'; });
+      root.querySelectorAll('.sn-mode').forEach(function (b) { var on = b.getAttribute('data-mode') === m; b.style.background = on ? 'rgba(43,143,217,.92)' : 'rgba(255,255,255,.78)'; b.style.color = on ? '#fff' : '#17507e'; });
       if (m === 'ski') resetSki();
       else if (m === 'slide') resetSlide();
       else if (m === 'moto') resetMoto();
@@ -5257,25 +5254,16 @@ window.snowWorld=function(){
     cv.addEventListener('pointerdown', function (e) {
       drag = true; moved = false; sx = e.clientX;
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-      if (mode === 'ski' && ski && !ski.over) {
-        var p = pickGround(e.clientX, e.clientY); if (p) ski.tx = Math.max(-4.8, Math.min(4.8, p.x));
-      }
-      if (mode === 'moto' && moto && !moto.over) {
-        var p2 = pickGround(e.clientX, e.clientY); if (p2) moto.tx = Math.max(-5.2, Math.min(5.2, p2.x));
-      }
+      joyShow(e.clientX, e.clientY);
     });
     cv.addEventListener('pointermove', function (e) {
       if (!drag) return;
-      if (Math.abs(e.clientX - sx) > 12) moved = true;
-      if (!moved) return;
-      var p = pickGround(e.clientX, e.clientY);
-      if (!p) return;
-      if (mode === 'ski') { if (ski && !ski.over) ski.tx = Math.max(-4.8, Math.min(4.8, p.x)); }
-      else if (mode === 'moto') { if (moto && !moto.over) moto.tx = Math.max(-5.2, Math.min(5.2, p.x)); }
-      else if (mode === 'fight') player.tx = Math.max(-6.4, Math.min(6.4, p.x));
+      if (Math.hypot(e.clientX - joyX, e.clientY - joyY) > 12) moved = true;
+      joyMove(e.clientX, e.clientY);
     });
+    cv.addEventListener('pointercancel', function () { drag = false; joyHide(); });
     cv.addEventListener('pointerup', function (e) {
-      drag = false;
+      drag = false; joyHide();
       if (mode === 'ski') {
         if (ski && ski.over && !moved) resetSki();
         else if (ski && !moved && !ski.air) { ski.air = true; ski.vy = 8.2; ski.flip = 0; snd(760, 0.15); }
@@ -5300,16 +5288,26 @@ window.snowWorld=function(){
       b.onclick = function (e) { e.stopPropagation(); snd(660, 0.12); setMode(b.getAttribute('data-mode')); };
     });
     var keys = { up: false, down: false, left: false, right: false };
-    root.querySelectorAll('.sn-key').forEach(function (b) {
-      var k = b.getAttribute('data-k');
-      function on(e) { e.preventDefault(); e.stopPropagation(); keys[k] = true; b.style.background = 'rgba(43,143,217,.9)'; }
-      function off(e) { if (e) e.preventDefault(); keys[k] = false; b.style.background = 'rgba(20,70,115,.62)'; }
-      b.addEventListener('pointerdown', on);
-      b.addEventListener('pointerup', off);
-      b.addEventListener('pointerleave', off);
-      b.addEventListener('pointercancel', off);
-      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    });
+    var joyEl = root.querySelector('#sn-joy'), joyKnob = root.querySelector('#sn-joy-knob');
+    var joyX = 0, joyY = 0;
+    function joyShow(x, y) {
+      joyX = x; joyY = y;
+      joyEl.style.left = x + 'px'; joyEl.style.top = y + 'px';
+      joyEl.style.display = '';
+      joyKnob.style.transform = 'translate(-50%,-50%)';
+    }
+    function joyMove(x, y) {
+      var dx = x - joyX, dy = y - joyY;
+      var d = Math.hypot(dx, dy), max = 34;
+      var kx = d > max ? dx / d * max : dx, ky = d > max ? dy / d * max : dy;
+      joyKnob.style.transform = 'translate(calc(-50% + ' + kx + 'px),calc(-50% + ' + ky + 'px))';
+      keys.left = dx < -10; keys.right = dx > 10;
+      keys.up = dy < -10; keys.down = dy > 10;
+    }
+    function joyHide() {
+      joyEl.style.display = 'none';
+      keys.up = keys.down = keys.left = keys.right = false;
+    }
     var skiView = 0; // 0 第三人称 1 第一人称 2 侧面
     root.querySelector('#sn-view').onclick = function (e) {
       e.stopPropagation();
