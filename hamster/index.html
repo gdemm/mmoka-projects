@@ -4458,10 +4458,9 @@ function resetSki(){
 }
 function setMode(m){
   mode=m;
-  const b=root&&root.querySelector('#sn-ski'),th=root&&root.querySelector('#sn-throw'),hint=root&&root.querySelector('#sn-hint');
+  const b=root&&root.querySelector('#sn-ski'),th=root&&root.querySelector('#sn-throw');
   if(b)b.textContent=m==='ski'?'⛄ 回雪仗':'🎿 滑雪';
   if(th)th.style.display=m==='ski'?'none':'';
-  if(hint)hint.textContent=m==='ski'?'左右拖动滑雪 · 躲开松树雪人冰块':'拖动仓鼠移动 · 点按扔雪球 · 点冰滑梯去滑雪';
   if(m==='ski'){resetSki();snd(880,0.15)}else{msg='回到雪仗啦！';msgT=1.6}
 }
 function proj(x,z){
@@ -4585,8 +4584,7 @@ window.snowWorld=function(){
     <button id="sn-x" title="退出" style="width:44px;height:44px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button>
   </div>
   <button id="sn-throw" style="position:absolute;right:18px;bottom:22px;width:92px;height:92px;border:0;border-radius:50%;background:#2b8fd9;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(20,90,150,.4)">❄️<br>扔雪球</button>
-  <button id="sn-ski" style="position:absolute;left:16px;bottom:76px;border:0;border-radius:999px;background:#e6455a;color:#fff;font-size:18px;font-weight:700;padding:13px 22px;box-shadow:0 6px 18px rgba(180,40,70,.4)">🎿 滑雪</button>
-  <div id="sn-hint" style="position:absolute;left:16px;bottom:22px;color:#2b6ea3;font-weight:700;background:rgba(255,255,255,.72);padding:9px 13px;border-radius:14px">拖动仓鼠移动 · 点按扔雪球 · 点冰滑梯去滑雪</div>`;
+  <button id="sn-ski" style="position:absolute;left:16px;bottom:76px;border:0;border-radius:999px;background:#e6455a;color:#fff;font-size:18px;font-weight:700;padding:13px 22px;box-shadow:0 6px 18px rgba(180,40,70,.4)">🎿 滑雪</button>`;
   document.body.appendChild(root);
   cv=root.querySelector('canvas');ctx=cv.getContext('2d');
   resize();reset();addEventListener('resize',resize);
@@ -4657,8 +4655,8 @@ window.snowWorld=function(){
     root = document.createElement('div');
     root.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#bfe3f7;touch-action:none;overflow:hidden;font-family:sans-serif';
     root.innerHTML =
-      '<div id="sn-hud" style="position:absolute;top:12px;left:12px;background:rgba(20,70,115,.72);color:#fff;font-weight:700;font-size:17px;padding:13px 18px;border-radius:16px;pointer-events:none"></div>' +
-      '<div id="sn-msg" style="position:absolute;bottom:132px;left:50%;transform:translateX(-50%);background:rgba(20,70,115,.78);color:#fff;font-weight:700;font-size:17px;padding:9px 18px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap"></div>' +
+      '<div id="sn-hud" style="position:absolute;top:12px;left:12px;background:rgba(20,70,115,.72);color:#fff;font-weight:700;font-size:min(16px,3.9vw);padding:12px 15px;border-radius:16px;pointer-events:none;max-width:calc(100vw - 186px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box"></div>' +
+      '<div id="sn-msg" style="position:absolute;bottom:252px;left:50%;transform:translateX(-50%);background:rgba(20,70,115,.78);color:#fff;font-weight:700;font-size:17px;padding:9px 18px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap"></div>' +
       '<div style="position:absolute;top:10px;right:10px;display:flex;gap:8px">' +
       '<button id="sn-land" title="横屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⟳</button>' +
       '<button id="sn-fs" title="全屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>' +
@@ -4674,8 +4672,7 @@ window.snowWorld=function(){
       '<button data-k="up" class="sn-key" style="position:absolute;left:56px;top:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▲</button>' +
       '<button data-k="left" class="sn-key" style="position:absolute;left:0;top:56px;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">◀</button>' +
       '<button data-k="right" class="sn-key" style="position:absolute;right:0;top:56px;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▶</button>' +
-      '<button data-k="down" class="sn-key" style="position:absolute;left:56px;bottom:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▼</button></div>' +
-      '<div id="sn-hint" style="position:absolute;left:196px;bottom:22px;color:#2b6ea3;font-weight:700;background:rgba(255,255,255,.72);padding:9px 13px;border-radius:14px">拖动仓鼠移动 · 点按扔雪球</div>';
+      '<button data-k="down" class="sn-key" style="position:absolute;left:56px;bottom:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▼</button></div>';
     document.body.appendChild(root);
     var hud = root.querySelector('#sn-hud'), msgEl = root.querySelector('#sn-msg');
 
@@ -5230,13 +5227,8 @@ window.snowWorld=function(){
       slideG.visible = m === 'slide';
       motoG.visible = m === 'moto';
       root.querySelector('#sn-throw').style.display = m === 'fight' ? '' : 'none';
-      root.querySelector('#sn-dpad').style.display = '';
+      root.querySelector('#sn-dpad').style.display = m === 'slide' ? 'none' : '';
       root.querySelector('#sn-view').style.display = m === 'ski' ? '' : 'none';
-      root.querySelector('#sn-hint').style.display = '';
-      root.querySelector('#sn-hint').textContent =
-        m === 'ski' ? '方向键转向 · ▲跳跃按住空翻 · 穿旗门踩加速带' :
-        m === 'slide' ? '点按加速 · 滑完自动再来一趟' :
-        m === 'moto' ? '左右拖动转向 · 躲开松树雪人' : '拖动仓鼠移动 · 点按扔雪球';
       root.querySelectorAll('.sn-mode').forEach(function (b) { var on = b.getAttribute('data-mode') === m; b.style.background = on ? '#2b8fd9' : 'rgba(255,255,255,.88)'; b.style.color = on ? '#fff' : '#17507e'; });
       if (m === 'ski') resetSki();
       else if (m === 'slide') resetSlide();
