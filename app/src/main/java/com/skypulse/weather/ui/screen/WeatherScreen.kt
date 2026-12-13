@@ -949,21 +949,9 @@ private fun WeatherContentBody(
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
 
-            // 天气要点（如「小雪，今天凌晨…雪停」）放在短时降水卡下面
-            result?.forecastKeypoint?.let { keypoint ->
-                GlassCard(modifier = Modifier.padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal), frost = frostOn) {
-                    Text(
-                        text = keypoint,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
-            }
-
             HourlyForecastCard(
                 hourly = result?.hourly,
+                keypoint = result?.forecastKeypoint,
                 frost = frostOn,
                 showAqi = isPremium && settings.showHourlyAqi,
                 showUv = isPremium && settings.showHourlyUv,
