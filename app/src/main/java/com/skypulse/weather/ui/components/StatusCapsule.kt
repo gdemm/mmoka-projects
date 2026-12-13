@@ -232,9 +232,10 @@ fun StatusCapsule(
             )
         }
     }
-        // 胶囊顶部积雪（用户 2026-12-13 定）：预报有雪时与卡片同款 SnowCap，被胶囊圆角裁剪
+        // 胶囊顶部积雪：正在下雪时与卡片同款 SnowCap，被胶囊圆角裁剪；
+        // matchParentSize 只盖胶囊本身宽度，不把胶囊拉长（宽度按内容自适应）
         if (snowLevel > 0) {
-            SnowCapEdge(level = snowLevel, modifier = Modifier.align(Alignment.TopCenter))
+            SnowCapEdge(level = snowLevel, modifier = Modifier.matchParentSize(), matchParent = true)
         }
     }
 }
