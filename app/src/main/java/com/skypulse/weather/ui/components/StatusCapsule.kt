@@ -69,7 +69,7 @@ private val FrostWhite = Color(0xFFEAF9FF)
 
 /**
  * 冰冻特效（道路结冰预警，静态版）：在胶囊上叠一层霜——
- * 两端霜雾、十几朵四角霜花（明暗固定）、一道停住的冰蓝流光，
+ * 两端霜雾、十几朵小雪花（明暗固定）、一道停住的冰蓝流光，
  * 像表面结了一层薄冰；不闪烁、不扫动。
  */
 private fun DrawScope.drawFrostOverlay(phase: Float) {
@@ -101,7 +101,8 @@ private fun DrawScope.drawFrostOverlay(phase: Float) {
         ),
         size = size
     )
-    // 霜花：四角星，明暗按序号固定（静态），多分布在两侧
+    // 小雪花：与卡片冰冻特效同一套样式（六臂 + 每臂两道分叉），
+    // 明暗按序号固定（静态），多分布在两侧
     for (s in 0 until 14) {
         val h1 = ((s * 40503L + 11L) % 100L).toFloat() / 100f
         val h2 = ((s * 196613L + 29L) % 100L).toFloat() / 100f
@@ -111,18 +112,19 @@ private fun DrawScope.drawFrostOverlay(phase: Float) {
         val len = (2.4f + h1 * 2.6f).dp.toPx()
         val twinkle = 0.55f + 0.45f * sin(phase * 1.4f + s * 1.93f)
         val color = FrostWhite.copy(alpha = 0.5f * twinkle)
-        val sw = 1.1.dp.toPx()
-        for (a in 0 until 4) {
-            val ang = a * (PI / 4).toFloat() + h2 * 0.6f
-            val dx = cos(ang) * len
-            val dy = sin(ang) * len
-            drawLine(
-                color = color,
-                start = Offset(cx - dx, cy - dy),
-                end = Offset(cx + dx, cy + dy),
-                strokeWidth = sw,
-                cap = StrokeCap.Round
-            )
+        val sw = 1f.dp.toPx()
+        for (k in 0 until 6) {
+            val ang = (k * PI / 3).toFloat() + h2 * 0.6f
+            val dx = cos(ang); val dy = sin(ang)
+            drawLine(color, Offset(cx, cy), Offset(cx + dx * len, cy + dy * len),
+                strokeWidth = sw, cap = StrokeCap.Round)
+            for (side in listOf(-1f, 1f)) {
+                val bang = ang + side * (PI / 4).toFloat()
+                val bx = cx + dx * len * 0.55f; val by = cy + dy * len * 0.55f
+                drawLine(color, Offset(bx, by),
+                    Offset(bx + cos(bang) * len * 0.38f, by + sin(bang) * len * 0.38f),
+                    strokeWidth = sw, cap = StrokeCap.Round)
+            }
         }
     }
 }
