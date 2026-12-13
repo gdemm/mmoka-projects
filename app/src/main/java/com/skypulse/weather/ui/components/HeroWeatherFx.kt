@@ -405,9 +405,22 @@ fun CardFrost(modifier: Modifier = Modifier) {
             val r = (0.8f + 1.6f * s3) * dpPx
             val a = 0.22f + 0.4f * s3
             if (i % 3 == 0) {
-                val arm = r * 2.2f
-                drawLine(Color.White.copy(alpha = a), Offset(x - arm, y), Offset(x + arm, y), strokeWidth = 1f * dpPx, cap = StrokeCap.Round)
-                drawLine(Color.White.copy(alpha = a), Offset(x, y - arm), Offset(x, y + arm), strokeWidth = 1f * dpPx, cap = StrokeCap.Round)
+                // 小雪花（用户 2026-12-13 定，替代原来的小十字）：六臂 + 每臂两道分叉
+                val arm = r * 2.4f
+                val col = Color.White.copy(alpha = a)
+                val sw = 1f * dpPx
+                for (k in 0 until 6) {
+                    val ang = (k * PI / 3).toFloat() + s4 * 0.5f
+                    val dx = cos(ang); val dy = sin(ang)
+                    drawLine(col, Offset(x, y), Offset(x + dx * arm, y + dy * arm), strokeWidth = sw, cap = StrokeCap.Round)
+                    for (side in listOf(-1f, 1f)) {
+                        val bang = ang + side * (PI / 4).toFloat()
+                        val bx = x + dx * arm * 0.55f; val by = y + dy * arm * 0.55f
+                        drawLine(col, Offset(bx, by),
+                            Offset(bx + cos(bang) * arm * 0.38f, by + sin(bang) * arm * 0.38f),
+                            strokeWidth = sw, cap = StrokeCap.Round)
+                    }
+                }
             } else {
                 drawCircle(Color.White.copy(alpha = a), radius = r, center = Offset(x, y))
             }
