@@ -1822,11 +1822,11 @@ function hitFac2(wx,wy){{const f4=hitFac4(wx,wy);if(f4)return f4}const t=L.tramp
  if(wx>w.x-50*s&&wx<w.x+64*s&&wy>w.base-170*s&&wy<w.base+12*s)return useTower;
  if(Math.abs(wx-g.x)<62*s&&wy>g.y-50*s&&wy<g.y+10*s)return useGarden;return null}
 /* ---------- playground extension (fac4) ---------- */
-function fac4(){const X0=WW1,gm=(L.gy0+L.gy1)/2;WW1=Math.round(WW1+W*3.2);if(!S.fl)WW=WW1;
+function fac4(){const X0=WW1,gm=(L.gy0+L.gy1)/2;WW1=Math.round(WW1+W*2.65);if(!S.fl)WW=WW1;
  L.park={x0:X0,x1:WW1};
  L.carou={x:X0+W*.45,y:gm+4*s};L.sand={x:X0+W*1.0,y:L.gy1-18*s};L.rock={x:X0+W*1.42,y:L.gy0+34*s};L.train={x:X0+W*1.28,y:gm+6*s,rx:110*s,ry:26*s};L.cast=L.cast||0;L.cshape=L.cshape||0;
- L.ferris={x:X0+W*1.98,y:L.gy0+36*s,r:104*s,a:0};
- L.bump={x:X0+W*2.72,y:gm+14*s,w:380*s,h:84*s,cars:[{x:-60,y:0,vx:46,vy:24,c:'#FF7A90'},{x:40,y:-16,vx:-40,vy:30,c:'#6FB7FF'},{x:10,y:22,vx:34,vy:-26,c:'#FFD36E'},{x:70,y:10,vx:-30,vy:-20,c:'#9BD770'}]}}
+ L.ferris={x:X0+W*1.35,y:L.gy0+36*s,r:104*s,a:0};
+ L.bump={x:X0+W*2.15,y:gm+14*s,w:380*s,h:84*s,cars:[{x:-60,y:0,vx:46,vy:24,c:'#FF7A90'},{x:40,y:-16,vx:-40,vy:30,c:'#6FB7FF'},{x:10,y:22,vx:34,vy:-26,c:'#FFD36E'},{x:70,y:10,vx:-30,vy:-20,c:'#9BD770'}]}}
 const BULB=['#FFD36E','#FF7A90','#7EB6FF','#9BD770','#F2A7C8'];
 function bulb(c,x,y,r,i){const on=((T*3+i)|0)%2===0;c.fillStyle=on?BULB[i%5]:'#E9DCCB';c.beginPath();c.arc(x,y,r,0,7);c.fill();if(on){c.globalAlpha=.28;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill();c.globalAlpha=1}}
 /* park decor: entrance arch, bunting, lamps, paving */
@@ -1905,7 +1905,7 @@ function drawBump(c){const k=L.bump,{x,y,w,h}=k;pshadow(c,x,y+h/2,w*.55);
   c.strokeStyle='#666';c.lineWidth=2*s;c.beginPath();c.moveTo(cx-d*12*s,cy-16*s);c.lineTo(cx-d*12*s,cy-58*s);c.stroke();if(((T*6+cr.x)|0)%3===0){c.font=`${12*s}px ${EMO}`;c.textAlign='center';c.textBaseline='bottom';c.fillText('⚡',cx-d*12*s,cy-56*s)}}
  c.strokeStyle='#555';c.lineWidth=1*s;c.beginPath();c.rect(x-w/2,y-h/2-48*s,w,2*s);c.stroke();
  c.font=`bold ${15*s}px sans-serif`;c.textAlign='center';c.textBaseline='middle';rr(c,x-46*s,y-h/2-70*s,92*s,22*s,11*s);c.fillStyle='#FFF6E8';c.fill();c.fillStyle='#C94F66';c.fillText('🚗 碰碰车',x,y-h/2-59*s)}
-FAC.push(['park',()=>L.gy0-1,drawPark],['carou',()=>L.carou.y,drawCarou],['train',()=>L.train.y+L.train.ry,drawTrain],['ferris',()=>L.ferris.y,drawFerris],['bump',()=>L.bump.y+L.bump.h/2,drawBump]);
+FAC.push(['park',()=>L.gy0-1,drawPark],['carou',()=>L.carou.y,drawCarou],['ferris',()=>L.ferris.y,drawFerris],['bump',()=>L.bump.y+L.bump.h/2,drawBump]);
 Object.assign(FACX,{park:()=>camX+W/2,carou:()=>L.carou.x,sand:()=>L.sand.x,rock:()=>L.rock.x,train:()=>L.train.x,ferris:()=>L.ferris.x,bump:()=>L.bump.x});
 function useCarou(){const k=L.carou;goTo(k.x+70*s,k.y+10*s,()=>{ham.on='carou';SFX.whee&&SFX.whee();startM('carou',10,()=>{ham.x=k.x+70*s;ham.y=k.y+10*s;ham.jump=1;hearts(4);add('happy',18);reward('play')})})}
 function useSand(){const k=L.sand;goTo(k.x-18*s,k.y+8*s,()=>{ham.on='sand';SFX.rustle&&SFX.rustle();startM('dig',3,()=>{if(L.cast===0)L.cshape=(Math.random()*CSH.length)|0;L.cast=Math.min(3,L.cast+1);hearts(3);add('happy',14);add('clean',-8);reward('play');if(L.cast>=3)confetti&&confetti();ftext(L.cast>=3?'超大'+['城堡','天守阁','铁塔','神殿','鸟居'][L.cshape%5]+'！':'堆沙子！',ham.x,ham.y-hr()*2.4,'#C98B4C');clearTimeout(useSand.t);useSand.t=setTimeout(()=>{L.cast=0},240000)})})}
@@ -2188,11 +2188,10 @@ function upFac4(dt){const m=ham.mode,p=ham.dur?clamp(1-ham.t/ham.dur,0,1):0;upBu
 Object.assign(window.__h,{useCarou,useSand,useRock,useTrain,useFerris,useBump,kartRace,kartEnd,bumpEnd:h=>{L.bump.hits=h;bumpEnd()},veh:()=>veh(),roadTrip:()=>roadTrip(),scale:()=>s,WWf,useGhost:()=>useGhost(),useCoaster:()=>useCoaster(),usePend:()=>usePend(),ghostView:()=>ghostView(),circusView:i=>circusView(i),rideView:i=>rideView(i),_L:()=>L});
 function hitFac4(wx,wy){const a=L.carou,b=L.sand,r=L.rock,t=L.train,f=L.ferris,u=L.bump;if(!a)return null;
  if(Math.abs(wx-a.x)<100*s&&wy>a.y-205*s&&wy<a.y+26*s)return useCarou;
- if(Math.abs(wx-t.x)<t.rx+14*s&&Math.abs(wy-t.y)<t.ry+40*s)return useTrain;
  if(f&&Math.abs(wx-f.x)<f.r+24*s&&wy>f.y-2*f.r-60*s&&wy<f.y+10*s)return useFerris;
  if(u&&Math.abs(wx-u.x)<u.w/2+10*s&&wy>u.y-u.h/2-70*s&&wy<u.y+u.h/2+10*s)return useBump;return null}
 /* ---------- 玩法：游乐场护照 / 气球 / 翻牌 ---------- */
-const STAMPS=[['wheel','🎡','跑轮'],['slide','🛝','滑梯'],['swing','🪢','秋千'],['seesaw','⚖️','跷跷板'],['bridge','🌉','木桥'],['bounce','🤸','蹦床'],['tower','🧗','攀爬架'],['carou','🎠','旋转木马'],['train','🚂','小火车'],['ferris','🎡','摩天轮'],['bump','🚗','碰碰车']];
+const STAMPS=[['wheel','🎡','跑轮'],['slide','🛝','滑梯'],['swing','🪢','秋千'],['seesaw','⚖️','跷跷板'],['bridge','🌉','木桥'],['bounce','🤸','蹦床'],['tower','🧗','攀爬架'],['carou','🎠','旋转木马'],['ferris','🎡','摩天轮'],['bump','🚗','碰碰车']];
 function stampOf(m){if(S.scene!=='home'||S.fl)return;const k=m==='dig'&&ham.on==='sand'?'sand':m;const st=STAMPS.find(x=>x[0]===k);if(!st)return;S.stamp=S.stamp||{};if(S.stamp[k])return;S.stamp[k]=1;const n=STAMPS.filter(x=>S.stamp[x[0]]).length;
  setTimeout(()=>{toast(`🎫 护照盖章：${st[2]}（${n}/${STAMPS.length}）`,1800);SFX.chime&&SFX.chime();if(n===STAMPS.length&&!S.stamp.done){S.stamp.done=1;S.hearts+=30;S.seeds=(S.seeds||0)+20;confetti();setTimeout(()=>toast('🏆 游乐场全部玩遍！+30 ❤️ +20 🌻',3000),1900);ui()}},300)}
 function passport(){S.stamp=S.stamp||{};const n=STAMPS.filter(x=>S.stamp[x[0]]).length;
@@ -3240,7 +3239,7 @@ function drawTram(c){const k=L.tram,{x,y}=k,d=k.v>=0?1:-1;pshadow(c,x,y+4*s,130*
   ell(c,cx-20*s,y-3*s,7*s,7*s,'#444');ell(c,cx+20*s,y-3*s,7*s,7*s,'#444')}
  if(ham.mode!=='tram')plabel(c,'🚌 观光车',x,y-96*s,'#4F8F4F')}
 const PKF=[['coaster',()=>L.coaster.y+L.coaster.ry,drawCoaster,()=>L.coaster.x],['drop',()=>L.drop.y,drawDrop,()=>L.drop.x],['pirate',()=>L.pirate.y,drawPirate,()=>L.pirate.x],['swinger',()=>L.swinger.y,drawSwinger,()=>L.swinger.x],['pend',()=>L.pend.y,drawPend,()=>L.pend.x],['flume',()=>L.flume.y+10*s,drawFlume,()=>L.flume.x],['kart',()=>L.kart.y+L.kart.ry,drawKart,()=>L.kart.x],
- ['balloon',()=>L.balloon.y,drawBalloon,()=>L.balloon.x],['zip',()=>L.zip.y0,drawZip,()=>(L.zip.x0+L.zip.x1)/2],['ghost',()=>L.ghost.y+18*s,drawGhost,()=>L.ghost.x],['tram',()=>L.tram.y,drawTram,()=>L.tram.x],['ferris',()=>L.ferris.y,drawFerris,()=>L.ferris.x],['bump',()=>L.bump.y+L.bump.h/2,drawBump,()=>L.bump.x],['train',()=>L.train.y+L.train.ry,drawTrain,()=>L.train.x]];
+ ['balloon',()=>L.balloon.y,drawBalloon,()=>L.balloon.x],['zip',()=>L.zip.y0,drawZip,()=>(L.zip.x0+L.zip.x1)/2],['ghost',()=>L.ghost.y+18*s,drawGhost,()=>L.ghost.x],['tram',()=>L.tram.y,drawTram,()=>L.tram.x],['ferris',()=>L.ferris.y,drawFerris,()=>L.ferris.x],['bump',()=>L.bump.y+L.bump.h/2,drawBump,()=>L.bump.x]];
 function parkList(c,list){if(!L._pk)return;for(const [id,yf,fn,xf] of PKF){const fx=xf();if(fx<camX-360*s||fx>camX+W+360*s)continue;list.push([ham.on===id&&!pkSeat()?-1e9:yf(),()=>{try{fn(c)}catch(e){console.warn(e)}}])}
  if(ham.mode==='ghost'&&pP()>.2&&pP()<.78)list.push([1e9,()=>{try{drawGhostHouse(c)}catch(e){}}]);list.sort((a,b)=>a[0]-b[0])}
 function hitPark(wx,wy){const tr=L.tram;if(Math.abs(wx-tr.x)<120*s&&wy>tr.y-90*s&&wy<tr.y+10*s)return useTram;
@@ -3250,7 +3249,6 @@ function hitPark(wx,wy){const tr=L.tram;if(Math.abs(wx-tr.x)<120*s&&wy>tr.y-90*s
  const sw=L.swinger;if(Math.abs(wx-sw.x)<80*s&&wy>sw.y-215*s&&wy<sw.y+14*s)return useSwinger;
  const kk=L.kart;if(Math.abs(wx-kk.x)<kk.rx+26*s&&Math.abs(wy-kk.y)<kk.ry+20*s)return useKart;
  const bp=L.bump;if(Math.abs(wx-bp.x)<bp.w/2+16*s&&Math.abs(wy-bp.y)<bp.h/2+34*s)return useBump;
- const tn=L.train;if(Math.abs(wx-tn.x)<tn.rx+24*s&&Math.abs(wy-tn.y)<tn.ry+30*s)return useTrain;
  const g=L.ghost;if(Math.abs(wx-g.x)<160*s&&wy>g.y-340*s&&wy<g.y+24*s)return useGhost;
  const f=L.flume;if(wx>f.x-140*s&&wx<f.x+160*s&&wy>f.y-170*s&&wy<f.y+28*s)return useFlume;
  const pe=L.pend;if(Math.abs(wx-pe.x)<95*s&&wy>pe.y-380*s&&wy<pe.y+14*s)return usePend;
@@ -3271,7 +3269,7 @@ function useZip(){const k=L.zip;goTo(k.x0+30*s,k.y0+10*s,()=>{ham.on='zip';start
 function useGhost(){const k=L.ghost;ride('ghost',k.x-200*s,k.y+20*s,50,'吓死我了……不过好好玩！','#4B3A6B',()=>{if(!(window.__ghost3d&&window.__ghost3d()))ghostView()})}
 /* 鬼屋内部可视化: while the cart is inside (20%..78% of the ride) a full-screen view shows the dark ride from inside */
 /* 设施沉浸视角: full-screen first-person view for every ride without its own scene */
-const RV_IDS=['coaster','drop','pirate','swinger','pend','flume','balloon','ferris','train','carou','zip','tram'];
+const RV_IDS=['coaster','drop','pirate','swinger','pend','flume','balloon','ferris','carou','zip','tram'];
 const RV_NAME={coaster:'🎢 过山车',drop:'🗼 跳楼机',pirate:'🏴‍☠️ 海盗船',cups:'☕ 咖啡杯',swinger:'🎠 旋转飞椅',pend:'🌀 大摆锤',flume:'🌊 激流勇进',balloon:'🎈 热气球',ferris:'🎡 摩天轮',train:'🚂 小火车',carou:'🎠 旋转木马',zip:'🪂 滑索',tram:'🚋 观光车'};
 function rideView(id){if(document.getElementById('rv-root'))document.getElementById('rv-root').remove();
  const root=document.createElement('div');root.id='rv-root';root.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .3s';
@@ -4006,7 +4004,7 @@ function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo()
  if(a==='feed')menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
  else if(a==='drink')drink();
  else if(a==='play'){const F1=fn=>()=>{if(S.fl)goFloor(0,()=>setTimeout(fn,250));else fn()};
- if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🚂','小火车',useTrain],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['🏎️','卡丁车',useKart],['🚗','碰碰车',useBump],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
+ if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['🏎️','卡丁车',useKart],['🚗','碰碰车',useBump],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
  else if(a==='bath')bath();
  else if(a==='pet'){if(SP==='ham'){if(S.sleeping)wake();rpView()}else pet()}
  else if(a==='sleep'){if(S.sleeping){wake()}else{S.bowl=null;S.tray=false;S.ball=null;goSleep(1)}}
@@ -5806,7 +5804,7 @@ window.snowWorld=function(){
     train: [[0, '呜呜——出发！'], [0.5, '风景真好～']],
     carou: [[0, '小马跑起来～'], [0.6, '叮叮咚咚～']],
     zip: [[0, '抓紧了！'], [0.3, '嗖——！']],
-    tram: [[0, '观光车出发～'], [0.5, '看看那边！']],
+    tram: [[0, '呜呜——出发！'], [0.5, '风景真好～']],
     ghost: [[0, '这…这里好黑…'], [0.25, '它在看我…'], [0.5, '别抓我！'], [0.75, '吱——！'], [0.92, '呼…终于出来了']],
     castle: [[0, '城门开啦！'], [0.16, '这边走…不对，那边！'], [0.31, '冲呀！'], [0.46, '好多金币！'], [0.6, '它在对我笑！'], [0.75, '转圈圈～'], [0.9, '出来啦！✨']],
     circus: [[0, '哇，好大的帐篷！'], [0.16, '哈哈哈！'], [0.31, '好高呀…小心！'], [0.46, '飞起来了！'], [0.6, '好勇敢！'], [0.75, '砰！飞好远！'], [0.9, '太精彩啦！👏']]
@@ -6213,7 +6211,7 @@ window.snowWorld=function(){
         sh.cam([x - 4.5, y + 1.6, 15.5], [x + 1.5, y - 1.8, 0], 0);
       };
     },
-    tram: function (sh) { return vehicleRide(sh, false); },
+    tram: function (sh) { return vehicleRide(sh, true); },
     train: function (sh) { return vehicleRide(sh, true); },
     ferris: function (sh) {
       var e = env(sh.scene, { sky: 0xffc9a0, fog: 0xffe8d0, noFerris: true }), g = grp(sh.scene, 0, 0, 0);
