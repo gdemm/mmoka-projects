@@ -858,9 +858,10 @@ private fun WeatherContentBody(
         }
     }
     val capsuleItem = capsuleItems.getOrNull(capsuleIndex % maxOf(1, capsuleItems.size))
-    // 冰冻霜效：悬浮胶囊 + 短时降水卡 + 预报摘要条 + 逐小时预报卡（用户 2026-12-13 定，圆角裁剪）
-    val iceAlert = alerts.any { it.title.contains("结冰") }
-    val frostOn = iceAlert || demoIce
+    // 冰冻霜效：悬浮胶囊 + 短时降水卡 + 预报摘要条 + 逐小时预报卡（圆角裁剪）。
+    // 用户 2026-12-13 定：只有下雪（小/中/大/暴雪、雨夹雪）才出现，
+    // 非雪天（雾/阴/晴/雨等）不显示，结冰预警本身不再触发。demoIce 仅 CI 截图演示。
+    val frostOn = snowCapLevel > 0 || demoIce
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
