@@ -562,6 +562,7 @@ fun WeatherScreen(
                     onShowCardMinutelyChange = { settingsViewModel.setShowCardMinutely(it) },
                     onShowCardTyphoonChange = { settingsViewModel.setShowCardTyphoon(it) },
                     onThemeModeChange = { settingsViewModel.setThemeMode(it) },
+                    onCapsuleEnabledChange = { settingsViewModel.setCapsuleEnabled(it) },
                     onWindCapsuleEnabledChange = { settingsViewModel.setWindCapsuleEnabled(it) },
                     onWindCapsuleHideOnScrollChange = { settingsViewModel.setWindCapsuleHideOnScroll(it) },
                     onWindCapsuleMinLevelChange = { settingsViewModel.setWindCapsuleMinLevel(it) },
@@ -779,8 +780,8 @@ private fun WeatherContentBody(
     }
 
     // 防风提醒并入同一个悬浮胶囊（不再单独浮一个，避免两个胶囊重叠）
-    val windTip = remember(result?.hourly, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
-        if (settings.windCapsuleEnabled) WindTipPolicy.evaluate(result?.hourly, settings.windCapsuleMinLevel) else null
+    val windTip = remember(result?.hourly, settings.capsuleEnabled, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
+        if (settings.capsuleEnabled && settings.windCapsuleEnabled) WindTipPolicy.evaluate(result?.hourly, settings.windCapsuleMinLevel) else null
     }
     var showWindDetail by remember { mutableStateOf(false) }
 
@@ -789,7 +790,7 @@ private fun WeatherContentBody(
         sc.contains("RAIN") || sc.contains("SNOW") || sc.contains("SLEET") || sc.contains("HAIL")
     } == true || (realtime?.precipitation?.local?.intensity ?: 0.0) > 0.0
     data class CapsuleItem(val text: String, val iconType: String?, val tone: CapsuleTone, val kind: String, val alertIndex: Int = -1)
-    val capsuleItems = buildList {
+    val capsuleItems = if (!settings.capsuleEnabled) emptyList() else buildList {
         if (capsulePrecipNow) {
             add(CapsuleItem(
                 text = when {

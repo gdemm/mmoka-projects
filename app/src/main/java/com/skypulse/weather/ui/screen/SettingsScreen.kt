@@ -83,6 +83,7 @@ fun SettingsScreen(
     onShowCardMinutelyChange: (Boolean) -> Unit,
     onShowCardTyphoonChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onCapsuleEnabledChange: (Boolean) -> Unit = {},
     onWindCapsuleEnabledChange: (Boolean) -> Unit = {},
     onWindCapsuleHideOnScrollChange: (Boolean) -> Unit = {},
     onWindCapsuleMinLevelChange: (Int) -> Unit = {},
@@ -384,11 +385,15 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // 风力胶囊（首页顶部蓝色胶囊）
-                SectionHeader("风力胶囊")
+                // 状态胶囊：总开关控制整体显隐，风力为分开关（参与轮换）
+                SectionHeader("胶囊")
                 IosCard {
-                    ToggleItem("显示风力胶囊", settings.windCapsuleEnabled, onWindCapsuleEnabledChange)
-                    if (settings.windCapsuleEnabled) {
+                    ToggleItem("胶囊", settings.capsuleEnabled, onCapsuleEnabledChange)
+                    if (settings.capsuleEnabled) {
+                        IosDivider()
+                        ToggleItem("风力", settings.windCapsuleEnabled, onWindCapsuleEnabledChange)
+                    }
+                    if (settings.capsuleEnabled && settings.windCapsuleEnabled) {
                         IosDivider()
                         ToggleItem("下滑时隐藏", settings.windCapsuleHideOnScroll, onWindCapsuleHideOnScrollChange)
                         listOf(5, 6, 7).forEach { lv ->

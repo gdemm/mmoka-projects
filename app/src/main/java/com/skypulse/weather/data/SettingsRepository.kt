@@ -26,6 +26,7 @@ data class WeatherSettings(
     val showCardSunriseSunset: Boolean = true,
     val showCardMinutely: Boolean = true,
     val showCardTyphoon: Boolean = true,
+    val capsuleEnabled: Boolean = true,
     val windCapsuleEnabled: Boolean = true,
     val windCapsuleHideOnScroll: Boolean = true,
     val windCapsuleMinLevel: Int = 6,
@@ -67,6 +68,7 @@ class SettingsRepository @Inject constructor(
     fun setShowCardSunriseSunset(enabled: Boolean) = updateBoolean(KEY_SHOW_CARD_SUNRISE_SUNSET, enabled)
     fun setShowCardMinutely(enabled: Boolean) = updateBoolean(KEY_SHOW_CARD_MINUTELY, enabled)
     fun setShowCardTyphoon(enabled: Boolean) = updateBoolean(KEY_SHOW_CARD_TYPHOON, enabled)
+    fun setCapsuleEnabled(enabled: Boolean) = updateBoolean(KEY_CAPSULE_ENABLED, enabled)
     fun setWindCapsuleEnabled(enabled: Boolean) = updateBoolean(KEY_WIND_CAPSULE_ENABLED, enabled)
     fun setWindCapsuleHideOnScroll(enabled: Boolean) = updateBoolean(KEY_WIND_CAPSULE_HIDE_ON_SCROLL, enabled)
     fun setWindCapsuleMinLevel(level: Int) {
@@ -119,6 +121,7 @@ class SettingsRepository @Inject constructor(
         showCardSunriseSunset = prefs.getBoolean(KEY_SHOW_CARD_SUNRISE_SUNSET, true),
         showCardMinutely = prefs.getBoolean(KEY_SHOW_CARD_MINUTELY, true),
         showCardTyphoon = prefs.getBoolean(KEY_SHOW_CARD_TYPHOON, true),
+        capsuleEnabled = prefs.getBoolean(KEY_CAPSULE_ENABLED, true),
         windCapsuleEnabled = prefs.getBoolean(KEY_WIND_CAPSULE_ENABLED, true),
         windCapsuleHideOnScroll = prefs.getBoolean(KEY_WIND_CAPSULE_HIDE_ON_SCROLL, true),
         windCapsuleMinLevel = prefs.getInt(KEY_WIND_CAPSULE_MIN_LEVEL, 6),
@@ -145,6 +148,7 @@ class SettingsRepository @Inject constructor(
         private const val KEY_SHOW_CARD_MINUTELY = "show_card_minutely"
         private const val KEY_SHOW_CARD_TYPHOON = "show_card_typhoon"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_CAPSULE_ENABLED = "capsule_enabled"
         private const val KEY_WIND_CAPSULE_ENABLED = "wind_capsule_enabled"
         private const val KEY_WIND_CAPSULE_HIDE_ON_SCROLL = "wind_capsule_hide_on_scroll"
         private const val KEY_WIND_CAPSULE_MIN_LEVEL = "wind_capsule_min_level"

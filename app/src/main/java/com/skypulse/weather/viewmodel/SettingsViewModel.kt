@@ -61,6 +61,7 @@ class SettingsViewModel @Inject constructor(
     fun setShowCardSunriseSunset(enabled: Boolean) = settingsRepository.setShowCardSunriseSunset(enabled)
     fun setShowCardMinutely(enabled: Boolean) = settingsRepository.setShowCardMinutely(enabled)
     fun setShowCardTyphoon(enabled: Boolean) = settingsRepository.setShowCardTyphoon(enabled)
+    fun setCapsuleEnabled(enabled: Boolean) = settingsRepository.setCapsuleEnabled(enabled)
     fun setWindCapsuleEnabled(enabled: Boolean) = settingsRepository.setWindCapsuleEnabled(enabled)
     fun setWindCapsuleHideOnScroll(enabled: Boolean) = settingsRepository.setWindCapsuleHideOnScroll(enabled)
     fun setWindCapsuleMinLevel(level: Int) = settingsRepository.setWindCapsuleMinLevel(level)
