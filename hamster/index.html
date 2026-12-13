@@ -3706,7 +3706,7 @@ function goFloor(n,cb){if(S.fl===n){if(cb)cb();else toast('就在'+FLN[n]+'呀')
  setTimeout(()=>{S.fl=n;WW=WWf(n);ham.mode='idle';ham.on=null;ham.gid=null;ham.z=0;const h=n?holeOf(n):L.stairs;ham.x=h.x+(n?120:-60)*s;ham.y=n?h.y:h.base+10*s;camX=clamp(ham.x-W/2,0,Math.max(0,WW-W));idle(.6);ham.jump=1;elvUI();toast('叮！'+FLD(n),2400);elv.disabled=false;if(cb)setTimeout(cb,350)},450)}
 const elv=document.createElement('button');elv.className='x-ib';elv.style.cssText='position:absolute;right:10px;z-index:5;font-size:16px;height:40px;pointer-events:auto';app.appendChild(elv);
 const odr=document.createElement('button');odr.className='x-ib';odr.style.cssText='position:absolute;right:10px;z-index:5;font-size:16px;height:40px;pointer-events:auto';odr.textContent='🚪 出门';app.appendChild(odr);
-odr.onclick=()=>{const o=[];for(const k of Object.keys(GF).sort((a,b)=>(GF[b].park?1:0)-(GF[a].park?1:0)||a-b))if(+k>=200&&!GF[k].mall)o.push([+k===S.fl?'📍':GF[k].deco[0],GF[k].name,()=>goFloor(+k)]);o.push(['🏠','回家（1F）',()=>goFloor(0)]);menu('🚪 出门去哪儿玩？',o)};
+odr.onclick=()=>{const o=[];for(const k of Object.keys(GF).sort((a,b)=>(GF[b].park?1:0)-(GF[a].park?1:0)||a-b))if(+k>=200&&!GF[k].mall&&GF[k].name!=='雪地')o.push([+k===S.fl?'📍':GF[k].deco[0],GF[k].name,()=>goFloor(+k)]);o.push(['❄️','冰雪大世界',()=>snowWorld()]);o.push(['🏠','回家（1F）',()=>goFloor(0)]);menu('🚪 出门去哪儿玩？',o)};
 function elvUI(){elv.textContent=S.fl>=200?(GF[S.fl].mall?'🛍️ ':'🌳 ')+GF[S.fl].name:'🛗 '+(S.fl+1)+'F';elv.style.top=(L.wt||120)+6+(window.__rh||0)+'px';const v=app.dataset.scene==='home'||!app.dataset.scene?'flex':'none';elv.style.display=v;odr.style.top=(L.wt||120)+52+(window.__rh||0)+'px';odr.style.display=v}
 elv.onclick=()=>{const o=[];for(let i=0;i<=TOPF;i++)o.push([['🛋️','🛏️','🛍️','🏫','🕹️'][i]||'🔘',(i+1)+'F '+(i===0?'客厅':i===1?'卧室':GF[i].name)+(i===S.fl?' 📍':''),()=>goFloor(i)]);menu('🛗 电梯：去几楼？',o)};
 setInterval(elvUI,500);{const kb=elv.cloneNode(false);kb.id='x-kgb';kb.textContent='🏫 上课';kb.onclick=e=>{e.stopPropagation();kgMenu()};elv.parentNode.appendChild(kb);setInterval(()=>{const on=S.fl===3&&elv.style.display!=='none';kb.style.display=on?'flex':'none';kb.style.top=(L.wt||120)+98+(window.__rh||0)+'px'},400)}
@@ -3985,7 +3985,7 @@ function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo()
  if(a==='feed')menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
  else if(a==='drink')drink();
  else if(a==='play'){const F1=fn=>()=>{if(S.fl)goFloor(0,()=>setTimeout(fn,250));else fn()};
- if(S.fl===0){menu('🎢 一楼游乐场',[['❄️','冰雪大世界3D',()=>snowWorld()],[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.pool[0],FE.pool[1],F1(usePool)],[FE.piano[0],FE.piano[1],F1(usePiano)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],['🏖️','沙坑堆城堡',F1(useSand)],['🐴','摇摇马',F1(useRock)],['🚂','坐小火车',F1(useTrain)],['🎡','摩天轮',F1(useFerris)],['🚗','碰碰车',F1(useBump)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['☕','咖啡杯',useCups],['🏎️','卡丁车',useKart],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
+ if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.pool[0],FE.pool[1],F1(usePool)],[FE.piano[0],FE.piano[1],F1(usePiano)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],['🏖️','沙坑堆城堡',F1(useSand)],['🐴','摇摇马',F1(useRock)],['🚂','坐小火车',F1(useTrain)],['🎡','摩天轮',F1(useFerris)],['🚗','碰碰车',F1(useBump)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['☕','咖啡杯',useCups],['🏎️','卡丁车',useKart],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
  else if(a==='bath')bath();
  else if(a==='pet'){if(SP==='ham'){if(S.sleeping)wake();rpView()}else pet()}
  else if(a==='sleep'){if(S.sleeping){wake()}else{S.bowl=null;S.tray=false;S.ball=null;goSleep(1)}}
@@ -5258,6 +5258,906 @@ window.snowWorld=function(){
     }
     raf = requestAnimationFrame(loop);
   }
+})();
+
+</script>
+<script>
+/* ===== 一楼 3D（Three.js，圆润风格同冰雪大世界）=====
+   叠加层：3D 画布盖住一楼 2D 画面，UI/按钮/触摸/存档全走原逻辑；
+   Three.js 不可用或 WebGL 失败时不显示，自动回退 2D。 */
+(function () {
+  'use strict';
+  var app = document.getElementById('x-app');
+  if (!app || !window.THREE || !window.__h) return;
+  var T = window.THREE, H = window.__h;
+  var renderer;
+  try {
+    renderer = new T.WebGLRenderer({ antialias: true });
+  } catch (e) { console.warn('floor1 3d off', e); return; }
+  renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  var cv = renderer.domElement;
+  cv.id = 'f1-gl';
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none';
+  var cv2d = document.getElementById('x-cv');
+  app.insertBefore(cv, cv2d.nextSibling);
+
+  // 横屏 / 全屏 / 退出全屏键（仅一楼显示）
+  var btns = document.createElement('div');
+  btns.style.cssText = 'position:absolute;right:10px;top:42%;display:none;flex-direction:column;gap:8px;z-index:4';
+  btns.innerHTML =
+    '<button id="f1-land" title="横屏" style="width:42px;height:42px;border:0;border-radius:50%;background:rgba(120,70,90,.72);color:#fff;font-size:18px">⟳</button>' +
+    '<button id="f1-fs" title="全屏" style="width:42px;height:42px;border:0;border-radius:50%;background:rgba(120,70,90,.72);color:#fff;font-size:18px">⤢</button>' +
+    '<button id="f1-x" title="退出全屏" style="width:42px;height:42px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:18px;font-weight:700">✕</button>';
+  app.appendChild(btns);
+  var dim = document.createElement('div');
+  dim.style.cssText = 'position:absolute;inset:0;background:rgba(30,25,80,.42);display:none;pointer-events:none';
+  app.insertBefore(dim, btns);
+  btns.querySelector('#f1-fs').onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  };
+  btns.querySelector('#f1-x').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); };
+  btns.querySelector('#f1-land').onclick = function () {
+    var go = function () { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); } catch (e) {} };
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen().then(go).catch(go);
+    else go();
+  };
+
+  var scene = new T.Scene();
+  scene.background = new T.Color(0xffd6e3);
+  scene.fog = new T.Fog(0xffe3ec, 30, 62);
+  var camera = new T.PerspectiveCamera(46, 1, 0.1, 160);
+  scene.add(new T.HemisphereLight(0xfff6ea, 0xe8b7a0, 0.85));
+  var sun = new T.DirectionalLight(0xfff2dd, 0.85);
+  sun.position.set(6, 16, 10); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+  scene.add(sun); scene.add(sun.target);
+
+  function mat(c, rough) { return new T.MeshStandardMaterial({ color: c, roughness: rough == null ? 0.92 : rough, metalness: 0, flatShading: false }); }
+  function mesh(geo, c, x, y, z, parent) {
+    var m = new T.Mesh(geo, c && c.isMaterial ? c : mat(c));
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || scene).add(m);
+    return m;
+  }
+  function capsuleGeo(r, len) {
+    var pts = [], i, a;
+    for (i = 0; i <= 10; i++) { a = -Math.PI / 2 + i / 10 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0.001, r * Math.cos(a)), -len / 2 + r * Math.sin(a))); }
+    for (i = 0; i <= 10; i++) { a = i / 10 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0.001, r * Math.cos(a)), len / 2 + r * Math.sin(a))); }
+    return new T.LatheGeometry(pts, 26);
+  }
+  function ball(r, c, x, y, z, parent) { return mesh(new T.SphereGeometry(r, 32, 24), c, x, y, z, parent); }
+  function cap(r, len, c, x, y, z, parent) { return mesh(capsuleGeo(r, len), c, x, y, z, parent); }
+  function cyl(rt, rb, h, c, x, y, z, parent) { return mesh(new T.CylinderGeometry(rt, rb, h, 32), c, x, y, z, parent); }
+  function grp(x, z) { var g = new T.Group(); g.position.set(x, 0, z); scene.add(g); return g; }
+
+  /* 世界坐标：一屏宽 = 10 单位，一楼全长 6.5 屏 = 65 单位，x 与原版比例对应 */
+  var LEN = 65;
+  function fx(f) { return f * LEN; }
+
+  // 墙 + 地板 + 地毯
+  var wall = mesh(new T.PlaneGeometry(LEN + 24, 13), mat(0xffd9e4, 1), LEN / 2, 4.6, -3.6);
+  wall.castShadow = false;
+  var wains = mesh(new T.PlaneGeometry(LEN + 24, 2.2), mat(0xfff0dd, 1), LEN / 2, 0.9, -3.55);
+  wains.castShadow = false;
+  var rail = cap(0.09, LEN + 20, 0xe8a7b8, LEN / 2, 2.02, -3.5);
+  rail.rotation.z = Math.PI / 2; rail.castShadow = false;
+  (function floor() {
+    var c = document.createElement('canvas'); c.width = c.height = 256;
+    var g = c.getContext('2d');
+    // 截图淡黄色地板（与游乐场地面统一）#F9DAA4 -> #FBE3B7 -> #FCE8C4
+    var fg = g.createLinearGradient(0, 0, 0, 256);
+    fg.addColorStop(0, '#FBE7BE'); fg.addColorStop(.35, '#FDF0D2'); fg.addColorStop(1, '#FEF3DC');
+    g.fillStyle = fg; g.fillRect(0, 0, 256, 256);
+    for (var i = 0; i < 4; i++) {
+      g.fillStyle = 'rgba(214,164,96,.14)'; g.fillRect(0, i * 64, 256, 2);
+      g.fillRect((i * 97) % 256, i * 64, 2, 64);
+    }
+    var tex = new T.CanvasTexture(c);
+    if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(16, 3);
+    var f = mesh(new T.PlaneGeometry(LEN + 24, 11), new T.MeshStandardMaterial({ map: tex, color: 0xcac2b2, roughness: 0.95 }), LEN / 2, 0, 1.4);
+    f.rotation.x = -Math.PI / 2; f.castShadow = false;
+  })();
+  [0.16, 0.42, 0.66, 0.9].forEach(function (f, i) {
+    var rug = cyl(2.6, 2.6, 0.06, [0xffc9da, 0xbfe6ff, 0xd6f0c2, 0xffe3b3][i], fx(f), 0.03, 0.7);
+    rug.scale.z = 0.55; rug.castShadow = false;
+  });
+  // 窗户（原版 .23/.54/.88）+ 墙面圆点装饰
+  [0.23, 0.54, 0.88].forEach(function (f) {
+    var g = grp(fx(f), -3.45);
+    var sky = mesh(new T.PlaneGeometry(3.4, 2.9), mat(0x9fd8f7, 1), 0, 5.1, 0, g); sky.castShadow = false;
+    ball(0.42, mat(0xffe27a, 0.6), 1.05, 5.9, 0.06, g).castShadow = false;
+    [[-0.9, 5.7], [-0.45, 5.85], [0.4, 4.6]].forEach(function (p) {
+      var cl = ball(0.34, 0xffffff, p[0], p[1], 0.06, g); cl.scale.set(1.5, 0.62, 0.4); cl.castShadow = false;
+    });
+    [[0, 6.62, 3.7, 0.16], [0, 3.58, 3.7, 0.16]].forEach(function (p) {
+      var bar = cap(0.09, p[2], 0xffffff, p[0], p[1], 0.1, g); bar.rotation.z = Math.PI / 2;
+    });
+    [-1.78, 1.78].forEach(function (x) { cap(0.09, 2.9, 0xffffff, x, 5.1, 0.1, g); });
+    cap(0.06, 2.9, 0xffffff, 0, 5.1, 0.1, g);
+    [-2.05, 2.05].forEach(function (x) { // 窗帘
+      var cur = cap(0.34, 2.5, 0xff9eb5, x, 5.15, 0.22, g); cur.scale.z = 0.55;
+    });
+  });
+  for (var i = 0; i < 46; i++) {
+    var dot = ball(0.09 + (i % 3) * 0.035, [0xffffff, 0xffb7c9, 0xffd36e, 0x9ad8ff][i % 4],
+      (i * 1.47) % LEN, 6.9 + Math.sin(i * 2.3) * 0.85, -3.5);
+    dot.scale.z = 0.35; dot.castShadow = false;
+  }
+
+  /* ---------- 家具（位置对原版 L 比例） ---------- */
+  var anim = {}; // 需每帧动的部件
+  // 小屋 .07
+  (function () {
+    var g = grp(fx(0.07), -2.1);
+    var dome = ball(1.35, 0xf7b860, 0, 0.75, 0, g); dome.scale.set(1.15, 0.92, 1);
+    var roof = mesh(new T.ConeGeometry(1.75, 1.15, 36), 0xe5677b, 0, 2.15, 0, g);
+    ball(0.2, 0xffd36e, 0, 2.82, 0, g);
+    var door = ball(0.62, 0x6b4226, 0, 0.62, 1.12, g); door.scale.set(0.95, 1.05, 0.35);
+    var arch = mesh(new T.TorusGeometry(0.66, 0.11, 14, 36), 0xfff0d6, 0, 0.66, 1.18, g);
+    [-0.95, 0.95].forEach(function (x) { var w = ball(0.3, 0xbfe6ff, x, 1.15, 0.95, g); w.scale.z = 0.4; });
+  })();
+  // 隧道 .14
+  (function () {
+    var g = grp(fx(0.14), 1.5);
+    var t = mesh(new T.TorusGeometry(0.95, 0.42, 20, 40, Math.PI), 0x9ad8ff, 0, 0.1, 0, g);
+    t.rotation.y = Math.PI / 2;
+    [-0.95, 0.95].forEach(function (z) {
+      var ring = mesh(new T.TorusGeometry(0.95, 0.13, 14, 36, Math.PI), 0xff9eb5, 0, 0.1, z, g);
+      ring.rotation.y = Math.PI / 2;
+    });
+  })();
+  // 花 .20
+  (function () {
+    var g = grp(fx(0.20), -2.5);
+    cyl(0.55, 0.42, 0.8, 0xd98a5a, 0, 0.4, 0, g);
+    cap(0.07, 0.9, 0x5da85f, 0, 1.25, 0, g);
+    for (var k = 0; k < 6; k++) {
+      var a = k / 6 * Math.PI * 2;
+      ball(0.3, 0xff8fb1, Math.cos(a) * 0.42, 2.05 + Math.sin(a) * 0.42, 0.15, g).scale.z = 0.6;
+    }
+    ball(0.3, 0xffd36e, 0, 2.05, 0.3, g).scale.z = 0.6;
+    [-1, 1].forEach(function (sd) { var lf = ball(0.34, 0x7cc47f, sd * 0.42, 1.15, 0, g); lf.scale.set(1.3, 0.5, 0.6); lf.rotation.z = sd * 0.5; });
+  })();
+  // 滑梯 .255
+  (function () {
+    var g = grp(fx(0.255) + 0.8, -1.7);
+    var curve = new T.CatmullRomCurve3([
+      new T.Vector3(-1.5, 2.7, 0), new T.Vector3(-0.7, 2.45, 0),
+      new T.Vector3(0.5, 1.25, 0), new T.Vector3(1.7, 0.42, 0), new T.Vector3(2.6, 0.3, 0)]);
+    var chute = mesh(new T.TubeGeometry(curve, 40, 0.55, 20), mat(0xff8fb1, 0.5), 0, 0, 0, g);
+    chute.scale.z = 0.72;
+    cyl(0.85, 0.78, 0.24, 0x5b8db8, -1.6, 2.78, 0, g);
+    [[-2.2, -0.5], [-1.0, -0.5], [-2.2, 0.5], [-1.0, 0.5]].forEach(function (p) { cap(0.09, 2.6, 0x5b8db8, p[0], 1.35, p[1], g); });
+    for (var k = 0; k < 4; k++) { var st = cap(0.09, 0.95, 0xffd36e, -2.45, 0.55 + k * 0.62, 0, g); st.rotation.x = Math.PI / 2; }
+  })();
+  // 食盆 .35 + 水瓶 .40
+  (function () {
+    var g = grp(fx(0.35), 1.9);
+    cyl(0.85, 0.6, 0.42, 0x4e9c7a, 0, 0.21, 0, g);
+    var rim = mesh(new T.TorusGeometry(0.82, 0.1, 14, 40), 0x7cc7a2, 0, 0.44, 0, g); rim.rotation.x = Math.PI / 2;
+    for (var k = 0; k < 9; k++) ball(0.15, 0xf2d492, Math.cos(k * 2.4) * 0.42, 0.48, Math.sin(k * 2.4) * 0.42, g).scale.y = 0.65;
+    var b = grp(fx(0.40), -2.6);
+    cap(0.1, 1.9, 0xb08968, -0.55, 1.15, 0, b);
+    var bottle = cap(0.42, 0.95, new T.MeshStandardMaterial({ color: 0x9fd8f7, roughness: 0.25, transparent: true, opacity: 0.75 }), 0.15, 1.75, 0, b);
+    bottle.castShadow = false;
+    cyl(0.3, 0.3, 0.22, 0xe5677b, 0.15, 2.62, 0, b);
+    var spout = cap(0.07, 0.55, 0x9aa5b1, 0.15, 0.95, 0.3, b); spout.rotation.x = 0.7;
+    ball(0.12, 0x6ec6ff, 0.15, 0.72, 0.52, b);
+  })();
+  // 秋千 .47
+  (function () {
+    var g = grp(fx(0.47), -1.9);
+    [-1.5, 1.5].forEach(function (x) {
+      [-0.55, 0.55].forEach(function (z) {
+        var leg = cap(0.09, 3.6, 0x8a6a4a, x, 1.8, z * 0.6, g);
+        leg.rotation.x = z > 0 ? 0.16 : -0.16;
+      });
+    });
+    var bar = cap(0.09, 3.3, 0x8a6a4a, 0, 3.62, 0, g); bar.rotation.z = Math.PI / 2;
+    var sw = new T.Group(); sw.position.set(0, 3.62, 0); g.add(sw);
+    [-0.55, 0.55].forEach(function (x) { cap(0.035, 2.15, 0xd9c2ae, x, -1.1, 0, sw); });
+    var seat = cap(0.16, 1.15, 0xffb347, 0, -2.25, 0, sw);
+    seat.rotation.z = Math.PI / 2; seat.scale.z = 1.9;
+    anim.swing = sw;
+  })();
+  // 托盘 .52
+  (function () {
+    var g = grp(fx(0.52), 0.9);
+    cyl(1.25, 1.05, 0.22, 0xffc9da, 0, 0.11, 0, g).scale.z = 0.62;
+    cyl(1.0, 0.9, 0.14, 0xfbe6b8, 0, 0.26, 0, g).scale.z = 0.62;
+  })();
+  // 小桥 .585
+  (function () {
+    var g = grp(fx(0.585), 1.7);
+    var curve = new T.CatmullRomCurve3([
+      new T.Vector3(-1.9, 0.25, 0), new T.Vector3(-0.9, 0.95, 0),
+      new T.Vector3(0, 1.12, 0), new T.Vector3(0.9, 0.95, 0), new T.Vector3(1.9, 0.25, 0)]);
+    [-0.55, 0.55].forEach(function (z) {
+      mesh(new T.TubeGeometry(curve, 32, 0.09, 14), 0xb08968, 0, 0.55, z, g);
+    });
+    for (var k = 0; k <= 8; k++) {
+      var p = curve.getPoint(k / 8);
+      var plank = cap(0.2, 1.0, k % 2 ? 0xd9a066 : 0xe8b47c, p.x, p.y, 0, g);
+      plank.rotation.x = Math.PI / 2; plank.scale.y = 1;
+    }
+  })();
+  // 吊床 .63
+  (function () {
+    var g = grp(fx(0.63), -2.2);
+    [-1.7, 1.7].forEach(function (x) { cap(0.1, 2.5, 0x8a6a4a, x, 1.25, 0, g); ball(0.16, 0xffd36e, x, 2.58, 0, g); });
+    var bed = ball(1.15, 0x9ad1c8, 0, 1.55, 0, g); bed.scale.set(1.55, 0.34, 0.78);
+    var pillow = ball(0.42, 0xffffff, -1.15, 1.78, 0, g); pillow.scale.set(1.1, 0.5, 0.85);
+    anim.hammock = g;
+  })();
+  // 跷跷板 .70
+  (function () {
+    var g = grp(fx(0.70), 0.6);
+    cyl(0.34, 0.55, 0.85, 0x5b8db8, 0, 0.42, 0, g);
+    var plank = new T.Group(); plank.position.set(0, 0.95, 0); g.add(plank);
+    var board = cap(0.17, 3.1, 0xffd36e, 0, 0, 0, plank);
+    board.rotation.z = Math.PI / 2; board.scale.z = 1.7;
+    [-1.45, 1.45].forEach(function (x) { ball(0.3, 0xe5677b, x, 0.22, 0, plank).scale.y = 0.6; });
+    anim.seesaw = plank;
+  })();
+  // 小床 .765
+  (function () {
+    var g = grp(fx(0.765), 1.8);
+    var base = cap(0.55, 1.7, 0xb9a3d9, 0, 0.42, 0, g);
+    base.rotation.z = Math.PI / 2; base.scale.z = 1.35;
+    var blanket = cap(0.5, 1.05, 0xffc9da, 0.35, 0.72, 0, g);
+    blanket.rotation.z = Math.PI / 2; blanket.scale.z = 1.3;
+    var pillow = ball(0.5, 0xffffff, -0.95, 0.78, 0, g); pillow.scale.set(1, 0.45, 1.15);
+  })();
+  // 干草堆 .835
+  (function () {
+    var g = grp(fx(0.835), 1.4);
+    [[0, 0.55, 0, 1.05], [-0.8, 0.4, 0.25, 0.75], [0.85, 0.42, -0.15, 0.8], [0.1, 1.15, 0, 0.72]].forEach(function (p) {
+      ball(p[3], 0xf0cf7a, p[0], p[1], p[2], g).scale.y = 0.72;
+    });
+    for (var k = 0; k < 10; k++) {
+      var st = cap(0.035, 0.7, 0xd9a94e, Math.cos(k * 2.1) * 0.8, 0.95 + (k % 3) * 0.22, Math.sin(k * 2.1) * 0.55, g);
+      st.rotation.set(k, k * 1.3, k * 0.7);
+    }
+  })();
+  // 跑轮 .92
+  (function () {
+    var g = grp(fx(0.92), -1.8);
+    [-0.75, 0.75].forEach(function (x) {
+      var leg = cap(0.09, 1.9, 0x8a6a4a, x * 0.55, 0.85, -0.35, g);
+      leg.rotation.z = x > 0 ? 0.42 : -0.42;
+    });
+    var wheel = new T.Group(); wheel.position.set(0, 1.85, 0); g.add(wheel);
+    mesh(new T.TorusGeometry(1.45, 0.17, 18, 56), 0xff8fb1, 0, 0, 0.42, wheel);
+    mesh(new T.TorusGeometry(1.45, 0.17, 18, 56), 0xffb7c9, 0, 0, -0.42, wheel);
+    for (var k = 0; k < 12; k++) {
+      var a = k / 12 * Math.PI * 2;
+      var rung = cap(0.07, 0.8, 0xfff0f5, Math.cos(a) * 1.45, Math.sin(a) * 1.45, 0, wheel);
+      rung.rotation.x = Math.PI / 2;
+      var spoke = cap(0.05, 1.35, 0xd9c2ae, Math.cos(a) * 0.72, Math.sin(a) * 0.72, -0.42, wheel);
+      spoke.rotation.z = a + Math.PI / 2;
+    }
+    ball(0.24, 0xe5677b, 0, 0, 0.5, wheel);
+    anim.wheel = wheel; anim.wheelG = g;
+  })();
+  // 楼梯（去二楼，x≈6.05 屏）
+  (function () {
+    var g = grp(6.05 * 10, -2.4);
+    for (var k = 0; k < 6; k++) {
+      var st = cap(0.22, 1.5, k % 2 ? 0xffc9da : 0xffd9e4, k * 0.62, 0.3 + k * 0.52, 0, g);
+      st.rotation.x = Math.PI / 2;
+    }
+    var railCurve = new T.CatmullRomCurve3([
+      new T.Vector3(-0.4, 1.1, 0.85), new T.Vector3(1.5, 2.6, 0.85), new T.Vector3(3.4, 4.2, 0.85)]);
+    mesh(new T.TubeGeometry(railCurve, 24, 0.08, 14), 0xb08968, 0, 0, 0, g);
+  })();
+
+  /* ---------- 仓鼠（同冰雪圆润建模，毛色跟存档） ---------- */
+  var COLMAP = { djung: [0x958981, 0xf7f3ee], gold: [0xf7b860, 0xfff0d6], jsx: [0xfbfaf8, 0xffffff], gray: [0xa9a9b8, 0xececf3], tea: [0xd8b08a, 0xf8ead8], black: [0x3a343c, 0xd8d0d8] };
+  function hamster(bodyC, bellyC) {
+    var g = new T.Group();
+    var body = ball(0.82, bodyC, 0, 0.8, 0, g); body.scale.set(1.1, 0.98, 0.96);
+    var belly = ball(0.58, bellyC, 0, 0.6, 0.44, g); belly.scale.set(0.92, 1.02, 0.62);
+    [-1, 1].forEach(function (sd) {
+      ball(0.36, bodyC, sd * 0.46, 0.86, 0.5, g).scale.set(1, 0.88, 0.8);
+      var ear = ball(0.31, bodyC, sd * 0.5, 1.52, -0.02, g); ear.scale.set(1, 1, 0.62);
+      var inner = ball(0.17, 0xffb7c9, sd * 0.5, 1.52, 0.14, g); inner.scale.set(1, 1, 0.42); inner.castShadow = false;
+      var eye = ball(0.105, 0x33241a, sd * 0.3, 1.14, 0.72, g); eye.castShadow = false;
+      ball(0.035, 0xffffff, sd * 0.3 + 0.035, 1.19, 0.81, g).castShadow = false;
+      var cheek = ball(0.16, 0xff96aa, sd * 0.58, 0.9, 0.62, g); cheek.scale.set(1, 0.72, 0.42); cheek.castShadow = false;
+      var foot = cap(0.17, 0.28, bodyC, sd * 0.42, 0.14, 0.58, g); foot.rotation.x = Math.PI / 2; foot.scale.set(1, 1, 0.62);
+      var arm = cap(0.16, 0.3, bodyC, sd * 0.84, 0.72, 0.28, g); arm.rotation.z = sd * 0.55;
+    });
+    var muzzle = ball(0.32, bellyC, 0, 0.88, 0.64, g); muzzle.scale.set(1.3, 0.78, 0.72);
+    var nose = ball(0.095, 0xff8fab, 0, 0.97, 0.86, g); nose.scale.set(1.3, 0.82, 0.72); nose.castShadow = false;
+    var tooth = cap(0.055, 0.07, 0xffffff, 0, 0.78, 0.82, g); tooth.scale.z = 0.5; tooth.castShadow = false;
+    ball(0.2, bellyC, 0, 0.42, -0.78, g).scale.set(1, 0.9, 0.8);
+    return g;
+  }
+  var S0 = typeof H.S==='function'?H.S():H.S;
+  var cols = COLMAP[S0.col] || COLMAP.gold;
+  var player = hamster(cols[0], cols[1]);
+  player.scale.setScalar(1.05);
+  scene.add(player);
+
+  function resize() {
+    var w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize); resize();
+
+  var last = performance.now(), tG = 0, wasActive = false;
+  function active() {
+    var S = typeof H.S==='function'?H.S():H.S;
+    return app.dataset.scene === 'home' && S.fl === 0 && !S.job;
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var on = active();
+    if (on !== wasActive) {
+      wasActive = on;
+      cv.style.display = on ? 'block' : 'none';
+      btns.style.display = on ? 'flex' : 'none';
+      if (!on) dim.style.display = 'none';
+    }
+    if (!on) return;
+    tG += dt;
+    var S = typeof H.S==='function'?H.S():H.S, ham = H.ham(), L = H.L(), W = H.W();
+    var camX = window.__cam ? window.__cam() : 0; if (Array.isArray(camX)) camX = camX[0];
+    var camU = (camX + W / 2) / W * 10;
+    var portrait = innerHeight > innerWidth;
+    camera.position.set(camU, portrait ? 7.2 : 5.2, portrait ? 19 : 12.5);
+    camera.lookAt(camU, 1.7, -0.6);
+    sun.position.set(camU + 6, 16, 10);
+    sun.target.position.set(camU, 0, 0);
+    dim.style.display = S.sleeping ? 'block' : 'none';
+
+    // 仓鼠位置：原版 x/y 映射到 3D（y 在地面带内换算深度）
+    var gy0 = L.gy0, gy1 = L.gy1;
+    var depth = gy1 > gy0 ? Math.max(0, Math.min(1, (ham.y - gy0) / (gy1 - gy0))) : 0.5;
+    var px = ham.x / W * 10, pz = -0.9 + depth * 3.1;
+    var lift = (ham.z || 0) / 90 + (ham.jump > 0 ? Math.sin(ham.jump * Math.PI) * 0.55 : 0);
+    var walking = ham.mode === 'walk';
+    var bob = walking ? Math.abs(Math.sin(tG * 14)) * 0.09 : Math.sin(tG * 2.2) * 0.025;
+    if (ham.mode === 'wheel') { px = fx(0.92); pz = -1.8; lift = 0.55; }
+    player.position.set(px, lift + bob, pz);
+    var targetRot = (ham.dir || 1) > 0 ? 0.85 : -0.85;
+    if (ham.mode === 'wheel') targetRot = Math.PI / 2;
+    player.rotation.y += (targetRot - player.rotation.y) * Math.min(1, dt * 10);
+    player.rotation.z = walking ? Math.sin(tG * 14) * 0.05 : 0;
+    var sq = S.sleeping ? 0.82 : 1 + (walking ? Math.sin(tG * 28) * 0.03 : Math.sin(tG * 2.2) * 0.015);
+    player.scale.set(1.05 / Math.sqrt(sq), 1.05 * sq, 1.05);
+
+    if (anim.wheel) anim.wheel.rotation.z = -(S.wheelA || 0);
+    if (anim.swing) anim.swing.rotation.x = Math.sin(tG * (ham.on === 'swing' ? 2.6 : 0.9)) * (ham.on === 'swing' ? 0.42 : 0.07);
+    if (anim.seesaw) anim.seesaw.rotation.z = Math.sin(tG * (ham.mode === 'seesaw' ? 3.2 : 0.8)) * (ham.mode === 'seesaw' ? 0.24 : 0.05);
+    if (anim.hammock) anim.hammock.rotation.z = Math.sin(tG * 1.1) * 0.02;
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+  window.__floor3d = { active: active };
+})();
+
+</script>
+<script>
+/* ===== 大型游乐场 3D（Three.js，圆润风格同一楼/冰雪）=====
+   叠加层：3D 画布盖住游乐场 2D 画面，UI/触摸/玩法/存档全走原逻辑；
+   乘坐项目也保持 3D：镜头跟随拉近，仓鼠坐到设施上并同步设施动画；
+   Three.js/WebGL 失败自动回退 2D。 */
+(function () {
+  'use strict';
+  var app = document.getElementById('x-app');
+  if (!app || !window.THREE || !window.__h) return;
+  var T = window.THREE, H = window.__h;
+  var renderer;
+  try { renderer = new T.WebGLRenderer({ antialias: true }); }
+  catch (e) { console.warn('park 3d off', e); return; }
+  renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  var cv = renderer.domElement;
+  cv.id = 'pk-gl';
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none';
+  var cv2d = document.getElementById('x-cv');
+  app.insertBefore(cv, cv2d.nextSibling);
+
+  var btns = document.createElement('div');
+  btns.style.cssText = 'position:absolute;right:10px;top:42%;display:none;flex-direction:column;gap:8px;z-index:4';
+  btns.innerHTML =
+    '<button id="pk-land" title="横屏" style="width:42px;height:42px;border:0;border-radius:50%;background:rgba(90,70,120,.72);color:#fff;font-size:18px">⟳</button>' +
+    '<button id="pk-fs" title="全屏" style="width:42px;height:42px;border:0;border-radius:50%;background:rgba(90,70,120,.72);color:#fff;font-size:18px">⤢</button>' +
+    '<button id="pk-x" title="退出全屏" style="width:42px;height:42px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:18px;font-weight:700">✕</button>';
+  app.appendChild(btns);
+  btns.querySelector('#pk-fs').onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  };
+  btns.querySelector('#pk-x').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); };
+  btns.querySelector('#pk-land').onclick = function () {
+    var go = function () { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); } catch (e) {} };
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen().then(go).catch(go);
+    else go();
+  };
+
+  var scene = new T.Scene();
+  scene.background = new T.Color(0x8fd3ff);
+  scene.fog = new T.Fog(0xd8f2ff, 42, 95);
+  var camera = new T.PerspectiveCamera(46, 1, 0.1, 220);
+  scene.add(new T.HemisphereLight(0xffffff, 0xf7d9a8, 0.95));
+  var sun = new T.DirectionalLight(0xfff2dd, 0.9);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+  scene.add(sun); scene.add(sun.target);
+
+  function mat(c, rough) { return new T.MeshStandardMaterial({ color: c, roughness: rough == null ? 0.9 : rough, metalness: 0, flatShading: false }); }
+  function mesh(geo, c, x, y, z, parent) {
+    var m = new T.Mesh(geo, c && c.isMaterial ? c : mat(c));
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || scene).add(m);
+    return m;
+  }
+  function capsuleGeo(r, len) {
+    var pts = [], i, a;
+    for (i = 0; i <= 10; i++) { a = -Math.PI / 2 + i / 10 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0.001, r * Math.cos(a)), -len / 2 + r * Math.sin(a))); }
+    for (i = 0; i <= 10; i++) { a = i / 10 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0.001, r * Math.cos(a)), len / 2 + r * Math.sin(a))); }
+    return new T.LatheGeometry(pts, 26);
+  }
+  function ball(r, c, x, y, z, parent) { return mesh(new T.SphereGeometry(r, 32, 24), c, x, y, z, parent); }
+  function cap(r, len, c, x, y, z, parent) { return mesh(capsuleGeo(r, len), c, x, y, z, parent); }
+  function cyl(rt, rb, h, c, x, y, z, parent) { return mesh(new T.CylinderGeometry(rt, rb, h, 32), c, x, y, z, parent); }
+  function grp(x, z) { var g = new T.Group(); g.position.set(x, 0, z || 0); scene.add(g); return g; }
+  function tube(pts, r, c, parent) {
+    var curve = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2] || 0); }));
+    return mesh(new T.TubeGeometry(curve, 48, r, 12), c, 0, 0, 0, parent);
+  }
+  /* 一屏宽 = 10 单位，设施 x 与原版 parkSwap 的 W 倍数对应 */
+  function X(w) { return w * 10; }
+  var anim = {};
+
+  // 地面（截图淡黄色 #F9DAA4 -> #FBE3B7，与一楼地板统一）+ 草坪带 + 云
+  (function ground() {
+    var c = document.createElement('canvas'); c.width = c.height = 256;
+    var g = c.getContext('2d');
+    var fg = g.createLinearGradient(0, 0, 0, 256);
+    fg.addColorStop(0, '#FBE7BE'); fg.addColorStop(1, '#FDF0D2');
+    g.fillStyle = fg; g.fillRect(0, 0, 256, 256);
+    // 截图里那种淡淡的粉/黄圆角地砖
+    for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
+      g.fillStyle = (i + j) % 2 ? 'rgba(255,183,165,.16)' : 'rgba(255,214,150,.22)';
+      g.beginPath();
+      if (g.roundRect) g.roundRect(i * 64 + 7, j * 64 + 14, 50, 34, 14); else g.rect(i * 64 + 7, j * 64 + 14, 50, 34);
+      g.fill();
+    }
+    // 细小草屑点
+    g.fillStyle = 'rgba(150,160,110,.35)';
+    for (var q = 0; q < 90; q++) g.fillRect((q * 73) % 256, (q * 41) % 256, 2, 5);
+    var tex = new T.CanvasTexture(c);
+    if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(60, 4);
+    var f = mesh(new T.PlaneGeometry(230, 16), new T.MeshStandardMaterial({ map: tex, color: 0xd8d0be, roughness: 0.95 }), 100, 0, 1.6);
+    f.rotation.x = -Math.PI / 2; f.castShadow = false;
+    var grass = mesh(new T.PlaneGeometry(230, 7), mat(0x9bd770, 1), 100, -0.02, -6.5);
+    grass.rotation.x = -Math.PI / 2; grass.castShadow = false;
+    for (var k = 0; k < 26; k++) {
+      var cl = grp(k * 8.4 + (k % 3), -9 - (k % 4));
+      [[0, 0, 1.1], [1.1, -0.15, 0.8], [-1.1, -0.2, 0.75]].forEach(function (p) {
+        var b = ball(p[2], 0xffffff, p[0], 8.6 + (k % 3) * 0.9 + p[1], 0, cl);
+        b.scale.set(1.5, 0.62, 0.7); b.castShadow = false;
+      });
+    }
+    // 彩旗串 + 路灯
+    for (var q = 0; q < 34; q++) {
+      var px = q * 6.2;
+      cap(0.07, 4.6, 0x7a6a5a, px, 2.3, -3.4);
+      ball(0.3, 0xfff3c4, px, 4.85, -3.4).castShadow = false;
+      for (var b2 = 1; b2 < 6; b2++) {
+        var t = b2 / 6;
+        var flag = ball(0.17, [0xffd36e, 0xff7a90, 0x7eb6ff, 0x9bd770, 0xf2a7c8][b2 % 5],
+          px + t * 6.2, 4.55 - Math.sin(t * Math.PI) * 0.55, -3.4);
+        flag.scale.set(1, 1.25, 0.35); flag.castShadow = false;
+      }
+    }
+    // 圆树
+    for (var tr = 0; tr < 30; tr++) {
+      var tg = grp(tr * 7.1 + 2.5, -4.6 - (tr % 2));
+      cap(0.22, 1.5, 0x8c5a2b, 0, 0.9, 0, tg);
+      ball(1.15, tr % 2 ? 0x7ec850 : 0x9bd770, 0, 2.6, 0, tg);
+      ball(0.8, 0xa8e07f, 0.7, 2.1, 0.3, tg);
+      ball(0.75, 0x8fd35f, -0.7, 2.2, -0.2, tg);
+    }
+  })();
+
+  // 入口拱门
+  (function arch() {
+    var g = grp(X(0.35), -2.6);
+    [-2.6, 2.6].forEach(function (x) { cap(0.34, 4.6, 0xe5677b, x, 2.3, 0, g); ball(0.5, 0xffd36e, x, 4.9, 0, g); });
+    tube([[-2.6, 4.7], [-1.3, 5.9], [0, 6.25], [1.3, 5.9], [2.6, 4.7]], 0.42, 0xffd36e, g);
+    for (var i = 0; i < 9; i++) {
+      var t = i / 8;
+      ball(0.17, [0xff7a90, 0x7eb6ff, 0x9bd770, 0xf2a7c8][i % 4], -2.6 + t * 5.2, 4.85 + Math.sin(t * Math.PI) * 1.35, 0.42, g).castShadow = false;
+    }
+  })();
+
+  // 滑索
+  (function zip() {
+    var g = grp(0, -2.2);
+    cap(0.3, 5.2, 0x8c6a50, X(0.8), 2.6, 0, g);
+    ball(1.5, 0x9bd770, X(0.8), 5.6, 0, g);
+    cap(0.24, 1.6, 0x8c6a50, X(1.55), 0.8, 0, g);
+    tube([[X(0.8), 5.3], [X(1.18), 3.6], [X(1.55), 1.7]], 0.045, 0x5a4a3a, g);
+    anim.zipSeat = grp(X(1.0), -2.2);
+    cap(0.05, 0.7, 0x5a4a3a, 0, -0.35, 0, anim.zipSeat);
+    var seat = cap(0.34, 0.5, 0xff7a90, 0, -0.85, 0, anim.zipSeat); seat.rotation.z = Math.PI / 2;
+    anim.zipSeat.position.y = 4.35;
+  })();
+
+  // 飞椅
+  (function swinger() {
+    var g = grp(X(2.25), -2.4);
+    cyl(0.32, 0.55, 5.4, 0x7e6bc4, 0, 2.7, 0, g);
+    ball(0.55, 0xffd36e, 0, 5.7, 0, g);
+    anim.swinger = new T.Group(); anim.swinger.position.set(0, 5.15, 0); g.add(anim.swinger);
+    var roof = mesh(new T.ConeGeometry(2.5, 1.1, 36), 0xff8fa8, 0, 0.55, 0, anim.swinger);
+    roof.castShadow = true;
+    for (var i = 0; i < 8; i++) {
+      var a = i / 8 * Math.PI * 2, cx = Math.cos(a) * 2.15, cz = Math.sin(a) * 2.15;
+      var ch = cap(0.035, 1.7, 0x8a7a6a, cx, -0.85, cz, anim.swinger);
+      var st = ball(0.34, [0xffd36e, 0x7eb6ff, 0x9bd770, 0xf2a7c8][i % 4], cx, -1.8, cz, anim.swinger);
+      st.scale.set(1.15, 0.55, 1.15);
+    }
+  })();
+
+  // 过山车
+  (function coaster() {
+    var g = grp(X(3.55), -2.8);
+    var pts = [];
+    for (var i = 0; i <= 40; i++) {
+      var t = i / 40, x = -5.4 + t * 10.8;
+      var y = 1.1 + Math.pow(Math.sin(t * Math.PI), 1.4) * 4.6 + Math.sin(t * Math.PI * 4) * 0.55 * Math.sin(t * Math.PI);
+      pts.push([x, y, Math.sin(t * Math.PI * 2) * 0.8]);
+    }
+    tube(pts, 0.13, 0xe5677b, g);
+    tube(pts.map(function (p) { return [p[0], p[1] - 0.34, p[2]]; }), 0.09, 0xffd36e, g);
+    for (var k = 0; k <= 8; k++) {
+      var p = pts[k * 5];
+      cap(0.11, Math.max(0.4, p[1] - 0.6), 0x8fa9d6, p[0], (p[1] - 0.3) / 2, p[2], g);
+    }
+    anim.coasterCar = new T.Group(); g.add(anim.coasterCar);
+    var car = ball(0.62, 0xffd23f, 0, 0, 0, anim.coasterCar); car.scale.set(1.5, 0.72, 1);
+    ball(0.4, 0xe5677b, -0.15, 0.42, 0, anim.coasterCar).scale.set(1.3, 0.7, 0.95);
+    anim.coasterPts = pts;
+  })();
+
+  // 热气球
+  (function balloon() {
+    anim.balloon = grp(X(4.75), -3);
+    var cols = [0xe06a7a, 0xffd36e, 0x7eb6ff, 0x9bd770];
+    for (var i = 0; i < 4; i++) {
+      var seg = ball(1.55, cols[i], 0, 5.6, 0, anim.balloon);
+      seg.scale.set(1, 1.12, 1);
+      seg.rotation.y = i * Math.PI / 2;
+      seg.geometry = new T.SphereGeometry(1.55, 12, 24, 0, Math.PI / 2);
+    }
+    [-0.55, 0.55].forEach(function (x) { cap(0.04, 1.1, 0x8c6a50, x, 3.55, 0, anim.balloon); });
+    var basket = cyl(0.62, 0.5, 0.75, 0xc98b4c, 0, 2.75, 0, anim.balloon);
+    basket.scale.z = 0.9;
+  })();
+
+  // 跳楼机
+  (function drop() {
+    var g = grp(X(5.5), -2.6);
+    cyl(0.4, 0.6, 7.6, 0x5ad0ff, 0, 3.8, 0, g);
+    ball(0.75, 0xffd36e, 0, 7.95, 0, g);
+    for (var i = 0; i < 6; i++) ball(0.16, [0xff7a90, 0xffd36e, 0x9bd770][i % 3], Math.cos(i) * 0.72, 7.55, Math.sin(i) * 0.72, g).castShadow = false;
+    anim.dropSeat = new T.Group(); g.add(anim.dropSeat);
+    var ring = mesh(new T.TorusGeometry(1.05, 0.3, 18, 36), 0xff7a90, 0, 0, 0, anim.dropSeat);
+    ring.rotation.x = Math.PI / 2;
+    for (var k = 0; k < 6; k++) ball(0.3, 0xfff0d6, Math.cos(k * 1.047) * 1.05, 0.28, Math.sin(k * 1.047) * 1.05, anim.dropSeat);
+    anim.dropSeat.position.y = 1.2;
+  })();
+
+  // 海盗船
+  (function pirate() {
+    var g = grp(X(6.85), -2.6);
+    [-2.7, 2.7].forEach(function (x) {
+      var leg = cap(0.2, 4.4, 0x8c6a50, x, 2.1, 0, g); leg.rotation.z = x > 0 ? 0.32 : -0.32;
+    });
+    anim.pirate = new T.Group(); anim.pirate.position.set(0, 4.35, 0); g.add(anim.pirate);
+    cap(0.09, 3.4, 0x8c6a50, 0, -1.6, 0, anim.pirate);
+    var hull = ball(1.5, 0xc0703a, 0, -3.35, 0, anim.pirate); hull.scale.set(1.85, 0.62, 0.85);
+    var deck = ball(1.35, 0xf2c084, 0, -3.05, 0, anim.pirate); deck.scale.set(1.8, 0.4, 0.8);
+    [-1.9, 1.9].forEach(function (x) { ball(0.42, 0xffd36e, x, -2.85, 0, anim.pirate); });
+    cap(0.07, 1.7, 0x8c6a50, 0, -2.1, 0, anim.pirate);
+    var sail = ball(0.75, 0xfff6e8, 0.35, -1.75, 0, anim.pirate); sail.scale.set(1.15, 1, 0.22);
+  })();
+
+  // 大摆锤
+  (function pend() {
+    var g = grp(X(8.1), -2.8);
+    [-2.4, 2.4].forEach(function (x) {
+      var leg = cap(0.22, 6.4, 0x3e6fb0, x, 3, 0, g); leg.rotation.z = x > 0 ? 0.38 : -0.38;
+    });
+    ball(0.5, 0xffd36e, 0, 6.15, 0, g);
+    anim.pend = new T.Group(); anim.pend.position.set(0, 6.05, 0); g.add(anim.pend);
+    cap(0.13, 4.3, 0x7eb6ff, 0, -2.15, 0, anim.pend);
+    var disc = cyl(1.45, 1.45, 0.42, 0xff8fa8, 0, -4.55, 0, anim.pend);
+    for (var i = 0; i < 8; i++) ball(0.3, 0xfff0d6, Math.cos(i * 0.785) * 1.3, -4.2, Math.sin(i * 0.785) * 1.3, anim.pend);
+  })();
+
+  // 卡丁车场
+  (function kart() {
+    var g = grp(X(9.3), -1.6);
+    var track = mesh(new T.TorusGeometry(2.6, 0.85, 14, 44), 0x8a93a6, 0, 0.06, 0, g);
+    track.rotation.x = Math.PI / 2; track.scale.set(1.45, 1, 0.28); track.castShadow = false;
+    anim.karts = [];
+    [0xff7a90, 0x6fb7ff].forEach(function (c, i) {
+      var k = new T.Group(); g.add(k);
+      var body = ball(0.5, c, 0, 0.32, 0, k); body.scale.set(1.5, 0.62, 1);
+      ball(0.34, 0xfff0d6, -0.1, 0.72, 0, k);
+      anim.karts.push(k);
+    });
+  })();
+
+  // 旋转杯
+  (function cups() {
+    var g = grp(X(10.5), -2.2);
+    cyl(2.9, 3.1, 0.35, 0xf2a7c8, 0, 0.18, 0, g).castShadow = false;
+    cap(0.28, 2.6, 0x8e5a9a, 0, 1.5, 0, g);
+    ball(0.6, 0xffd36e, 0, 3.05, 0, g);
+    anim.cups = new T.Group(); anim.cups.position.y = 0.35; g.add(anim.cups);
+    for (var i = 0; i < 6; i++) {
+      var a = i / 6 * Math.PI * 2;
+      var cup = cyl(0.72, 0.5, 0.85, [0xff9eb5, 0x9ad8ff, 0x9bd770, 0xffd36e, 0xc3a6ff, 0xffb38a][i],
+        Math.cos(a) * 2.05, 0.45, Math.sin(a) * 2.05, anim.cups);
+      var rim = mesh(new T.TorusGeometry(0.72, 0.11, 14, 30), 0xffffff, cup.position.x, 0.9, cup.position.z, anim.cups);
+      rim.rotation.x = Math.PI / 2;
+    }
+  })();
+
+  // 激流勇进
+  (function flume() {
+    var g = grp(X(11.75), -2.6);
+    tube([[-2.6, 0.5, 0.6], [-1.4, 2.2, 0.3], [0.2, 4.3, 0], [1.8, 4.7, -0.3]], 0.55, 0x7ec8e3, g);
+    tube([[-2.6, 0.75, 0.6], [-1.4, 2.45, 0.3], [0.2, 4.55, 0], [1.8, 4.95, -0.3]], 0.4, 0xdff4ff, g);
+    cap(0.2, 4.4, 0x8fa9d6, 1.8, 2.2, -0.3, g);
+    cap(0.2, 2.2, 0x8fa9d6, -1.4, 1.1, 0.3, g);
+    var pool = cyl(2.3, 2.3, 0.3, 0x9ad8ff, -2.9, 0.15, 0.9, g); pool.castShadow = false;
+    anim.flumeBoat = new T.Group(); g.add(anim.flumeBoat);
+    var boat = ball(0.62, 0xffd23f, 0, 0, 0, anim.flumeBoat); boat.scale.set(1.6, 0.62, 1);
+  })();
+
+  // 鬼屋
+  (function ghost() {
+    var g = grp(X(12.9), -3);
+    var house = ball(2.5, 0x4b3a6b, 0, 1.9, 0, g); house.scale.set(1.25, 1, 0.8);
+    var roof = mesh(new T.ConeGeometry(3.4, 2.2, 4), 0x33244d, 0, 4.9, 0, g); roof.rotation.y = Math.PI / 4;
+    ball(0.42, 0xffe27a, 0, 6.25, 0, g);
+    var door = ball(0.85, 0x241a38, 0, 1.05, 1.75, g); door.scale.set(0.95, 1.25, 0.4);
+    [-1.5, 1.5].forEach(function (x) {
+      var w = ball(0.52, 0xffe9a8, x, 2.7, 1.55, g); w.scale.set(1, 1.2, 0.35); w.castShadow = false;
+      ball(0.16, 0x33241a, x, 2.7, 1.78, g).castShadow = false;
+    });
+    [-2.6, 2.6].forEach(function (x) {
+      cap(0.16, 1.6, 0x3a2e3f, x, 0.8, 1.2, g);
+      ball(0.34, 0xb9a3d9, x, 1.85, 1.2, g).castShadow = false;
+    });
+  })();
+
+  // 摊位（城堡迷宫…休息亭，原版 items 位置/颜色）
+  (function stalls() {
+    var cols = [0x9ad8ff, 0xff9eb5, 0x9bd770, 0xc3a6ff, 0xffb38a, 0xffd36e, 0x9ad8ff, 0xff9eb5, 0x9bd770, 0xc3a6ff];
+    for (var i = 0; i < 10; i++) {
+      var g = grp(X(13.9 + i * 0.6), -2.7 - (i % 3) * 0.5);
+      var body = ball(1.35, cols[i], 0, 1.15, 0, g); body.scale.set(1.25, 0.95, 0.85);
+      var roof = mesh(new T.ConeGeometry(2.1, 1.5, 32), i % 2 ? 0xfff6e8 : 0xe5677b, 0, 3.1, 0, g);
+      ball(0.3, 0xffd36e, 0, 4.05, 0, g);
+      var win = ball(0.72, 0xfff6e8, 0, 1.25, 1.02, g); win.scale.set(1.35, 0.95, 0.35); win.castShadow = false;
+      [-1.35, 1.35].forEach(function (x) { ball(0.3, cols[(i + 3) % 10], x, 0.5, 0.9, g); });
+      for (var b = 0; b < 5; b++) ball(0.13, [0xffd36e, 0xff7a90, 0x7eb6ff][b % 3], -1.2 + b * 0.6, 2.42, 1.05, g).castShadow = false;
+    }
+  })();
+
+  // 小火车（位置跟原版 L.tram）
+  anim.tram = new T.Group(); scene.add(anim.tram);
+  (function tram() {
+    var body = ball(0.85, 0xe5677b, 0, 0.85, 0, anim.tram); body.scale.set(1.7, 0.95, 1);
+    ball(0.55, 0xffd36e, 0.55, 1.65, 0, anim.tram).scale.set(1.2, 0.85, 0.95);
+    cap(0.16, 0.7, 0x5a4a3a, 1.15, 1.75, 0, anim.tram);
+    [-0.85, 0.85].forEach(function (x) {
+      var w = cyl(0.42, 0.42, 0.24, 0x3a2e3f, x, 0.42, 0.72, anim.tram); w.rotation.x = Math.PI / 2;
+      var w2 = cyl(0.42, 0.42, 0.24, 0x3a2e3f, x, 0.42, -0.72, anim.tram); w2.rotation.x = Math.PI / 2;
+    });
+    for (var i = 1; i <= 2; i++) {
+      var car = ball(0.72, [0x7eb6ff, 0x9bd770][i - 1], -i * 2.5, 0.78, 0, anim.tram);
+      car.scale.set(1.6, 0.9, 1);
+    }
+  })();
+
+  /* ---------- 仓鼠（同一楼圆润建模，毛色跟存档） ---------- */
+  var COLMAP = { djung: [0x958981, 0xf7f3ee], gold: [0xf7b860, 0xfff0d6], jsx: [0xfbfaf8, 0xffffff], gray: [0xa9a9b8, 0xececf3], tea: [0xd8b08a, 0xf8ead8], black: [0x3a343c, 0xd8d0d8] };
+  function hamster(bodyC, bellyC) {
+    var g = new T.Group();
+    var body = ball(0.82, bodyC, 0, 0.8, 0, g); body.scale.set(1.1, 0.98, 0.96);
+    var belly = ball(0.58, bellyC, 0, 0.6, 0.44, g); belly.scale.set(0.92, 1.02, 0.62);
+    [-1, 1].forEach(function (sd) {
+      ball(0.36, bodyC, sd * 0.46, 0.86, 0.5, g).scale.set(1, 0.88, 0.8);
+      var ear = ball(0.31, bodyC, sd * 0.5, 1.52, -0.02, g); ear.scale.set(1, 1, 0.62);
+      var inner = ball(0.17, 0xffb7c9, sd * 0.5, 1.52, 0.14, g); inner.scale.set(1, 1, 0.42); inner.castShadow = false;
+      var eye = ball(0.105, 0x33241a, sd * 0.3, 1.14, 0.72, g); eye.castShadow = false;
+      ball(0.035, 0xffffff, sd * 0.3 + 0.035, 1.19, 0.81, g).castShadow = false;
+      var cheek = ball(0.16, 0xff96aa, sd * 0.58, 0.9, 0.62, g); cheek.scale.set(1, 0.72, 0.42); cheek.castShadow = false;
+      var foot = cap(0.17, 0.28, bodyC, sd * 0.42, 0.14, 0.58, g); foot.rotation.x = Math.PI / 2; foot.scale.set(1, 1, 0.62);
+      var arm = cap(0.16, 0.3, bodyC, sd * 0.84, 0.72, 0.28, g); arm.rotation.z = sd * 0.55;
+    });
+    var muzzle = ball(0.32, bellyC, 0, 0.88, 0.64, g); muzzle.scale.set(1.3, 0.78, 0.72);
+    var nose = ball(0.095, 0xff8fab, 0, 0.97, 0.86, g); nose.scale.set(1.3, 0.82, 0.72); nose.castShadow = false;
+    var tooth = cap(0.055, 0.07, 0xffffff, 0, 0.78, 0.82, g); tooth.scale.z = 0.5; tooth.castShadow = false;
+    ball(0.2, bellyC, 0, 0.42, -0.78, g).scale.set(1, 0.9, 0.8);
+    return g;
+  }
+  var S0 = typeof H.S === 'function' ? H.S() : H.S;
+  var cols = COLMAP[S0.col] || COLMAP.gold;
+  var player = hamster(cols[0], cols[1]);
+  player.scale.setScalar(1.05);
+  scene.add(player);
+
+  function resize() {
+    var w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize); resize();
+
+  var last = performance.now(), tG = 0, wasActive = false;
+  var PKM = ['coaster', 'drop', 'pirate', 'cups', 'swinger', 'pend', 'flume', 'kart', 'balloon', 'zip', 'ghost', 'tram'];
+  function riding() {
+    var ham = H.ham();
+    return PKM.indexOf(ham.mode) >= 0 && ham.on === ham.mode;
+  }
+  function active() {
+    var S = typeof H.S === 'function' ? H.S() : H.S;
+    var GF = H.GFx ? H.GFx() : H.GF;
+    return app.dataset.scene === 'home' && GF && GF[S.fl] && GF[S.fl].park && !S.job;
+  }
+  // 乘坐高度：ham.z（2D 像素）换算到 3D 座位高度，按项目标定
+  function rideLift(mode, z) {
+    z = z || 0;
+    if (mode === 'pirate' || mode === 'pend') return Math.max(0.55, (z - 105) / 46);
+    if (mode === 'balloon') return Math.max(0.4, z / 62);
+    if (mode === 'coaster') return Math.max(0.3, Math.min(5.4, z / 58));
+    if (mode === 'cups' || mode === 'kart' || mode === 'tram' || mode === 'ghost') return 0.42;
+    return Math.max(0.15, Math.min(6.6, z / 42));
+  }
+  var camPos = null, camLook = null, wasRide = null, lastRaw = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var on = active();
+    if (on !== wasActive) {
+      wasActive = on;
+      cv.style.display = on ? 'block' : 'none';
+      btns.style.display = on ? 'flex' : 'none';
+    }
+    if (!on) return;
+    tG += dt;
+    var S = typeof H.S === 'function' ? H.S() : H.S, ham = H.ham(), L = H.L(), W = H.W();
+    var camX = window.__cam ? window.__cam() : 0; if (Array.isArray(camX)) camX = camX[0];
+    var camU = (camX + W / 2) / W * 10;
+    var portrait = innerHeight > innerWidth;
+    var ride = riding() ? ham.mode : null;
+    var gy0 = L.gy0, gy1 = L.gy1;
+    var depth = gy1 > gy0 ? Math.max(0, Math.min(1, (ham.y - gy0) / (gy1 - gy0))) : 0.5;
+    var px = ham.x / W * 10, pz = -0.7 + depth * 3.4;
+    var lift = (ham.z || 0) / 90 + (ham.jump > 0 ? Math.sin(ham.jump * Math.PI) * 0.55 : 0);
+    if (ride) {
+      // 乘坐：仓鼠坐到设施上（设施在 z≈-2.2~-2.8，仓鼠坐其前沿可见）
+      lift = rideLift(ride, ham.z);
+      pz = ride === 'tram' ? 2.6 : ride === 'kart' ? -1.6 : ride === 'ghost' ? -1.1 : -1.55;
+    }
+    var walking = ham.mode === 'walk';
+    var bob = walking ? Math.abs(Math.sin(tG * 14)) * 0.09 : ride ? Math.sin(tG * 6) * 0.04 : Math.sin(tG * 2.2) * 0.025;
+    player.position.set(px, lift + bob, pz);
+    var targetRot = ride ? (ham.dir || 1) * 0.45 : (ham.dir || 1) > 0 ? 0.85 : -0.85;
+    player.rotation.y += (targetRot - player.rotation.y) * Math.min(1, dt * 10);
+    player.rotation.z = walking ? Math.sin(tG * 14) * 0.05 : ride ? Math.sin(tG * 3.2) * 0.07 : 0;
+    var sq = 1 + (walking ? Math.sin(tG * 28) * 0.03 : Math.sin(tG * 2.2) * 0.015);
+    player.scale.set(1.05 / Math.sqrt(sq), 1.05 * sq, 1.05);
+
+    // 镜头：平时跟原版横向滚动；乘坐时拉近跟随仓鼠（沉浸视角）
+    var wantPos, wantLook;
+    if (ride) {
+      wantPos = new T.Vector3(px, 3.1 + lift * 0.62, portrait ? 13.5 : 9.8);
+      wantLook = new T.Vector3(px, 1.15 + lift * 0.72, -1.2);
+    } else {
+      wantPos = new T.Vector3(camU, portrait ? 7.6 : 5.6, portrait ? 20 : 13.5);
+      wantLook = new T.Vector3(camU, 1.9, -0.8);
+    }
+    var rawDt = Math.min(0.25, (now - lastRaw) / 1000); lastRaw = now;
+    if (!camPos || (ride && ride !== wasRide)) { camPos = wantPos.clone(); camLook = wantLook.clone(); }
+    wasRide = ride;
+    var kk = Math.min(1, rawDt * (ride ? 5 : 7));
+    camPos.lerp(wantPos, kk); camLook.lerp(wantLook, kk);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    sun.position.set(camPos.x + 7, 17, 11);
+    sun.target.position.set(camPos.x, 0, 0);
+
+    // 设施动画
+    if (anim.swinger) anim.swinger.rotation.y = tG * 0.9;
+    if (anim.cups) anim.cups.rotation.y = -tG * 1.1;
+    if (anim.pirate) anim.pirate.rotation.z = Math.sin(tG * 1.15) * 0.34;
+    if (anim.pend) { anim.pend.rotation.z = Math.sin(tG * 0.95) * 0.42; anim.pend.rotation.y = tG * 0.7; }
+    if (anim.balloon) anim.balloon.position.y = Math.sin(tG * 0.55) * 0.45;
+    if (anim.dropSeat) {
+      var ph = (tG % 6) / 6;
+      anim.dropSeat.position.y = ph < 0.72 ? 1.2 + (ph / 0.72) * 5.2 : 6.4 - Math.pow((ph - 0.72) / 0.28, 2) * 5.2;
+    }
+    if (anim.coasterCar && anim.coasterPts) {
+      var u = (tG * 0.055) % 1, idx = u * (anim.coasterPts.length - 1), i0 = Math.floor(idx), fr = idx - i0;
+      var p0 = anim.coasterPts[i0], p1 = anim.coasterPts[Math.min(i0 + 1, anim.coasterPts.length - 1)];
+      anim.coasterCar.position.set(p0[0] + (p1[0] - p0[0]) * fr, p0[1] + (p1[1] - p0[1]) * fr + 0.42, p0[2] + (p1[2] - p0[2]) * fr);
+      anim.coasterCar.rotation.z = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+    }
+    if (anim.karts) anim.karts.forEach(function (k, i) {
+      var a = tG * (i ? -0.85 : 0.95) + i * 2.4;
+      k.position.set(Math.cos(a) * 3.75, 0.1, Math.sin(a) * 2.6);
+      k.rotation.y = -a + (i ? Math.PI : 0);
+    });
+    if (anim.flumeBoat) {
+      var fu = (tG * 0.09) % 1;
+      anim.flumeBoat.position.set(1.8 - fu * 4.7, 5.15 - Math.pow(fu, 1.6) * 4.35, -0.3 + fu * 1.2);
+      anim.flumeBoat.rotation.z = -fu * 0.5;
+    }
+    if (anim.zipSeat) {
+      var zu = (Math.sin(tG * 0.5) + 1) / 2;
+      anim.zipSeat.position.set(X(0.8) + zu * (X(1.55) - X(0.8)), 5.3 - zu * 3.6, -2.2);
+    }
+    if (anim.tram && L.tram) {
+      anim.tram.position.set(L.tram.x / W * 10, 0, 2.6);
+      anim.tram.rotation.y = (L.tram.v || 1) > 0 ? 0 : Math.PI;
+    }
+    // 乘坐同步：设施座位跟仓鼠一起动
+    if (ride) {
+      var cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+      if (ride === 'drop' && anim.dropSeat) anim.dropSeat.position.y = Math.max(1.0, lift + 0.25);
+      if (ride === 'pirate' && anim.pirate) anim.pirate.rotation.z = -Math.asin(cl((px - X(6.85)) / 1.35, -0.6, 0.6));
+      if (ride === 'pend' && anim.pend) anim.pend.rotation.z = -Math.asin(cl((px - X(8.1)) / 1.7, -0.65, 0.65));
+      if (ride === 'cups' && anim.cups && ham.ca != null) anim.cups.rotation.y = -ham.ca;
+      if (ride === 'balloon' && anim.balloon) anim.balloon.position.y = Math.max(-0.4, lift - 2.6);
+      if (ride === 'coaster' && anim.coasterCar) {
+        anim.coasterCar.position.set(px - X(3.55), lift + 0.12, 0);
+        anim.coasterCar.rotation.z = cl((ham.dir || 1) * 0.18, -0.3, 0.3);
+      }
+      if (ride === 'zip' && anim.zipSeat) anim.zipSeat.position.set(px, lift + 1.15, -2.2);
+      if (ride === 'flume' && anim.flumeBoat) {
+        anim.flumeBoat.position.set(px - X(11.75), lift + 0.15, 0.4);
+        anim.flumeBoat.rotation.z = -0.25;
+      }
+      if (ride === 'kart' && anim.karts && anim.karts[0]) {
+        anim.karts[0].position.set(px - X(9.3), 0.1, 0);
+        anim.karts[0].rotation.y = (ham.dir || 1) > 0 ? 0.5 : Math.PI - 0.5;
+      }
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+  window.__park3d = { active: active, riding: riding };
 })();
 
 </script>
