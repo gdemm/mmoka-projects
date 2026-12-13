@@ -153,13 +153,16 @@ fun HourlyForecastCard(
         frost = frost
     ) {
         Column(modifier = Modifier.padding(vertical = 14.dp)) {
-            // 天气要点摘要并入逐小时卡顶部（用户 2026-12-13 定，独立摘要条已去掉）
+            // 天气要点摘要在逐小时卡顶部居中显示（用户 2026-12-14 定）
             if (!keypoint.isNullOrBlank()) {
                 Text(
                     text = keypoint,
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
                 )
             }
 
