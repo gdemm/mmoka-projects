@@ -6801,6 +6801,10 @@ window.snowWorld=function(){
     var msg = document.createElement('div');
     msg.style.cssText = 'position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font:900 64px system-ui,sans-serif;color:#ffd045;text-shadow:0 5px 0 #c94f66,0 0 18px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap';
     sh.root.appendChild(msg);
+    var hint = document.createElement('div');
+    hint.textContent = '👆 按住拖动开车：左右转向 · 上推加速 · 下拉刹车';
+    hint.style.cssText = 'position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%);background:rgba(20,50,90,.55);color:#fff;font:bold 13px system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap';
+    sh.root.appendChild(hint);
     var exitBtn = document.createElement('button');
     exitBtn.textContent = '🚪 下车';
     exitBtn.style.cssText = 'position:absolute;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 48px);pointer-events:auto;border:0;padding:9px 14px;border-radius:18px;background:#8c7aa8;color:#fff;font:bold 15px system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer';
@@ -6824,7 +6828,7 @@ window.snowWorld=function(){
     var J = { x: 0, y: 0, on: false }, keys = {}, joyId = null, joyX = 0, joyY = 0;
     function onDown(ev) {
       if (ev.target !== sh.cv && ev.target !== sh.root) return;
-      joyId = ev.pointerId; joyX = ev.clientX; joyY = ev.clientY; J.on = true; J.x = 0; J.y = 0;
+      hint.style.display = 'none'; joyId = ev.pointerId; joyX = ev.clientX; joyY = ev.clientY; J.on = true; J.x = 0; J.y = 0;
       joy.style.display = 'block'; joy.style.left = joyX + 'px'; joy.style.top = joyY + 'px';
       joy.firstChild.style.transform = 'translate(0,0)';
     }
@@ -6920,11 +6924,11 @@ window.snowWorld=function(){
         me.speed *= Math.exp(-0.22 * Math.abs(steer) * clamp(Math.abs(me.speed) / 27, 0, 1) * dt);
         var spR = clamp(Math.abs(me.speed) / 24, 0, 1);
         var turnRate = (1.5 + 1.75 * spR) * clamp(Math.abs(me.speed) / 5, 0, 1);
-        me.heading += steer * dt * turnRate * (me.speed < 0 ? -1 : 1);
+        me.heading -= steer * dt * turnRate * (me.speed < 0 ? -1 : 1); /* 拖右=右转：heading 增为屏幕左，必须减 */
         if (!me.off && Math.abs(steer) < 0.2 && me.speed > 4) {
           var tgA = Math.atan2(tans[near.idx].x, tans[near.idx].z), dA = tgA - me.heading;
           while (dA > Math.PI) dA -= Math.PI * 2; while (dA < -Math.PI) dA += Math.PI * 2;
-          if (Math.abs(dA) < 1.1) me.heading += dA * Math.min(1, 0.9 * dt) * (1 - Math.abs(steer) * 3);
+          if (Math.abs(dA) < 1.1) me.heading += dA * Math.min(1, 0.9 * dt) * Math.max(0, 1 - Math.abs(steer) * 3);
         }
         var grip = (Math.abs(steer) > 0.75 && Math.abs(me.speed) > 15) ? 3.2 : 6.5;
         var dV = me.heading - me.velAng;
