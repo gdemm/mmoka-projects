@@ -62,6 +62,8 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        // 只保留中文资源，砍掉各库的多语言包
+        resConfigs("zh")
 
         manifestPlaceholders["AMAP_API_KEY"] = amapApiKey
         buildConfigField("String", "AMAP_API_KEY", "\"$escapedAmapApiKey\"")
@@ -77,6 +79,13 @@ android {
         debug {
             applicationIdSuffix = ".windtest"
             versionNameSuffix = "-windtest"
+            // APK 瘦身（用户 2026-12-13 定）：发版走 debug 变体，同样开 R8+资源压缩，包名/签名不变可覆盖更新
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android.txt"),
+                "proguard-rules.pro"
+            )
         }
         release {
             isMinifyEnabled = true
@@ -123,7 +132,6 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.material)
     implementation(libs.compose.animation)
