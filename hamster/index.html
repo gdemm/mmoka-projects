@@ -4934,10 +4934,12 @@ window.snowWorld=function(){
     var ballGeo = new T.SphereGeometry(0.24, 24, 18);
     var partGeo = new T.SphereGeometry(0.09, 14, 10);
 
-    var player = { g: hamster(0), x: 0, z: 5.6, tx: null, throwT: 0, hitT: 0, isPlayer: true };
-    player.g.position.set(0, 0, 5.6); player.g.scale.setScalar(1.12); fightG.add(player.g);
+    // 朝向：模型脸朝 +Z。玩家在近处、NPC 在远处，玩家须转身面朝战场（-Z），
+    // 平时取 3/4 站姿（偏 1.15 rad）侧脸可见，扔球瞬间正对目标；NPC 面朝玩家。
+    var player = { g: hamster(0), x: 0, z: 5.6, tx: null, throwT: 0, hitT: 0, isPlayer: true, faceY: Math.PI - 1.15, aimY: 0, aimT: 0 };
+    player.g.position.set(0, 0, 5.6); player.g.scale.setScalar(1.12); player.g.rotation.y = player.faceY; fightG.add(player.g);
     var npcs = [-4.6, 0, 4.6].map(function (x, idx) {
-      var n = { g: hamster(idx + 1), x: x, z: -3.5 - (idx % 2) * 1.0, vx: (idx - 1) * 1.4, throwT: 0, ct: 1.4 + idx * 1.2, hitT: 0, wt: 0 };
+      var n = { g: hamster(idx + 1), x: x, z: -3.5 - (idx % 2) * 1.0, vx: (idx - 1) * 1.4, throwT: 0, ct: 1.4 + idx * 1.2, hitT: 0, wt: 0, faceY: 0, aimY: 0, aimT: 0 };
       n.g.position.set(x, 0, n.z);
       fightG.add(n.g);
       return n;
@@ -4960,8 +4962,20 @@ window.snowWorld=function(){
         parts.push({ m: p, vx: (Math.random() - 0.5) * 4.5, vy: 1.5 + Math.random() * 3.2, vz: (Math.random() - 0.5) * 4.5, life: 0.65 });
       }
     }
+    // 平滑转身（走最短角度）
+    function faceToward(h, goal, dt, speed) {
+      var d = goal - h.faceY;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      h.faceY += d * Math.min(1, dt * (speed || 9));
+      h.g.rotation.y = h.faceY;
+    }
     function throwBall(from, tx, tz) {
-      var sx = from.x + 0.8, sy = 1.75, sz = from.z;
+      // 扔球时朝目标转身，雪球从转身后爪子位置出手
+      from.aimY = Math.atan2(tx - from.x, tz - from.z);
+      from.aimT = 0.6;
+      var sx = from.x + Math.cos(from.aimY) * 0.85 + Math.sin(from.aimY) * 0.25, sy = 1.75;
+      var sz = from.z - Math.sin(from.aimY) * 0.85 + Math.cos(from.aimY) * 0.25;
       var dx = tx - sx, dz = tz - sz;
       var dist = Math.max(2, Math.hypot(dx, dz));
       var ft = dist / 13; // 飞行时间
@@ -5145,12 +5159,18 @@ window.snowWorld=function(){
 
     function updateFight(dt, t) {
       // 玩家移动
-      var moving = false;
+      var moving = false, pdx = 0;
       if (player.tx != null) {
-        var dx = player.tx - player.x;
-        if (Math.abs(dx) > 0.08) { player.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 11); moving = true; }
-        player.g.rotation.y = Math.max(-0.55, Math.min(0.55, -dx * 0.14));
-      } else player.g.rotation.y *= 0.9;
+        pdx = player.tx - player.x;
+        if (Math.abs(pdx) > 0.08) { player.x += Math.sign(pdx) * Math.min(Math.abs(pdx), dt * 11); moving = true; }
+      }
+      // 面朝最近 NPC（3/4 站姿侧脸可见）；扔球时正对目标
+      var near = npcs.reduce(function (a, b) { return Math.hypot(b.x - player.x, b.z - player.z) < Math.hypot(a.x - player.x, a.z - player.z) ? b : a; });
+      var battleY = Math.atan2(near.x - player.x, near.z - player.z);
+      battleY -= Math.sign(battleY || 1) * 1.15;
+      if (player.aimT > 0) { player.aimT -= dt; faceToward(player, player.aimY, dt, 14); }
+      else faceToward(player, battleY, dt, 7);
+      player.g.rotation.z = moving ? Math.max(-0.16, Math.min(0.16, -pdx * 0.05)) : player.g.rotation.z * 0.85;
       player.g.position.x = player.x; player.g.position.z = player.z;
       animHamster(player, t, moving);
       // NPC
@@ -5161,7 +5181,9 @@ window.snowWorld=function(){
         if (n.x < -6.4) { n.x = -6.4; n.vx = Math.abs(n.vx); }
         if (n.x > 6.4) { n.x = 6.4; n.vx = -Math.abs(n.vx); }
         n.g.position.x = n.x; n.g.position.z = n.z;
-        n.g.rotation.y = Math.max(-0.5, Math.min(0.5, n.vx * 0.18));
+        // NPC 面朝玩家（游走带一点偏头）；扔球时正对玩家
+        if (n.aimT > 0) { n.aimT -= dt; faceToward(n, n.aimY, dt, 14); }
+        else faceToward(n, Math.atan2(player.x - n.x, player.z - n.z) + Math.max(-0.22, Math.min(0.22, n.vx * 0.09)), dt, 7);
         animHamster(n, t, Math.abs(n.vx) > 0.4);
         if (n.throwT > 0) n.throwT -= dt;
         n.ct -= dt;
