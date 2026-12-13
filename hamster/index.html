@@ -4664,8 +4664,22 @@ window.snowWorld=function(){
       '<button id="sn-fs" title="全屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>' +
       '<button id="sn-x" title="退出" style="width:44px;height:44px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button></div>' +
       '<button id="sn-throw" style="position:absolute;right:18px;bottom:22px;width:92px;height:92px;border:0;border-radius:50%;background:#2b8fd9;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(20,90,150,.4)">❄️<br>扔雪球</button>' +
-      '<button id="sn-ski" style="position:absolute;left:16px;bottom:76px;border:0;border-radius:999px;background:#e6455a;color:#fff;font-size:18px;font-weight:700;padding:13px 22px;box-shadow:0 6px 18px rgba(180,40,70,.4)">🎿 滑雪</button>' +
-      '<div id="sn-hint" style="position:absolute;left:16px;bottom:22px;color:#2b6ea3;font-weight:700;background:rgba(255,255,255,.72);padding:9px 13px;border-radius:14px">拖动仓鼠移动 · 点按扔雪球</div>';
+      '<button id="sn-ski" style="position:absolute;left:16px;bottom:244px;border:0;border-radius:999px;background:#e6455a;color:#fff;font-size:18px;font-weight:700;padding:13px 22px;box-shadow:0 6px 18px rgba(180,40,70,.4);display:none">📋 项目分类</button>' +
+      '<div id="sn-menu" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(174,220,247,.45)">' +
+      '<div style="font-size:30px;font-weight:800;color:#17507e;text-shadow:0 2px 0 rgba(255,255,255,.8)">❄️ 冰雪大世界</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(88vw,460px)">' +
+      '<button data-mode="fight" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">⛄<br>打雪仗</button>' +
+      '<button data-mode="ski" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">🎿<br>滑雪</button>' +
+      '<button data-mode="slide" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">🛝<br>冰滑梯</button>' +
+      '<button data-mode="moto" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">🏍️<br>雪地摩托</button>' +
+      '</div></div>' +
+      '<button id="sn-view" style="position:absolute;right:16px;bottom:126px;border:0;border-radius:999px;background:rgba(20,70,115,.8);color:#fff;font-size:16px;font-weight:700;padding:11px 18px;display:none">📷 第三人称</button>' +
+      '<div id="sn-dpad" style="position:absolute;left:14px;bottom:64px;width:168px;height:168px;display:none">' +
+      '<button data-k="up" class="sn-key" style="position:absolute;left:56px;top:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▲</button>' +
+      '<button data-k="left" class="sn-key" style="position:absolute;left:0;top:56px;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">◀</button>' +
+      '<button data-k="right" class="sn-key" style="position:absolute;right:0;top:56px;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▶</button>' +
+      '<button data-k="down" class="sn-key" style="position:absolute;left:56px;bottom:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▼</button></div>' +
+      '<div id="sn-hint" style="position:absolute;left:196px;bottom:22px;color:#2b6ea3;font-weight:700;background:rgba(255,255,255,.72);padding:9px 13px;border-radius:14px">拖动仓鼠移动 · 点按扔雪球</div>';
     document.body.appendChild(root);
     var hud = root.querySelector('#sn-hud'), msgEl = root.querySelector('#sn-msg');
 
@@ -4799,6 +4813,38 @@ window.snowWorld=function(){
       slideHit = mesh(new T.BoxGeometry(3.4, 4.2, 7), new T.MeshBasicMaterial({ visible: false }), 0, 1.8, 0, g);
       slideHit.castShadow = slideHit.receiveShadow = false;
     })();
+    // 雪地摩托（停放，点它骑摩托）
+    var motoHit;
+    function snowmobile(parent) {
+      var g = new T.Group(); (parent || scene).add(g);
+      var bodyM = mesh(capsuleGeo(0.52, 1.5), mat(0xe6455a, 0.5), 0, 0.62, 0, g);
+      bodyM.rotation.x = Math.PI / 2; bodyM.scale.set(1.05, 1, 0.78);
+      var noseM = mesh(new T.SphereGeometry(0.52, 32, 22), mat(0xf2607a, 0.5), 0, 0.72, -1.05, g);
+      noseM.scale.set(1.05, 0.78, 1.1);
+      var seat = mesh(capsuleGeo(0.34, 1.05), 0x33415c, 0, 1.02, 0.42, g);
+      seat.rotation.x = Math.PI / 2; seat.scale.set(1, 1, 0.55);
+      var shield = mesh(new T.SphereGeometry(0.62, 32, 22, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0xbfe9ff, roughness: 0.15, transparent: true, opacity: 0.55 }), 0, 0.95, -0.72, g);
+      shield.rotation.x = -0.7; shield.scale.set(1, 1, 0.55);
+      var bar = mesh(capsuleGeo(0.06, 0.85), 0x33415c, 0, 1.32, -0.42, g);
+      bar.rotation.z = Math.PI / 2;
+      [-1, 1].forEach(function (sd) {
+        var skiF = mesh(capsuleGeo(0.13, 1.15), 0x33415c, sd * 0.58, 0.1, -1.15, g);
+        skiF.rotation.x = Math.PI / 2; skiF.scale.set(1, 1, 0.3);
+        var leg = mesh(capsuleGeo(0.07, 0.5), 0x8899aa, sd * 0.5, 0.38, -0.95, g);
+        leg.rotation.x = 0.5;
+        var lamp = mesh(new T.SphereGeometry(0.13, 18, 14), 0xfff3b0, sd * 0.3, 0.78, -1.52, g);
+        lamp.castShadow = false;
+      });
+      var track = mesh(capsuleGeo(0.34, 1.0), 0x22304a, 0, 0.34, 0.75, g);
+      track.rotation.x = Math.PI / 2; track.scale.set(1.15, 1, 1);
+      return g;
+    }
+    (function parkedMoto() {
+      var g = snowmobile(fightG);
+      g.position.set(-8.2, 0, 1.8); g.rotation.y = 0.85; g.scale.setScalar(0.92);
+      motoHit = mesh(new T.BoxGeometry(3.2, 2.4, 4.2), new T.MeshBasicMaterial({ visible: false }), -8.2, 1, 1.8, fightG);
+      motoHit.castShadow = motoHit.receiveShadow = false;
+    })();
     pine(-4.6, -9.5, 1.25, fightG); pine(4.8, -10, 1.4, fightG);
     pine(-11, -4, 1, fightG); pine(11.4, -3.4, 1.1, fightG);
     pine(-10.5, 2.5, 0.85, fightG); pine(10.8, 3, 0.9, fightG);
@@ -4886,7 +4932,7 @@ window.snowWorld=function(){
     scene.add(flakes);
 
     /* ---------- 游戏状态 ---------- */
-    var mode = 'fight', land = false, viewScale = 1, raf = 0, last = performance.now(), tGlobal = 0;
+    var mode = 'menu', land = false, viewScale = 1, raf = 0, last = performance.now(), tGlobal = 0;
     var score = [0, 0], cool = 0, msgT = 0, streak = 0;
     var balls = [], parts = [];
     var ballGeo = new T.SphereGeometry(0.24, 24, 18);
@@ -4915,7 +4961,7 @@ window.snowWorld=function(){
     function showMsg(s, dur) { msgEl.textContent = s; msgEl.style.display = 'block'; msgT = dur || 2.2; }
     function burst(x, y, z, n) {
       for (var k = 0; k < (n || 16); k++) {
-        var p = mesh(partGeo, 0xffffff, x, y, z, fightG);
+        var p = mesh(partGeo, 0xffffff, x, y, z, scene);
         p.castShadow = false;
         parts.push({ m: p, vx: (Math.random() - 0.5) * 4.5, vy: 1.5 + Math.random() * 3.2, vz: (Math.random() - 0.5) * 4.5, life: 0.65 });
       }
@@ -4973,7 +5019,7 @@ window.snowWorld=function(){
     var ski = null;
     function resetSki() {
       if (ski) ski.items.forEach(function (it) { skiG.remove(it.g); });
-      ski = { x: 0, tx: 0, speed: 13, dist: 0, bonus: 0, hearts: 3, over: false, spawnT: 0.4, inv: 0, items: [] };
+      ski = { x: 0, tx: 0, speed: 13, dist: 0, bonus: 0, hearts: 3, over: false, spawnT: 0.4, inv: 0, items: [], y: 0, vy: 0, air: false, flip: 0, combo: 0 };
       skiPlayer.position.set(0, 0, 4.5); skiPlayer.rotation.set(0, Math.PI, 0);
       [-18, -30, -42, -54].forEach(function (z) { spawnSkiItem(); ski.items[ski.items.length - 1].g.position.z = z; });
       showMsg('🎿 左右拖动躲障碍，吃雪花金币！', 2.6);
@@ -4985,7 +5031,22 @@ window.snowWorld=function(){
         if (kind === 'tree') g = pine(0, 0, 0.95, skiG);
         else if (kind === 'snowman') g = snowman(0, 0, 0.85, skiG);
         else { g = new T.Group(); skiG.add(g); var ice = mesh(new T.IcosahedronGeometry(0.85, 3), mat(0xa8dcf7, 0.25), 0, 0.7, 0, g); ice.scale.set(1, 1.15, 1); }
-      } else if (r < 0.8) {
+      } else if (r < 0.66) {
+        kind = 'gate'; g = new T.Group(); skiG.add(g);
+        [-1.7, 1.7].forEach(function (gx, gi) {
+          mesh(new T.CylinderGeometry(0.06, 0.06, 2.2, 12), 0x8899aa, gx, 1.1, 0, g);
+          var gf = mesh(capsuleGeo(0.3, 0.55), gi ? 0x2b8fd9 : 0xe6455a, gx + (gi ? -0.4 : 0.4), 1.95, 0, g);
+          gf.rotation.z = Math.PI / 2; gf.scale.z = 0.3;
+        });
+      } else if (r < 0.76) {
+        kind = 'boost'; g = new T.Group(); skiG.add(g);
+        var bp = mesh(capsuleGeo(0.7, 1.6), mat(0xffc93c, 0.3), 0, 0.07, 0, g);
+        bp.rotation.x = Math.PI / 2; bp.scale.set(1.3, 1, 0.16); bp.castShadow = false;
+        [-0.5, 0.1].forEach(function (bz) {
+          var ar = mesh(roundConeGeo(0.42, 0.8), 0xe6455a, 0, 0.14, bz, g);
+          ar.rotation.x = -Math.PI / 2; ar.scale.y = 0.3; ar.castShadow = false;
+        });
+      } else if (r < 0.88) {
         kind = 'flake'; g = new T.Group(); skiG.add(g);
         var f = mesh(new T.IcosahedronGeometry(0.42, 2), mat(0xbfe9ff, 0.3), 0, 0.95, 0, g);
         f.castShadow = false;
@@ -4998,14 +5059,194 @@ window.snowWorld=function(){
       ski.items.push({ g: g, kind: kind, x: x });
     }
 
+    /* ---------- 冰滑梯 ---------- */
+    var slideG = new T.Group(); slideG.visible = false; scene.add(slideG);
+    var bigCurve = new T.CatmullRomCurve3([
+      new T.Vector3(0, 9.2, -13), new T.Vector3(0, 8.6, -9.5),
+      new T.Vector3(1.6, 6.2, -5.5), new T.Vector3(-1.6, 3.8, -1.5),
+      new T.Vector3(0.8, 1.6, 2.5), new T.Vector3(0, 0.55, 6.5), new T.Vector3(0, 0.4, 10.5)
+    ]);
+    (function buildBigSlide() {
+      mesh(new T.TubeGeometry(bigCurve, 72, 1.15, 22), mat(0x8fd0f2, 0.25), 0, 0, 0, slideG);
+      mesh(new T.TubeGeometry(bigCurve, 72, 0.92, 22), mat(0xd9f2ff, 0.2), 0, 0.28, 0, slideG);
+      // 起点平台+楼梯塔
+      mesh(new T.CylinderGeometry(2.1, 1.9, 0.4, 36), 0x5b8db8, 0, 9.35, -13.6, slideG);
+      mesh(new T.CylinderGeometry(2.15, 2.15, 0.2, 36), 0xffffff, 0, 9.62, -13.6, slideG);
+      [[-1.5, -14.8], [1.5, -14.8], [-1.5, -12.4], [1.5, -12.4]].forEach(function (p) {
+        mesh(new T.CylinderGeometry(0.14, 0.14, 9.4, 16), 0x5b8db8, p[0], 4.7, p[1], slideG);
+      });
+      for (var stp = 0; stp < 9; stp++) {
+        var step = mesh(capsuleGeo(0.16, 1.7), stp % 2 ? 0xe6455a : 0x2b8fd9, -2.9, 1 + stp * 1.0, -14.6 + stp * 0.28, slideG);
+        step.rotation.z = Math.PI / 2; step.scale.z = 1.6;
+      }
+      // 沿途彩旗杆
+      [[-3.4, -7], [3.4, -3], [-3.4, 1.5], [3.4, 5.5]].forEach(function (p, idx) {
+        mesh(new T.CylinderGeometry(0.07, 0.07, 3.4, 12), 0x8899aa, p[0], 1.7, p[1], slideG);
+        var flag = mesh(roundConeGeo(0.55, 1.1), [0xe6455a, 0xf2c14e, 0x3a9ad9, 0x3fbf8f][idx], p[0], 3.7, p[1], slideG);
+        flag.rotation.z = Math.PI / 2;
+      });
+      pine(-6.5, -10, 1.3, slideG); pine(6.5, -8, 1.15, slideG);
+      pine(-7, -1, 1.2, slideG); pine(7, 2, 1.3, slideG);
+      pine(-6, 7.5, 1, slideG); pine(6.2, 8, 1.05, slideG);
+      snowman(4.6, 9.8, 0.95, slideG);
+    })();
+    var slidePlayer = hamster(0); slideG.add(slidePlayer);
+    var sled = mesh(capsuleGeo(0.55, 0.9), mat(0xe6455a, 0.45), 0, 0.12, 0, slidePlayer);
+    sled.rotation.x = Math.PI / 2; sled.scale.set(1.25, 1, 0.35);
+    var slide = null;
+    function resetSlide() {
+      slide = { t: 0, phase: 'ready', wait: 0.9, rides: slide ? slide.rides : 0, boost: 0 };
+      showMsg('🛝 坐稳啦，冰滑梯出发！点按加速', 2.6);
+    }
+    function updateSlide(dt, t) {
+      if (!slide) resetSlide();
+      if (slide.phase === 'ready') {
+        slide.wait -= dt;
+        var p0 = bigCurve.getPoint(0);
+        slidePlayer.position.set(p0.x, p0.y + 0.95, p0.z);
+        slidePlayer.rotation.set(0, 0, Math.sin(t * 5) * 0.06);
+        if (slide.wait <= 0) { slide.phase = 'go'; snd(700, 0.2); }
+      } else if (slide.phase === 'go') {
+        if (keys.up) slide.boost = Math.min(0.09, slide.boost + dt * 0.1);
+        if (keys.down) slide.boost = Math.max(-0.03, slide.boost - dt * 0.1);
+        var spd = Math.max(0.03, 0.055 + slide.t * 0.24 + slide.boost);
+        slide.t += dt * spd;
+        slide.boost = Math.max(0, slide.boost - dt * 0.12);
+        var tt = Math.min(1, slide.t);
+        var pt = bigCurve.getPoint(tt), tan = bigCurve.getTangent(tt);
+        slidePlayer.position.set(pt.x, pt.y + 0.95, pt.z);
+        slidePlayer.rotation.y = Math.atan2(tan.x, tan.z);
+        slidePlayer.rotation.x = Math.asin(Math.max(-0.7, Math.min(0.7, -tan.y))) * 0.55;
+        slidePlayer.rotation.z = Math.sin(t * 9) * 0.05;
+        slidePlayer.userData.paw.rotation.z = -2.6; // 双爪举高
+        if (Math.random() < 0.75) burst(pt.x, pt.y + 0.5, pt.z, 2);
+        if (slide.t >= 1) {
+          slide.phase = 'done'; slide.wait = 1.5; slide.rides++;
+          burst(slidePlayer.position.x, 0.8, slidePlayer.position.z, 26);
+          snd(990, 0.25);
+          showMsg('🎉 滑下来啦！第 ' + slide.rides + ' 次，马上再来一趟', 2.4);
+        }
+      } else {
+        slide.wait -= dt;
+        slidePlayer.position.y = 1.35 + Math.abs(Math.sin(t * 7)) * 0.18;
+        slidePlayer.rotation.x = 0;
+        if (slide.wait <= 0) resetSlide();
+      }
+      hud.textContent = '🛝 冰滑梯  已滑 ' + slide.rides + ' 次';
+      var pp = slidePlayer.position;
+      camera.position.set(pp.x * 0.45 + 5.2 * viewScale, Math.max(3.4, pp.y + 2.6) * viewScale, pp.z + 11.5 * viewScale);
+      camera.lookAt(pp.x, pp.y + 0.6, pp.z - 2);
+    }
+
+    /* ---------- 雪地摩托 ---------- */
+    var motoG = new T.Group(); motoG.visible = false; scene.add(motoG);
+    var motoPlayer = new T.Group(); motoG.add(motoPlayer);
+    snowmobile(motoPlayer);
+    var motoHam = hamster(0); motoHam.position.set(0, 0.78, 0.45); motoHam.rotation.y = Math.PI; motoPlayer.add(motoHam);
+    var motoStripes = [], motoTrees = [];
+    for (var mi = 0; mi < 16; mi++) {
+      [-6, 6].forEach(function (x) {
+        var st2 = mesh(capsuleGeo(0.16, 2.1), mi % 2 ? 0xf28c28 : 0x2b8fd9, x, 0.05, -mi * 5, motoG);
+        st2.rotation.x = Math.PI / 2; st2.scale.set(1, 1, 0.28); st2.castShadow = false;
+        motoStripes.push(st2);
+      });
+    }
+    for (var mj = 0; mj < 14; mj++) {
+      [-1, 1].forEach(function (sd) {
+        motoTrees.push(pine(sd * (8.5 + Math.random() * 3.5), -mj * 6 - Math.random() * 3, 1 + Math.random() * 0.7, motoG));
+      });
+    }
+    var moto = null;
+    function resetMoto() {
+      if (moto) moto.items.forEach(function (it) { motoG.remove(it.g); });
+      moto = { x: 0, tx: 0, speed: 15, dist: 0, bonus: 0, hearts: 3, over: false, spawnT: 0.4, inv: 0, items: [] };
+      motoPlayer.position.set(0, 0, 4.5); motoPlayer.rotation.set(0, 0, 0);
+      [-20, -33, -46].forEach(function (z) { spawnMotoItem(); moto.items[moto.items.length - 1].g.position.z = z; });
+      showMsg('🏍️ 左右拖动转向，躲松树雪人，吃雪花！', 2.6);
+    }
+    function spawnMotoItem() {
+      var r = Math.random(), x = (Math.random() * 2 - 1) * 5, g, kind;
+      if (r < 0.55) {
+        kind = Math.random() < 0.6 ? 'tree' : 'snowman';
+        g = kind === 'tree' ? pine(0, 0, 0.95, motoG) : snowman(0, 0, 0.85, motoG);
+      } else {
+        kind = 'flake'; g = new T.Group(); motoG.add(g);
+        var f = mesh(new T.IcosahedronGeometry(0.45, 2), mat(0xbfe9ff, 0.3), 0, 1.0, 0, g);
+        f.castShadow = false;
+      }
+      g.position.set(x, 0, -62);
+      moto.items.push({ g: g, kind: kind, x: x });
+    }
+    function updateMoto(dt, t) {
+      if (!moto) resetMoto();
+      if (!moto.over) {
+        moto.speed = Math.min(30, moto.speed + dt * 0.6);
+        moto.dist += moto.speed * dt;
+        if (keys.left) moto.tx = Math.max(-5.2, moto.tx - dt * 8);
+        if (keys.right) moto.tx = Math.min(5.2, moto.tx + dt * 8);
+        if (keys.up) moto.speed = Math.min(34, moto.speed + dt * 8);
+        if (keys.down) moto.speed = Math.max(10, moto.speed - dt * 11);
+        moto.x += (moto.tx - moto.x) * Math.min(1, dt * 6);
+        moto.spawnT -= dt;
+        if (moto.spawnT <= 0) { moto.spawnT = Math.max(0.4, 1.0 - moto.speed * 0.02); spawnMotoItem(); }
+        if (moto.inv > 0) moto.inv -= dt;
+        if (Math.random() < 0.8) burst(moto.x + (Math.random() - 0.5), 0.35, 6.1, 2); // 尾部扬雪
+      }
+      motoPlayer.position.x = moto.x;
+      motoPlayer.position.y = Math.abs(Math.sin(t * 11)) * 0.05;
+      motoPlayer.rotation.z = (moto.tx - moto.x) * -0.1;
+      motoPlayer.rotation.y = (moto.tx - moto.x) * -0.06;
+      motoPlayer.visible = !(moto.inv > 0 && Math.floor(t * 12) % 2 === 0);
+      motoTrees.forEach(function (tr) {
+        if (!moto.over) tr.position.z += moto.speed * dt;
+        if (tr.position.z > 12) tr.position.z -= 84;
+      });
+      motoStripes.forEach(function (st) {
+        if (!moto.over) st.position.z += moto.speed * dt;
+        if (st.position.z > 9) st.position.z -= 80;
+      });
+      for (var i = moto.items.length - 1; i >= 0; i--) {
+        var it = moto.items[i];
+        if (!moto.over) it.g.position.z += moto.speed * dt;
+        if (it.kind === 'flake') it.g.rotation.y += dt * 3.2;
+        var dz = it.g.position.z - 4.5;
+        if (!moto.over && Math.abs(dz) < 0.95 && Math.abs(it.x - moto.x) < 1.05) {
+          if (it.kind === 'flake') { moto.bonus += 10; showMsg('❄️ 雪花 +10'); snd(990, 0.14); }
+          else if (moto.inv <= 0) {
+            moto.hearts--; moto.inv = 1.3; moto.speed = Math.max(12, moto.speed * 0.55);
+            burst(moto.x, 1, 4.5, 18); snd(200, 0.25);
+            if (moto.hearts <= 0) { moto.over = true; showMsg('💫 摩托熄火啦！点按重新出发', 99); }
+            else showMsg('💥 撞到了！还剩 ' + '❤️'.repeat(moto.hearts));
+          }
+          motoG.remove(it.g); moto.items.splice(i, 1); continue;
+        }
+        if (it.g.position.z > 11) { motoG.remove(it.g); moto.items.splice(i, 1); }
+      }
+      hud.textContent = '🏍️ 雪地摩托  分 ' + (Math.floor(moto.dist) + moto.bonus) + '  ' + Math.floor(moto.dist) + '米  ' + '❤️'.repeat(Math.max(0, moto.hearts));
+      camera.position.set(moto.x * 0.55, 5.8 * viewScale, 13 * viewScale);
+      camera.lookAt(moto.x * 0.7, 1.2, -8);
+    }
+
     function setMode(m) {
       mode = m;
-      fightG.visible = m === 'fight';
+      fightG.visible = m === 'fight' || m === 'menu';
+      root.querySelector('#sn-menu').style.display = m === 'menu' ? 'flex' : 'none';
       skiG.visible = m === 'ski';
-      root.querySelector('#sn-ski').textContent = m === 'ski' ? '⛄ 回雪仗' : '🎿 滑雪';
-      root.querySelector('#sn-throw').style.display = m === 'ski' ? 'none' : '';
-      root.querySelector('#sn-hint').textContent = m === 'ski' ? '左右拖动滑雪 · 躲开障碍' : '拖动仓鼠移动 · 点按扔雪球';
-      if (m === 'ski') resetSki();
+      slideG.visible = m === 'slide';
+      motoG.visible = m === 'moto';
+      root.querySelector('#sn-ski').style.display = m === 'menu' ? 'none' : '';
+      root.querySelector('#sn-throw').style.display = m === 'fight' ? '' : 'none';
+      root.querySelector('#sn-dpad').style.display = m === 'menu' ? 'none' : '';
+      root.querySelector('#sn-view').style.display = m === 'ski' ? '' : 'none';
+      root.querySelector('#sn-hint').style.display = m === 'menu' ? 'none' : '';
+      root.querySelector('#sn-hint').textContent =
+        m === 'ski' ? '方向键转向 · ▲跳跃按住空翻 · 穿旗门踩加速带' :
+        m === 'slide' ? '点按加速 · 滑完自动再来一趟' :
+        m === 'moto' ? '左右拖动转向 · 躲开松树雪人' : '拖动仓鼠移动 · 点按扔雪球';
+      if (m === 'menu') { hud.textContent = '❄️ 冰雪大世界'; }
+      else if (m === 'ski') resetSki();
+      else if (m === 'slide') resetSlide();
+      else if (m === 'moto') resetMoto();
       else showMsg('⛄ 打雪仗！点按任意位置扔雪球', 2.2);
     }
 
@@ -5019,11 +5260,11 @@ window.snowWorld=function(){
       var pt = new T.Vector3();
       return ray.ray.intersectPlane(groundPlane, pt) ? pt : null;
     }
-    function pickSlide(cx, cy) {
+    function pickObj(cx, cy, obj) {
       var r = renderer.domElement.getBoundingClientRect();
       ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
-      return ray.intersectObject(slideHit).length > 0;
+      return ray.intersectObject(obj).length > 0;
     }
     var drag = false, moved = false, sx = 0;
     var cv = renderer.domElement;
@@ -5033,6 +5274,9 @@ window.snowWorld=function(){
       if (mode === 'ski' && ski && !ski.over) {
         var p = pickGround(e.clientX, e.clientY); if (p) ski.tx = Math.max(-4.8, Math.min(4.8, p.x));
       }
+      if (mode === 'moto' && moto && !moto.over) {
+        var p2 = pickGround(e.clientX, e.clientY); if (p2) moto.tx = Math.max(-5.2, Math.min(5.2, p2.x));
+      }
     });
     cv.addEventListener('pointermove', function (e) {
       if (!drag) return;
@@ -5041,13 +5285,21 @@ window.snowWorld=function(){
       var p = pickGround(e.clientX, e.clientY);
       if (!p) return;
       if (mode === 'ski') { if (ski && !ski.over) ski.tx = Math.max(-4.8, Math.min(4.8, p.x)); }
-      else player.tx = Math.max(-6.4, Math.min(6.4, p.x));
+      else if (mode === 'moto') { if (moto && !moto.over) moto.tx = Math.max(-5.2, Math.min(5.2, p.x)); }
+      else if (mode === 'fight') player.tx = Math.max(-6.4, Math.min(6.4, p.x));
     });
     cv.addEventListener('pointerup', function (e) {
       drag = false;
-      if (mode === 'ski') { if (ski && ski.over && !moved) resetSki(); return; }
+      if (mode === 'ski') {
+        if (ski && ski.over && !moved) resetSki();
+        else if (ski && !moved && !ski.air) { ski.air = true; ski.vy = 8.2; ski.flip = 0; snd(760, 0.15); }
+        return;
+      }
+      if (mode === 'moto') { if (moto && moto.over && !moved) resetMoto(); return; }
+      if (mode === 'slide') { if (slide && slide.phase === 'go') { slide.boost = Math.min(0.09, slide.boost + 0.05); snd(820, 0.1); } return; }
       if (!moved && cool <= 0) {
-        if (pickSlide(e.clientX, e.clientY)) { setMode('ski'); return; }
+        if (pickObj(e.clientX, e.clientY, slideHit)) { setMode('slide'); return; }
+        if (pickObj(e.clientX, e.clientY, motoHit)) { setMode('moto'); return; }
         var p = pickGround(e.clientX, e.clientY);
         if (p) { cool = 0.35; throwBall(player, Math.max(-8, Math.min(8, p.x)), Math.max(-9, Math.min(2, p.z))); }
       }
@@ -5058,7 +5310,28 @@ window.snowWorld=function(){
       var n = npcs.reduce(function (a, b) { return Math.abs(b.x - player.x) < Math.abs(a.x - player.x) ? b : a; });
       throwBall(player, n.x, n.z);
     };
-    root.querySelector('#sn-ski').onclick = function (e) { e.stopPropagation(); setMode(mode === 'ski' ? 'fight' : 'ski'); };
+    root.querySelector('#sn-ski').onclick = function (e) { e.stopPropagation(); setMode('menu'); };
+    root.querySelectorAll('.sn-card').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); snd(660, 0.12); setMode(b.getAttribute('data-mode')); };
+    });
+    var keys = { up: false, down: false, left: false, right: false };
+    root.querySelectorAll('.sn-key').forEach(function (b) {
+      var k = b.getAttribute('data-k');
+      function on(e) { e.preventDefault(); e.stopPropagation(); keys[k] = true; b.style.background = 'rgba(43,143,217,.9)'; }
+      function off(e) { if (e) e.preventDefault(); keys[k] = false; b.style.background = 'rgba(20,70,115,.62)'; }
+      b.addEventListener('pointerdown', on);
+      b.addEventListener('pointerup', off);
+      b.addEventListener('pointerleave', off);
+      b.addEventListener('pointercancel', off);
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    });
+    var skiView = 0; // 0 第三人称 1 第一人称 2 侧面
+    root.querySelector('#sn-view').onclick = function (e) {
+      e.stopPropagation();
+      skiView = (skiView + 1) % 3;
+      this.textContent = ['📷 第三人称', '📷 第一人称', '📷 侧面'][skiView];
+      showMsg('📷 ' + ['第三人称跟随', '第一人称', '侧面视角'][skiView], 1.4);
+    };
     root.querySelector('#sn-x').onclick = close;
     root.querySelector('#sn-fs').onclick = function () {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -5073,11 +5346,17 @@ window.snowWorld=function(){
       setTimeout(resize, 250);
     };
     root.tabIndex = 0; root.focus();
+    var KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+    root.addEventListener('keyup', function (e) { if (KEYMAP[e.key]) keys[KEYMAP[e.key]] = false; });
     root.addEventListener('keydown', function (e) {
+      if (KEYMAP[e.key]) { keys[KEYMAP[e.key]] = true; e.preventDefault(); }
       if (mode === 'ski' && ski) {
         if (e.key === 'ArrowLeft') ski.tx = Math.max(-4.8, ski.tx - 1.2);
         if (e.key === 'ArrowRight') ski.tx = Math.min(4.8, ski.tx + 1.2);
-      } else {
+      } else if (mode === 'moto' && moto) {
+        if (e.key === 'ArrowLeft') moto.tx = Math.max(-5.2, moto.tx - 1.3);
+        if (e.key === 'ArrowRight') moto.tx = Math.min(5.2, moto.tx + 1.3);
+      } else if (mode === 'fight') {
         if (e.key === 'ArrowLeft') player.tx = Math.max(-6.4, player.x - 1.6);
         if (e.key === 'ArrowRight') player.tx = Math.min(6.4, player.x + 1.6);
       }
@@ -5093,7 +5372,7 @@ window.snowWorld=function(){
     }
     addEventListener('resize', resize);
     resize();
-    showMsg('❄️ 冰雪大世界 3D：拖动躲避，点按扔雪球！', 3.2);
+    setMode('menu');
 
     function close() {
       cancelAnimationFrame(raf);
@@ -5118,6 +5397,13 @@ window.snowWorld=function(){
     function updateFight(dt, t) {
       // 玩家移动
       var moving = false, pdx = 0;
+      if (mode === 'fight' && (keys.left || keys.right || keys.up || keys.down)) {
+        var kvx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        var kvz = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+        player.x = Math.max(-6.4, Math.min(6.4, player.x + kvx * dt * 7.5));
+        player.z = Math.max(1.2, Math.min(7.6, player.z + kvz * dt * 5.5));
+        pdx = kvx; moving = true; player.tx = null;
+      }
       if (player.tx != null) {
         pdx = player.tx - player.x;
         if (Math.abs(pdx) > 0.08) { player.x += Math.sign(pdx) * Math.min(Math.abs(pdx), dt * 11); moving = true; }
@@ -5179,7 +5465,7 @@ window.snowWorld=function(){
           fightG.remove(b.m); balls.splice(i, 1);
         }
       }
-      hud.textContent = '❄️ 冰雪大世界  我 ' + score[0] + ' : ' + score[1] + ' 对手';
+      if (mode === 'fight') hud.textContent = '❄️ 冰雪大世界  我 ' + score[0] + ' : ' + score[1] + ' 对手';
       camera.position.set(player.x * 0.32, 6.8 * viewScale, 14.6 * viewScale);
       camera.lookAt(player.x * 0.2, 1.1, -3.2);
     }
@@ -5189,13 +5475,36 @@ window.snowWorld=function(){
       if (!ski.over) {
         ski.speed = Math.min(26, ski.speed + dt * 0.55);
         ski.dist += ski.speed * dt;
+        if (keys.left) ski.tx = Math.max(-4.8, ski.tx - dt * 7);
+        if (keys.right) ski.tx = Math.min(4.8, ski.tx + dt * 7);
+        if (keys.up && !ski.air) { ski.air = true; ski.vy = 8.2; ski.flip = 0; snd(760, 0.15); }
+        if (keys.down) ski.speed = Math.max(9, ski.speed - dt * 10);
+        if (ski.air) {
+          ski.vy -= 17 * dt; ski.y += ski.vy * dt;
+          if (keys.up) ski.flip += dt * 7.5;
+          if (ski.y <= 0) {
+            ski.y = 0; ski.air = false;
+            var turns = Math.floor((ski.flip + 0.7) / (Math.PI * 2));
+            var rem = ski.flip % (Math.PI * 2);
+            if (turns >= 1 && (rem < 1.1 || rem > Math.PI * 2 - 1.1)) {
+              ski.combo++; var pts = 50 * turns * ski.combo; ski.bonus += pts;
+              showMsg('🤸 空翻 ' + turns + ' 周 +' + pts + (ski.combo > 1 ? ' 连招x' + ski.combo : ''));
+              burst(ski.x, 0.7, 4.5, 18); snd(1180, 0.2);
+            } else if (ski.flip > 1.2) {
+              ski.combo = 0;
+              if (ski.inv <= 0) { ski.hearts--; ski.inv = 1.3; ski.speed = Math.max(11, ski.speed * 0.55); showMsg('💫 空翻落地摔了！还剩 ' + '❤️'.repeat(Math.max(0, ski.hearts))); snd(200, 0.25); if (ski.hearts <= 0) { ski.over = true; showMsg('💫 摔倒啦！点按重新滑', 99); } }
+            } else { burst(ski.x, 0.4, 4.5, 10); }
+            ski.flip = 0;
+          }
+        }
         ski.x += (ski.tx - ski.x) * Math.min(1, dt * 7);
         ski.spawnT -= dt;
         if (ski.spawnT <= 0) { ski.spawnT = Math.max(0.42, 1.05 - ski.speed * 0.022); spawnSkiItem(); }
         if (ski.inv > 0) ski.inv -= dt;
       }
       skiPlayer.position.x = ski.x;
-      skiPlayer.position.y = Math.abs(Math.sin(t * 7)) * 0.07;
+      skiPlayer.position.y = ski.y + (ski.air ? 0 : Math.abs(Math.sin(t * 7)) * 0.07);
+      skiPlayer.rotation.x = ski.air ? -ski.flip : 0;
       skiPlayer.rotation.z = (ski.tx - ski.x) * -0.09;
       skiPlayer.visible = !(ski.inv > 0 && Math.floor(t * 12) % 2 === 0);
       var paw = skiPlayer.userData.paw;
@@ -5213,9 +5522,12 @@ window.snowWorld=function(){
         if (!ski.over) it.g.position.z += ski.speed * dt;
         if (it.kind === 'flake' || it.kind === 'coin') it.g.rotation.y += dt * 3.2;
         var dz = it.g.position.z - 4.5;
-        if (!ski.over && Math.abs(dz) < 0.85 && Math.abs(it.x - ski.x) < 0.95) {
-          if (it.kind === 'flake') { ski.bonus += 10; showMsg('❄️ 雪花 +10'); snd(990, 0.14); }
+        if (!ski.over && Math.abs(dz) < 0.85 && Math.abs(it.x - ski.x) < (it.kind === 'gate' ? 1.7 : 0.95)) {
+          if (it.kind === 'gate') { ski.bonus += 20; showMsg('🚩 穿旗门 +20'); snd(1040, 0.15); }
+          else if (it.kind === 'boost') { ski.speed = Math.min(32, ski.speed + 7); showMsg('⚡ 加速带！'); snd(1400, 0.18); burst(ski.x, 0.5, 4.5, 14); }
+          else if (it.kind === 'flake') { ski.bonus += 10; showMsg('❄️ 雪花 +10'); snd(990, 0.14); }
           else if (it.kind === 'coin') { ski.bonus += 30; showMsg('🪙 金币 +30'); snd(1320, 0.16); }
+          else if (ski.y > 1.1) { ski.bonus += 15; showMsg('🦘 跳过障碍 +15'); snd(920, 0.14); }
           else if (ski.inv <= 0) {
             ski.hearts--; ski.inv = 1.3; ski.speed = Math.max(11, ski.speed * 0.55);
             snd(200, 0.25);
@@ -5227,8 +5539,18 @@ window.snowWorld=function(){
         if (it.g.position.z > 11) { skiG.remove(it.g); ski.items.splice(i, 1); }
       }
       hud.textContent = '🎿 滑雪  分 ' + (Math.floor(ski.dist) + ski.bonus) + '  ' + Math.floor(ski.dist) + '米  ' + '❤️'.repeat(Math.max(0, ski.hearts));
-      camera.position.set(ski.x * 0.55, 5.6 * viewScale, 12.6 * viewScale);
-      camera.lookAt(ski.x * 0.7, 1.2, -8);
+      if (skiView === 1) {
+        camera.position.set(ski.x, 2.1, 4.2);
+        camera.lookAt(ski.x + (ski.tx - ski.x) * 0.7, 1.1, -12);
+        skiPlayer.visible = false;
+      } else if (skiView === 2) {
+        skiPlayer.visible = !(ski.inv > 0 && Math.floor(t * 12) % 2 === 0);
+        camera.position.set(13.5 * viewScale, 4.2 * viewScale, 3.5);
+        camera.lookAt(ski.x * 0.4, 1.2, -4);
+      } else {
+        camera.position.set(ski.x * 0.55, 5.6 * viewScale, 12.6 * viewScale);
+        camera.lookAt(ski.x * 0.7, 1.2, -8);
+      }
     }
 
     function loop(ts) {
@@ -5250,9 +5572,12 @@ window.snowWorld=function(){
         var p = parts[k];
         p.life -= dt; p.vy -= 9 * dt;
         p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
-        if (p.life <= 0 || p.m.position.y < 0.05) { fightG.remove(p.m); parts.splice(k, 1); }
+        if (p.life <= 0 || p.m.position.y < 0.05) { scene.remove(p.m); parts.splice(k, 1); }
       }
-      if (mode === 'fight') updateFight(dt, tGlobal); else updateSki(dt, tGlobal);
+      if (mode === 'fight' || mode === 'menu') updateFight(dt, tGlobal);
+      else if (mode === 'ski') updateSki(dt, tGlobal);
+      else if (mode === 'slide') updateSlide(dt, tGlobal);
+      else updateMoto(dt, tGlobal);
       renderer.render(scene, camera);
       raf = requestAnimationFrame(loop);
     }
