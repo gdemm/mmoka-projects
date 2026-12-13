@@ -4658,21 +4658,17 @@ window.snowWorld=function(){
     root.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#bfe3f7;touch-action:none;overflow:hidden;font-family:sans-serif';
     root.innerHTML =
       '<div id="sn-hud" style="position:absolute;top:12px;left:12px;background:rgba(20,70,115,.72);color:#fff;font-weight:700;font-size:17px;padding:13px 18px;border-radius:16px;pointer-events:none"></div>' +
-      '<div id="sn-msg" style="position:absolute;top:72px;left:50%;transform:translateX(-50%);background:rgba(20,70,115,.78);color:#fff;font-weight:700;font-size:17px;padding:9px 18px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap"></div>' +
+      '<div id="sn-msg" style="position:absolute;bottom:132px;left:50%;transform:translateX(-50%);background:rgba(20,70,115,.78);color:#fff;font-weight:700;font-size:17px;padding:9px 18px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap"></div>' +
       '<div style="position:absolute;top:10px;right:10px;display:flex;gap:8px">' +
       '<button id="sn-land" title="横屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⟳</button>' +
       '<button id="sn-fs" title="全屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>' +
       '<button id="sn-x" title="退出" style="width:44px;height:44px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button></div>' +
       '<button id="sn-throw" style="position:absolute;right:18px;bottom:22px;width:92px;height:92px;border:0;border-radius:50%;background:#2b8fd9;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(20,90,150,.4)">❄️<br>扔雪球</button>' +
-      '<button id="sn-ski" style="position:absolute;left:16px;bottom:244px;border:0;border-radius:999px;background:#e6455a;color:#fff;font-size:18px;font-weight:700;padding:13px 22px;box-shadow:0 6px 18px rgba(180,40,70,.4);display:none">📋 项目分类</button>' +
-      '<div id="sn-menu" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(174,220,247,.45)">' +
-      '<div style="font-size:30px;font-weight:800;color:#17507e;text-shadow:0 2px 0 rgba(255,255,255,.8)">❄️ 冰雪大世界</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(88vw,460px)">' +
-      '<button data-mode="fight" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">⛄<br>打雪仗</button>' +
-      '<button data-mode="ski" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">🎿<br>滑雪</button>' +
-      '<button data-mode="slide" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">🛝<br>冰滑梯</button>' +
-      '<button data-mode="moto" class="sn-card" style="border:0;border-radius:22px;background:#fff;color:#17507e;font-size:21px;font-weight:800;padding:26px 10px;box-shadow:0 8px 22px rgba(20,90,150,.3)">🏍️<br>雪地摩托</button>' +
-      '</div></div>' +
+      '<div id="sn-modes" style="position:absolute;left:12px;top:72px;display:flex;flex-direction:column;gap:8px">' +
+      '<button data-mode="fight" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">⛄ 打雪仗</button>' +
+      '<button data-mode="ski" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">🎿 滑雪</button>' +
+      '<button data-mode="slide" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">🛝 冰滑梯</button>' +
+      '<button data-mode="moto" class="sn-mode" style="border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#17507e;font-size:15px;font-weight:700;padding:10px 16px;box-shadow:0 4px 14px rgba(20,90,150,.3);text-align:left">🏍️ 雪地摩托</button></div>' +
       '<button id="sn-view" style="position:absolute;right:16px;bottom:126px;border:0;border-radius:999px;background:rgba(20,70,115,.8);color:#fff;font-size:16px;font-weight:700;padding:11px 18px;display:none">📷 第三人称</button>' +
       '<div id="sn-dpad" style="position:absolute;left:14px;bottom:64px;width:168px;height:168px;display:none">' +
       '<button data-k="up" class="sn-key" style="position:absolute;left:56px;top:0;width:56px;height:56px;border:0;border-radius:16px;background:rgba(20,70,115,.62);color:#fff;font-size:24px">▲</button>' +
@@ -4932,7 +4928,7 @@ window.snowWorld=function(){
     scene.add(flakes);
 
     /* ---------- 游戏状态 ---------- */
-    var mode = 'menu', land = false, viewScale = 1, raf = 0, last = performance.now(), tGlobal = 0;
+    var mode = 'fight', land = false, viewScale = 1, raf = 0, last = performance.now(), tGlobal = 0;
     var score = [0, 0], cool = 0, msgT = 0, streak = 0;
     var balls = [], parts = [];
     var ballGeo = new T.SphereGeometry(0.24, 24, 18);
@@ -5229,22 +5225,20 @@ window.snowWorld=function(){
 
     function setMode(m) {
       mode = m;
-      fightG.visible = m === 'fight' || m === 'menu';
-      root.querySelector('#sn-menu').style.display = m === 'menu' ? 'flex' : 'none';
+      fightG.visible = m === 'fight';
       skiG.visible = m === 'ski';
       slideG.visible = m === 'slide';
       motoG.visible = m === 'moto';
-      root.querySelector('#sn-ski').style.display = m === 'menu' ? 'none' : '';
       root.querySelector('#sn-throw').style.display = m === 'fight' ? '' : 'none';
-      root.querySelector('#sn-dpad').style.display = m === 'menu' ? 'none' : '';
+      root.querySelector('#sn-dpad').style.display = '';
       root.querySelector('#sn-view').style.display = m === 'ski' ? '' : 'none';
-      root.querySelector('#sn-hint').style.display = m === 'menu' ? 'none' : '';
+      root.querySelector('#sn-hint').style.display = '';
       root.querySelector('#sn-hint').textContent =
         m === 'ski' ? '方向键转向 · ▲跳跃按住空翻 · 穿旗门踩加速带' :
         m === 'slide' ? '点按加速 · 滑完自动再来一趟' :
         m === 'moto' ? '左右拖动转向 · 躲开松树雪人' : '拖动仓鼠移动 · 点按扔雪球';
-      if (m === 'menu') { hud.textContent = '❄️ 冰雪大世界'; }
-      else if (m === 'ski') resetSki();
+      root.querySelectorAll('.sn-mode').forEach(function (b) { var on = b.getAttribute('data-mode') === m; b.style.background = on ? '#2b8fd9' : 'rgba(255,255,255,.88)'; b.style.color = on ? '#fff' : '#17507e'; });
+      if (m === 'ski') resetSki();
       else if (m === 'slide') resetSlide();
       else if (m === 'moto') resetMoto();
       else showMsg('⛄ 打雪仗！点按任意位置扔雪球', 2.2);
@@ -5310,8 +5304,7 @@ window.snowWorld=function(){
       var n = npcs.reduce(function (a, b) { return Math.abs(b.x - player.x) < Math.abs(a.x - player.x) ? b : a; });
       throwBall(player, n.x, n.z);
     };
-    root.querySelector('#sn-ski').onclick = function (e) { e.stopPropagation(); setMode('menu'); };
-    root.querySelectorAll('.sn-card').forEach(function (b) {
+    root.querySelectorAll('.sn-mode').forEach(function (b) {
       b.onclick = function (e) { e.stopPropagation(); snd(660, 0.12); setMode(b.getAttribute('data-mode')); };
     });
     var keys = { up: false, down: false, left: false, right: false };
@@ -5372,7 +5365,7 @@ window.snowWorld=function(){
     }
     addEventListener('resize', resize);
     resize();
-    setMode('menu');
+    setMode('fight');
 
     function close() {
       cancelAnimationFrame(raf);
@@ -5574,7 +5567,7 @@ window.snowWorld=function(){
         p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
         if (p.life <= 0 || p.m.position.y < 0.05) { scene.remove(p.m); parts.splice(k, 1); }
       }
-      if (mode === 'fight' || mode === 'menu') updateFight(dt, tGlobal);
+      if (mode === 'fight') updateFight(dt, tGlobal);
       else if (mode === 'ski') updateSki(dt, tGlobal);
       else if (mode === 'slide') updateSlide(dt, tGlobal);
       else updateMoto(dt, tGlobal);
