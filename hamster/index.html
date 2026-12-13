@@ -4661,4 +4661,624 @@ window.snowWorld=function(){
 };
 })();
 </script>
+<script>
+/* ===== 冰雪大世界 3D（Three.js，原创仓鼠与场景）=====
+   Three.js 走 CDN 加载；加载失败/无 WebGL 时自动回退到 2D 版 snowWorld。 */
+(function () {
+  var snow2D = window.snowWorld;
+  var CDNS = [
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+    'https://unpkg.com/three@0.128.0/build/three.min.js'
+  ];
+  function loadThree(i) {
+    return new Promise(function (resolve, reject) {
+      if (window.THREE) return resolve();
+      if (i >= CDNS.length) return reject(new Error('three load fail'));
+      var s = document.createElement('script');
+      var done = false;
+      var to = setTimeout(function () { if (!done) { done = true; loadThree(i + 1).then(resolve, reject); } }, 7000);
+      s.onload = function () { if (!done) { done = true; clearTimeout(to); window.THREE ? resolve() : loadThree(i + 1).then(resolve, reject); } };
+      s.onerror = function () { if (!done) { done = true; clearTimeout(to); loadThree(i + 1).then(resolve, reject); } };
+      s.src = CDNS[i];
+      document.head.appendChild(s);
+    });
+  }
+
+  var root = null;
+  window.snowWorld = function () {
+    if (root) return;
+    loadThree(0).then(function () {
+      try { start3D(); }
+      catch (e) { console.warn('snow3d fail, fallback 2d', e); if (root) { root.remove(); root = null; } snow2D && snow2D(); }
+    }).catch(function () { snow2D && snow2D(); });
+  };
+
+  function start3D() {
+    var T = window.THREE;
+    root = document.createElement('div');
+    root.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#bfe3f7;touch-action:none;overflow:hidden;font-family:sans-serif';
+    root.innerHTML =
+      '<div id="sn-hud" style="position:absolute;top:12px;left:12px;background:rgba(20,70,115,.72);color:#fff;font-weight:700;font-size:17px;padding:13px 18px;border-radius:16px;pointer-events:none"></div>' +
+      '<div id="sn-msg" style="position:absolute;top:72px;left:50%;transform:translateX(-50%);background:rgba(20,70,115,.78);color:#fff;font-weight:700;font-size:17px;padding:9px 18px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap"></div>' +
+      '<div style="position:absolute;top:10px;right:10px;display:flex;gap:8px">' +
+      '<button id="sn-land" title="横屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⟳</button>' +
+      '<button id="sn-fs" title="全屏" style="width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,70,115,.75);color:#fff;font-size:19px">⤢</button>' +
+      '<button id="sn-x" title="退出" style="width:44px;height:44px;border:0;border-radius:50%;background:#e6455a;color:#fff;font-size:20px;font-weight:700">✕</button></div>' +
+      '<button id="sn-throw" style="position:absolute;right:18px;bottom:22px;width:92px;height:92px;border:0;border-radius:50%;background:#2b8fd9;color:#fff;font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(20,90,150,.4)">❄️<br>扔雪球</button>' +
+      '<button id="sn-ski" style="position:absolute;left:16px;bottom:76px;border:0;border-radius:999px;background:#e6455a;color:#fff;font-size:18px;font-weight:700;padding:13px 22px;box-shadow:0 6px 18px rgba(180,40,70,.4)">🎿 滑雪</button>' +
+      '<div id="sn-hint" style="position:absolute;left:16px;bottom:22px;color:#2b6ea3;font-weight:700;background:rgba(255,255,255,.72);padding:9px 13px;border-radius:14px">拖动仓鼠移动 · 点按扔雪球</div>';
+    document.body.appendChild(root);
+    var hud = root.querySelector('#sn-hud'), msgEl = root.querySelector('#sn-msg');
+
+    var renderer = new T.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.domElement.style.cssText = 'width:100%;height:100%;display:block';
+    root.insertBefore(renderer.domElement, root.firstChild);
+
+    var scene = new T.Scene();
+    scene.background = new T.Color(0xaedcf7);
+    scene.fog = new T.Fog(0xcfe9f9, 34, 78);
+    var camera = new T.PerspectiveCamera(50, 1, 0.1, 200);
+
+    scene.add(new T.HemisphereLight(0xeaf6ff, 0x9fc4e0, 0.78));
+    var sun = new T.DirectionalLight(0xfff6dd, 0.82);
+    sun.position.set(10, 18, 8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+    sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+    scene.add(sun);
+    var sunBall = new T.Mesh(new T.SphereGeometry(2.2, 36, 26), new T.MeshBasicMaterial({ color: 0xfff3b0 }));
+    sunBall.position.set(20, 15, -38); scene.add(sunBall);
+
+    function mat(c, rough) { return new T.MeshStandardMaterial({ color: c, roughness: rough == null ? 0.92 : rough, metalness: 0, flatShading: false }); }
+    // 胶囊几何（r128 无 CapsuleGeometry，用 Lathe 车削，沿 Y 轴）
+    function capsuleGeo(r, len) {
+      var pts = [], i, a;
+      for (i = 0; i <= 10; i++) { a = -Math.PI / 2 + i / 10 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0.001, r * Math.cos(a)), -len / 2 + r * Math.sin(a))); }
+      for (i = 0; i <= 10; i++) { a = i / 10 * Math.PI / 2; pts.push(new T.Vector2(Math.max(0.001, r * Math.cos(a)), len / 2 + r * Math.sin(a))); }
+      return new T.LatheGeometry(pts, 28);
+    }
+    // 圆润锥（松树层/冰山：侧面外鼓的车削体，代替直锥）
+    function roundConeGeo(r, h) {
+      var pts = [], i, t;
+      for (i = 0; i <= 14; i++) {
+        t = i / 14;
+        pts.push(new T.Vector2(Math.max(0.012, r * Math.pow(1 - t, 0.78) * (1 + 0.16 * Math.sin(t * Math.PI))), -h / 2 + t * h));
+      }
+      return new T.LatheGeometry(pts, 36);
+    }
+    function mesh(geo, c, x, y, z, parent) {
+      var m = new T.Mesh(geo, typeof c === 'object' ? c : mat(c));
+      m.position.set(x || 0, y || 0, z || 0);
+      m.castShadow = true; m.receiveShadow = true;
+      (parent || scene).add(m);
+      return m;
+    }
+
+    /* ---------- 公共场景：雪地/冰山/松树 ---------- */
+    var ground = mesh(new T.CircleGeometry(60, 72), 0xe6f2fb, 0, 0, 0);
+    ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+    // 雪堆
+    [[-9, 3, 2.2], [8.5, 4, 1.7], [-6, -8, 2.6], [7, -9, 2.1], [0, -13, 3], [-12, -3, 1.6], [12, -2, 1.8]].forEach(function (p) {
+      var m = mesh(new T.SphereGeometry(p[2], 30, 20), 0xffffff, p[0], -p[2] * 0.55, p[1]);
+      m.scale.y = 0.55;
+    });
+    // 远处冰山
+    [[-20, -34, 11], [-6, -40, 14], [10, -38, 12], [24, -32, 9], [-32, -26, 8], [34, -24, 8]].forEach(function (p) {
+      mesh(roundConeGeo(p[2] * 0.78, p[2]), 0x9fd0f2, p[0], p[2] / 2 - 0.5, p[1]);
+      mesh(roundConeGeo(p[2] * 0.34, p[2] * 0.44), 0xffffff, p[0], p[2] * 0.8 - 0.5, p[1]);
+    });
+    function pine(x, z, s, parent) {
+      var g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1);
+      mesh(new T.CylinderGeometry(0.15, 0.23, 0.95, 18), 0x7a5230, 0, 0.45, 0, g);
+      [0, 1, 2].forEach(function (i) {
+        mesh(roundConeGeo(1.28 - i * 0.32, 1.85), i ? 0x2e7d6b : 0x35917c, 0, 1.4 + i * 0.85, 0, g);
+        var cap = mesh(roundConeGeo(0.58 - i * 0.13, 0.85), 0xffffff, 0, 2.0 + i * 0.85, 0, g);
+        cap.castShadow = false;
+      });
+      (parent || scene).add(g);
+      return g;
+    }
+
+    /* ---------- 打雪仗场景 ---------- */
+    var fightG = new T.Group(); scene.add(fightG);
+    // 冰屋
+    (function igloo() {
+      var g = new T.Group(); g.position.set(-7.6, 0, -6.5); fightG.add(g);
+      var dome = mesh(new T.SphereGeometry(2.5, 40, 26, 0, Math.PI * 2, 0, Math.PI / 2), 0xeaf7ff, 0, 0, 0, g);
+      dome.material = mat(0xeaf7ff, 0.55);
+      [0.7, 1.25, 1.8].forEach(function (y) {
+        var r = Math.sqrt(Math.max(0.1, 2.5 * 2.5 - y * y));
+        var ring = mesh(new T.TorusGeometry(r, 0.045, 10, 56), 0xbcdcf2, 0, y, 0, g);
+        ring.rotation.x = Math.PI / 2; ring.castShadow = false;
+      });
+      var door = mesh(new T.SphereGeometry(0.95, 32, 22, 0, Math.PI * 2, 0, Math.PI / 2), 0xd6eefc, 0, 0, 2.15, g);
+      door.scale.set(1, 0.95, 1.15);
+      var hole = mesh(new T.CircleGeometry(0.55, 36), 0x4a86b8, 0, 0.55, 3.05, g);
+      hole.castShadow = false;
+    })();
+    // 雪人
+    function snowman(x, z, s, parent) {
+      var g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1); (parent || fightG).add(g);
+      var sb = mesh(new T.SphereGeometry(0.97, 36, 26), 0xffffff, 0, 0.78, 0, g);
+      sb.scale.set(1, 0.92, 1);
+      mesh(new T.SphereGeometry(0.64, 36, 26), 0xffffff, 0, 1.95, 0, g);
+      mesh(new T.SphereGeometry(0.09, 16, 12), 0x33241a, -0.2, 2.1, 0.57, g);
+      mesh(new T.SphereGeometry(0.09, 16, 12), 0x33241a, 0.2, 2.1, 0.57, g);
+      [1.15, 0.82].forEach(function (y) { mesh(new T.SphereGeometry(0.085, 16, 12), 0x33241a, 0, y, 0.88 - (1.15 - y) * 0.35, g); });
+      var nose = mesh(new T.ConeGeometry(0.13, 0.55, 20), 0xf28c28, 0, 1.95, 0.82, g);
+      nose.rotation.x = Math.PI / 2;
+      var scarf = mesh(new T.TorusGeometry(0.5, 0.17, 14, 36), 0xe6455a, 0, 1.5, 0, g);
+      scarf.rotation.x = Math.PI / 2;
+      var tail = mesh(capsuleGeo(0.16, 0.42), 0xe6455a, 0.45, 1.08, 0.38, g);
+      tail.scale.z = 0.45; tail.rotation.z = 0.1;
+      [-1, 1].forEach(function (sd) {
+        var arm = mesh(capsuleGeo(0.05, 1.0), 0x7a5230, sd * 1.05, 1.38, 0, g);
+        arm.rotation.z = sd * 1.05;
+      });
+      return g;
+    }
+    snowman(0, -8.6, 1.05);
+    // 冰滑梯（点它去滑雪）
+    var slideHit;
+    (function slide() {
+      var g = new T.Group(); g.position.set(7.8, 0, -6.2); g.rotation.y = -0.5; fightG.add(g);
+      var curve = new T.CatmullRomCurve3([
+        new T.Vector3(0, 3.4, -2.4), new T.Vector3(0, 3.1, -1.2),
+        new T.Vector3(0, 1.9, 0.4), new T.Vector3(0, 0.55, 1.9), new T.Vector3(0, 0.28, 3.1)
+      ]);
+      var chute = mesh(new T.TubeGeometry(curve, 44, 0.62, 20), mat(0x8fd0f2, 0.3), 0, 0, 0, g);
+      chute.scale.y = 0.55;
+      mesh(new T.CylinderGeometry(1.05, 0.95, 0.28, 32), 0x5b8db8, 0, 3.45, -2.6, g);
+      mesh(new T.CylinderGeometry(1.08, 1.08, 0.14, 32), 0xffffff, 0, 3.64, -2.6, g);
+      [[-0.7, -3.2], [0.7, -3.2], [-0.7, -2], [0.7, -2]].forEach(function (p) {
+        mesh(new T.CylinderGeometry(0.09, 0.09, 3.45, 16), 0x5b8db8, p[0], 1.72, p[1], g);
+      });
+      slideHit = mesh(new T.BoxGeometry(3.4, 4.2, 7), new T.MeshBasicMaterial({ visible: false }), 0, 1.8, 0, g);
+      slideHit.castShadow = slideHit.receiveShadow = false;
+    })();
+    pine(-4.6, -9.5, 1.25, fightG); pine(4.8, -10, 1.4, fightG);
+    pine(-11, -4, 1, fightG); pine(11.4, -3.4, 1.1, fightG);
+    pine(-10.5, 2.5, 0.85, fightG); pine(10.8, 3, 0.9, fightG);
+    // 雪堡掩体
+    [[-3.4, 3.4], [3.4, 3.4], [-3.6, -3.2], [3.6, -3.2]].forEach(function (p) {
+      var bg = new T.Group(); bg.position.set(p[0], 0, p[1]); bg.rotation.y = p[0] > 0 ? -0.25 : 0.25; fightG.add(bg);
+      var b = mesh(capsuleGeo(0.52, 1.25), 0xeaf6ff, 0, 0.5, 0, bg);
+      b.rotation.z = Math.PI / 2; b.scale.set(1, 1, 0.78);
+      var top = mesh(capsuleGeo(0.3, 1.35), 0xffffff, 0, 0.98, 0, bg);
+      top.rotation.z = Math.PI / 2; top.scale.set(1, 1, 0.85);
+      [-0.75, 0, 0.75].forEach(function (x) {
+        var lump = mesh(new T.SphereGeometry(0.3, 22, 16), 0xffffff, x, 1.08, 0, bg);
+        lump.scale.y = 0.65;
+      });
+    });
+
+    /* ---------- 仓鼠建模（原创低多边形） ---------- */
+    var COLS = [
+      { body: 0xf2c14e, belly: 0xfff3d6, scarf: 0xe6455a },
+      { body: 0xb8b8c8, belly: 0xf2f2f8, scarf: 0x3a9ad9 },
+      { body: 0xe8a0b4, belly: 0xffe4ec, scarf: 0x3a9ad9 },
+      { body: 0x9ad1c8, belly: 0xe0f5f0, scarf: 0xf28c28 }
+    ];
+    function hamster(colIdx) {
+      var c = COLS[colIdx], g = new T.Group();
+      // 圆滚滚身体（高分段球，平滑着色）
+      var body = mesh(new T.SphereGeometry(0.82, 40, 30), c.body, 0, 0.8, 0, g);
+      body.scale.set(1.1, 0.98, 0.96);
+      var belly = mesh(new T.SphereGeometry(0.58, 32, 24), c.belly, 0, 0.6, 0.44, g);
+      belly.scale.set(0.92, 1.02, 0.62);
+      // 腮帮子 + 口鼻（圆润脸蛋）
+      [-1, 1].forEach(function (sd) {
+        var pouch = mesh(new T.SphereGeometry(0.36, 28, 20), c.body, sd * 0.46, 0.86, 0.5, g);
+        pouch.scale.set(1, 0.88, 0.8);
+      });
+      var muzzle = mesh(new T.SphereGeometry(0.32, 28, 20), c.belly, 0, 0.88, 0.64, g);
+      muzzle.scale.set(1.3, 0.78, 0.72);
+      [-1, 1].forEach(function (sd) {
+        var ear = mesh(new T.SphereGeometry(0.31, 28, 20), c.body, sd * 0.5, 1.52, -0.02, g);
+        ear.scale.set(1, 1, 0.62);
+        var inner = mesh(new T.SphereGeometry(0.17, 22, 16), 0xffb7c9, sd * 0.5, 1.52, 0.14, g);
+        inner.scale.set(1, 1, 0.42); inner.castShadow = false;
+        var eye = mesh(new T.SphereGeometry(0.105, 20, 16), 0x33241a, sd * 0.3, 1.14, 0.72, g);
+        eye.castShadow = false;
+        var hi = mesh(new T.SphereGeometry(0.035, 12, 10), 0xffffff, sd * 0.3 + 0.035, 1.19, 0.81, g);
+        hi.castShadow = false;
+        var cheek = mesh(new T.SphereGeometry(0.16, 22, 16), 0xff96aa, sd * 0.58, 0.9, 0.62, g);
+        cheek.scale.set(1, 0.72, 0.42); cheek.castShadow = false;
+        var foot = mesh(capsuleGeo(0.17, 0.28), c.body, sd * 0.42, 0.14, 0.58, g);
+        foot.rotation.x = Math.PI / 2; foot.scale.set(1, 1, 0.62);
+        var armL = mesh(capsuleGeo(0.16, 0.3), c.body, -0.84, 0.72, 0.28, g);
+        armL.rotation.z = 0.55;
+      });
+      var nose = mesh(new T.SphereGeometry(0.095, 20, 16), 0xff8fab, 0, 0.97, 0.86, g);
+      nose.scale.set(1.3, 0.82, 0.72); nose.castShadow = false;
+      var tooth = mesh(capsuleGeo(0.055, 0.07), 0xffffff, 0, 0.78, 0.82, g);
+      tooth.scale.z = 0.5; tooth.castShadow = false;
+      // 小尾巴
+      var tailB = mesh(new T.SphereGeometry(0.2, 22, 16), c.belly, 0, 0.42, -0.78, g);
+      tailB.scale.set(1, 0.9, 0.8);
+      var scarf = mesh(new T.TorusGeometry(0.56, 0.16, 16, 40), c.scarf, 0, 0.7, 0.06, g);
+      scarf.rotation.x = Math.PI / 2 - 0.25;
+      var scarfTail = mesh(capsuleGeo(0.16, 0.4), c.scarf, 0.54, 0.4, 0.52, g);
+      scarfTail.scale.z = 0.45; scarfTail.rotation.z = 0.12;
+      // 扔球爪（右，胶囊手臂）
+      var paw = new T.Group(); paw.position.set(0.76, 0.98, 0.22); g.add(paw);
+      var arm = mesh(capsuleGeo(0.16, 0.34), c.body, 0.12, -0.3, 0, paw);
+      arm.rotation.z = -0.15;
+      var ballInPaw = mesh(new T.SphereGeometry(0.27, 26, 20), 0xffffff, 0.2, -0.62, 0, paw);
+      ballInPaw.visible = false;
+      g.userData = { paw: paw, ballInPaw: ballInPaw, body: body };
+      return g;
+    }
+
+    /* ---------- 飘雪 ---------- */
+    var flakeGeo = new T.BufferGeometry();
+    var FN = 700, fPos = new Float32Array(FN * 3);
+    for (var i = 0; i < FN; i++) {
+      fPos[i * 3] = (Math.random() - 0.5) * 56;
+      fPos[i * 3 + 1] = Math.random() * 22;
+      fPos[i * 3 + 2] = -34 + Math.random() * 48;
+    }
+    flakeGeo.setAttribute('position', new T.BufferAttribute(fPos, 3));
+    var flakes = new T.Points(flakeGeo, new T.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.9 }));
+    scene.add(flakes);
+
+    /* ---------- 游戏状态 ---------- */
+    var mode = 'fight', land = false, viewScale = 1, raf = 0, last = performance.now(), tGlobal = 0;
+    var score = [0, 0], cool = 0, msgT = 0, streak = 0;
+    var balls = [], parts = [];
+    var ballGeo = new T.SphereGeometry(0.24, 24, 18);
+    var partGeo = new T.SphereGeometry(0.09, 14, 10);
+
+    var player = { g: hamster(0), x: 0, z: 5.6, tx: null, throwT: 0, hitT: 0, isPlayer: true };
+    player.g.position.set(0, 0, 5.6); player.g.scale.setScalar(1.12); fightG.add(player.g);
+    var npcs = [-4.6, 0, 4.6].map(function (x, idx) {
+      var n = { g: hamster(idx + 1), x: x, z: -3.5 - (idx % 2) * 1.0, vx: (idx - 1) * 1.4, throwT: 0, ct: 1.4 + idx * 1.2, hitT: 0, wt: 0 };
+      n.g.position.set(x, 0, n.z);
+      fightG.add(n.g);
+      return n;
+    });
+
+    function snd(f, d) {
+      try {
+        var A = snd.a || (snd.a = new (window.AudioContext || window.webkitAudioContext)());
+        var o = A.createOscillator(), gn = A.createGain();
+        o.frequency.value = f; gn.gain.setValueAtTime(0.07, A.currentTime);
+        gn.gain.exponentialRampToValueAtTime(0.001, A.currentTime + d);
+        o.connect(gn).connect(A.destination); o.start(); o.stop(A.currentTime + d);
+      } catch (e) {}
+    }
+    function showMsg(s, dur) { msgEl.textContent = s; msgEl.style.display = 'block'; msgT = dur || 2.2; }
+    function burst(x, y, z, n) {
+      for (var k = 0; k < (n || 16); k++) {
+        var p = mesh(partGeo, 0xffffff, x, y, z, fightG);
+        p.castShadow = false;
+        parts.push({ m: p, vx: (Math.random() - 0.5) * 4.5, vy: 1.5 + Math.random() * 3.2, vz: (Math.random() - 0.5) * 4.5, life: 0.65 });
+      }
+    }
+    function throwBall(from, tx, tz) {
+      var sx = from.x + 0.8, sy = 1.75, sz = from.z;
+      var dx = tx - sx, dz = tz - sz;
+      var dist = Math.max(2, Math.hypot(dx, dz));
+      var ft = dist / 13; // 飞行时间
+      var m = mesh(ballGeo, 0xffffff, sx, sy, sz, fightG);
+      balls.push({
+        m: m, from: from, x: sx, y: sy, z: sz,
+        vx: dx / ft, vz: dz / ft, vy: (1.0 - sy) / ft + 0.5 * 13 * ft
+      });
+      from.throwT = 0.45;
+      snd(620, 0.12);
+    }
+
+    /* ---------- 滑雪 ---------- */
+    var skiG = new T.Group(); skiG.visible = false; scene.add(skiG);
+    var skiPlayer = hamster(0); skiG.add(skiPlayer);
+    // 双板
+    [-0.34, 0.34].forEach(function (x) {
+      var ski = mesh(capsuleGeo(0.13, 1.85), 0xe6455a, x, 0.06, 0.25, skiPlayer);
+      ski.rotation.x = Math.PI / 2; ski.scale.set(1, 1, 0.32);
+      ski.castShadow = false;
+    });
+    var stripes = [];
+    for (var si = 0; si < 16; si++) {
+      [-5.4, 5.4].forEach(function (x) {
+        var st = mesh(capsuleGeo(0.15, 2.1), si % 2 ? 0xe6455a : 0x2b8fd9, x, 0.05, -si * 5, skiG);
+        st.rotation.x = Math.PI / 2; st.scale.set(1, 1, 0.28);
+        st.castShadow = false; stripes.push(st);
+      });
+    }
+    var skiTrees = [];
+    for (var ti = 0; ti < 14; ti++) {
+      [-1, 1].forEach(function (sd) {
+        var tr = pine(sd * (8 + Math.random() * 3.5), -ti * 6 - Math.random() * 3, 1 + Math.random() * 0.7, skiG);
+        skiTrees.push(tr);
+      });
+    }
+    var ski = null;
+    function resetSki() {
+      if (ski) ski.items.forEach(function (it) { skiG.remove(it.g); });
+      ski = { x: 0, tx: 0, speed: 13, dist: 0, bonus: 0, hearts: 3, over: false, spawnT: 0.4, inv: 0, items: [] };
+      skiPlayer.position.set(0, 0, 4.5); skiPlayer.rotation.set(0, Math.PI, 0);
+      [-18, -30, -42, -54].forEach(function (z) { spawnSkiItem(); ski.items[ski.items.length - 1].g.position.z = z; });
+      showMsg('🎿 左右拖动躲障碍，吃雪花金币！', 2.6);
+    }
+    function spawnSkiItem() {
+      var r = Math.random(), x = (Math.random() * 2 - 1) * 4.6, g, kind;
+      if (r < 0.52) {
+        kind = ['tree', 'snowman', 'ice'][Math.floor(Math.random() * 3)];
+        if (kind === 'tree') g = pine(0, 0, 0.95, skiG);
+        else if (kind === 'snowman') g = snowman(0, 0, 0.85, skiG);
+        else { g = new T.Group(); skiG.add(g); var ice = mesh(new T.IcosahedronGeometry(0.85, 3), mat(0xa8dcf7, 0.25), 0, 0.7, 0, g); ice.scale.set(1, 1.15, 1); }
+      } else if (r < 0.8) {
+        kind = 'flake'; g = new T.Group(); skiG.add(g);
+        var f = mesh(new T.IcosahedronGeometry(0.42, 2), mat(0xbfe9ff, 0.3), 0, 0.95, 0, g);
+        f.castShadow = false;
+      } else {
+        kind = 'coin'; g = new T.Group(); skiG.add(g);
+        var cn = mesh(new T.CylinderGeometry(0.42, 0.42, 0.13, 40), mat(0xffc93c, 0.35), 0, 0.95, 0, g);
+        cn.rotation.x = Math.PI / 2; cn.castShadow = false;
+      }
+      g.position.set(x, 0, -62);
+      ski.items.push({ g: g, kind: kind, x: x });
+    }
+
+    function setMode(m) {
+      mode = m;
+      fightG.visible = m === 'fight';
+      skiG.visible = m === 'ski';
+      root.querySelector('#sn-ski').textContent = m === 'ski' ? '⛄ 回雪仗' : '🎿 滑雪';
+      root.querySelector('#sn-throw').style.display = m === 'ski' ? 'none' : '';
+      root.querySelector('#sn-hint').textContent = m === 'ski' ? '左右拖动滑雪 · 躲开障碍' : '拖动仓鼠移动 · 点按扔雪球';
+      if (m === 'ski') resetSki();
+      else showMsg('⛄ 打雪仗！点按任意位置扔雪球', 2.2);
+    }
+
+    /* ---------- 输入 ---------- */
+    var ray = new T.Raycaster(), ndc = new T.Vector2();
+    var groundPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+    function pickGround(cx, cy) {
+      var r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      var pt = new T.Vector3();
+      return ray.ray.intersectPlane(groundPlane, pt) ? pt : null;
+    }
+    function pickSlide(cx, cy) {
+      var r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      return ray.intersectObject(slideHit).length > 0;
+    }
+    var drag = false, moved = false, sx = 0;
+    var cv = renderer.domElement;
+    cv.addEventListener('pointerdown', function (e) {
+      drag = true; moved = false; sx = e.clientX;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      if (mode === 'ski' && ski && !ski.over) {
+        var p = pickGround(e.clientX, e.clientY); if (p) ski.tx = Math.max(-4.8, Math.min(4.8, p.x));
+      }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (Math.abs(e.clientX - sx) > 12) moved = true;
+      if (!moved) return;
+      var p = pickGround(e.clientX, e.clientY);
+      if (!p) return;
+      if (mode === 'ski') { if (ski && !ski.over) ski.tx = Math.max(-4.8, Math.min(4.8, p.x)); }
+      else player.tx = Math.max(-6.4, Math.min(6.4, p.x));
+    });
+    cv.addEventListener('pointerup', function (e) {
+      drag = false;
+      if (mode === 'ski') { if (ski && ski.over && !moved) resetSki(); return; }
+      if (!moved && cool <= 0) {
+        if (pickSlide(e.clientX, e.clientY)) { setMode('ski'); return; }
+        var p = pickGround(e.clientX, e.clientY);
+        if (p) { cool = 0.35; throwBall(player, Math.max(-8, Math.min(8, p.x)), Math.max(-9, Math.min(2, p.z))); }
+      }
+      player.tx = null;
+    });
+    root.querySelector('#sn-throw').onclick = function (e) {
+      e.stopPropagation(); if (cool > 0 || mode !== 'fight') return; cool = 0.35;
+      var n = npcs.reduce(function (a, b) { return Math.abs(b.x - player.x) < Math.abs(a.x - player.x) ? b : a; });
+      throwBall(player, n.x, n.z);
+    };
+    root.querySelector('#sn-ski').onclick = function (e) { e.stopPropagation(); setMode(mode === 'ski' ? 'fight' : 'ski'); };
+    root.querySelector('#sn-x').onclick = close;
+    root.querySelector('#sn-fs').onclick = function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (root.requestFullscreen) root.requestFullscreen().catch(function () {});
+    };
+    root.querySelector('#sn-land').onclick = async function () {
+      land = !land;
+      try {
+        if (land) { await root.requestFullscreen(); await screen.orientation.lock('landscape'); }
+        else { screen.orientation.unlock(); await document.exitFullscreen(); }
+      } catch (e) {}
+      setTimeout(resize, 250);
+    };
+    root.tabIndex = 0; root.focus();
+    root.addEventListener('keydown', function (e) {
+      if (mode === 'ski' && ski) {
+        if (e.key === 'ArrowLeft') ski.tx = Math.max(-4.8, ski.tx - 1.2);
+        if (e.key === 'ArrowRight') ski.tx = Math.min(4.8, ski.tx + 1.2);
+      } else {
+        if (e.key === 'ArrowLeft') player.tx = Math.max(-6.4, player.x - 1.6);
+        if (e.key === 'ArrowRight') player.tx = Math.min(6.4, player.x + 1.6);
+      }
+    });
+
+    function resize() {
+      if (!root) return;
+      var w = root.clientWidth, h = root.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      viewScale = camera.aspect < 0.75 ? 1.5 : camera.aspect < 1.15 ? 1.22 : 1;
+      camera.updateProjectionMatrix();
+    }
+    addEventListener('resize', resize);
+    resize();
+    showMsg('❄️ 冰雪大世界 3D：拖动躲避，点按扔雪球！', 3.2);
+
+    function close() {
+      cancelAnimationFrame(raf);
+      removeEventListener('resize', resize);
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      renderer.dispose();
+      if (root) root.remove();
+      root = null;
+    }
+
+    function animHamster(h, t, moving) {
+      var bob = Math.abs(Math.sin(t * (moving ? 9 : 4) + h.x)) * (moving ? 0.14 : 0.05);
+      h.g.position.y = bob;
+      var sq = h.hitT > 0 ? 1 + Math.sin(h.hitT * 26) * 0.09 : 1;
+      var bs = h.isPlayer ? 1.12 : 1.08; h.g.scale.set(bs * sq, bs / sq, bs * sq);
+      var paw = h.g.userData.paw;
+      if (h.throwT > 0.22) { paw.rotation.z = -2.4; h.g.userData.ballInPaw.visible = true; }
+      else if (h.throwT > 0) { paw.rotation.z = -2.4 + (0.22 - h.throwT) / 0.22 * 2.6; h.g.userData.ballInPaw.visible = false; }
+      else { paw.rotation.z = Math.sin(t * 4 + h.x) * 0.18; h.g.userData.ballInPaw.visible = false; }
+    }
+
+    function updateFight(dt, t) {
+      // 玩家移动
+      var moving = false;
+      if (player.tx != null) {
+        var dx = player.tx - player.x;
+        if (Math.abs(dx) > 0.08) { player.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 11); moving = true; }
+        player.g.rotation.y = Math.max(-0.55, Math.min(0.55, -dx * 0.14));
+      } else player.g.rotation.y *= 0.9;
+      player.g.position.x = player.x; player.g.position.z = player.z;
+      animHamster(player, t, moving);
+      // NPC
+      npcs.forEach(function (n) {
+        n.wt -= dt;
+        if (n.wt <= 0) { n.wt = 1 + Math.random() * 1.6; n.vx = (Math.random() * 2 - 1) * 2.4; }
+        n.x += n.vx * dt;
+        if (n.x < -6.4) { n.x = -6.4; n.vx = Math.abs(n.vx); }
+        if (n.x > 6.4) { n.x = 6.4; n.vx = -Math.abs(n.vx); }
+        n.g.position.x = n.x; n.g.position.z = n.z;
+        n.g.rotation.y = Math.max(-0.5, Math.min(0.5, n.vx * 0.18));
+        animHamster(n, t, Math.abs(n.vx) > 0.4);
+        if (n.throwT > 0) n.throwT -= dt;
+        n.ct -= dt;
+        if (n.ct <= 0) {
+          n.ct = 1.7 + Math.random() * 1.7;
+          throwBall(n, player.x + (Math.random() - 0.5) * 2.4, player.z);
+        }
+        if (n.hitT > 0) n.hitT -= dt;
+      });
+      if (player.hitT > 0) player.hitT -= dt;
+      if (player.throwT > 0) player.throwT -= dt;
+      // 雪球
+      for (var i = balls.length - 1; i >= 0; i--) {
+        var b = balls[i];
+        b.vy -= 13 * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+        b.m.position.set(b.x, b.y, b.z);
+        var targets = b.from === player ? npcs : [player];
+        var hit = null;
+        for (var j = 0; j < targets.length; j++) {
+          var tg = targets[j];
+          if (Math.hypot(b.x - tg.x, b.z - tg.z) < 0.95 && b.y > 0.2 && b.y < 2.1) { hit = tg; break; }
+        }
+        if (hit) {
+          burst(hit.x, 1.25, hit.z, 20);
+          hit.hitT = 0.55;
+          if (hit === player) { score[1]++; streak = 0; showMsg('💥 被打中啦！快拖动躲开'); snd(220, 0.2); }
+          else {
+            score[0]++; streak++; snd(880, 0.16);
+            showMsg(streak >= 5 ? '🎉 连中 ' + streak + ' 个！太准了！' : '🎯 打中啦！+1');
+          }
+          fightG.remove(b.m); balls.splice(i, 1);
+        } else if (b.y <= 0.22) {
+          burst(b.x, 0.3, b.z, 8);
+          fightG.remove(b.m); balls.splice(i, 1);
+        }
+      }
+      hud.textContent = '❄️ 冰雪大世界  我 ' + score[0] + ' : ' + score[1] + ' 对手';
+      camera.position.set(player.x * 0.32, 6.8 * viewScale, 14.6 * viewScale);
+      camera.lookAt(player.x * 0.2, 1.1, -3.2);
+    }
+
+    function updateSki(dt, t) {
+      if (!ski) resetSki();
+      if (!ski.over) {
+        ski.speed = Math.min(26, ski.speed + dt * 0.55);
+        ski.dist += ski.speed * dt;
+        ski.x += (ski.tx - ski.x) * Math.min(1, dt * 7);
+        ski.spawnT -= dt;
+        if (ski.spawnT <= 0) { ski.spawnT = Math.max(0.42, 1.05 - ski.speed * 0.022); spawnSkiItem(); }
+        if (ski.inv > 0) ski.inv -= dt;
+      }
+      skiPlayer.position.x = ski.x;
+      skiPlayer.position.y = Math.abs(Math.sin(t * 7)) * 0.07;
+      skiPlayer.rotation.z = (ski.tx - ski.x) * -0.09;
+      skiPlayer.visible = !(ski.inv > 0 && Math.floor(t * 12) % 2 === 0);
+      var paw = skiPlayer.userData.paw;
+      paw.rotation.z = Math.sin(t * 6) * 0.35 - 0.4;
+      skiTrees.forEach(function (tr) {
+        if (!ski.over) tr.position.z += ski.speed * dt;
+        if (tr.position.z > 12) tr.position.z -= 84;
+      });
+      stripes.forEach(function (st) {
+        st.position.z += ski.speed * dt * (ski.over ? 0 : 1);
+        if (st.position.z > 9) st.position.z -= 80;
+      });
+      for (var i = ski.items.length - 1; i >= 0; i--) {
+        var it = ski.items[i];
+        if (!ski.over) it.g.position.z += ski.speed * dt;
+        if (it.kind === 'flake' || it.kind === 'coin') it.g.rotation.y += dt * 3.2;
+        var dz = it.g.position.z - 4.5;
+        if (!ski.over && Math.abs(dz) < 0.85 && Math.abs(it.x - ski.x) < 0.95) {
+          if (it.kind === 'flake') { ski.bonus += 10; showMsg('❄️ 雪花 +10'); snd(990, 0.14); }
+          else if (it.kind === 'coin') { ski.bonus += 30; showMsg('🪙 金币 +30'); snd(1320, 0.16); }
+          else if (ski.inv <= 0) {
+            ski.hearts--; ski.inv = 1.3; ski.speed = Math.max(11, ski.speed * 0.55);
+            snd(200, 0.25);
+            if (ski.hearts <= 0) { ski.over = true; showMsg('💫 摔倒啦！点按重新滑', 99); }
+            else showMsg('💥 撞到了！还剩 ' + '❤️'.repeat(ski.hearts));
+          }
+          skiG.remove(it.g); ski.items.splice(i, 1); continue;
+        }
+        if (it.g.position.z > 11) { skiG.remove(it.g); ski.items.splice(i, 1); }
+      }
+      hud.textContent = '🎿 滑雪  分 ' + (Math.floor(ski.dist) + ski.bonus) + '  ' + Math.floor(ski.dist) + '米  ' + '❤️'.repeat(Math.max(0, ski.hearts));
+      camera.position.set(ski.x * 0.55, 5.6 * viewScale, 12.6 * viewScale);
+      camera.lookAt(ski.x * 0.7, 1.2, -8);
+    }
+
+    function loop(ts) {
+      if (!root) return;
+      var dt = Math.min(0.033, (ts - last) / 1000 || 0.016);
+      last = ts; tGlobal += dt;
+      if (cool > 0) cool -= dt;
+      if (msgT > 0) { msgT -= dt; if (msgT <= 0) msgEl.style.display = 'none'; }
+      // 飘雪
+      var arr = flakeGeo.attributes.position.array;
+      for (var i = 0; i < FN; i++) {
+        arr[i * 3 + 1] -= dt * (1.6 + (i % 5) * 0.35);
+        arr[i * 3] += Math.sin(tGlobal * 1.4 + i) * dt * 0.55;
+        if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 22;
+      }
+      flakeGeo.attributes.position.needsUpdate = true;
+      // 粒子
+      for (var k = parts.length - 1; k >= 0; k--) {
+        var p = parts[k];
+        p.life -= dt; p.vy -= 9 * dt;
+        p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+        if (p.life <= 0 || p.m.position.y < 0.05) { fightG.remove(p.m); parts.splice(k, 1); }
+      }
+      if (mode === 'fight') updateFight(dt, tGlobal); else updateSki(dt, tGlobal);
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+  }
+})();
+
+</script>
 </body></html>
