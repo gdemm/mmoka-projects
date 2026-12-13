@@ -303,12 +303,6 @@ fun SettingsScreen(
                         }
                         IosDivider()
                         SimpleItem(
-                            title = "版本信息",
-                            subtitle = AnnotatedString("v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
-                            onClick = { }
-                        )
-                        IosDivider()
-                        SimpleItem(
                             title = "关闭开发者选项",
                             titleColor = page.textSecondary,
                             trailing = {
