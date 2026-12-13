@@ -46,21 +46,6 @@ fun RainTipCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 16.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(RainGreenLight),
-                    contentAlignment = Alignment.Center
-                ) {
-                    LucideIcon(
-                        name = "volume-2",
-                        contentDescription = "降水提醒",
-                        tint = RainGreen,
-                        size = 19.dp
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = info.message,
@@ -132,7 +117,7 @@ private fun RainCurveChart(info: RainTipInfo, modifier: Modifier = Modifier) {
                         )
                     }
                     val stepX = size.width / (bins.size - 1)
-                    val topPad = size.height * 0.16f
+                    val topPad = size.height * 0.34f
                     fun py(v: Double): Float =
                         size.height - (v / maxVal).toFloat() * (size.height - topPad)
                     val pts = bins.indices.map { Offset(it * stepX, py(bins[it])) }
@@ -171,18 +156,21 @@ private fun RainCurveChart(info: RainTipInfo, modifier: Modifier = Modifier) {
                     val fx = idx.toFloat() / (bins.size - 1)
                     val fy = (bins[idx] / maxVal).toFloat()
                     val labelX = (wDp * fx - 26.dp).coerceIn(0.dp, (wDp - 52.dp).coerceAtLeast(0.dp))
-                    val labelY = (hDp * (1f - fy * 0.84f) - 24.dp).coerceAtLeast(0.dp)
+                    val labelY = (hDp * (1f - fy * 0.66f) - 26.dp).coerceAtLeast(0.dp)
                     Row(
-                        modifier = Modifier.offset(x = labelX, y = labelY),
+                        modifier = Modifier.offset(x = labelX, y = labelY)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                            .background(Color(0xE61E4633))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        LucideIcon(name = "droplet", contentDescription = null, tint = CurveLabelGreen, size = 10.dp)
+                        LucideIcon(name = "droplet", contentDescription = null, tint = Color(0xFFB9E7C9), size = 10.dp)
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = "%.1f 毫米".format(mm),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             fontWeight = FontWeight.SemiBold,
-                            color = CurveLabelGreen
+                            color = Color.White
                         )
                     }
                 }

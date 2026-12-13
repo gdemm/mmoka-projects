@@ -153,15 +153,8 @@ fun HourlyForecastCard(
         frost = frost
     ) {
         Column(modifier = Modifier.padding(vertical = 14.dp)) {
-            Text(
-                text = "逐小时预报",
-                style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
             // 天气要点摘要并入逐小时卡顶部（用户 2026-12-13 定，独立摘要条已去掉）
             if (!keypoint.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = keypoint,
                     style = MaterialTheme.typography.bodyMedium,
