@@ -777,30 +777,13 @@ private fun WeatherContentBody(
     }
     var showWindDetail by remember { mutableStateOf(false) }
 
-    // 悬浮胶囊：降水/预警(可多条)/防风合并成一个，轮换显示
+    // 悬浮胶囊：即将降水/预警(可多条)/防风合并成一个，轮换显示；正在降水不进胶囊（用户 2026-12-13 定）
     val capsulePrecipNow = realtime?.skycon?.let { sc ->
         sc.contains("RAIN") || sc.contains("SNOW") || sc.contains("SLEET") || sc.contains("HAIL")
     } == true || (realtime?.precipitation?.local?.intensity ?: 0.0) > 0.0
     data class CapsuleItem(val text: String, val iconType: String?, val tone: CapsuleTone, val kind: String, val alertIndex: Int = -1)
     val capsuleItems = if (!settings.capsuleEnabled) emptyList() else buildList {
-        if (capsulePrecipNow) {
-            add(CapsuleItem(
-                text = when {
-                    realtime?.skycon?.contains("SNOW") == true -> "正在降雪"
-                    realtime?.skycon?.contains("SLEET") == true -> "正在下雨夹雪"
-                    realtime?.skycon?.contains("HAIL") == true -> "正在下冰雹"
-                    else -> "正在下雨"
-                },
-                iconType = WeatherUtils.getWeatherInfo(realtime?.skycon, java.time.LocalTime.now().hour).icon,
-                tone = when {
-                    realtime?.skycon?.contains("SNOW") == true -> CapsuleTone.SNOW
-                    realtime?.skycon?.contains("SLEET") == true -> CapsuleTone.SLEET
-                    realtime?.skycon?.contains("HAIL") == true -> CapsuleTone.SLEET
-                    else -> CapsuleTone.RAIN
-                },
-                kind = "precip"
-            ))
-        } else if (rainTip != null) {
+        if (!capsulePrecipNow && rainTip != null) {
             add(CapsuleItem(
                 text = when {
                     rainTip.message.contains("雨夹雪") -> "即将下雨夹雪"
