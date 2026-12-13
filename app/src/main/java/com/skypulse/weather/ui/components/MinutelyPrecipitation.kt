@@ -37,7 +37,8 @@ private const val CHART_HEIGHT_DP = 60f
 @Composable
 fun MinutelyPrecipitationCard(
     minutely: MinutelyForecast?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    frost: Boolean = false
 ) {
     val raw = minutely?.precipitation_2h
     if (raw.isNullOrEmpty()) return
@@ -61,7 +62,7 @@ fun MinutelyPrecipitationCard(
     LaunchedEffect(Unit) { visible = true }
     LaunchedEffect(skipAnimation) { if (skipAnimation) visible = true }
 
-    GlassCard(modifier = modifier.alpha(cardAlpha)) {
+    GlassCard(modifier = modifier.alpha(cardAlpha), frost = frost) {
         Column(modifier = Modifier.padding(vertical = 16.dp)) {
             Text(
                 text = "分钟级降水",

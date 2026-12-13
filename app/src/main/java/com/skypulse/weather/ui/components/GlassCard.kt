@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.skypulse.weather.ui.theme.LocalWeatherTheme
 import com.skypulse.weather.ui.theme.SkyPulseDesignSystem
@@ -31,6 +33,7 @@ import dev.chrisbanes.haze.hazeChild
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
+    frost: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     val theme = LocalWeatherTheme.current
@@ -42,6 +45,8 @@ fun GlassCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
+            // 强制图层按卡片圆角裁剪：haze 模糊层/霜效不溢出直角
+            .graphicsLayer { this.shape = shape; clip = true }
             .then(
                 if (hazeState != null) {
                     // 已在外层 clip(shape)，使用非弃用的 hazeChild(state, style) 重载。
@@ -66,6 +71,10 @@ fun GlassCard(
             )
     ) {
         content()
+        // 冰冻霜效罩在内容之上，已被卡片圆角裁剪
+        if (frost) {
+            CardFrost(modifier = Modifier.matchParentSize())
+        }
         // 下雪时卡片顶部积雪（见 SnowCap.kt），被卡片圆角裁剪成坐在上沿的样子
         val snowLevel = LocalSnowCap.current
         if (snowLevel > 0) {

@@ -127,7 +127,8 @@ fun HourlyForecastCard(
     showUv: Boolean = true,
     showWind: Boolean = true,
     showWindGust: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    frost: Boolean = false
 ) {
     if (hourly?.temperature.isNullOrEmpty()) return
     val data = hourly ?: return
@@ -147,7 +148,8 @@ fun HourlyForecastCard(
     LaunchedEffect(skipAnimation) { if (skipAnimation) visible = true }
 
     GlassCard(
-        modifier = modifier.alpha(cardAlpha)
+        modifier = modifier.alpha(cardAlpha),
+        frost = frost
     ) {
         Column(modifier = Modifier.padding(vertical = 14.dp)) {
             Text(

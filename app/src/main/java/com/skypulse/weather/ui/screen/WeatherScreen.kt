@@ -857,7 +857,7 @@ private fun WeatherContentBody(
         }
     }
     val capsuleItem = capsuleItems.getOrNull(capsuleIndex % maxOf(1, capsuleItems.size))
-    // 冰冻霜效：只显示在悬浮胶囊和短时降水卡上（用户 2026-12-09 定）
+    // 冰冻霜效：悬浮胶囊 + 短时降水卡 + 预报摘要条 + 逐小时预报卡（用户 2026-12-13 定，圆角裁剪）
     val iceAlert = alerts.any { it.title.contains("结冰") }
     val frostOn = iceAlert || demoIce
 
@@ -934,6 +934,7 @@ private fun WeatherContentBody(
                 ) {
                     RainTipCard(
                         info = rainTip,
+                        frost = frostOn,
                         modifier = Modifier
                             .fillMaxWidth()
                             .onGloballyPositioned {
@@ -943,10 +944,6 @@ private fun WeatherContentBody(
                                 }
                             }
                     )
-                    // 冰冻霜效只上胶囊和短时降水卡
-                    if (frostOn) {
-                        CardFrost(modifier = Modifier.matchParentSize())
-                    }
                 }
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
@@ -959,6 +956,7 @@ private fun WeatherContentBody(
                 ) {
                     MinutelyPrecipitationCard(
                         minutely = result?.minutely,
+                        frost = frostOn,
                         modifier = Modifier
                             .fillMaxWidth()
                             .onGloballyPositioned {
@@ -969,17 +967,13 @@ private fun WeatherContentBody(
                             }
                         }
                     )
-                    // 冰冻霜效只上胶囊和短时降水卡
-                    if (frostOn) {
-                        CardFrost(modifier = Modifier.matchParentSize())
-                    }
                 }
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }
 
             // 天气要点（如「小雪，今天凌晨…雪停」）放在短时降水卡下面
             result?.forecastKeypoint?.let { keypoint ->
-                GlassCard(modifier = Modifier.padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)) {
+                GlassCard(modifier = Modifier.padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal), frost = frostOn) {
                     Text(
                         text = keypoint,
                         style = MaterialTheme.typography.bodyMedium,
@@ -992,6 +986,7 @@ private fun WeatherContentBody(
 
             HourlyForecastCard(
                 hourly = result?.hourly,
+                frost = frostOn,
                 showAqi = isPremium && settings.showHourlyAqi,
                 showUv = isPremium && settings.showHourlyUv,
                 showWind = isPremium && settings.showHourlyWind,

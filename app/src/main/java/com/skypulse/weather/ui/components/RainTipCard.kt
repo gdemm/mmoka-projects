@@ -37,9 +37,10 @@ private val GridLine = Color(0xFFE3E3E3)
 @Composable
 fun RainTipCard(
     info: RainTipInfo,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    frost: Boolean = false
 ) {
-    GlassCard(modifier = modifier) {
+    GlassCard(modifier = modifier, frost = frost) {
         Column(modifier = Modifier.padding(vertical = 14.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

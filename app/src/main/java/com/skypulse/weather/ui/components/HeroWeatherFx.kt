@@ -1,6 +1,9 @@
 package com.skypulse.weather.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.skypulse.weather.ui.theme.SkyPulseDesignSystem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -336,11 +339,11 @@ fun WeatherSceneFx(mode: HeroFxMode, level: Int, modifier: Modifier = Modifier) 
 
 /**
  * 卡片结霜（静态，无动画无闪烁）：四角霜团 + 四边霜带 + 稀疏霜晶。
- * 只用在短时降水卡（提醒卡 / 分钟级卡）上，罩在卡片内容之上。
+ * 用在短时降水卡、预报摘要条、逐小时预报卡上，罩在卡片内容之上，圆角裁剪。
  */
 @Composable
 fun CardFrost(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
+    Canvas(modifier = modifier.clip(RoundedCornerShape(SkyPulseDesignSystem.Radius.card))) {
         val w = size.width
         val h = size.height
         val dpPx = density
