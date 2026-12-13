@@ -144,7 +144,6 @@ fun StatusCapsule(
     tone: CapsuleTone = CapsuleTone.RAIN,
     collapsed: Boolean = false,
     effect: CapsuleEffect = CapsuleEffect.NONE,
-    snowLevel: Int = 0,
     modifier: Modifier = Modifier
 ) {
     var appeared by remember { mutableStateOf(false) }
@@ -232,10 +231,5 @@ fun StatusCapsule(
             )
         }
     }
-        // 胶囊顶部积雪：正在下雪时与卡片同款 SnowCap，被胶囊圆角裁剪；
-        // matchParentSize 只盖胶囊本身宽度，不把胶囊拉长（宽度按内容自适应）
-        if (snowLevel > 0) {
-            SnowCapEdge(level = snowLevel, modifier = Modifier.matchParentSize(), matchParent = true)
-        }
     }
 }

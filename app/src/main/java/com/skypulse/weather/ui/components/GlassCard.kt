@@ -74,10 +74,5 @@ fun GlassCard(
         if (frost) {
             CardFrost(modifier = Modifier.matchParentSize())
         }
-        // 下雪时卡片顶部积雪（见 SnowCap.kt），被卡片圆角裁剪成坐在上沿的样子
-        val snowLevel = LocalSnowCap.current
-        if (snowLevel > 0) {
-            SnowCapEdge(level = snowLevel, modifier = Modifier.align(Alignment.TopCenter))
-        }
     }
 }

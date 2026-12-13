@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -355,28 +354,9 @@ private fun HeroTemperatureText(tempValue: String) {
     val degreeOffsetX = 4.dp
     val degreeOffsetY = 12.dp
 
-    val snowLevel = LocalSnowCap.current
-    var glyphBoxes by remember(tempValue) { mutableStateOf<List<Rect>>(emptyList()) }
     Layout(
         content = {
-            Box {
-                Text(
-                    text = tempValue,
-                    style = numberStyle,
-                    color = TextPrimary,
-                    onTextLayout = { result ->
-                        glyphBoxes = tempValue.indices.map { result.getBoundingBox(it) }
-                    }
-                )
-                // 下雪时大温度数字（含负号）顶部积雪
-                if (snowLevel > 0 && glyphBoxes.isNotEmpty()) {
-                    SnowOnGlyphs(
-                        level = snowLevel,
-                        boxes = glyphBoxes,
-                        modifier = Modifier.matchParentSize()
-                    )
-                }
-            }
+            Text(text = tempValue, style = numberStyle, color = TextPrimary)
             Text(text = "°", style = degreeStyle, color = TextPrimary)
         }
     ) { measurables, constraints ->

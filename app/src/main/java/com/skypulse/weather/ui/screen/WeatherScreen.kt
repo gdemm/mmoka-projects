@@ -767,17 +767,9 @@ private fun WeatherContentBody(
     val demoIce = fxDemo?.getBoolean("ice", false) == true
     val fxSkycon = debugSkycon ?: demoSkycon ?: realtime?.skycon
 
-    // 积雪/冰冻特效（用户 2026-12-13 改）：只有当前正在下雪
+    // 冰冻霜效（堆雪特效已按用户要求去掉）：只有当前正在下雪
     // （当前天气为雪/雨夹雪）才显示，预报有雪不算。
-    fun snowLevelOf(sc: String?): Int = when {
-        sc?.contains("HEAVY_SNOW") == true || sc?.contains("STORM_SNOW") == true -> 3
-        sc?.contains("MODERATE_SNOW") == true -> 2
-        sc?.contains("LIGHT_SNOW") == true -> 1
-        sc?.contains("SNOW") == true -> 2
-        sc?.contains("SLEET") == true -> 1
-        else -> 0
-    }
-    val snowCapLevel = snowLevelOf(fxSkycon)
+    val snowingNow = fxSkycon?.contains("SNOW") == true || fxSkycon?.contains("SLEET") == true
 
     // 防风提醒并入同一个悬浮胶囊（不再单独浮一个，避免两个胶囊重叠）
     val windTip = remember(result?.hourly, settings.capsuleEnabled, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
@@ -858,13 +850,12 @@ private fun WeatherContentBody(
         }
     }
     val capsuleItem = capsuleItems.getOrNull(capsuleIndex % maxOf(1, capsuleItems.size))
-    // 冰冻霜效与积雪统一：只有当前正在下雪才出现，预报有雪不算；
+    // 冰冻霜效：只有当前正在下雪才出现，预报有雪不算；
     // 结冰预警本身不再触发。demoIce 仅 CI 截图演示。
     // 用户 2026-12-13 定滚动行为：向上滑动离开第一屏（顶部）特效消失，
     // 回到顶部恢复（与胶囊收缩同一阈值）。
     val effectsVisible = !capsuleCollapsed
-    val frostOn = (snowCapLevel > 0 || demoIce) && effectsVisible
-    val visibleSnowCapLevel = if (effectsVisible) snowCapLevel else 0
+    val frostOn = (snowingNow || demoIce) && effectsVisible
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
@@ -899,7 +890,6 @@ private fun WeatherContentBody(
             .pullRefresh(pullRefreshState)
     ) {
         // 天气场景已移到最外层铺满整屏（见 CityDetail 分支），这里不再重复绘制
-        CompositionLocalProvider(LocalSnowCap provides visibleSnowCapLevel) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1073,7 +1063,6 @@ private fun WeatherContentBody(
             }
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
         }
-        }
 
         // 下滑隐藏固定为默认行为（设置项已移除）：只有风力胶囊时下滑隐藏
         val capsuleHiddenByScroll = capsuleItem?.kind == "wind" && capsuleItems.size == 1 &&
@@ -1091,7 +1080,6 @@ private fun WeatherContentBody(
                     tone = capsuleItem.tone,
                     collapsed = capsuleCollapsed,
                     effect = if (frostOn) CapsuleEffect.ICE else CapsuleEffect.NONE,
-                    snowLevel = visibleSnowCapLevel,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 10.dp)
