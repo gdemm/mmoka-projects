@@ -46,6 +46,8 @@ fun RainTipCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 16.dp)
             ) {
+                // 小喇叭图标已去掉，留出原图标位置（34dp + 12dp 间距），文字位置不变
+                Spacer(modifier = Modifier.width(46.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = info.message,

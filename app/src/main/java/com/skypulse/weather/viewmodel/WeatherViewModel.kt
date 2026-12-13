@@ -197,6 +197,10 @@ class WeatherViewModel @Inject constructor(
     private val _updateState = MutableStateFlow<UpdateCheckResult?>(null)
     val updateState: StateFlow<UpdateCheckResult?> = _updateState.asStateFlow()
 
+    // 启动时自动检查更新：有新版才弹窗（静默，不打扰已是最新/检查失败）
+    private val _updatePrompt = MutableStateFlow<UpdateCheckResult.UpdateAvailable?>(null)
+    val updatePrompt: StateFlow<UpdateCheckResult.UpdateAvailable?> = _updatePrompt.asStateFlow()
+
     private val refreshingCityIds = mutableSetOf<String>()
     private val refreshingCityIdsMutex = Mutex()
 
@@ -228,6 +232,9 @@ class WeatherViewModel @Inject constructor(
     private var locationCalibrationJob: Job? = null
 
     init {
+        // 打开 App 自动检查更新，有新版弹窗提示
+        checkForUpdatesAuto()
+
         // 桌面图标随当前天气同步（打开 App 时）
         viewModelScope.launch {
             uiState.collect { state ->
@@ -897,5 +904,19 @@ class WeatherViewModel @Inject constructor(
 
     fun clearUpdateState() {
         _updateState.value = null
+    }
+
+    /** 启动自动检查：仅有新版时置 updatePrompt 触发弹窗，其余静默。 */
+    fun checkForUpdatesAuto() {
+        viewModelScope.launch {
+            val result = checkUpdateUseCase.checkForUpdate()
+            if (result is CheckUpdateUseCase.Result.UpdateAvailable) {
+                _updatePrompt.value = UpdateCheckResult.UpdateAvailable(result.version, result.url)
+            }
+        }
+    }
+
+    fun dismissUpdatePrompt() {
+        _updatePrompt.value = null
     }
 }

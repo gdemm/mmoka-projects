@@ -97,6 +97,7 @@ fun WeatherScreen(
     val isSearching by searchViewModel.isSearching.collectAsStateWithLifecycle()
     val isSearchActive by searchViewModel.isSearchActive.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+    val updatePrompt by viewModel.updatePrompt.collectAsStateWithLifecycle()
     val selectedAlertIndex by viewModel.selectedAlertIndex.collectAsStateWithLifecycle()
     val selectedCityId by viewModel.selectedCityId.collectAsStateWithLifecycle()
     val onboardingReady by viewModel.onboardingReady.collectAsStateWithLifecycle()
@@ -217,6 +218,30 @@ fun WeatherScreen(
     BackHandler(enabled = currentScreen != AppScreen.CityDetail) {
         searchViewModel.clearSearchResults()
         viewModel.navigateBack()
+    }
+
+    // 有新版弹窗提示，点更新下载安装
+    updatePrompt?.let { prompt ->
+        val context = LocalContext.current
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissUpdatePrompt() },
+            title = { Text("发现新版本 v${prompt.version}") },
+            text = { Text("有新版本可用，点更新下载安装。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.dismissUpdatePrompt()
+                    context.startActivity(
+                        android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(prompt.url)
+                        )
+                    )
+                }) { Text("立即更新") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissUpdatePrompt() }) { Text("稍后") }
+            }
+        )
     }
 
     // 主页沉浸天空恒用浅色图标；次级页面跟随深浅色主题（浅色主题深色图标，深色主题浅色图标）
