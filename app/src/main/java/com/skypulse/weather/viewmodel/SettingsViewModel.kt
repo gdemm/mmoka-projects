@@ -63,7 +63,6 @@ class SettingsViewModel @Inject constructor(
     fun setShowCardTyphoon(enabled: Boolean) = settingsRepository.setShowCardTyphoon(enabled)
     fun setCapsuleEnabled(enabled: Boolean) = settingsRepository.setCapsuleEnabled(enabled)
     fun setWindCapsuleEnabled(enabled: Boolean) = settingsRepository.setWindCapsuleEnabled(enabled)
-    fun setWindCapsuleHideOnScroll(enabled: Boolean) = settingsRepository.setWindCapsuleHideOnScroll(enabled)
     fun setWindCapsuleMinLevel(level: Int) = settingsRepository.setWindCapsuleMinLevel(level)
     fun setThemeMode(mode: ThemeMode) = settingsRepository.setThemeMode(mode)
 

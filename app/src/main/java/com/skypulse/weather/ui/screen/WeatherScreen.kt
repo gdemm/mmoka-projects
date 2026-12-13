@@ -564,7 +564,6 @@ fun WeatherScreen(
                     onThemeModeChange = { settingsViewModel.setThemeMode(it) },
                     onCapsuleEnabledChange = { settingsViewModel.setCapsuleEnabled(it) },
                     onWindCapsuleEnabledChange = { settingsViewModel.setWindCapsuleEnabled(it) },
-                    onWindCapsuleHideOnScrollChange = { settingsViewModel.setWindCapsuleHideOnScroll(it) },
                     onWindCapsuleMinLevelChange = { settingsViewModel.setWindCapsuleMinLevel(it) },
                     onVersionDoubleTap = { settingsViewModel.onVersionDoubleTap() },
                     onDeveloperModeToggle = { settingsViewModel.setDeveloperModeEnabled(it) },
@@ -768,16 +767,22 @@ private fun WeatherContentBody(
     val demoIce = fxDemo?.getBoolean("ice", false) == true
     val fxSkycon = debugSkycon ?: demoSkycon ?: realtime?.skycon
 
-    // 下雪时开启卡片顶部积雪特效（借鉴彩云天气）：雪越大积雪越厚、层数越多
-    val snowCapLevel = when {
-        fxSkycon?.contains("HEAVY_SNOW") == true ||
-            fxSkycon?.contains("STORM_SNOW") == true -> 3
-        fxSkycon?.contains("MODERATE_SNOW") == true -> 2
-        fxSkycon?.contains("LIGHT_SNOW") == true -> 1
-        fxSkycon?.contains("SNOW") == true -> 2
-        fxSkycon?.contains("SLEET") == true -> 1
+    // 积雪/冰冻特效（用户 2026-12-13 定）：当前或短时预报有雪就显示，
+    // 像短时降水弹窗那样——不必正在下雪；预报没雪不显示。
+    fun snowLevelOf(sc: String?): Int = when {
+        sc?.contains("HEAVY_SNOW") == true || sc?.contains("STORM_SNOW") == true -> 3
+        sc?.contains("MODERATE_SNOW") == true -> 2
+        sc?.contains("LIGHT_SNOW") == true -> 1
+        sc?.contains("SNOW") == true -> 2
+        sc?.contains("SLEET") == true -> 1
         else -> 0
     }
+    // 短时预报有雪：短时降水提醒文案带雪，或未来 6 小时逐小时预报有雪/雨夹雪
+    val forecastSnowLevel = maxOf(
+        if (rainTip?.message?.contains("雪") == true) 1 else 0,
+        result?.hourly?.skycon.orEmpty().take(6).maxOfOrNull { snowLevelOf(it.value) } ?: 0
+    )
+    val snowCapLevel = maxOf(snowLevelOf(fxSkycon), forecastSnowLevel)
 
     // 防风提醒并入同一个悬浮胶囊（不再单独浮一个，避免两个胶囊重叠）
     val windTip = remember(result?.hourly, settings.capsuleEnabled, settings.windCapsuleEnabled, settings.windCapsuleMinLevel) {
@@ -858,9 +863,8 @@ private fun WeatherContentBody(
         }
     }
     val capsuleItem = capsuleItems.getOrNull(capsuleIndex % maxOf(1, capsuleItems.size))
-    // 冰冻霜效：悬浮胶囊 + 短时降水卡 + 预报摘要条 + 逐小时预报卡（圆角裁剪）。
-    // 用户 2026-12-13 定：只有下雪（小/中/大/暴雪、雨夹雪）才出现，
-    // 非雪天（雾/阴/晴/雨等）不显示，结冰预警本身不再触发。demoIce 仅 CI 截图演示。
+    // 冰冻霜效与积雪统一：当前或短时预报有雪才出现，预报没雪不显示；
+    // 结冰预警本身不再触发。demoIce 仅 CI 截图演示。
     val frostOn = snowCapLevel > 0 || demoIce
 
     val haptic = LocalHapticFeedback.current
@@ -1072,8 +1076,9 @@ private fun WeatherContentBody(
         }
         }
 
+        // 下滑隐藏固定为默认行为（设置项已移除）：只有风力胶囊时下滑隐藏
         val capsuleHiddenByScroll = capsuleItem?.kind == "wind" && capsuleItems.size == 1 &&
-            settings.windCapsuleHideOnScroll && capsuleCollapsed
+            capsuleCollapsed
         if (capsuleItem != null && !capsuleHiddenByScroll) {
             Box(
                 modifier = Modifier

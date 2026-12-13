@@ -85,7 +85,6 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onCapsuleEnabledChange: (Boolean) -> Unit = {},
     onWindCapsuleEnabledChange: (Boolean) -> Unit = {},
-    onWindCapsuleHideOnScrollChange: (Boolean) -> Unit = {},
     onWindCapsuleMinLevelChange: (Int) -> Unit = {},
     onVersionDoubleTap: () -> Boolean = { false },
     onDeveloperModeToggle: (Boolean) -> Unit = {},
@@ -394,8 +393,6 @@ fun SettingsScreen(
                         ToggleItem("风力", settings.windCapsuleEnabled, onWindCapsuleEnabledChange)
                     }
                     if (settings.capsuleEnabled && settings.windCapsuleEnabled) {
-                        IosDivider()
-                        ToggleItem("下滑时隐藏", settings.windCapsuleHideOnScroll, onWindCapsuleHideOnScrollChange)
                         listOf(5, 6, 7).forEach { lv ->
                             IosDivider()
                             RadioItem(

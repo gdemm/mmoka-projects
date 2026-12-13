@@ -28,7 +28,6 @@ data class WeatherSettings(
     val showCardTyphoon: Boolean = true,
     val capsuleEnabled: Boolean = true,
     val windCapsuleEnabled: Boolean = true,
-    val windCapsuleHideOnScroll: Boolean = true,
     val windCapsuleMinLevel: Int = 6,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val developerModeEnabled: Boolean = false,
@@ -70,7 +69,6 @@ class SettingsRepository @Inject constructor(
     fun setShowCardTyphoon(enabled: Boolean) = updateBoolean(KEY_SHOW_CARD_TYPHOON, enabled)
     fun setCapsuleEnabled(enabled: Boolean) = updateBoolean(KEY_CAPSULE_ENABLED, enabled)
     fun setWindCapsuleEnabled(enabled: Boolean) = updateBoolean(KEY_WIND_CAPSULE_ENABLED, enabled)
-    fun setWindCapsuleHideOnScroll(enabled: Boolean) = updateBoolean(KEY_WIND_CAPSULE_HIDE_ON_SCROLL, enabled)
     fun setWindCapsuleMinLevel(level: Int) {
         prefs.edit().putInt(KEY_WIND_CAPSULE_MIN_LEVEL, level.coerceIn(4, 8)).apply()
         _settings.value = readSettings()
@@ -123,7 +121,6 @@ class SettingsRepository @Inject constructor(
         showCardTyphoon = prefs.getBoolean(KEY_SHOW_CARD_TYPHOON, true),
         capsuleEnabled = prefs.getBoolean(KEY_CAPSULE_ENABLED, true),
         windCapsuleEnabled = prefs.getBoolean(KEY_WIND_CAPSULE_ENABLED, true),
-        windCapsuleHideOnScroll = prefs.getBoolean(KEY_WIND_CAPSULE_HIDE_ON_SCROLL, true),
         windCapsuleMinLevel = prefs.getInt(KEY_WIND_CAPSULE_MIN_LEVEL, 6),
         themeMode = try {
             ThemeMode.valueOf(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
@@ -150,7 +147,6 @@ class SettingsRepository @Inject constructor(
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_CAPSULE_ENABLED = "capsule_enabled"
         private const val KEY_WIND_CAPSULE_ENABLED = "wind_capsule_enabled"
-        private const val KEY_WIND_CAPSULE_HIDE_ON_SCROLL = "wind_capsule_hide_on_scroll"
         private const val KEY_WIND_CAPSULE_MIN_LEVEL = "wind_capsule_min_level"
         private const val KEY_DEVELOPER_MODE_ENABLED = "developer_mode_enabled"
         private const val KEY_DEBUG_WEATHER_PRESET = "debug_weather_preset"
