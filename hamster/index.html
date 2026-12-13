@@ -1225,8 +1225,8 @@ const EX={"音乐厅": [["🪗", "手风琴", "玩手风琴真开心", "happy"],
 const OTH=[["雪地", "#BFDFFF", "#F5FAFF", ["🏔️🌲❄️⛄"], [["⛄", "堆雪人", "玩堆雪人真开心", "happy"], ["🛷", "滑雪橇", "滑雪橇好好玩！", "happy"], ["❄️", "打雪仗", "和打雪仗玩了一会儿", "happy"], ["🐧", "小企鹅", "玩小企鹅真开心", "happy"], ["🎿", "滑雪", "滑雪好好玩！", "happy"], ["🧊", "冰屋", "精神满满", "energy"], ["☕", "热可可", "喝了热可可", "thirst"], ["🦌", "驯鹿", "驯鹿好好玩！", "happy"], ["🧣", "围巾架", "和围巾架玩了一会儿", "happy"]], ["#F4F8FF", "#FFFFFF"]]];
 const COLS=['#FFD36E','#9AD8FF','#FF9EB5','#9BD770','#C3A6FF','#FFB38A'],FYS=['b','m','f','b','m','f'];
 FTH.forEach((th,k)=>{const f=4+k;GF[f]={name:th[0],bg:[th[1],th[2]],deco:th[3].length>1?th[3]:(window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(th[3][0]),x=>x.segment):Array.from(th[3][0])),dark:th[1][1]<'8',items:th[4].concat(EX[th[0]]||[]).map((a,i,A)=>({id:'g'+f+'_'+i,n:a[1],e:a[0],big:a[0],fx:.17+i*.72/(A.length-1),fy:FYS[i%6],col:COLS[(i+k)%6],w:a[3]==='happy'&&i%2?70:96,h:FYS[i%6]==='f'?44:FYS[i%6]==='m'?64:120,dur:4,fx2:[a[0],'✨','💖'],msg:a[2],st:a[3]==='happy'?{happy:12}:a[3]==='energy'?{energy:14,happy:4}:a[3]==='clean'?{clean:16,happy:4}:{[a[3]]:14,happy:4},hearts:2}))}});
-OTH.push(["大型游乐场", "#8FD3FF", "#FFF2E0", ["🎢🎡🎠🎪"], [["🏰", "城堡迷宫", "终于找到出口了", "happy"], ["⭕", "套圈游戏", "套中了小奖品！", "happy"], ["🎯", "射击游戏", "打中好多鸭子！", "happy"], ["🍭", "棉花糖摊", "甜甜的棉花糖", "hunger"], ["🍿", "爆米花车", "爆米花香喷喷", "hunger"], ["🥤", "果汁站", "咕嘟咕嘟", "thirst"], ["🎪", "马戏团", "看了一场马戏表演", "happy"], ["🎭", "小剧场", "演了一出小话剧", "happy"], ["🎈", "气球摊", "拿到一个大气球", "happy"], ["🛋️", "休息亭", "在休息亭歇一会儿", "energy"]], ["#F7D9A8", "#FFE9C8"]]);OTH.push(["自驾游", "#8FD3FF", "#E6F7FF", ["🌲⛰️🌾🏞️"], [["⛽", "加油站", "加满油出发！", "energy"], ["🍦", "服务区", "吃了个冰淇淋", "hunger"], ["📸", "观景台", "拍了一张风景照", "happy"], ["🏕️", "露营地", "在露营地歇一歇", "energy"], ["🌊", "海边公路", "吹着海风好舒服", "happy"], ["🌻", "花海", "闻到好香的花", "happy"]], ["#9BD770", "#C8EBA0"]]);OTH.push(["大商场", "#FFE7C7", "#FFF4E6", ["🛍️"], [["🪑", "休息椅", "在长椅上歇歇脚", "energy"], ["⛲", "中庭喷泉", "喷泉凉丝丝的", "clean"], ["📸", "拍照墙", "拍了一张美美的照片", "happy"], ["🎹", "钢琴", "弹了一首小曲", "happy"]], ["#E9DCCB", "#F4EADC"]]);OTH.forEach((th,k)=>{const f=200+k;GF[f]={out:1,sky:1,gr:th[5],name:th[0],bg:[th[1],th[2]],deco:th[3].length>1?th[3]:(window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(th[3][0]),x=>x.segment):Array.from(th[3][0])),dark:th[1][1]<'8',items:th[4].concat([]).map((a,i,A)=>({id:'o'+f+'_'+i,n:a[1],e:a[0],big:a[0],fx:.17+i*.72/(A.length-1),fy:FYS[i%6],col:COLS[(i+k)%6],w:a[3]==='happy'&&i%2?70:96,h:FYS[i%6]==='f'?44:FYS[i%6]==='m'?64:120,dur:4,fx2:[a[0],'✨','💖'],msg:a[2],st:a[3]==='happy'?{happy:12}:a[3]==='energy'?{energy:14,happy:4}:a[3]==='clean'?{clean:16,happy:4}:{[a[3]]:14,happy:4},hearts:2}))}});
-for(const k in GF){const n=+k;if(n>=5&&n<200)delete GF[k]}const TOPF=Math.max(...Object.keys(GF).map(Number).filter(k=>k<200));{const K=GF[3];K.kg=1;K.wm=2;K.items.forEach(it=>{it.fx=.5+it.fx*.5})}{const k=200+OTH.length-1,M=GF[k];delete GF[k];OTH.pop();M.mall=1;M.out=0;M.sky=0;M.dark=0;M.wm=2.75;M.items.forEach((it,i)=>{it.id='mall_'+i;it.fx=(.6+i*2.9)/11;it.fy='f'});GF[2]=M;window.MALLF=2}{const R=GF[200+OTH.length-1];R.road=1;R.wm=5;R.items.forEach((it,i)=>{it.fx=(1.6+i*3.1)/20;it.fy='b'})}{const P=GF[200+OTH.findIndex(o=>o[0]==='大型游乐场')];P.park=1;P.wm=5;P.items.forEach((it,i)=>{it.fx=(13.9+i*.6)/20})}
+OTH.push(["大型游乐场", "#8FD3FF", "#FFF2E0", ["🎢🎡🎠🎪"], [["🏰", "城堡迷宫", "终于找到出口了", "happy"], ["⭕", "套圈游戏", "套中了小奖品！", "happy"], ["🎯", "射击游戏", "打中好多鸭子！", "happy"], ["🎭", "小剧场", "演了一出小话剧", "happy"]], ["#F7D9A8", "#FFE9C8"]]);OTH.push(["自驾游", "#8FD3FF", "#E6F7FF", ["🌲⛰️🌾🏞️"], [["⛽", "加油站", "加满油出发！", "energy"], ["🍦", "服务区", "吃了个冰淇淋", "hunger"], ["📸", "观景台", "拍了一张风景照", "happy"], ["🏕️", "露营地", "在露营地歇一歇", "energy"], ["🌊", "海边公路", "吹着海风好舒服", "happy"], ["🌻", "花海", "闻到好香的花", "happy"]], ["#9BD770", "#C8EBA0"]]);OTH.push(["大商场", "#FFE7C7", "#FFF4E6", ["🛍️"], [["🪑", "休息椅", "在长椅上歇歇脚", "energy"], ["⛲", "中庭喷泉", "喷泉凉丝丝的", "clean"], ["📸", "拍照墙", "拍了一张美美的照片", "happy"], ["🎹", "钢琴", "弹了一首小曲", "happy"]], ["#E9DCCB", "#F4EADC"]]);OTH.forEach((th,k)=>{const f=200+k;GF[f]={out:1,sky:1,gr:th[5],name:th[0],bg:[th[1],th[2]],deco:th[3].length>1?th[3]:(window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(th[3][0]),x=>x.segment):Array.from(th[3][0])),dark:th[1][1]<'8',items:th[4].concat([]).map((a,i,A)=>({id:'o'+f+'_'+i,n:a[1],e:a[0],big:a[0],fx:.17+i*.72/(A.length-1),fy:FYS[i%6],col:COLS[(i+k)%6],w:a[3]==='happy'&&i%2?70:96,h:FYS[i%6]==='f'?44:FYS[i%6]==='m'?64:120,dur:4,fx2:[a[0],'✨','💖'],msg:a[2],st:a[3]==='happy'?{happy:12}:a[3]==='energy'?{energy:14,happy:4}:a[3]==='clean'?{clean:16,happy:4}:{[a[3]]:14,happy:4},hearts:2}))}});
+for(const k in GF){const n=+k;if(n>=5&&n<200)delete GF[k]}const TOPF=Math.max(...Object.keys(GF).map(Number).filter(k=>k<200));{const K=GF[3];K.kg=1;K.wm=2;K.items.forEach(it=>{it.fx=.5+it.fx*.5})}{const k=200+OTH.length-1,M=GF[k];delete GF[k];OTH.pop();M.mall=1;M.out=0;M.sky=0;M.dark=0;M.wm=2.75;M.items.forEach((it,i)=>{it.id='mall_'+i;it.fx=(.6+i*2.9)/11;it.fy='f'});GF[2]=M;window.MALLF=2}{const R=GF[200+OTH.length-1];R.road=1;R.wm=5;R.items.forEach((it,i)=>{it.fx=(1.6+i*3.1)/20;it.fy='b'})}{const P=GF[200+OTH.findIndex(o=>o[0]==='大型游乐场')];P.park=1;P.wm=5;P.items.forEach((it,i)=>{it.fx=(15.7+i*.72)/20})}
 
 {const A=[['🌻','接瓜子',()=>startGame()],['🃏','翻牌配对',()=>memGame()],['🐛','抓虫子',()=>bugGame()],['🎣','钓鱼机',()=>fishGame()],['🧠','跟我学',()=>simonGame()],['🎯','射击',()=>shootGame()],['⭕','套圈',()=>ringGame()],['🍗','吃鸡大逃杀',()=>{if((S.seeds||0)<5){toast('吃鸡门票 5 瓜子，瓜子不够哦',1600);return}S.seeds-=5;ui();chickenGame()}],['⚔️','极地大乱斗',()=>{if((S.seeds||0)<5){toast('大乱斗门票 5 瓜子，瓜子不够哦',1600);return}S.seeds-=5;ui();aramGame()}]];
  GF[4]={name:'电玩城',bg:['#2B2350','#43357A'],deco:['🕹️','👾','🎮','⭐'],dark:1,arcade:1,wm:1.5,items:A.map((a,i)=>({id:'arc_'+i,n:a[1],e:a[0],big:a[0],fx:.13+i*.76/(A.length-1),fy:'b',col:['#FF5FA2','#5AD0FF','#FFD23F','#7CF07C','#B98BFF','#FF8A4C','#4CE0D2','#FF6B6B'][i],w:86,h:130,dur:2,fx2:[a[0],'✨','⭐'],msg:a[1],st:{happy:6},hearts:1,go:a[2]}))}}
@@ -1635,7 +1635,7 @@ function drawBall(c){const b=S.ball;if(!b)return;const r=14*s;c.save();c.transla
 function need(){if(S.sleeping)return null;const n=[['hunger','🌻'],['thirst','💧'],['clean','🛁'],['energy','💤'],['happy','🎾']].filter(a=>S[a[0]]<30).sort((a,b)=>S[a[0]]-S[b[0]]);return n.length?n[0][1]:null}
 function moodV(){const m=Math.min(S.hunger,S.happy,S.clean,S.energy);return m<30?-1:1}
 function hamOpts(){const m=ham.mode;return{dir:ham.dir,t:T,puff:ham.puff,closed:S.sleeping||ham.blink>0||m==='pet'||m==='sofa'||m==='groom'||m==='belly'||m==='tickle'||m==='yawn',sleep:S.sleeping,sq:S.sleeping?.85:m==='yawn'?1+Math.sin((1-ham.t/ham.dur)*Math.PI)*.16:1,mood:moodV(),hat:S.on.hat,bow:S.on.bow,sniff:m==='idle',run:m==='stairs'?(ham.t/ham.dur>.25&&ham.t/ham.dur<.75?12:0):m==='piano'?16:m==='swim'?22:m==='tower'?18:m==='walk'?14:m==='wheel'?30:m==='ball'?16:m==='dig'?28:m==='bridge'?14:m==='climb'?18:0,roll:m==='bath'?Math.sin(T*9)*.5:0,stand:(m==='stand'||m==='climb')?1:0,groom:m==='groom',belly:m==='belly',spin:m==='spin'?(1-ham.t/ham.dur)*6.283:m==='dance'?Math.sin(T*6)*.9:0,wig:m==='tickle'?Math.sin(T*28)*.22:m==='dig'?Math.sin(T*20)*.08:0}}
-function pshadow(c,x,y,rx){c.save();c.translate(x,y);c.scale(1,.22);const g=c.createRadialGradient(0,0,1,0,0,rx);g.addColorStop(0,'rgba(90,50,20,.32)');g.addColorStop(1,'rgba(90,50,20,0)');ell(c,0,0,rx,rx,g);c.restore()}
+function pshadow(c,x,y,rx){c.save();c.translate(x,y);c.scale(1,.22);const g=c.createRadialGradient(0,0,1,0,0,rx);g.addColorStop(0,'rgba(90,50,20,.26)');g.addColorStop(1,'rgba(90,50,20,0)');ell(c,0,0,rx,rx,g);c.restore()}
 function drawHome(c){
  c.save();c.translate(-camX,0);drawRoom(c);if(S.fl>=2){drawG(c,0);drawHam2F(c);drawG(c,1);c.restore();homeOverlay(c);return}if(S.fl){drawF2(c,0);drawHam2F(c);drawF2(c,1);c.restore();homeOverlay(c);return}drawStairs(c);pshadow(c,L.house.x,L.house.y+4*s,62*s);pshadow(c,L.wheel.x,L.wheel.base+4*s,56*s);pshadow(c,L.bowl.x,L.bowl.y+10*s,46*s);drawDeco(c,0);const sleepHouse=S.sleeping&&ham.spot==='house';drawHouse(c,sleepHouse||ham.mode==='peek');drawBottle(c);
  const inWheel=ham.mode==='wheel';drawWheel(c,0);
@@ -1890,7 +1890,7 @@ function useSand(){const k=L.sand;goTo(k.x-18*s,k.y+8*s,()=>{ham.on='sand';SFX.r
 function useRock(){const k=L.rock;goTo(k.x,k.y+6*s,()=>{ham.on='rock';ham.dir=1;startM('rock',4.5,()=>{ham.jump=1;hearts(3);add('happy',14);reward('play')})})}
 function useTrain(){const k=L.train;goTo(k.x,k.y+k.ry+6*s,()=>{ham.on='train';ham.tq=1.5708;tone(880,.2,'square',0,.08);setTimeout(()=>tone(660,.3,'square',0,.08),220);startM('train',12,()=>{ham.x=k.x;ham.y=k.y+k.ry+8*s;ham.jump=1;hearts(4);add('happy',18);reward('play');ftext('呜呜～到站啦',ham.x,ham.y-hr()*2.4,'#E5677B')})})}
 function useFerris(){const k=L.ferris;goTo(k.x,k.y+8*s,()=>{ham.on='ferris';k.a=0;tone(659,.2,'triangle',0,.08);startM('ferris',14,()=>{ham.x=k.x;ham.y=k.y+8*s;ham.jump=1;hearts(5);add('happy',20);reward('play');ftext('看得好远！',ham.x,ham.y-hr()*2.4,'#7EB6FF')})})}
-function useBump(){const k=L.bump;if(document.getElementById('ba-root'))return;goTo(k.x-k.w/2-14*s,k.y+6*s,()=>{try{stampOf('bump')}catch(e){}ham.dir=1;ham.jump=1;tone(523,.12,'triangle',0,.08);setTimeout(()=>tone(784,.15,'triangle',0,.08),120);setTimeout(bumpArena,250)})}
+function useBump(){const k=L.bump;if(document.getElementById('ba-root'))return;goTo(k.x-k.w/2-14*s,k.y+6*s,()=>{try{stampOf('bump')}catch(e){}ham.dir=1;ham.jump=1;tone(523,.12,'triangle',0,.08);setTimeout(()=>tone(784,.15,'triangle',0,.08),120);setTimeout(()=>{if(!(window.__bump3d&&window.__bump3d()))bumpArena()},250)})}
 function bumpArena(){if(document.getElementById('ba-root'))return;
  const R=(a,b)=>a+Math.random()*(b-a),AW=2200,AH=1400,CR=30;
  const root=document.createElement('div');root.id='ba-root';
@@ -2163,7 +2163,7 @@ function upFac4(dt){const m=ham.mode,p=ham.dur?clamp(1-ham.t/ham.dur,0,1):0;upBu
  else if(m==='rock'){const k=L.rock,a=Math.sin(T*4.5)*.28;ham.x=k.x-2*s;ham.y=k.y+1;ham.z=48*s+a*20*s}
  else if(m==='train'){const k=L.train;ham.tq=1.5708+p*6.283*2;ham.x=k.x+Math.cos(ham.tq)*k.rx;ham.y=k.y+Math.sin(ham.tq)*k.ry+1;ham.z=22*s;ham.dir=-Math.sin(ham.tq)>=0?1:-1;if(ham.snd<=0){ham.snd=.35;emit({k:'e',e:'💨',x:ham.x-ham.dir*20*s,y:ham.y-40*s,vy:-30*s,r:10*s,life:.8})}}
  else if(m==='ferris'){const k=L.ferris,H=k.r+30*s,e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;k.a=e*6.283;const q=k.a+Math.PI/2;ham.x=k.x+Math.cos(q)*k.r;ham.y=k.y+1;ham.z=Math.max(0,H-Math.sin(q)*k.r-30*s);ham.dir=1;if(ham.snd<=0&&ham.z>k.r*1.6){ham.snd=1.2;emit({k:'e',e:'✨',x:ham.x,y:ham.y-ham.z-40*s,vy:-20*s,r:12*s,life:1})}}}
-Object.assign(window.__h,{useCarou,useSand,useRock,useTrain,useFerris,useBump,kartRace,kartEnd,veh:()=>veh(),roadTrip:()=>roadTrip(),scale:()=>s,WWf,useGhost:()=>useGhost(),useCoaster:()=>useCoaster(),usePend:()=>usePend(),ghostView:()=>ghostView(),circusView:i=>circusView(i),rideView:i=>rideView(i),_L:()=>L});
+Object.assign(window.__h,{useCarou,useSand,useRock,useTrain,useFerris,useBump,kartRace,kartEnd,bumpEnd:h=>{L.bump.hits=h;bumpEnd()},veh:()=>veh(),roadTrip:()=>roadTrip(),scale:()=>s,WWf,useGhost:()=>useGhost(),useCoaster:()=>useCoaster(),usePend:()=>usePend(),ghostView:()=>ghostView(),circusView:i=>circusView(i),rideView:i=>rideView(i),_L:()=>L});
 function hitFac4(wx,wy){const a=L.carou,b=L.sand,r=L.rock,t=L.train,f=L.ferris,u=L.bump;if(!a)return null;
  if(Math.abs(wx-a.x)<100*s&&wy>a.y-205*s&&wy<a.y+26*s)return useCarou;
  if(Math.abs(wx-b.x)<80*s&&wy>b.y-46*s&&wy<b.y+10*s)return useSand;
@@ -2244,7 +2244,7 @@ const BES_RIDE={pit:26,pool2:12,lounge:20,hammock2:30},BES_USE={oven:1,fridge:1,
 function gKind(it){if(BES_RIDE[it.id]!=null)return 'ride';if(BES_USE[it.id])return 'use';return it.fy==='f'?'ride':'circle'}
 function gTop(it){return BES_RIDE[it.id]!=null?BES_RIDE[it.id]:6}
 const BUMP={};function bumpOf(k){const t=BUMP[k];if(t==null)return 0;const d=T-t;return d<0||d>.45?0:Math.sin(d/.45*Math.PI)*(1-d/.45)*1.6}
-function gAct(it){if(it.go){BUMP[it.id]=T;goTo(it.x,it.y+4*s,()=>{ham.dir=1;setTimeout(it.go,150)});return}if(it.n==='码头·开船出海'){BUMP[it.id]=T;goTo(it.x,it.y+4*s,()=>boatMenu());return}if(it.n==='射击游戏'||it.n==='套圈游戏'){BUMP[it.id]=T;const g=it.n==='射击游戏'?shootGame:ringGame;goTo(it.x-it.w*s*.4,it.y+4*s,()=>{ham.dir=1;g()});return}BUMP[it.id]=T;const circ=/马戏/.test(it.n),cast=it.n==='城堡迷宫';goTo(it.x+(it.fy==='b'?0:gKind(it)==='ride'?-it.w*s*.4:-it.w*s*.25),it.y+(it.fy==='b'?26*s:4*s),()=>{ham.gid=it.id;ham.gfx=it;if(circ)setTimeout(()=>{try{circusView(it.id)}catch(e){}},0);if(cast)setTimeout(()=>{try{castleView(it.id)}catch(e){}},0);startM('gplay',circ||cast?42:it.dur,()=>{ham.gid=null;for(const k in it.st)add(k,it.st[k]);if(it.hearts)hearts(it.hearts);if(it.seeds){S.seeds+=it.seeds;toast('浇花奖励 +'+it.seeds+' 🌻')}ftext(it.msg,ham.x,ham.y-hr()*2.4,'#C2185B');reward('play')})})}
+function gAct(it){if(it.go){BUMP[it.id]=T;goTo(it.x,it.y+4*s,()=>{ham.dir=1;setTimeout(it.go,150)});return}if(it.n==='码头·开船出海'){BUMP[it.id]=T;goTo(it.x,it.y+4*s,()=>boatMenu());return}if(it.n==='射击游戏'||it.n==='套圈游戏'){BUMP[it.id]=T;const g=it.n==='射击游戏'?shootGame:ringGame;goTo(it.x-it.w*s*.4,it.y+4*s,()=>{ham.dir=1;g()});return}BUMP[it.id]=T;const circ=/马戏/.test(it.n),cast=it.n==='城堡迷宫';goTo(it.x+(it.fy==='b'?0:gKind(it)==='ride'?-it.w*s*.4:-it.w*s*.25),it.y+(it.fy==='b'?26*s:4*s),()=>{ham.gid=it.id;ham.gfx=it;if(circ)setTimeout(()=>{try{if(!(window.__circus3d&&window.__circus3d(it.id)))circusView(it.id)}catch(e){try{circusView(it.id)}catch(_){}}},0);if(cast)setTimeout(()=>{try{if(!(window.__castle3d&&window.__castle3d(it.id)))castleView(it.id)}catch(e){try{castleView(it.id)}catch(_){}}},0);startM('gplay',circ||cast?42:it.dur,()=>{ham.gid=null;for(const k in it.st)add(k,it.st[k]);if(it.hearts)hearts(it.hearts);if(it.seeds){S.seeds+=it.seeds;toast('浇花奖励 +'+it.seeds+' 🌻')}ftext(it.msg,ham.x,ham.y-hr()*2.4,'#C2185B');reward('play')})})}
 
 /* ---------- 乐园摊位小游戏：射击 / 套圈 ---------- */
 function boothEnd(name,sc,hit){const seeds=sc,ht=hit?Math.min(5,1+Math.floor(sc/8)):0;S.seeds+=seeds;if(ht)S.hearts+=ht;add('happy',10+Math.min(20,sc));reward('play');SFX.chime&&SFX.chime();ui();save&&save();
@@ -3018,20 +3018,22 @@ function seatHam(c,x,yb,dir,k){const r=(k||PSEAT[ham.mode]||14)*s,ho=hamOpts();h
 function lapBar(c,x,y,w,col){c.lineCap='round';c.strokeStyle=col||'#F2C14E';c.lineWidth=3*s;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x+w/2,y);c.stroke();c.strokeStyle='rgba(122,90,30,.6)';c.lineWidth=1*s;c.stroke()}
 const PKM=['coaster','drop','pirate','cups','swinger','pend','flume','kart','balloon','zip','ghost','tram'];
 function parkSwap(on){if(on){const g0=L.gy0,g1=L.gy1,gm=(g0+g1)/2;
- L.zip={x0:W*.8,y0:g0+30*s,h0:170*s,x1:W*1.55,y1:gm+24*s,h1:44*s};
- L.swinger={x:W*2.25,y:gm+4*s};L.swA=0;
- L.coaster={x:W*3.55,y:g0+44*s,R:150*s,ry:34*s};
- L.balloon={x:W*4.75,y:g0+46*s};
- L.drop={x:W*5.5,y:g0+30*s,H:195*s};
- L.pirate={x:W*6.85,y:gm+10*s};
- L.pend={x:W*8.1,y:gm+10*s};
- L.kart={x:W*9.3,y:gm+34*s,rx:112*s,ry:30*s};L.kA1=0;L.kA2=2;
- L.cups={x:W*10.5,y:gm+16*s,r:70*s};
- L.flume={x:W*11.75,y:gm+22*s};
- L.ghost={x:W*12.9,y:g0+60*s};
- L.tram={x:W*2,y:g1-4*s,v:1,wait:0};L._ferrisHome=L.ferris;L.ferris={x:W*13.5,y:g0+36*s,r:88*s,a:0}}else if(L._ferrisHome){L.ferris=L._ferrisHome;L._ferrisHome=null}
+ L.zip={x0:W*.7,y0:g0+30*s,h0:170*s,x1:W*1.45,y1:gm+24*s,h1:44*s};
+ L.swinger={x:W*2.1,y:gm+4*s};L.swA=0;
+ L.coaster={x:W*3.35,y:g0+44*s,R:150*s,ry:34*s};
+ L.cups={x:W*4.45,y:gm+16*s,r:70*s};
+ L.balloon={x:W*5.35,y:g0+46*s};
+ L.drop={x:W*6.15,y:g0+30*s,H:195*s};
+ L.pirate={x:W*7.35,y:gm+10*s};
+ L.pend={x:W*8.55,y:gm+10*s};
+ L.kart={x:W*9.7,y:gm+34*s,rx:112*s,ry:30*s};L.kA1=0;L.kA2=2;
+ L._bumpHome=L._bumpHome||{x:L.bump.x,y:L.bump.y};L.bump.x=W*10.8;L.bump.y=gm+18*s;
+ L._trainHome=L._trainHome||{x:L.train.x,y:L.train.y};L.train.x=W*14.55;L.train.y=gm+6*s;
+ L.flume={x:W*11.95,y:gm+22*s};
+ L.ghost={x:W*13.0,y:g0+60*s};
+ L.tram={x:W*1.9,y:g1-4*s,v:1,wait:0};L._ferrisHome=L.ferris;L.ferris={x:W*13.65,y:g0+36*s,r:88*s,a:0}}else{if(L._ferrisHome){L.ferris=L._ferrisHome;L._ferrisHome=null}if(L._bumpHome){L.bump.x=L._bumpHome.x;L.bump.y=L._bumpHome.y}if(L._trainHome){L.train.x=L._trainHome.x;L.train.y=L._trainHome.y}}
  L._pk=on?1:0}
-function plabel(c,t,x,y,col){c.font=`bold ${15*s}px sans-serif`;const w=c.measureText(t).width+22*s;rr(c,x-w/2,y-11*s,w,22*s,11*s);c.fillStyle='#FFF6E8';c.fill();c.fillStyle=col||'#C94F66';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y);c.textBaseline='alphabetic'}
+function plabel(c,t,x,y,col){c.font=`bold ${15*s}px sans-serif`;const w=c.measureText(t).width+24*s;c.save();c.shadowColor='rgba(90,40,60,.35)';c.shadowBlur=6*s;c.shadowOffsetY=2.5*s;rr(c,x-w/2,y-11.5*s,w,23*s,11.5*s);c.fillStyle='rgba(255,248,238,.96)';c.fill();c.restore();rr(c,x-w/2,y-11.5*s,w,23*s,11.5*s);c.strokeStyle='rgba(201,79,102,.45)';c.lineWidth=1.4*s;c.stroke();c.fillStyle=col||'#C94F66';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+.5*s);c.textBaseline='alphabetic'}
 function emo(c,e,x,y,sz){c.font=`${sz}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,x,y)}
 const pP=()=>ham.dur?clamp(1-ham.t/ham.dur,0,1):0,ez=u=>u*u*(3-2*u),lerp=(a,b,u)=>a+(b-a)*u;
 /* 过山车（钢架轨道 + 物理速度） */
@@ -3175,7 +3177,7 @@ function drawFlume(c){const k=L.flume,{x,y}=k;pshadow(c,x,y+8*s,150*s);
  plabel(c,'🛶 激流勇进',x,y+40*s,'#2F7FB8')}
 /* 卡丁车 */
 function kPos(q){const k=L.kart;return[k.x+Math.cos(q)*k.rx,k.y+Math.sin(q)*k.ry]}
-function drawKart(c){const k=L.kart;pshadow(c,k.x,k.y+10*s,k.rx*1.2);ell(c,k.x,k.y,k.rx+24*s,k.ry+14*s,'#5A5A66');ell(c,k.x,k.y,k.rx-22*s,Math.max(4*s,k.ry-12*s),'#7BC67B');
+function drawKart(c){const k=L.kart;pshadow(c,k.x,k.y+10*s,k.rx*1.2);for(let i=0;i<18;i++){const a=i/18*6.283;ell(c,k.x+Math.cos(a)*(k.rx+16*s),k.y+Math.sin(a)*(k.ry+9*s),15*s,6.5*s,i%2?'#FFF6E8':'#E5677B')}ell(c,k.x,k.y,k.rx+8*s,k.ry+6*s,'#5A5A66');ell(c,k.x,k.y,k.rx-22*s,Math.max(4*s,k.ry-12*s),'#7BC67B');
  c.strokeStyle='#FFF';c.lineWidth=2*s;c.setLineDash([8*s,8*s]);c.beginPath();c.ellipse(k.x,k.y,k.rx,k.ry,0,0,6.283);c.stroke();c.setLineDash([]);
  for(let i=0;i<4;i++){c.fillStyle=i%2?'#222':'#FFF';c.fillRect(k.x+i*6*s-12*s,k.y+k.ry-2*s,6*s,16*s)}
  const ks=[[L.kA1,'#4FA8DA'],[L.kA2,'#7BC67B'],[ham.mode==='kart'?ham.ka:1.5708,'#E5677B']].map(([q,col])=>{const [x,y]=kPos(q);return[y,x,col,q]}).sort((a,b)=>a[0]-b[0]);
@@ -3220,7 +3222,7 @@ function drawTram(c){const k=L.tram,{x,y}=k,d=k.v>=0?1:-1;pshadow(c,x,y+4*s,130*
  if(ham.mode!=='tram')plabel(c,'🚌 观光车',x,y-96*s,'#4F8F4F')}
 const PKF=[['coaster',()=>L.coaster.y+L.coaster.ry,drawCoaster,()=>L.coaster.x],['drop',()=>L.drop.y,drawDrop,()=>L.drop.x],['pirate',()=>L.pirate.y,drawPirate,()=>L.pirate.x],['cups',()=>L.cups.y+L.cups.r*.28,drawCups,()=>L.cups.x],
  ['swinger',()=>L.swinger.y,drawSwinger,()=>L.swinger.x],['pend',()=>L.pend.y,drawPend,()=>L.pend.x],['flume',()=>L.flume.y+10*s,drawFlume,()=>L.flume.x],['kart',()=>L.kart.y+L.kart.ry,drawKart,()=>L.kart.x],
- ['balloon',()=>L.balloon.y,drawBalloon,()=>L.balloon.x],['zip',()=>L.zip.y0,drawZip,()=>(L.zip.x0+L.zip.x1)/2],['ghost',()=>L.ghost.y+18*s,drawGhost,()=>L.ghost.x],['tram',()=>L.tram.y,drawTram,()=>L.tram.x],['ferris',()=>L.ferris.y,drawFerris,()=>L.ferris.x]];
+ ['balloon',()=>L.balloon.y,drawBalloon,()=>L.balloon.x],['zip',()=>L.zip.y0,drawZip,()=>(L.zip.x0+L.zip.x1)/2],['ghost',()=>L.ghost.y+18*s,drawGhost,()=>L.ghost.x],['tram',()=>L.tram.y,drawTram,()=>L.tram.x],['ferris',()=>L.ferris.y,drawFerris,()=>L.ferris.x],['bump',()=>L.bump.y+L.bump.h/2,drawBump,()=>L.bump.x],['train',()=>L.train.y+L.train.ry,drawTrain,()=>L.train.x]];
 function parkList(c,list){if(!L._pk)return;for(const [id,yf,fn,xf] of PKF){const fx=xf();if(fx<camX-360*s||fx>camX+W+360*s)continue;list.push([ham.on===id&&!pkSeat()?-1e9:yf(),()=>{try{fn(c)}catch(e){console.warn(e)}}])}
  if(ham.mode==='ghost'&&pP()>.2&&pP()<.78)list.push([1e9,()=>{try{drawGhostHouse(c)}catch(e){}}]);list.sort((a,b)=>a[0]-b[0])}
 function hitPark(wx,wy){const tr=L.tram;if(Math.abs(wx-tr.x)<120*s&&wy>tr.y-90*s&&wy<tr.y+10*s)return useTram;
@@ -3230,6 +3232,8 @@ function hitPark(wx,wy){const tr=L.tram;if(Math.abs(wx-tr.x)<120*s&&wy>tr.y-90*s
  const sw=L.swinger;if(Math.abs(wx-sw.x)<80*s&&wy>sw.y-215*s&&wy<sw.y+14*s)return useSwinger;
  const cu=L.cups;if(Math.abs(wx-cu.x)<cu.r+44*s&&wy>cu.y-70*s&&wy<cu.y+34*s)return useCups;
  const kk=L.kart;if(Math.abs(wx-kk.x)<kk.rx+26*s&&Math.abs(wy-kk.y)<kk.ry+20*s)return useKart;
+ const bp=L.bump;if(Math.abs(wx-bp.x)<bp.w/2+16*s&&Math.abs(wy-bp.y)<bp.h/2+34*s)return useBump;
+ const tn=L.train;if(Math.abs(wx-tn.x)<tn.rx+24*s&&Math.abs(wy-tn.y)<tn.ry+30*s)return useTrain;
  const g=L.ghost;if(Math.abs(wx-g.x)<160*s&&wy>g.y-340*s&&wy<g.y+24*s)return useGhost;
  const f=L.flume;if(wx>f.x-140*s&&wx<f.x+160*s&&wy>f.y-170*s&&wy<f.y+28*s)return useFlume;
  const pe=L.pend;if(Math.abs(wx-pe.x)<95*s&&wy>pe.y-380*s&&wy<pe.y+14*s)return usePend;
@@ -3985,7 +3989,7 @@ function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo()
  if(a==='feed')menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
  else if(a==='drink')drink();
  else if(a==='play'){const F1=fn=>()=>{if(S.fl)goFloor(0,()=>setTimeout(fn,250));else fn()};
- if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.pool[0],FE.pool[1],F1(usePool)],[FE.piano[0],FE.piano[1],F1(usePiano)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],['🏖️','沙坑堆城堡',F1(useSand)],['🐴','摇摇马',F1(useRock)],['🚂','坐小火车',F1(useTrain)],['🎡','摩天轮',F1(useFerris)],['🚗','碰碰车',F1(useBump)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['☕','咖啡杯',useCups],['🏎️','卡丁车',useKart],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
+ if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🚂','小火车',useTrain],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['☕','咖啡杯',useCups],['🏎️','卡丁车',useKart],['🚗','碰碰车',useBump],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
  else if(a==='bath')bath();
  else if(a==='pet'){if(SP==='ham'){if(S.sleeping)wake();rpView()}else pet()}
  else if(a==='sleep'){if(S.sleeping){wake()}else{S.bowl=null;S.tray=false;S.ball=null;goSleep(1)}}
@@ -5132,7 +5136,8 @@ window.snowWorld=function(){
     var motoG = new T.Group(); motoG.visible = false; scene.add(motoG);
     var motoPlayer = new T.Group(); motoG.add(motoPlayer);
     snowmobile(motoPlayer);
-    var motoHam = hamster(0); motoHam.position.set(0, 0.78, 0.45); motoHam.rotation.y = Math.PI; motoPlayer.add(motoHam);
+    motoPlayer.scale.setScalar(1.18);
+    var motoHam = hamster(0); motoHam.scale.setScalar(0.92); motoHam.position.set(0, 0.78, 0.45); motoHam.rotation.y = Math.PI; motoPlayer.add(motoHam);
     var motoStripes = [], motoTrees = [];
     for (var mi = 0; mi < 16; mi++) {
       [-6, 6].forEach(function (x) {
@@ -5213,8 +5218,8 @@ window.snowWorld=function(){
         if (it.g.position.z > 11) { motoG.remove(it.g); moto.items.splice(i, 1); }
       }
       hud.textContent = '🏍️ 雪地摩托  分 ' + (Math.floor(moto.dist) + moto.bonus) + '  ' + Math.floor(moto.dist) + '米  ' + '❤️'.repeat(Math.max(0, moto.hearts));
-      camera.position.set(moto.x * 0.55, 5.8 * viewScale, 13 * viewScale);
-      camera.lookAt(moto.x * 0.7, 1.2, -8);
+      camera.position.set(moto.x * 0.55, 7.4 * viewScale, 15.5 * viewScale);
+      camera.lookAt(moto.x * 0.7, 0.7, -7);
     }
 
     function setMode(m) {
@@ -5700,18 +5705,39 @@ window.snowWorld=function(){
     [-0.8, 0, 0.8].forEach(function (dx, i) { ball(0.3, [0xffd24a, 0xff8fab, 0x7eb6ff][i], dx, 1.05, 0.85, g); });
     return g;
   }
+  function gondola(parent, col, s) {
+    var cab = grp(parent, 0, 0, 0); cab.scale.setScalar(s || 1);
+    ball(0.17, 0x7a88a0, 0, 0, 0, cab);
+    [-1, 1].forEach(function (sd) {
+      var rod = cyl(0.065, 0.065, 1.85, 0x7a88a0, sd * 0.5, -0.78, 0, cab);
+      rod.rotation.z = sd * 0.55;
+    });
+    cyl(0.07, 0.07, 1.35, 0x7a88a0, 0, -0.68, 0, cab);
+    cone(1.5, 0.9, col, 0, -1.78, 0, cab);
+    ball(0.2, 0xffd24a, 0, -1.28, 0, cab);
+    var glass = cyl(1.04, 1.04, 0.9, new T.MeshStandardMaterial({ color: 0xbfe8ff, roughness: 0.25, transparent: true, opacity: 0.32 }), 0, -2.62, 0, cab);
+    glass.castShadow = false;
+    [-0.72, 0, 0.72].forEach(function (dx) { box(0.13, 0.92, 0.13, 0xfff6e8, dx, -2.62, dx === 0 ? 1.02 : 0.76, cab); });
+    var rim = torus(1.04, 0.1, 0xfff6e8, 0, -3.05, 0, cab); rim.rotation.x = Math.PI / 2;
+    ball(1.06, col, 0, -3.42, 0, cab).scale.set(1, 0.8, 0.92);
+    cyl(0.92, 0.78, 0.22, 0xfff6e8, 0, -4.08, 0, cab);
+    return cab;
+  }
   function ferrisBg(parent, x, z, s) {
     var g = grp(parent, x, 0, z); s = s || 1;
-    var wheel = grp(g, 0, 6.4 * s, 0);
-    torus(5.6 * s, 0.14 * s, 0xe5677b, 0, 0, 0, wheel);
+    var wheel = grp(g, 0, 7.4 * s, 0), cabins = [];
+    torus(5.2 * s, 0.14 * s, 0xe5677b, 0, 0, 0, wheel);
+    ball(0.42 * s, 0xffd24a, 0, 0, 0, wheel);
     for (var i = 0; i < 8; i++) {
       var a = i / 8 * Math.PI * 2;
-      var sp = cyl(0.06 * s, 0.06 * s, 5.6 * s, 0xf2c14e, Math.cos(a) * 2.8 * s, Math.sin(a) * 2.8 * s, 0, wheel);
+      var sp = cyl(0.06 * s, 0.06 * s, 5.2 * s, 0xf2c14e, Math.cos(a) * 2.6 * s, Math.sin(a) * 2.6 * s, 0, wheel);
       sp.rotation.z = a - Math.PI / 2;
-      ball(0.62 * s, [0xff9eb5, 0x9ad8ff, 0xffd36e, 0x9be08a][i % 4], Math.cos(a) * 5.6 * s, Math.sin(a) * 5.6 * s, 0, wheel).scale.set(1, 0.85, 0.8);
+      var pivot = grp(wheel, Math.cos(a) * 5.2 * s, Math.sin(a) * 5.2 * s, 0);
+      gondola(pivot, [0xff9eb5, 0x9ad8ff, 0xffd36e, 0x9be08a][i % 4], 0.5 * s);
+      cabins.push(pivot);
     }
-    [-1, 1].forEach(function (sd) { var leg = cyl(0.16 * s, 0.2 * s, 7 * s, 0x7a88a0, sd * 2.2 * s, 3.2 * s, 0, g); leg.rotation.z = sd * 0.32; });
-    g.userData.wheel = wheel;
+    [-1, 1].forEach(function (sd) { var leg = cyl(0.16 * s, 0.2 * s, 8.2 * s, 0x7a88a0, sd * 2.4 * s, 3.7 * s, 0, g); leg.rotation.z = sd * 0.3; });
+    g.userData.wheel = wheel; g.userData.cabins = cabins;
     return g;
   }
   /* 乐园环境：淡黄地面（与主场景一致）+ 草坪 + 树/摊位/摩天轮/云 */
@@ -5749,7 +5775,7 @@ window.snowWorld=function(){
   }
 
   /* ---------- overlay 外壳 ---------- */
-  var NAMES = { coaster: '🎢 过山车', drop: '🗼 跳楼机', pirate: '🏴‍☠️ 海盗船', cups: '☕ 咖啡杯', swinger: '🎠 旋转飞椅', pend: '🌀 大摆锤', flume: '🌊 激流勇进', balloon: '🎈 热气球', ferris: '🎡 摩天轮', train: '🚂 小火车', carou: '🎠 旋转木马', zip: '🪂 滑索', tram: '🚋 观光车', ghost: '👻 鬼屋', kart: '🏎️ 卡丁车' };
+  var NAMES = { coaster: '🎢 过山车', drop: '🗼 跳楼机', pirate: '🏴‍☠️ 海盗船', cups: '☕ 咖啡杯', swinger: '🎠 旋转飞椅', pend: '🌀 大摆锤', flume: '🌊 激流勇进', balloon: '🎈 热气球', ferris: '🎡 摩天轮', train: '🚂 小火车', carou: '🎠 旋转木马', zip: '🪂 滑索', tram: '🚋 观光车', ghost: '👻 鬼屋', kart: '🏎️ 卡丁车', castle: '🏰 城堡迷宫', circus: '🎪 马戏团', bump: '🚗 碰碰车' };
   var SAY = {
     coaster: [[0, '咔哒咔哒…好高'], [0.3, '啊啊啊——！'], [0.6, '再来一圈！']],
     drop: [[0, '慢慢升上去了…'], [0.5, '看到整个乐园了'], [0.62, '吱——！！']],
@@ -5764,7 +5790,9 @@ window.snowWorld=function(){
     carou: [[0, '小马跑起来～'], [0.6, '叮叮咚咚～']],
     zip: [[0, '抓紧了！'], [0.3, '嗖——！']],
     tram: [[0, '观光车出发～'], [0.5, '看看那边！']],
-    ghost: [[0, '这…这里好黑…'], [0.25, '它在看我…'], [0.5, '别抓我！'], [0.75, '吱——！'], [0.92, '呼…终于出来了']]
+    ghost: [[0, '这…这里好黑…'], [0.25, '它在看我…'], [0.5, '别抓我！'], [0.75, '吱——！'], [0.92, '呼…终于出来了']],
+    castle: [[0, '城门开啦！'], [0.16, '这边走…不对，那边！'], [0.31, '冲呀！'], [0.46, '好多金币！'], [0.6, '它在对我笑！'], [0.75, '转圈圈～'], [0.9, '出来啦！✨']],
+    circus: [[0, '哇，好大的帐篷！'], [0.16, '哈哈哈！'], [0.31, '好高呀…小心！'], [0.46, '飞起来了！'], [0.6, '好勇敢！'], [0.75, '砰！飞好远！'], [0.9, '太精彩啦！👏']]
   };
   var active = null;
   function makeShell(id, opt) {
@@ -5946,9 +5974,11 @@ window.snowWorld=function(){
       var deck = ball(1, 0xc98a4a, 0, 0.75, 0, ship); deck.scale.set(6.0, 1.1, 1.75);
       [-5.6, 5.6].forEach(function (x) { cone(0.75, 2.6, 0x6a3a1a, x, 1.5, 0, ship).rotation.z = x > 0 ? -0.5 : 0.5; ball(0.42, 0xffd24a, x * 1.08, 2.7, 0, ship); });
       cyl(0.14, 0.18, 6.4, 0x6a3a1a, 0, 3.6, 0, ship);
-      var sail = ball(1, 0xfff6e8, 0, 4.6, 0.35, ship); sail.scale.set(2.3, 1.9, 0.32);
-      ball(0.55, 0x22222c, 0, 4.9, 0.72, ship).scale.set(1, 1, 0.4);
-      [-0.28, 0.28].forEach(function (x) { ball(0.13, 0xffffff, x, 5.0, 0.95, ship).castShadow = false; });
+      var sail = ball(1, 0x333340, 0, 4.55, 0.3, ship); sail.scale.set(1.85, 1.5, 0.26);
+      ball(0.44, 0xfff6e8, 0, 4.75, 0.58, ship).scale.set(1, 1.05, 0.4);
+      [-0.17, 0.17].forEach(function (x) { ball(0.11, 0x22222c, x, 4.85, 0.78, ship).castShadow = false; });
+      ball(0.13, 0x22222c, 0, 4.45, 0.78, ship).scale.set(0.8, 1.1, 0.4);
+      [-1, 1].forEach(function (sd) { var bone = cyl(0.07, 0.07, 1.15, 0xfff6e8, 0, 3.95, 0.58, ship); bone.rotation.z = sd * 0.7; });
       var flag = box(1.5, 0.8, 0.06, 0x22222c, 0.8, 6.9, 0, ship);
       var ham = playerHam(ship); ham.position.set(1.6, 1.15, 0.5); ham.scale.setScalar(1.05);
       [-2.6, -0.6, 3.6].forEach(function (x, i) { var h2 = hamster(ship, [0xa9c8e8, 0xe8a0b4, 0x9be08a][i], 0xffffff); h2.position.set(x, 1.15, i % 2 ? -0.5 : 0.5); h2.scale.setScalar(0.85); });
@@ -6071,9 +6101,11 @@ window.snowWorld=function(){
       pts.forEach(function (p) { if (p[1] > 2) cyl(0.3, 0.4, p[1], 0x8a6a4a, p[0], p[1] / 2, p[2], g); });
       cone(3.4, 2.4, new T.MeshStandardMaterial({ map: stripeTex(['#ffffff', '#2f7fb8'], 10), roughness: 0.9 }), -11, 11.6, -13, g);
       var boat = grp(g, 0, 0, 0);
-      var hull = ball(1, 0x8a5a2a, 0, 0.2, 0, boat); hull.scale.set(0.95, 0.55, 1.7);
-      ball(0.8, 0xa8743a, 0, 0.5, 1.15, boat).scale.set(0.9, 0.5, 0.7);
-      var ham = playerHam(boat); ham.position.set(0, 0.5, -0.2); ham.scale.setScalar(0.95);
+      var hull = cyl(0.88, 0.88, 2.9, 0x8a5a2a, 0, 0.25, 0, boat); hull.rotation.x = Math.PI / 2;
+      [-1.45, 1.45].forEach(function (z) { var cap2 = cyl(0.9, 0.9, 0.22, 0xc98a4a, 0, 0.25, z, boat); cap2.rotation.x = Math.PI / 2; });
+      box(1.25, 0.35, 1.7, 0x6a4020, 0, 0.78, -0.15, boat);
+      box(1.45, 0.22, 0.5, 0xa8743a, 0, 0.95, 0.95, boat);
+      var ham = playerHam(boat); ham.position.set(0, 0.72, -0.25); ham.scale.setScalar(0.95);
       var drops = [], splashed = false;
       for (var i = 0; i < 46; i++) {
         var d = ball(R(0.09, 0.2), 0xbfe8ff, 0, -5, 0, g); d.castShadow = false;
@@ -6100,7 +6132,7 @@ window.snowWorld=function(){
           if (d.life <= 0) d.m.position.y = -5;
         });
         var back = curve.getPointAt(clamp(u - 0.07, 0, 1));
-        sh.cam([back.x + 5.5, back.y + 6.8, back.z - 4.5], [pos.x, pos.y + 1.2, pos.z + 2], 0);
+        sh.cam([back.x + 7.5, back.y + 5.6, back.z - 3.5], [pos.x, pos.y + 1.2, pos.z + 2], 0);
       };
     },
     balloon: function (sh) {
@@ -6169,20 +6201,21 @@ window.snowWorld=function(){
     ferris: function (sh) {
       var e = env(sh.scene, { sky: 0xffc9a0, fog: 0xffe8d0, noFerris: true }), g = grp(sh.scene, 0, 0, 0);
       var fw = ferrisBg(g, 0, -3, 1.65), wheel = fw.userData.wheel;
-      var cab = grp(g, 0, 0, 1.2);
-      ball(1.25, 0xff9eb5, 0, 0, 0, cab).scale.set(1.05, 0.9, 0.9);
-      ball(0.95, 0xbfe8ff, 0, 0.42, 0.55, cab).scale.set(1, 0.72, 0.6);
-      cyl(0.09, 0.09, 1.6, 0x7a88a0, 0, 1.55, -0.4, cab);
-      var ham = playerHam(cab); ham.position.set(0, -0.15, 0.55); ham.scale.setScalar(0.92);
+      var cab = grp(g, 0, 0, -2.1);
+      var axle = cyl(0.09, 0.09, 1.1, 0x7a88a0, 0, 0, -0.5, cab); axle.rotation.x = Math.PI / 2;
+      gondola(cab, 0xff9eb5, 0.95);
+      var ham = playerHam(cab); ham.position.set(0, -3.5, 0.38); ham.scale.setScalar(0.92);
+      sh.ferrisInfo = { cabins: fw.userData.cabins, cab: cab, ham: ham, wheel: wheel };
       return function (p, t, dt) {
         e.tick(t, dt);
         var a = p * Math.PI * 2 - Math.PI / 2;
         wheel.rotation.z = -(p * Math.PI * 2);
-        var Rr = 5.6 * 1.65, cy = 6.4 * 1.65;
-        cab.position.set(Math.cos(a) * Rr, cy + Math.sin(a) * Rr, 1.2);
+        fw.userData.cabins.forEach(function (pv, i) { pv.rotation.z = -wheel.rotation.z + Math.sin(t * 1.4 + i * 1.3) * 0.045; });
+        var Rr = 5.2 * 1.65, cy = 7.4 * 1.65;
+        cab.position.set(Math.cos(a) * Rr, cy + Math.sin(a) * Rr, -2.1);
         cab.rotation.z = Math.sin(t * 1.6) * 0.05;
         armsUp(ham, Math.sin(a) > 0.75 ? 0.8 : 0.2);
-        sh.cam([Math.sin(t * 0.15) * 5, 10.5, 24], [0, 9.5, 0], 0);
+        sh.cam([Math.sin(t * 0.15) * 5, 11.5, 25], [0, 10.5, 0], 0);
       };
     },
     carou: function (sh) {
@@ -6299,25 +6332,26 @@ window.snowWorld=function(){
   function ghostScene(sh) {
     var scene = sh.scene; scene0 = scene;
     scene.background = new T.Color(0x140c24);
-    scene.fog = new T.Fog(0x140c24, 12, 44);
-    scene.add(new T.HemisphereLight(0x8a76c4, 0x2a1a3e, 0.9));
-    var moon = new T.DirectionalLight(0x9ab8ff, 0.55); moon.position.set(6, 14, 8); scene.add(moon);
-    var lamp = new T.PointLight(0xffb36b, 1.7, 24); lamp.position.set(0, 3.6, 3); scene.add(lamp);
+    scene.fog = new T.Fog(0x140c24, 6, 28);
+    scene.add(new T.HemisphereLight(0x8a76c4, 0x2a1a3e, 0.3));
+    var moon = new T.DirectionalLight(0x9ab8ff, 0.32); moon.position.set(6, 14, 8); scene.add(moon);
+    var lamp = new T.PointLight(0xffb36b, 0.55, 15); lamp.position.set(0, 3.6, 3); scene.add(lamp);
     var g = grp(scene, 0, 0, 0);
     var floor = box(13, 0.4, 90, 0x2a1e38, 0, -0.2, -30, g); floor.castShadow = false;
     box(3.4, 0.14, 90, 0x4a2438, 0, 0.05, -30, g).castShadow = false;
     [-6.4, 6.4].forEach(function (x) { box(0.5, 11, 90, 0x241832, x, 5.5, -30, g).castShadow = false; });
     box(13.4, 0.5, 90, 0x1a1228, 0, 10.8, -30, g).castShadow = false;
     [-1.05, 1.05].forEach(function (x) { box(0.16, 0.12, 90, 0x8a8a9a, x, 0.16, -30, g); });
-    var movers = [];
+    var movers = [], floaters = [];
     function ghostFig(parent, x, y, z, s) {
       var fg = grp(parent, x, y, z);
-      var gm = new T.MeshStandardMaterial({ color: 0xf4f6ff, roughness: 0.6, transparent: true, opacity: 0.88, emissive: 0xaabbff, emissiveIntensity: 0.65 });
+      var gm = new T.MeshStandardMaterial({ color: 0xf4f6ff, roughness: 0.6, transparent: true, opacity: 0.88, emissive: 0xaabbff, emissiveIntensity: 0.42 });
       var bd = mesh(capsuleGeo(0.62 * s, 0.9 * s), gm, 0, 0, 0, fg); bd.castShadow = false;
       cone(0.62 * s, 1.1 * s, gm, 0, -1.15 * s, 0, fg).rotation.x = Math.PI;
       [-0.24, 0.24].forEach(function (dx) { ball(0.11 * s, 0x1a1228, dx * s, 0.32 * s, 0.55 * s, fg).castShadow = false; });
       ball(0.14 * s, 0x1a1228, 0, -0.12 * s, 0.58 * s, fg).scale.set(0.8, 1.25, 0.5);
       [-1, 1].forEach(function (sd) { var arm = cap(0.16 * s, 0.55 * s, gm, sd * 0.72 * s, 0.05 * s, 0.25 * s, fg); arm.rotation.z = sd * 1.15; });
+      floaters.push({ g: fg, y: y, ph: Math.random() * 6.3 });
       return fg;
     }
     function candle(parent, x, y, z) {
@@ -6385,11 +6419,12 @@ window.snowWorld=function(){
       }
       movers.push(seg);
     }
-    var cart = grp(g, 0, 0.35, 4.6);
+    /* 小车停在入口边，仓鼠下车走进去探索 */
+    var cart = grp(g, -4.1, 0.35, 5.2); cart.rotation.y = 0.5;
     var hull = ball(1, 0x4b3a6b, 0, 0.45, 0, cart); hull.scale.set(1.25, 0.62, 1.55);
     ball(0.85, 0x6a4a8a, 0, 0.78, 1.15, cart).scale.set(1.1, 0.5, 0.65);
     var lampBall = ball(0.3, new T.MeshBasicMaterial({ color: 0xffd98a }), 0, 1.05, 1.85, cart); lampBall.castShadow = false;
-    var ham = playerHam(cart); ham.position.set(0, 0.72, -0.25); ham.rotation.y = Math.PI; ham.scale.setScalar(1.02);
+    var ham = playerHam(g); ham.position.set(0, 0, 3.2); ham.rotation.y = Math.PI; ham.scale.setScalar(1.05);
     var bats = [];
     for (var b = 0; b < 5; b++) {
       var bat = grp(g, R(-4, 4), R(6.5, 9), R(-26, -6));
@@ -6397,13 +6432,75 @@ window.snowWorld=function(){
       [-1, 1].forEach(function (sd) { var wing = cone(0.55, 1.5, 0x2a1e3e, sd * 0.85, 0.12, 0, bat); wing.rotation.z = sd * 1.85; wing.scale.z = 0.25; bat.userData['w' + sd] = wing; });
       bats.push(bat);
     }
-    var scareAt = [0.18, 0.42, 0.66, 0.86], scared = {};
+    /* 贴脸幽灵 */
+    var face = ghostFig(g, 0, 3, -60, 2.3); floaters.pop(); face.visible = false;
+    /* 暗角 + 视角按钮 + 浮动摇杆 */
+    var vig = document.createElement('div');
+    vig.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(5,2,12,.78) 100%)';
+    sh.root.appendChild(vig);
+    var viewBtn = document.createElement('button');
+    viewBtn.textContent = '👁 第一人称';
+    viewBtn.style.cssText = 'position:absolute;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);pointer-events:auto;border:0;padding:10px 16px;border-radius:999px;background:rgba(40,25,60,.85);color:#e8dcff;font:bold 15px system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.4);cursor:pointer';
+    sh.root.appendChild(viewBtn);
+    var hint = document.createElement('div');
+    hint.textContent = '🕹 按住拖动走进去探索';
+    hint.style.cssText = 'position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 118px);transform:translateX(-50%);pointer-events:none;background:rgba(20,12,36,.72);color:#d8c8ff;font:bold 14px system-ui,sans-serif;padding:7px 14px;border-radius:999px;white-space:nowrap';
+    sh.root.appendChild(hint);
+    var joy = document.createElement('div');
+    joy.style.cssText = 'position:absolute;width:128px;height:128px;border-radius:50%;background:rgba(216,200,255,.16);border:3px solid rgba(216,200,255,.55);display:none;pointer-events:none;transform:translate(-50%,-50%)';
+    joy.innerHTML = '<div style="position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#6a4a9a;border:3px solid #e8dcff;box-shadow:0 4px 0 rgba(0,0,0,.4)"></div>';
+    sh.root.appendChild(joy);
+    sh.root.style.pointerEvents = 'auto'; sh.root.style.touchAction = 'none';
+    var J = { x: 0, y: 0, on: false }, keys = {}, joyId = null, joyX = 0, joyY = 0, fpv = false;
+    viewBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation(); fpv = !fpv;
+      viewBtn.textContent = fpv ? '🎥 第三人称' : '👁 第一人称';
+      ham.visible = !fpv;
+    });
+    function onDown(ev) {
+      if (ev.target !== sh.cv && ev.target !== sh.root && ev.target !== vig) return;
+      joyId = ev.pointerId; joyX = ev.clientX; joyY = ev.clientY; J.on = true; J.x = 0; J.y = 0;
+      joy.style.display = 'block'; joy.style.left = joyX + 'px'; joy.style.top = joyY + 'px';
+      joy.firstChild.style.transform = 'translate(0,0)'; hint.style.display = 'none';
+    }
+    function onMove(ev) {
+      if (ev.pointerId !== joyId) return;
+      var dx = ev.clientX - joyX, dy = ev.clientY - joyY, d = Math.hypot(dx, dy), max = 58;
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      J.x = dx / max; J.y = dy / max;
+      joy.firstChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }
+    function onUp(ev) {
+      if (ev.pointerId !== joyId) return;
+      joyId = null; J.on = false; J.x = 0; J.y = 0; joy.style.display = 'none';
+    }
+    var kd = function (ev) { keys[ev.key.toLowerCase()] = 1; };
+    var ku = function (ev) { keys[ev.key.toLowerCase()] = 0; };
+    sh.root.addEventListener('pointerdown', onDown);
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+    addEventListener('keydown', kd); addEventListener('keyup', ku);
+    var oldDestroy = sh.destroy;
+    sh.destroy = function () {
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+      oldDestroy();
+    };
+    var scareAt = [0.16, 0.4, 0.64, 0.85], scared = {}, faceT = 9, heartT = 0, whisperT = 4;
+    var px = 0, pz = 3.2, heading = Math.PI, walkPh = 0;
+    sh.ghostInfo = { ham: ham, face: face, cart: cart, J: J,
+      setJoy: function (x, y) { J.on = true; J.x = x; J.y = y; },
+      clearJoy: function () { J.on = false; J.x = 0; J.y = 0; },
+      pos: function () { return { x: px, z: pz, fpv: fpv }; },
+      setFpv: function (v) { if (!!v !== fpv) viewBtn.click(); } };
     return function (q, t, dt) {
-      var speed = 4.6;
       movers.forEach(function (m) {
-        m.position.z += speed * dt;
-        if (m.position.z > 13) m.position.z -= 90;
         if (m.userData.spider) m.userData.spider.position.y = 5.9 + Math.sin(t * 1.7) * 1.15;
+      });
+      floaters.forEach(function (f) {
+        f.g.position.y = f.y + Math.sin(t * 1.6 + f.ph) * 0.32;
+        f.g.rotation.y = Math.sin(t * 0.8 + f.ph) * 0.35;
       });
       bats.forEach(function (bat, i) {
         bat.position.x += Math.sin(t * 2.3 + i * 2) * dt * 2.4;
@@ -6411,17 +6508,62 @@ window.snowWorld=function(){
         bat.position.z += dt * 3.2; if (bat.position.z > 8) bat.position.z = -30;
         [-1, 1].forEach(function (sd) { bat.userData['w' + sd].rotation.z = sd * (1.85 + Math.sin(t * 14 + i) * 0.55); });
       });
-      lamp.intensity = 1.6 + Math.sin(t * 11) * 0.2 + Math.sin(t * 23.7) * 0.14;
+      /* 走动探索 */
+      var mx = J.on ? J.x : 0, mz = J.on ? J.y : 0;
+      if (keys.a || keys.arrowleft) mx -= 1;
+      if (keys.d || keys.arrowright) mx += 1;
+      if (keys.w || keys.arrowup) mz -= 1;
+      if (keys.s || keys.arrowdown) mz += 1;
+      var ml = Math.hypot(mx, mz);
+      if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
+      var moving = ml > 0.12;
+      if (moving) {
+        px = clamp(px + mx * 4.4 * dt, -4.9, 4.9);
+        pz = clamp(pz + mz * 4.4 * dt, -68, 7.5);
+        var wantH = Math.atan2(mx, mz), dH = wantH - heading;
+        while (dH > Math.PI) dH -= Math.PI * 2; while (dH < -Math.PI) dH += Math.PI * 2;
+        heading += dH * Math.min(1, 10 * dt);
+        walkPh += dt * 10;
+      }
+      /* 惊吓：幽灵贴脸冲镜头 */
       var shiver = 0;
       scareAt.forEach(function (sq, i) {
-        if (q > sq && !scared[i]) { scared[i] = 1; beep(1400, 0.32, 'sine', 0.045, 320); whoosh(0.4, 0.05); }
-        if (Math.abs(q - sq) < 0.035) shiver = 1;
+        if (q > sq && !scared[i]) {
+          scared[i] = 1; faceT = 0;
+          beep(1500, 0.4, 'sine', 0.055, 280); beep(65, 0.55, 'sine', 0.1, 38); whoosh(0.5, 0.07);
+        }
+        if (Math.abs(q - sq) < 0.04) shiver = 1;
       });
-      ham.position.x = shiver ? Math.sin(t * 42) * 0.07 : 0;
-      ham.position.y = 0.72 + Math.abs(Math.sin(t * 5.2)) * 0.05 + (shiver ? Math.abs(Math.sin(t * 18)) * 0.16 : 0);
-      armsUp(ham, shiver ? 1 : 0.3);
-      cart.rotation.z = Math.sin(t * 2.1) * 0.03;
-      sh.cam([Math.sin(t * 0.4) * 0.7, 5.4, 13.2], [0, 2.9, -8], Math.sin(t * 0.9) * 0.02);
+      faceT += dt;
+      var camZ = fpv ? pz : pz + 7.6;
+      if (faceT < 1.05) {
+        var fu = ez(clamp(faceT / 1.05, 0, 1));
+        face.visible = true;
+        face.position.set(px + Math.sin(faceT * 9) * 0.5 * (1 - fu), 2.7, lerp(pz - 10, camZ + 1.2, fu));
+        face.scale.setScalar(1 + fu * 1.5);
+        face.rotation.y = 0;
+      } else face.visible = false;
+      /* 氛围音：心跳 + 低语 + 灯闪 */
+      heartT -= dt;
+      if (q > 0.25 && heartT <= 0) { heartT = shiver ? 0.45 : 0.95; beep(56, 0.16, 'sine', 0.075, 42); beep(52, 0.13, 'sine', 0.055, 40, 0, 0.18); }
+      whisperT -= dt;
+      if (whisperT <= 0) { whisperT = R(3.5, 7); whoosh(1.1, 0.028); beep(R(700, 1100), 0.7, 'sine', 0.014, R(400, 600)); }
+      lamp.intensity = Math.sin(t * 0.7) > 0.965 ? 0.06 : 0.52 + Math.sin(t * 11) * 0.09 + Math.sin(t * 23.7) * 0.06;
+      lamp.position.set(px, 3.4, pz + 1.5);
+      ham.position.set(px + (shiver ? Math.sin(t * 42) * 0.06 : 0),
+        (moving ? Math.abs(Math.sin(walkPh)) * 0.11 : 0) + (shiver ? Math.abs(Math.sin(t * 18)) * 0.14 : 0), pz);
+      ham.rotation.y = heading;
+      ham.rotation.z = moving ? Math.sin(walkPh) * 0.06 : 0;
+      armsUp(ham, shiver ? 1 : (moving ? 0.45 + Math.sin(walkPh) * 0.22 : 0.3));
+      var shake = faceT < 1.05 ? 0.13 : 0.02;
+      var sx = Math.sin(t * 37) * shake, sy = Math.cos(t * 43) * shake * 0.7;
+      if (fpv) {
+        sh.camera.fov = 64; sh.camera.updateProjectionMatrix();
+        sh.cam([px + sx, 2.35 + sy, pz + 0.4], [px + Math.sin(heading) * 8, 2.0, pz + Math.cos(heading) * 8], Math.sin(t * 0.9) * 0.015);
+      } else {
+        sh.camera.fov = 58; sh.camera.updateProjectionMatrix();
+        sh.cam([px * 0.82 + sx, 4.6 + sy, pz + 7.6], [px, 1.9, pz - 5], Math.sin(t * 0.9) * 0.012);
+      }
     };
   }
 
@@ -6485,7 +6627,7 @@ window.snowWorld=function(){
       sh.raf = requestAnimationFrame(loop);
     }
     sh.raf = requestAnimationFrame(loop);
-    window.__ride3dState = { id: 'ghost', shell: sh };
+    window.__ride3dState = { id: 'ghost', shell: sh, ghost: sh.ghostInfo };
     return true;
   }
 
@@ -6583,12 +6725,13 @@ window.snowWorld=function(){
     }
     var meS = startPos(5);
     var me = { mesh: kartMesh(0xb58cff, true), x: meS.x, z: meS.z, heading: meS.heading, speed: 0,
-               idx: meS.idx, prog: -14 * segLen - 18, lap: 0, best: 0, lapT: 0, boost: 0, bcd: 0, fin: false, ft: 0, off: false };
+               idx: meS.idx, prog: -14 * segLen - 18, lap: 0, best: 0, lapT: 0, boost: 0, bcd: 0, fin: false, ft: 0, off: false,
+               velAng: meS.heading, steer: 0, drift: 0 };
     var cars = [me];
     AIS.forEach(function (a, i) {
       var sp = startPos(i);
       cars.push({ mesh: kartMesh(a[1], false, a[2]), nm: a[0], s: -14 * segLen - Math.floor(i / 2) * 9 * segLen,
-                  lane: sp.lane, skill: 0.86 + i * 0.025 + R(-0.01, 0.01), speed: 0, prog: 0, fin: false, ft: 0, wob: R(0, 9) });
+                  lane: sp.lane, skill: 0.82 + i * 0.022 + R(-0.01, 0.01), speed: 0, prog: 0, fin: false, ft: 0, wob: R(0, 9) });
       cars[cars.length - 1].prog = cars[cars.length - 1].s;
     });
     function placeOnCurve(car) {
@@ -6617,8 +6760,8 @@ window.snowWorld=function(){
     boostBtn.style.cssText = 'position:absolute;right:20px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);width:84px;height:84px;border-radius:50%;pointer-events:auto;border:0;background:#ffa94d;color:#fff;font:bold 16px/1.25 system-ui,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.28);cursor:pointer;touch-action:none';
     sh.root.appendChild(boostBtn);
     var joy = document.createElement('div');
-    joy.style.cssText = 'position:absolute;width:118px;height:118px;border-radius:50%;background:rgba(255,246,232,.28);border:3px solid rgba(255,246,232,.7);display:none;pointer-events:none;transform:translate(-50%,-50%)';
-    joy.innerHTML = '<div style="position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#c94f66;border:3px solid #fff6e8;box-shadow:0 4px 0 rgba(0,0,0,.25)"></div>';
+    joy.style.cssText = 'position:absolute;width:138px;height:138px;border-radius:50%;background:rgba(255,246,232,.28);border:3px solid rgba(255,246,232,.7);display:none;pointer-events:none;transform:translate(-50%,-50%)';
+    joy.innerHTML = '<div style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#c94f66;border:3px solid #fff6e8;box-shadow:0 4px 0 rgba(0,0,0,.25)"></div>';
     sh.root.appendChild(joy);
     var endPanel = document.createElement('div');
     endPanel.style.cssText = 'position:absolute;inset:0;background:rgba(40,25,35,.55);display:none;align-items:center;justify-content:center;pointer-events:auto';
@@ -6637,7 +6780,7 @@ window.snowWorld=function(){
     }
     function onMove(ev) {
       if (ev.pointerId !== joyId) return;
-      var dx = ev.clientX - joyX, dy = ev.clientY - joyY, d = Math.hypot(dx, dy), max = 52;
+      var dx = ev.clientX - joyX, dy = ev.clientY - joyY, d = Math.hypot(dx, dy), max = 64;
       if (d > max) { dx *= max / d; dy *= max / d; }
       J.x = dx / max; J.y = dy / max;
       joy.firstChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
@@ -6661,6 +6804,7 @@ window.snowWorld=function(){
 
     var t = 0, cd = 3.6, go = false, done = false, place = 0, last = performance.now(), tG = 0, dead = false;
     var camPos = new T.Vector3(me.x - Math.sin(me.heading) * 11, 6.5, me.z - Math.cos(me.heading) * 11);
+    var camHeading = me.heading;
     function fmt(v) { var m = Math.floor(v / 60), s = v - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
     function doBoost() {
       if (!go || me.fin || dead) return;
@@ -6702,25 +6846,43 @@ window.snowWorld=function(){
       } else if (!done) t += dt;
       /* 玩家 */
       if (go && !me.fin) {
-        var steer = J.on ? J.x : 0, throttle = J.on ? clamp(-J.y, -1, 1) : 0.62;
-        if (keys.a || keys.arrowleft) steer -= 1;
-        if (keys.d || keys.arrowright) steer += 1;
+        var rawSteer = J.on ? J.x : 0, throttle = 0.62;
+        if (J.on) throttle = J.y > 0.35 ? clamp(-J.y, -1, 0) : Math.max(0.6, clamp(-J.y, 0, 1));
+        if (keys.a || keys.arrowleft) rawSteer -= 1;
+        if (keys.d || keys.arrowright) rawSteer += 1;
         if (keys.w || keys.arrowup) throttle = 1;
         if (keys.s || keys.arrowdown) throttle = -0.7;
-        steer = clamp(steer, -1, 1);
+        rawSteer = clamp(rawSteer, -1, 1);
+        var asx = Math.abs(rawSteer);
+        var steerTgt = asx < 0.07 ? 0 : (rawSteer < 0 ? -1 : 1) * Math.pow((asx - 0.07) / 0.93, 0.72);
+        me.steer += (steerTgt - me.steer) * (1 - Math.exp(-(Math.abs(steerTgt) > Math.abs(me.steer) ? 11 : 15) * dt));
+        var steer = me.steer;
         me.boost = Math.max(0, me.boost - dt); me.bcd -= dt;
         var near = nearestIdx(me.x, me.z, me.idx);
         var dIdx = near.idx - me.idx;
         if (dIdx > N / 2) dIdx -= N; if (dIdx < -N / 2) dIdx += N;
         me.prog += dIdx * segLen; me.idx = near.idx;
         me.off = near.dist > HALF + 0.4;
-        var maxSp = me.off ? 11 : (me.boost > 0 ? 37 : 27);
+        var maxSp = me.off ? 13.5 : (me.boost > 0 ? 37 : 27);
         var target = throttle >= 0 ? maxSp * (0.35 + 0.65 * throttle) : throttle * 9;
-        me.speed += clamp(target - me.speed, -26 * dt, (me.boost > 0 ? 30 : 17) * dt);
-        if (me.off) me.speed *= Math.exp(-0.9 * dt);
-        me.heading += steer * dt * 1.75 * clamp(Math.abs(me.speed) / 14, 0, 1) * (me.speed < 0 ? -1 : 1);
-        me.x += Math.sin(me.heading) * me.speed * dt;
-        me.z += Math.cos(me.heading) * me.speed * dt;
+        me.speed += clamp(target - me.speed, -30 * dt, (me.boost > 0 ? 30 : 20) * dt);
+        if (me.off) me.speed *= Math.exp(-0.55 * dt);
+        me.speed *= Math.exp(-0.22 * Math.abs(steer) * clamp(Math.abs(me.speed) / 27, 0, 1) * dt);
+        var spR = clamp(Math.abs(me.speed) / 24, 0, 1);
+        var turnRate = (1.5 + 1.75 * spR) * clamp(Math.abs(me.speed) / 5, 0, 1);
+        me.heading += steer * dt * turnRate * (me.speed < 0 ? -1 : 1);
+        if (!me.off && Math.abs(steer) < 0.2 && me.speed > 4) {
+          var tgA = Math.atan2(tans[near.idx].x, tans[near.idx].z), dA = tgA - me.heading;
+          while (dA > Math.PI) dA -= Math.PI * 2; while (dA < -Math.PI) dA += Math.PI * 2;
+          if (Math.abs(dA) < 1.1) me.heading += dA * Math.min(1, 0.9 * dt) * (1 - Math.abs(steer) * 3);
+        }
+        var grip = (Math.abs(steer) > 0.75 && Math.abs(me.speed) > 15) ? 3.2 : 6.5;
+        var dV = me.heading - me.velAng;
+        while (dV > Math.PI) dV -= Math.PI * 2; while (dV < -Math.PI) dV += Math.PI * 2;
+        dV = clamp(dV, -0.55, 0.55); me.drift = dV;
+        me.velAng += dV * Math.min(1, grip * dt);
+        me.x += Math.sin(me.velAng) * me.speed * dt;
+        me.z += Math.cos(me.velAng) * me.speed * dt;
         var lapNow = Math.floor(Math.max(0, me.prog) / trackLen);
         if (lapNow > me.lap) {
           me.lap = lapNow;
@@ -6740,14 +6902,14 @@ window.snowWorld=function(){
         }
       } else if (me.fin) {
         me.speed *= Math.exp(-1.2 * dt);
-        me.x += Math.sin(me.heading) * me.speed * dt;
-        me.z += Math.cos(me.heading) * me.speed * dt;
+        me.x += Math.sin(me.velAng) * me.speed * dt;
+        me.z += Math.cos(me.velAng) * me.speed * dt;
       }
       me.mesh.position.set(me.x, 0.12 + Math.abs(Math.sin(tG * 16)) * clamp(Math.abs(me.speed) / 27, 0, 1) * 0.05, me.z);
       me.mesh.rotation.y = me.heading;
-      me.mesh.rotation.z = clamp(-(J.on ? J.x : 0) * clamp(Math.abs(me.speed) / 27, 0, 1) * 0.14, -0.16, 0.16);
+      me.mesh.rotation.z = clamp(-me.steer * clamp(Math.abs(me.speed) / 27, 0, 1) * 0.16, -0.18, 0.18);
       me.mesh.userData.wheels.forEach(function (w) { w.rotation.x += me.speed * dt / 0.42; });
-      armsUp(me.mesh.userData.driver, me.boost > 0 ? 1 : 0.25);
+      armsUp(me.mesh.userData.driver, (me.boost > 0 || Math.abs(me.drift) > 0.28) ? 1 : 0.25);
       /* AI 沿赛道 */
       cars.slice(1).forEach(function (car) {
         if (go && !car.fin) {
@@ -6755,9 +6917,9 @@ window.snowWorld=function(){
           var i0 = Math.floor(u * N) % N, ahead = tans[(i0 + 26) % N], here = tans[i0];
           var bend = Math.abs(Math.atan2(ahead.x, ahead.z) - Math.atan2(here.x, here.z));
           bend = Math.min(bend, Math.PI * 2 - bend);
-          var target = (25.5 * car.skill) * clamp(1.12 - bend * 1.15, 0.52, 1);
+          var target = (25 * car.skill) * clamp(1.14 - bend * 1.25, 0.48, 1);
           var gap = car.prog - me.prog;
-          if (gap > 55) target *= 0.94; else if (gap < -55) target *= 1.05;
+          if (gap > 40) target *= 0.92; else if (gap < -40) target *= 1.045;
           car.speed += clamp(target - car.speed, -20 * dt, 13 * dt);
           car.s += car.speed * dt; car.prog = car.s;
           car.lane += Math.sin(tG * 0.5 + car.wob) * dt * 0.55;
@@ -6777,22 +6939,853 @@ window.snowWorld=function(){
       boostBtn.style.opacity = me.bcd > 0 ? 0.5 : 1;
       /* 追随镜头 */
       var asp = innerWidth / Math.max(1, innerHeight);
-      var backD = asp < 0.8 ? 13.5 : 11, camH = asp < 0.8 ? 7.6 : 6.2;
-      var want = new T.Vector3(me.x - Math.sin(me.heading) * backD, camH, me.z - Math.cos(me.heading) * backD);
-      camPos.lerp(want, 1 - Math.exp(-4.2 * dt));
+      var backD = asp < 0.8 ? 12.5 : 10.5, camH = asp < 0.8 ? 7.2 : 5.9;
+      var dC = me.heading - camHeading;
+      while (dC > Math.PI) dC -= Math.PI * 2; while (dC < -Math.PI) dC += Math.PI * 2;
+      camHeading += dC * Math.min(1, 5.5 * dt);
+      var want = new T.Vector3(me.x - Math.sin(camHeading) * backD, camH, me.z - Math.cos(camHeading) * backD);
+      camPos.lerp(want, 1 - Math.exp(-6.5 * dt));
       sh.camera.position.copy(camPos);
       sh.camera.up.set(0, 1, 0);
-      sh.camera.lookAt(me.x + Math.sin(me.heading) * 7, 1.4, me.z + Math.cos(me.heading) * 7);
+      sh.camera.lookAt(me.x + Math.sin(camHeading) * 5.5, 1.4, me.z + Math.cos(camHeading) * 5.5);
+      var fovT = 55 + clamp(Math.abs(me.speed) / 37, 0, 1) * 9 + (me.boost > 0 ? 3 : 0);
+      if (Math.abs(sh.camera.fov - fovT) > 0.05) { sh.camera.fov += (fovT - sh.camera.fov) * Math.min(1, 4 * dt); sh.camera.updateProjectionMatrix(); }
       sh.renderer.render(scene, sh.camera);
       sh.raf = requestAnimationFrame(loop);
     }
     sh.raf = requestAnimationFrame(loop);
     window.__ride3dState = { id: 'kart', shell: sh, me: me, cars: cars,
-      auto: function () { J.on = true; J.x = 0; J.y = -1; }, setCd: function (v) { cd = v; }, get go() { return go; }, close: close };
+      auto: function () { J.on = true; J.x = 0; J.y = -1; }, J: J,
+      setJoy: function (x, y) { J.on = true; J.x = x; J.y = y; }, clearJoy: function () { J.on = false; J.x = 0; J.y = 0; }, setCd: function (v) { cd = v; }, get go() { return go; }, close: close };
+    return true;
+  }
+
+  /* ---------- 城堡迷宫 3D（仓鼠走进去探索：吊桥/迷宫/比武/藏宝/小龙/舞会/烟花） ---------- */
+  function castleScene(sh) {
+    var scene = sh.scene; scene0 = scene;
+    var e = env(scene, { sky: 0x9ad8ff, fog: 0xd8f2ff, noFerris: true });
+    var g = grp(scene, 0, 0, 0), colliders = [];
+    function block(x, z, hw, hd) { colliders.push({ x: x, z: z, hw: hw, hd: hd }); }
+    /* 城堡主体 */
+    var wallC = 0xa898d0, wallC2 = 0xb8a8e0;
+    box(36, 11, 2.4, wallC, 0, 5.5, -17, g);
+    for (var cr = 0; cr < 15; cr++) box(1.5, 1.6, 2.5, wallC, -16.8 + cr * 2.4, 11.7, -17, g);
+    box(5.4, 7.4, 0.6, 0x2a1a40, 0, 3.7, -15.9, g).castShadow = false;
+    var gateArc = torus(2.7, 0.42, 0xe0559a, 0, 7.3, -15.8, g); gateArc.scale.y = 0.62;
+    [-14, 14].forEach(function (x) {
+      cyl(3.4, 3.9, 15, wallC, x, 7.5, -17, g);
+      cone(4.5, 5.6, 0xe0559a, x, 17.8, -17, g);
+      ball(0.45, 0xffd23f, x, 20.9, -17, g);
+      box(1.1, 2.2, 0.3, 0xffde7a, x, 10.5, -13.7, g).castShadow = false;
+      block(x, -17, 3.9, 3.9);
+    });
+    cyl(3.0, 3.4, 10, wallC2, 0, 16, -17, g);
+    cone(4.0, 5.2, 0x7a4ad0, 0, 23.6, -17, g);
+    ball(0.45, 0xffd23f, 0, 26.5, -17, g);
+    var flags = [];
+    [-14, 0, 14].forEach(function (x, i) {
+      var fy = i === 1 ? 26.5 : 20.9;
+      cyl(0.07, 0.07, 3.2, 0x555566, x, fy + 1.4, -17, g);
+      var fl = box(2.0, 1.05, 0.08, 0xffd23f, x + 1.05, fy + 2.4, -17, g); fl.castShadow = false;
+      flags.push(fl);
+    });
+    [-9, -5.5, 5.5, 9].forEach(function (x) {
+      box(1.3, 3.2, 0.25, 0xb01e3a, x, 8.2, -15.75, g).castShadow = false;
+      ball(0.42, 0xffd23f, x, 8.9, -15.6, g).castShadow = false;
+      box(1.0, 1.9, 0.25, 0xffde7a, x * 0.72, 5.6, -15.75, g).castShadow = false;
+    });
+    block(-10.5, -17, 7.5, 1.6); block(10.5, -17, 7.5, 1.6);
+    /* 护城河 + 吊桥 */
+    var moat = box(52, 0.25, 5.5, 0x4aa8e0, 0, 0.02, 13.5, g); moat.castShadow = false;
+    for (var wv = 0; wv < 12; wv++) box(1.6, 0.08, 0.35, 0xbfe8ff, -22 + wv * 4, 0.18, 12 + (wv % 3) * 1.5, g).castShadow = false;
+    var bridge = grp(g, 0, 0.35, 10.8);
+    for (var pl = 0; pl < 6; pl++) box(4.4, 0.32, 1.05, pl % 2 ? 0x9a6a3a : 0x8a5a2a, 0, 0, pl * 1.08 + 0.55, bridge);
+    [-2.05, 2.05].forEach(function (x) { box(0.22, 0.22, 6.4, 0x6a4a2a, x, 0.85, 3.2, bridge); });
+    /* 迷宫（左） */
+    var MZ = ['#########', '#S..#...#', '##.##.#.#', '#..#..#.#', '#.##.##.#', '#....#.E#', '#########'];
+    var cell = 2.15, mx0 = -17.5, mz0 = -13.5;
+    for (var r2 = 0; r2 < MZ.length; r2++) for (var c2 = 0; c2 < MZ[r2].length; c2++) {
+      if (MZ[r2][c2] !== '#') continue;
+      var hx = mx0 + c2 * cell, hz = mz0 + r2 * cell;
+      box(cell, 2.7, cell, 0x4a8a4a, hx, 1.35, hz, g);
+      ball(cell * 0.52, 0x5da855, hx, 2.85, hz, g).scale.set(1, 0.55, 1);
+      block(hx, hz, cell / 2, cell / 2);
+    }
+    var exitStar = ball(0.55, new T.MeshBasicMaterial({ color: 0xffd23f }), mx0 + 7 * cell, 1.6, mz0 + 5 * cell, g);
+    exitStar.castShadow = false;
+    /* 藏宝（右） */
+    var vault = grp(g, 12.5, 0, -10);
+    for (var cn = 0; cn < 26; cn++) {
+      var coin = cyl(0.42, 0.42, 0.13, 0xffd23f, R(-2.6, 2.6), 0.25 + (cn % 4) * 0.16, R(-1.8, 1.8), vault);
+      coin.rotation.set(R(-0.4, 0.4), 0, R(-0.4, 0.4)); coin.castShadow = false;
+    }
+    ball(1.7, 0xf2c14e, 0, 0.35, 0, vault).scale.set(1.5, 0.45, 1.1);
+    var crown = grp(vault, 0, 1.7, 0);
+    cyl(0.75, 0.85, 0.55, 0xffd23f, 0, 0, 0, crown);
+    for (var sp2 = 0; sp2 < 5; sp2++) { var sa = sp2 / 5 * Math.PI * 2; cone(0.2, 0.65, 0xffd23f, Math.cos(sa) * 0.68, 0.55, Math.sin(sa) * 0.68, crown); }
+    ball(0.24, 0xe0559a, 0, 0.95, 0, crown);
+    [[-2.4, 1.4, 0x4dd6c8], [2.5, 1.2, 0xc77dff], [2.2, -1.6, 0xff8fab]].forEach(function (gm) {
+      var gem = cone(0.55, 1.1, gm[2], gm[0], 0.75, gm[1], vault); gem.rotation.x = Math.PI;
+    });
+    block(12.5, -10, 2.6, 2.0);
+    /* 舞会 NPC */
+    var dancers = [];
+    [[0xf7b860, 0xfff0d6], [0xa9a9b8, 0xececf3], [0xd8b08a, 0xf8ead8], [0x3a343c, 0xd8d0d8], [0xfbfaf8, 0xffffff]].forEach(function (cols, i) {
+      var d = hamster(g, cols[0], cols[1]); d.scale.setScalar(0.95); dancers.push(d);
+    });
+    /* 骑士比武 */
+    function knight(col) {
+      var k = grp(g, 0, 0, 7.5);
+      var bd = cap(0.62, 1.2, 0xf2ead8, 0, 1.15, 0, k); bd.rotation.x = Math.PI / 2;
+      var hd = cap(0.4, 0.65, 0xf2ead8, 0, 1.85, 1.1, k); hd.rotation.x = 0.7;
+      [[-0.38, 0.65], [0.38, 0.65], [-0.38, -0.65], [0.38, -0.65]].forEach(function (pp) {
+        var leg = cap(0.16, 0.8, 0xe4dac4, pp[0], 0.45, pp[1], k); leg.rotation.x = pp[1] > 0 ? -0.5 : 0.5;
+      });
+      box(1.1, 0.3, 1.1, col, 0, 1.8, -0.1, k);
+      var rider = hamster(k, 0xd8b08a, 0xf8ead8); rider.position.set(0, 1.95, -0.1); rider.scale.setScalar(0.85);
+      cone(0.55, 0.95, 0xc0c8d8, 0, 3.55, -0.1, k);
+      var lance = cyl(0.07, 0.07, 4.6, 0xc0c8d8, 0.85, 2.9, 1.6, k); lance.rotation.x = Math.PI / 2 - 0.12;
+      cone(0.22, 0.8, col, 0.85, 3.15, 3.95, k).rotation.x = Math.PI / 2;
+      return k;
+    }
+    var kn1 = knight(0xe0559a), kn2 = knight(0x4a90d0);
+    box(26, 0.5, 0.35, 0x8a5a2a, 0, 1.0, 7.5, g);
+    /* 小龙 */
+    var dragon = grp(g, 0, 17, -8);
+    var db = cap(1.05, 1.9, 0x5da855, 0, 0, 0, dragon); db.rotation.x = Math.PI / 2;
+    ball(0.95, 0x7ed957, 0, 0.45, 1.95, dragon);
+    ball(0.55, 0xfff0d6, 0, 0.15, 2.65, dragon).scale.set(0.9, 0.7, 0.8);
+    [-0.38, 0.38].forEach(function (dx) {
+      ball(0.17, 0x1a2a1a, dx, 0.85, 2.62, dragon).castShadow = false;
+      cone(0.2, 0.7, 0xffd23f, dx * 1.5, 1.45, 1.7, dragon).rotation.x = -0.4;
+      var wing = cone(1.5, 3.6, 0x9be08a, dx * 5.2, 0.9, -0.3, dragon);
+      wing.rotation.z = (dx < 0 ? -1 : 1) * 1.9; wing.scale.z = 0.22;
+      dragon.userData['w' + (dx < 0 ? -1 : 1)] = wing;
+    });
+    var tail = cone(0.65, 3.2, 0x5da855, 0, 0.1, -3.1, dragon); tail.rotation.x = -Math.PI / 2 + 0.25;
+    var hearts = [];
+    for (var hi = 0; hi < 6; hi++) {
+      var ht = ball(0.34, new T.MeshBasicMaterial({ color: 0xff6a9a }), 0, -50, 0, g);
+      ht.scale.set(1, 1.15, 0.6); ht.castShadow = false; hearts.push(ht);
+    }
+    /* 烟花 */
+    var sparks = [];
+    for (var si = 0; si < 90; si++) {
+      var sk = ball(0.17, new T.MeshBasicMaterial({ color: [0xff4f7b, 0xffd23f, 0x3ec1ff, 0x7dff6a, 0xc77dff][si % 5] }), 0, -60, 0, g);
+      sk.castShadow = false; sk.userData.v = new T.Vector3(); sk.userData.life = 0; sparks.push(sk);
+    }
+    var fwT = 0;
+    /* 仓鼠 + 摇杆 + 视角（同鬼屋） */
+    var ham = playerHam(g); ham.scale.setScalar(1.05);
+    var viewBtn = document.createElement('button');
+    viewBtn.textContent = '👁 第一人称';
+    viewBtn.style.cssText = 'position:absolute;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);pointer-events:auto;border:0;padding:10px 16px;border-radius:999px;background:rgba(90,50,120,.85);color:#fff;font:bold 15px system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3);cursor:pointer';
+    sh.root.appendChild(viewBtn);
+    var hint = document.createElement('div');
+    hint.textContent = '🕹 按住拖动进城堡探索';
+    hint.style.cssText = 'position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 118px);transform:translateX(-50%);pointer-events:none;background:rgba(60,35,90,.72);color:#ffe8ff;font:bold 14px system-ui,sans-serif;padding:7px 14px;border-radius:999px;white-space:nowrap';
+    sh.root.appendChild(hint);
+    var joy = document.createElement('div');
+    joy.style.cssText = 'position:absolute;width:128px;height:128px;border-radius:50%;background:rgba(255,240,255,.2);border:3px solid rgba(255,255,255,.65);display:none;pointer-events:none;transform:translate(-50%,-50%)';
+    joy.innerHTML = '<div style="position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#c94f9a;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.3)"></div>';
+    sh.root.appendChild(joy);
+    sh.root.style.pointerEvents = 'auto'; sh.root.style.touchAction = 'none';
+    var J = { x: 0, y: 0, on: false }, keys = {}, joyId = null, joyX = 0, joyY = 0, fpv = false;
+    viewBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation(); fpv = !fpv;
+      viewBtn.textContent = fpv ? '🎥 第三人称' : '👁 第一人称';
+      ham.visible = !fpv;
+    });
+    function onDown(ev) {
+      if (ev.target !== sh.cv && ev.target !== sh.root) return;
+      joyId = ev.pointerId; joyX = ev.clientX; joyY = ev.clientY; J.on = true; J.x = 0; J.y = 0;
+      joy.style.display = 'block'; joy.style.left = joyX + 'px'; joy.style.top = joyY + 'px';
+      joy.firstChild.style.transform = 'translate(0,0)'; hint.style.display = 'none';
+    }
+    function onMove(ev) {
+      if (ev.pointerId !== joyId) return;
+      var dx = ev.clientX - joyX, dy = ev.clientY - joyY, d = Math.hypot(dx, dy), max = 58;
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      J.x = dx / max; J.y = dy / max;
+      joy.firstChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }
+    function onUp(ev) {
+      if (ev.pointerId !== joyId) return;
+      joyId = null; J.on = false; J.x = 0; J.y = 0; joy.style.display = 'none';
+    }
+    var kd = function (ev) { keys[ev.key.toLowerCase()] = 1; };
+    var ku = function (ev) { keys[ev.key.toLowerCase()] = 0; };
+    sh.root.addEventListener('pointerdown', onDown);
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+    addEventListener('keydown', kd); addEventListener('keyup', ku);
+    var oldDestroy = sh.destroy;
+    sh.destroy = function () {
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+      oldDestroy();
+    };
+    var px = 0, pz = 19.5, heading = Math.PI, walkPh = 0, stage = -1;
+    sh.castleInfo = { ham: ham, dragon: dragon, J: J,
+      setJoy: function (x, y) { J.on = true; J.x = x; J.y = y; },
+      clearJoy: function () { J.on = false; J.x = 0; J.y = 0; },
+      pos: function () { return { x: px, z: pz, fpv: fpv, stage: stage }; },
+      setFpv: function (v) { if (!!v !== fpv) viewBtn.click(); } };
+    var STAGE_SND = [392, 494, 784, 1319, 196, 659, 1047];
+    return function (q, t, dt) {
+      e.tick(t, dt);
+      var ai = Math.min(6, Math.floor(q * 7)), pp = q * 7 - ai;
+      if (ai !== stage) { stage = ai; beep(STAGE_SND[ai], 0.35, 'triangle', 0.045); if (ai === 0) whoosh(0.9, 0.05); }
+      /* 吊桥 */
+      var open = ai > 0 ? 1 : clamp(pp * 2.2, 0, 1);
+      bridge.rotation.x = -(1 - ez(open)) * 1.25;
+      flags.forEach(function (fl, i) { fl.rotation.y = Math.sin(t * 5 + i * 2) * 0.35; });
+      exitStar.rotation.y = t * 2.4; exitStar.position.y = 1.6 + Math.sin(t * 3) * 0.25;
+      crown.rotation.y = t * 1.2; crown.position.y = 1.7 + Math.sin(t * 2.2) * 0.18;
+      /* 骑士 */
+      var run = ai === 2 ? clamp(pp * 1.5, 0, 1) : 0;
+      kn1.position.set(lerp(-13, 12, run), Math.abs(Math.sin(t * 9)) * 0.16 * (run > 0 && run < 1 ? 1 : 0), 6.2);
+      kn1.rotation.y = Math.PI / 2;
+      kn2.position.set(lerp(13, -12, run), Math.abs(Math.cos(t * 9)) * 0.16 * (run > 0 && run < 1 ? 1 : 0), 8.8);
+      kn2.rotation.y = -Math.PI / 2;
+      /* 舞会 */
+      dancers.forEach(function (d, i) {
+        var a = t * (ai === 5 ? 1.5 : 0.55) + i * 1.257;
+        d.position.set(8.5 + Math.cos(a) * 4.6, Math.abs(Math.sin(t * 4.2 + i * 1.4)) * 0.34, 1.5 + Math.sin(a) * 3.4);
+        d.rotation.y = -a + Math.PI / 2;
+        armsUp(d, ai === 5 ? 0.85 : 0.3);
+      });
+      /* 小龙盘旋 + 爱心 */
+      var da = t * 0.32;
+      dragon.position.set(Math.cos(da) * 15, 16.5 + Math.sin(t * 1.7) * 1.1, -10 + Math.sin(da) * 7);
+      dragon.rotation.y = -da;
+      [-1, 1].forEach(function (sd) { dragon.userData['w' + sd].rotation.z = sd * (1.9 + Math.sin(t * 7) * 0.4); });
+      hearts.forEach(function (ht, i) {
+        if (ai === 4) {
+          var hu = (t * 0.45 + i / 6) % 1;
+          ht.position.set(dragon.position.x + Math.sin(i * 2.4) * 1.6, dragon.position.y - 1 - hu * 6, dragon.position.z + 2 + hu * 3);
+          ht.rotation.y = t * 3 + i;
+        } else ht.position.y = -50;
+      });
+      /* 烟花 */
+      if (ai === 6) {
+        fwT -= dt;
+        if (fwT <= 0) {
+          fwT = 0.55;
+          var cx = R(-13, 13), cy = R(11.5, 16.5), cz = R(-14, 2), n0 = 0;
+          sparks.forEach(function (sk) {
+            if (sk.userData.life > 0 || n0 >= 26) return; n0++;
+            var th = R(0, Math.PI * 2), ph = Math.acos(R(-1, 1)), vv = R(3.5, 7);
+            sk.position.set(cx, cy, cz);
+            sk.userData.v.set(Math.sin(ph) * Math.cos(th) * vv, Math.cos(ph) * vv, Math.sin(ph) * Math.sin(th) * vv);
+            sk.userData.life = R(0.9, 1.5);
+          });
+          whoosh(0.4, 0.045); beep(R(500, 900), 0.3, 'sine', 0.03, 200);
+        }
+      }
+      sparks.forEach(function (sk) {
+        if (sk.userData.life <= 0) return;
+        sk.userData.life -= dt;
+        sk.userData.v.y -= 5.5 * dt;
+        sk.position.addScaledVector(sk.userData.v, dt);
+        if (sk.userData.life <= 0) sk.position.y = -60;
+      });
+      /* 走动 + 碰撞 */
+      var mx = J.on ? J.x : 0, mz = J.on ? J.y : 0;
+      if (keys.a || keys.arrowleft) mx -= 1;
+      if (keys.d || keys.arrowright) mx += 1;
+      if (keys.w || keys.arrowup) mz -= 1;
+      if (keys.s || keys.arrowdown) mz += 1;
+      var ml = Math.hypot(mx, mz);
+      if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
+      var moving = ml > 0.12;
+      if (moving) {
+        var nx = clamp(px + mx * 5.0 * dt, -19, 19), nz = clamp(pz + mz * 5.0 * dt, -14.6, 21.5);
+        if (nz > 10.6 && nz < 16.4 && Math.abs(nx) > 2.1) nz = pz;
+        colliders.forEach(function (cd) {
+          if (Math.abs(nx - cd.x) < cd.hw + 0.55 && Math.abs(nz - cd.z) < cd.hd + 0.55) {
+            if (Math.abs(px - cd.x) >= cd.hw + 0.55) nx = px;
+            else if (Math.abs(pz - cd.z) >= cd.hd + 0.55) nz = pz;
+            else { nx = px; nz = pz; }
+          }
+        });
+        px = nx; pz = nz;
+        var wantH = Math.atan2(mx, mz), dH = wantH - heading;
+        while (dH > Math.PI) dH -= Math.PI * 2; while (dH < -Math.PI) dH += Math.PI * 2;
+        heading += dH * Math.min(1, 10 * dt);
+        walkPh += dt * 10.5;
+      }
+      ham.position.set(px, moving ? Math.abs(Math.sin(walkPh)) * 0.12 : Math.abs(Math.sin(t * 3)) * 0.04, pz);
+      ham.rotation.y = heading;
+      ham.rotation.z = moving ? Math.sin(walkPh) * 0.06 : 0;
+      armsUp(ham, ai === 5 ? 0.9 : (moving ? 0.45 + Math.sin(walkPh) * 0.22 : 0.3));
+      if (fpv) {
+        sh.camera.fov = 64; sh.camera.updateProjectionMatrix();
+        sh.cam([px, 2.4, pz], [px + Math.sin(heading) * 9, 2.1, pz + Math.cos(heading) * 9], 0);
+      } else {
+        sh.camera.fov = 58; sh.camera.updateProjectionMatrix();
+        sh.cam([px * 0.85, 7.8, pz + 12.5], [px, 2.2, pz - 5], 0);
+      }
+    };
+  }
+  function runCastle(id) {
+    var sh;
+    try {
+      sh = makeShell('castle'); if (!sh) return false;
+      var update = castleScene(sh);
+    } catch (e) { console.warn('castle3d off', e); if (sh) sh.destroy(); return false; }
+    var sayList = SAY.castle, saidIdx = -1, sayT = 9, last = performance.now(), shown = false, tG = 0, born = performance.now();
+    function loop(now) {
+      if (sh.dead) return;
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; tG += dt;
+      var ham; try { ham = H.ham(); } catch (e) { ham = null; }
+      var on = ham && ham.mode === 'gplay' && ham.gid === id;
+      if (!on) {
+        if (shown || now - born > 60000) { sh.destroy(); return; }
+        sh.raf = requestAnimationFrame(loop); return;
+      }
+      if (!shown) { shown = true; sh.show(); }
+      var p = ham.dur ? clamp(1 - ham.t / ham.dur, 0, 1) : 0;
+      sh.setProgress(p);
+      var si = Math.min(sayList.length - 1, Math.floor(p * 7));
+      if (si !== saidIdx) { saidIdx = si; sayT = 0; }
+      sayT += dt;
+      sh.say(sayT < 2.8 ? sayList[si][1] : '');
+      try { update(p, tG, dt); } catch (e) { console.warn('castle3d update', e); sh.destroy(); return; }
+      if (!sh.third) sh.renderer.render(sh.scene, sh.camera);
+      sh.raf = requestAnimationFrame(loop);
+    }
+    sh.raf = requestAnimationFrame(loop);
+    window.__ride3dState = { id: 'castle', shell: sh, castle: sh.castleInfo };
+    return true;
+  }
+
+  /* ---------- 马戏团 3D（走进帐篷看节目：小丑/钢丝/飞人/火圈/大炮/谢幕） ---------- */
+  function circusScene(sh) {
+    var scene = sh.scene; scene0 = scene;
+    scene.background = new T.Color(0x2a1638);
+    scene.fog = new T.Fog(0x2a1638, 34, 80);
+    scene.add(new T.HemisphereLight(0xffe8d0, 0x4a2a5a, 0.75));
+    var sun = new T.DirectionalLight(0xfff2dd, 0.65); sun.position.set(10, 26, 12); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -22; sun.shadow.camera.right = 22; sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+    scene.add(sun); scene.add(sun.target);
+    var g = grp(scene, 0, 0, 0);
+    var floor = cyl(21, 21, 0.4, 0x8a5a3a, 0, -0.2, 0, g); floor.castShadow = false;
+    var ring = cyl(10.5, 10.5, 0.3, 0xe8c88a, 0, 0.02, 0, g); ring.castShadow = false;
+    var ringEdge = torus(10.5, 0.32, 0xc94f66, 0, 0.22, 0, g); ringEdge.rotation.x = Math.PI / 2;
+    var roof = cone(23, 13, new T.MeshStandardMaterial({ map: stripeTex(['#e0559a', '#fff6e8'], 18), roughness: 0.9, side: T.DoubleSide }), 0, 19.5, 0, g);
+    roof.castShadow = false;
+    cyl(0.35, 0.45, 14, 0x8a5a3a, 0, 7, 0, g);
+    ball(0.6, 0xffd23f, 0, 26.4, 0, g);
+    for (var bl = 0; bl < 24; bl++) {
+      var ba = bl / 24 * Math.PI * 2;
+      var bulb = ball(0.24, new T.MeshBasicMaterial({ color: bl % 2 ? 0xfff6a0 : 0xff8fab }), Math.cos(ba) * 15.5, 11.5 - Math.abs(Math.sin(ba)) * 1.2, Math.sin(ba) * 15.5, g);
+      bulb.castShadow = false;
+    }
+    /* 看台观众 */
+    var crowd = [];
+    for (var ci = 0; ci < 22; ci++) {
+      var ca = ci / 22 * Math.PI * 2;
+      if (Math.sin(ca) > 0.72) continue;
+      var ch = hamster(g, [0xf7b860, 0xa9a9b8, 0xd8b08a, 0x3a343c, 0xfbfaf8][ci % 5], 0xfff0d6);
+      ch.position.set(Math.cos(ca) * 16.5, 1.1 + (ci % 3) * 0.85, Math.sin(ca) * 16.5);
+      ch.rotation.y = -ca - Math.PI / 2; ch.scale.setScalar(0.92);
+      crowd.push(ch);
+    }
+    [-1, 1].forEach(function (sd) {
+      var spot = cone(4.6, 15, new T.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0.13, depthWrite: false }), sd * 5.5, 8.5, 0, g);
+      spot.rotation.z = sd * 0.42; spot.castShadow = false;
+    });
+    /* 小丑 */
+    var clown = grp(g, 0, 0, -2);
+    var ch2 = hamster(clown, 0xfbfaf8, 0xffffff); ch2.scale.setScalar(1.1);
+    ball(0.3, 0xe6455a, 0, 1.28, 0.88, clown);
+    cone(0.62, 1.25, 0xffd23f, 0, 2.35, 0, clown);
+    ball(0.24, 0xe6455a, 0, 3.05, 0, clown);
+    [-0.95, 0.95].forEach(function (dx) { ball(0.42, 0xff8fab, dx, 1.75, 0, clown); });
+    var juggle = [];
+    for (var ji = 0; ji < 5; ji++) {
+      var jb = ball(0.3, [0xe6455a, 0xffd23f, 0x3ec1ff, 0x7dff6a, 0xc77dff][ji], 0, -30, 0, g);
+      jb.castShadow = false; juggle.push(jb);
+    }
+    /* 钢丝 */
+    [-8.5, 8.5].forEach(function (x) { cyl(0.22, 0.3, 9.5, 0x7a88a0, x, 4.75, -6, g); box(2.2, 0.35, 1.4, 0xc94f66, x, 9.6, -6, g); });
+    var wire = cyl(0.045, 0.045, 17, 0xd8dce8, 0, 9.85, -6, g); wire.rotation.z = Math.PI / 2;
+    var ropeHam = hamster(g, 0xd8b08a, 0xf8ead8); ropeHam.scale.setScalar(0.95);
+    var pole = cyl(0.06, 0.06, 5.6, 0xc98a4a, 0, 1.2, 0, ropeHam); pole.rotation.z = Math.PI / 2;
+    /* 空中飞人 */
+    var traps = [];
+    [-1, 1].forEach(function (sd) {
+      var tp = grp(g, sd * 7, 13.5, 3.5);
+      [-0.85, 0.85].forEach(function (dx) { cyl(0.045, 0.045, 5.2, 0xd8dce8, dx, -2.6, 0, tp); });
+      var bar = cyl(0.09, 0.09, 2.1, 0xc98a4a, 0, -5.2, 0, tp); bar.rotation.z = Math.PI / 2;
+      var th = hamster(tp, sd < 0 ? 0xf7b860 : 0xa9a9b8, 0xfff0d6);
+      th.position.set(0, -6.9, 0); th.scale.setScalar(0.95); th.rotation.x = Math.PI;
+      traps.push(tp);
+    });
+    /* 火圈 + 小狗 */
+    var hoop = torus(1.9, 0.17, 0x8a5a3a, 4.8, 2.6, -3.5, g);
+    var flames = [];
+    for (var fi = 0; fi < 14; fi++) {
+      var fa = fi / 14 * Math.PI * 2;
+      var fl = cone(0.3, 0.95, new T.MeshBasicMaterial({ color: fi % 2 ? 0xff8a3a : 0xffc46b }), 4.8 + Math.cos(fa) * 1.9, 2.6 + Math.sin(fa) * 1.9, -3.5, g);
+      fl.rotation.z = fa - Math.PI / 2; fl.castShadow = false; flames.push(fl);
+    }
+    cyl(0.16, 0.22, 1.2, 0x6a4a2a, 4.8, 0.6, -3.5, g);
+    var dog = grp(g, 0, 0, -3.5);
+    var dbd = cap(0.5, 0.85, 0xd8a860, 0, 0.75, 0, dog); dbd.rotation.x = Math.PI / 2;
+    ball(0.52, 0xe8bc78, 0, 1.05, 0.95, dog);
+    [-0.42, 0.42].forEach(function (dx) { var ear = cap(0.16, 0.5, 0x8a5a2a, dx, 1.25, 0.85, dog); ear.rotation.z = dx < 0 ? 0.5 : -0.5; });
+    ball(0.14, 0x2a1a1a, 0, 0.95, 1.42, dog).castShadow = false;
+    [[-0.3, 0.5], [0.3, 0.5], [-0.3, -0.55], [0.3, -0.55]].forEach(function (pp) { cap(0.14, 0.5, 0xd8a860, pp[0], 0.32, pp[1], dog); });
+    var dtail = cap(0.12, 0.55, 0xd8a860, 0, 1.05, -1.05, dog); dtail.rotation.x = -0.9;
+    /* 大炮 */
+    var cannon = grp(g, -7.5, 0, 5.5); cannon.rotation.y = 0.9;
+    var barrel = cyl(0.95, 1.2, 4.6, 0x4a4a5a, 0, 1.9, 0, cannon); barrel.rotation.x = Math.PI / 2 - 0.62;
+    var muzzle = torus(0.98, 0.18, 0xffd23f, 0, 3.25, 1.95, cannon); muzzle.rotation.x = -0.62;
+    [-1.05, 1.05].forEach(function (dx) { var wh = cyl(0.85, 0.85, 0.3, 0x8a5a2a, dx, 0.85, -0.6, cannon); wh.rotation.z = Math.PI / 2; });
+    box(2.0, 0.8, 2.6, 0xc94f66, 0, 0.55, -0.4, cannon);
+    var flyHam = hamster(g, 0xf7b860, 0xfff0d6); flyHam.scale.setScalar(0.95); flyHam.visible = false;
+    var net = grp(g, 8.5, 0, 9.5);
+    [-2.2, 2.2].forEach(function (dx) { cyl(0.14, 0.18, 3.4, 0x7a88a0, dx, 1.7, 0, net); });
+    box(4.8, 0.18, 3.4, 0xfff6e8, 0, 3.3, 0, net);
+    /* 谢幕阵容 + 彩纸 */
+    var lineUp = [];
+    for (var li = 0; li < 5; li++) {
+      var lh = hamster(g, [0xf7b860, 0xa9a9b8, 0xd8b08a, 0x3a343c, 0xfbfaf8][li], 0xfff0d6);
+      lh.position.set(-4.4 + li * 2.2, 0, -1); lh.visible = false; lineUp.push(lh);
+    }
+    var confetti = [];
+    for (var cf = 0; cf < 80; cf++) {
+      var cp = box(0.22, 0.05, 0.34, new T.MeshBasicMaterial({ color: [0xff4f7b, 0xffd23f, 0x3ec1ff, 0x7dff6a, 0xc77dff][cf % 5] }), R(-9, 9), R(4, 15), R(-8, 8), g);
+      cp.castShadow = false; cp.visible = false; confetti.push(cp);
+    }
+    /* 仓鼠走动 + 摇杆 + 视角 */
+    var ham = playerHam(g); ham.scale.setScalar(1.05);
+    var viewBtn = document.createElement('button');
+    viewBtn.textContent = '👁 第一人称';
+    viewBtn.style.cssText = 'position:absolute;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);pointer-events:auto;border:0;padding:10px 16px;border-radius:999px;background:rgba(160,50,90,.88);color:#fff;font:bold 15px system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3);cursor:pointer';
+    sh.root.appendChild(viewBtn);
+    var hint = document.createElement('div');
+    hint.textContent = '🕹 按住拖动在帐篷里逛';
+    hint.style.cssText = 'position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 118px);transform:translateX(-50%);pointer-events:none;background:rgba(60,25,60,.75);color:#ffe8f4;font:bold 14px system-ui,sans-serif;padding:7px 14px;border-radius:999px;white-space:nowrap';
+    sh.root.appendChild(hint);
+    var joy = document.createElement('div');
+    joy.style.cssText = 'position:absolute;width:128px;height:128px;border-radius:50%;background:rgba(255,240,248,.2);border:3px solid rgba(255,255,255,.65);display:none;pointer-events:none;transform:translate(-50%,-50%)';
+    joy.innerHTML = '<div style="position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#e0559a;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.3)"></div>';
+    sh.root.appendChild(joy);
+    sh.root.style.pointerEvents = 'auto'; sh.root.style.touchAction = 'none';
+    var J = { x: 0, y: 0, on: false }, keys = {}, joyId = null, joyX = 0, joyY = 0, fpv = false;
+    viewBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation(); fpv = !fpv;
+      viewBtn.textContent = fpv ? '🎥 第三人称' : '👁 第一人称';
+      ham.visible = !fpv;
+    });
+    function onDown(ev) {
+      if (ev.target !== sh.cv && ev.target !== sh.root) return;
+      joyId = ev.pointerId; joyX = ev.clientX; joyY = ev.clientY; J.on = true; J.x = 0; J.y = 0;
+      joy.style.display = 'block'; joy.style.left = joyX + 'px'; joy.style.top = joyY + 'px';
+      joy.firstChild.style.transform = 'translate(0,0)'; hint.style.display = 'none';
+    }
+    function onMove(ev) {
+      if (ev.pointerId !== joyId) return;
+      var dx = ev.clientX - joyX, dy = ev.clientY - joyY, d = Math.hypot(dx, dy), max = 58;
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      J.x = dx / max; J.y = dy / max;
+      joy.firstChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }
+    function onUp(ev) {
+      if (ev.pointerId !== joyId) return;
+      joyId = null; J.on = false; J.x = 0; J.y = 0; joy.style.display = 'none';
+    }
+    var kd = function (ev) { keys[ev.key.toLowerCase()] = 1; };
+    var ku = function (ev) { keys[ev.key.toLowerCase()] = 0; };
+    sh.root.addEventListener('pointerdown', onDown);
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+    addEventListener('keydown', kd); addEventListener('keyup', ku);
+    var oldDestroy = sh.destroy;
+    sh.destroy = function () {
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+      oldDestroy();
+    };
+    var px = 0, pz = 12.5, heading = Math.PI, walkPh = 0, stage = -1;
+    sh.circusInfo = { ham: ham, J: J,
+      setJoy: function (x, y) { J.on = true; J.x = x; J.y = y; },
+      clearJoy: function () { J.on = false; J.x = 0; J.y = 0; },
+      pos: function () { return { x: px, z: pz, fpv: fpv, stage: stage }; },
+      setFpv: function (v) { if (!!v !== fpv) viewBtn.click(); } };
+    var SND = [523, 392, 880, 784, 440, 196, 1047];
+    return function (q, t, dt) {
+      var ai = Math.min(6, Math.floor(q * 7)), pp = q * 7 - ai;
+      if (ai !== stage) { stage = ai; beep(SND[ai], 0.35, 'triangle', 0.045); if (ai === 5) { whoosh(0.7, 0.08); beep(90, 0.5, 'sine', 0.09, 45); } }
+      crowd.forEach(function (ch, i) {
+        ch.position.y = 1.1 + (i % 3) * 0.85 + Math.abs(Math.sin(t * (ai === 6 ? 6 : 2.6) + i * 1.3)) * (ai === 6 ? 0.4 : 0.16);
+        armsUp(ch, ai === 6 ? 1 : 0.35);
+      });
+      clown.visible = ai <= 1 || ai === 6;
+      clown.position.y = Math.abs(Math.sin(t * 4.5)) * 0.22;
+      clown.rotation.y = Math.sin(t * 1.8) * 0.5;
+      armsUp(ch2, ai === 1 ? 1 : 0.5);
+      juggle.forEach(function (jb, i) {
+        if (ai !== 1) { jb.position.y = -30; return; }
+        var ja = t * 3.4 + i / 5 * Math.PI * 2;
+        jb.position.set(Math.cos(ja) * 1.55, 3.1 + Math.sin(ja * 2) * 0.85, -2 + Math.sin(ja) * 0.4);
+      });
+      ropeHam.visible = ai === 2 || ai === 6;
+      if (ai === 2) {
+        var ru = ez(clamp(pp * 1.15, 0, 1));
+        ropeHam.position.set(lerp(-8.5, 8.5, ru), 9.85 + Math.abs(Math.sin(t * 5)) * 0.07, -6);
+        ropeHam.rotation.y = Math.PI / 2;
+        ropeHam.rotation.z = Math.sin(t * 3.2) * 0.09;
+        armsUp(ropeHam, 0.85);
+      }
+      traps.forEach(function (tp, i) {
+        tp.visible = ai === 3 || ai === 6;
+        tp.rotation.z = Math.sin(t * 1.9 + i * Math.PI) * (ai === 3 ? 0.62 : 0.18);
+      });
+      flames.forEach(function (fl, i) { fl.scale.set(1, 0.85 + Math.sin(t * 13 + i * 1.7) * 0.3, 1); });
+      dog.visible = ai === 4 || ai === 6;
+      if (ai === 4) {
+        var du = (t * 0.42) % 1;
+        dog.position.set(lerp(0.6, 9, du), Math.sin(du * Math.PI) * 2.5, -3.5);
+        dog.rotation.y = Math.PI / 2;
+        dog.rotation.z = (du - 0.5) * -0.7;
+      }
+      flyHam.visible = ai === 5;
+      if (ai === 5) {
+        var fu = clamp(pp * 1.25, 0, 1);
+        flyHam.position.set(lerp(-5.6, 8.5, fu), 3.4 + Math.sin(fu * Math.PI) * 8.5 - fu * 0.2, lerp(7.2, 9.5, fu));
+        flyHam.rotation.z = -fu * Math.PI * 4;
+        armsUp(flyHam, 1);
+      }
+      lineUp.forEach(function (lh, i) {
+        lh.visible = ai === 6;
+        lh.position.y = Math.abs(Math.sin(t * 5 + i)) * 0.3;
+        lh.rotation.x = Math.sin(t * 2.4) * 0.28;
+        armsUp(lh, 1);
+      });
+      confetti.forEach(function (cp, i) {
+        cp.visible = ai === 6;
+        if (ai === 6) {
+          cp.position.y -= dt * (1.6 + (i % 5) * 0.35);
+          cp.position.x += Math.sin(t * 3 + i) * dt * 0.8;
+          cp.rotation.x += dt * 4; cp.rotation.y += dt * 3;
+          if (cp.position.y < 0.3) cp.position.y = R(11, 15);
+        }
+      });
+      var mx = J.on ? J.x : 0, mz = J.on ? J.y : 0;
+      if (keys.a || keys.arrowleft) mx -= 1;
+      if (keys.d || keys.arrowright) mx += 1;
+      if (keys.w || keys.arrowup) mz -= 1;
+      if (keys.s || keys.arrowdown) mz += 1;
+      var ml = Math.hypot(mx, mz);
+      if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
+      var moving = ml > 0.12;
+      if (moving) {
+        px += mx * 5.0 * dt; pz += mz * 5.0 * dt;
+        var rr = Math.hypot(px, pz);
+        if (rr > 14.5) { px *= 14.5 / rr; pz *= 14.5 / rr; }
+        var wantH = Math.atan2(mx, mz), dH = wantH - heading;
+        while (dH > Math.PI) dH -= Math.PI * 2; while (dH < -Math.PI) dH += Math.PI * 2;
+        heading += dH * Math.min(1, 10 * dt);
+        walkPh += dt * 10.5;
+      }
+      ham.position.set(px, moving ? Math.abs(Math.sin(walkPh)) * 0.12 : Math.abs(Math.sin(t * 3)) * 0.04, pz);
+      ham.rotation.y = heading;
+      ham.rotation.z = moving ? Math.sin(walkPh) * 0.06 : 0;
+      armsUp(ham, ai === 6 ? 1 : (moving ? 0.45 + Math.sin(walkPh) * 0.22 : 0.3));
+      if (fpv) {
+        sh.camera.fov = 64; sh.camera.updateProjectionMatrix();
+        sh.cam([px, 2.4, pz], [px + Math.sin(heading) * 9, 2.6, pz + Math.cos(heading) * 9], 0);
+      } else {
+        sh.camera.fov = 58; sh.camera.updateProjectionMatrix();
+        sh.cam([px * 0.8, 7.6, pz + 12.5], [px * 0.6, 2.6, pz - 6], 0);
+      }
+    };
+  }
+  function runCircus(id) {
+    var sh;
+    try {
+      sh = makeShell('circus'); if (!sh) return false;
+      var update = circusScene(sh);
+    } catch (e) { console.warn('circus3d off', e); if (sh) sh.destroy(); return false; }
+    var sayList = SAY.circus, saidIdx = -1, sayT = 9, last = performance.now(), shown = false, tG = 0, born = performance.now();
+    function loop(now) {
+      if (sh.dead) return;
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; tG += dt;
+      var ham; try { ham = H.ham(); } catch (e) { ham = null; }
+      var on = ham && ham.mode === 'gplay' && ham.gid === id;
+      if (!on) {
+        if (shown || now - born > 60000) { sh.destroy(); return; }
+        sh.raf = requestAnimationFrame(loop); return;
+      }
+      if (!shown) { shown = true; sh.show(); }
+      var p = ham.dur ? clamp(1 - ham.t / ham.dur, 0, 1) : 0;
+      sh.setProgress(p);
+      var si = Math.min(sayList.length - 1, Math.floor(p * 7));
+      if (si !== saidIdx) { saidIdx = si; sayT = 0; }
+      sayT += dt;
+      sh.say(sayT < 2.8 ? sayList[si][1] : '');
+      try { update(p, tG, dt); } catch (e) { console.warn('circus3d update', e); sh.destroy(); return; }
+      if (!sh.third) sh.renderer.render(sh.scene, sh.camera);
+      sh.raf = requestAnimationFrame(loop);
+    }
+    sh.raf = requestAnimationFrame(loop);
+    window.__ride3dState = { id: 'circus', shell: sh, circus: sh.circusInfo };
+    return true;
+  }
+
+  /* ---------- 碰碰车 3D（浮动摇杆开撞 / AI 车 / 60 秒计撞次，奖励走原 bumpEnd） ---------- */
+  function bump3d() {
+    if (document.getElementById('bp3-root')) return true;
+    var sh;
+    try { sh = makeShell('bump', { noThird: true }); if (!sh) return false; }
+    catch (e) { return false; }
+    sh.root.id = 'bp3-root';
+    sh.root.style.pointerEvents = 'auto';
+    sh.root.style.touchAction = 'none';
+    var scene = sh.scene; scene0 = scene;
+    var e = env(scene, { sky: 0xffd9e8, fog: 0xffe8f2, noFerris: true });
+    var g = grp(scene, 0, 0, 0);
+    var AX = 15, AZ = 10.5;
+    var floor = cyl(1, 1, 0.35, 0x8e97a6, 0, 0, 0, g); floor.scale.set(AX + 1.6, 1, AZ + 1.6); floor.castShadow = false;
+    var inner = cyl(1, 1, 0.42, 0xaab4c4, 0, 0.04, 0, g); inner.scale.set(AX, 1, AZ); inner.castShadow = false;
+    var wall = torus(1, 0.045, 0xe5677b, 0, 0.75, 0, g); wall.scale.set(AX + 0.7, AZ + 0.7, 9); wall.rotation.x = Math.PI / 2;
+    for (var bi = 0; bi < 36; bi++) {
+      var ba = bi / 36 * Math.PI * 2;
+      ball(0.42, bi % 2 ? 0xfff6e8 : 0xe5677b, Math.cos(ba) * (AX + 0.7), 0.55, Math.sin(ba) * (AZ + 0.7), g).scale.set(1.5, 0.85, 1);
+      if (bi % 3 === 0) {
+        var bulb = ball(0.26, new T.MeshBasicMaterial({ color: [0xffd36e, 0xff8fab, 0x7eb6ff, 0x9be08a][bi % 4] }), Math.cos(ba) * (AX + 1.3), 4.6, Math.sin(ba) * (AZ + 1.3), g);
+        bulb.castShadow = false;
+        cyl(0.09, 0.12, 4.6, 0x7a88a0, Math.cos(ba) * (AX + 1.3), 2.3, Math.sin(ba) * (AZ + 1.3), g);
+      }
+    }
+    cyl(0.22, 0.3, 7.5, 0x8a5a3a, 0, 3.75, 0, g);
+    ball(0.85, 0xffd23f, 0, 7.9, 0, g);
+    function bumpCar(col, isMe, driverCols) {
+      var k = grp(g, 0, 0, 0);
+      var ring = torus(1.18, 0.3, 0x333340, 0, 0.42, 0, k); ring.rotation.x = Math.PI / 2; ring.scale.set(1, 1.35, 0.75);
+      var body = ball(1, col, 0, 0.62, 0, k); body.scale.set(0.95, 0.5, 1.35);
+      ball(0.72, col, 0, 0.78, 0.95, k).scale.set(0.95, 0.45, 0.7);
+      box(1.15, 0.8, 0.3, 0x333340, 0, 1.05, -1.05, k);
+      var drv = isMe ? playerHam(k) : hamster(k, driverCols[0], driverCols[1]);
+      drv.position.set(0, 0.85, -0.3); drv.scale.setScalar(0.88);
+      k.userData.driver = drv;
+      var pole = cyl(0.045, 0.045, 2.6, 0x666677, -0.55, 2.1, -1.15, k); pole.rotation.z = 0.18;
+      var spark = ball(0.17, new T.MeshBasicMaterial({ color: 0xfff6a0 }), -0.78, 3.42, -1.15, k); spark.castShadow = false;
+      k.userData.spark = spark;
+      if (isMe) {
+        var halo = torus(1.95, 0.09, new T.MeshBasicMaterial({ color: 0xffd045 }), 0, 0.16, 0, k);
+        halo.rotation.x = Math.PI / 2; halo.scale.set(1, 1.3, 1); halo.castShadow = false;
+      }
+      return k;
+    }
+    var me = { mesh: bumpCar(0xb58cff, true), x: 0, z: 6.5, vx: 0, vz: 0, heading: Math.PI, spin: 0, boost: 0, bcd: 0 };
+    var AIS = [[0xff7a90, [0xf7b860, 0xfff0d6]], [0x6fb7ff, [0xa9a9b8, 0xececf3]], [0xffd36e, [0xd8b08a, 0xf8ead8]], [0x9bd770, [0x3a343c, 0xd8d0d8]], [0xff9f43, [0xfbfaf8, 0xffffff]]];
+    var cars = [me];
+    AIS.forEach(function (a, i) {
+      var ang = i / AIS.length * Math.PI * 2 + 0.7;
+      cars.push({ mesh: bumpCar(a[0], false, a[1]), x: Math.cos(ang) * 9.5, z: Math.sin(ang) * 6,
+        vx: R(-4, 4), vz: R(-4, 4), heading: R(0, 6.3), spin: 0, wa: R(0, 6.3), wt: R(0.5, 2), cool: 0 });
+    });
+    var stars = [];
+    for (var si = 0; si < 40; si++) {
+      var st = ball(0.16, new T.MeshBasicMaterial({ color: 0xffd23f }), 0, -30, 0, g);
+      st.castShadow = false; st.userData.v = new T.Vector3(); st.userData.life = 0; stars.push(st);
+    }
+    function burst(x, z, n) {
+      var c0 = 0;
+      stars.forEach(function (st) {
+        if (st.userData.life > 0 || c0 >= n) return; c0++;
+        st.position.set(x, 1.3, z);
+        st.userData.v.set(R(-4, 4), R(3.5, 7), R(-4, 4));
+        st.userData.life = R(0.5, 0.9);
+      });
+    }
+    /* HUD / 按钮 / 浮动摇杆 */
+    var msg = document.createElement('div');
+    msg.style.cssText = 'position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font:900 54px system-ui,sans-serif;color:#ffd045;text-shadow:0 5px 0 #c94f66,0 0 18px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap';
+    sh.root.appendChild(msg);
+    var exitBtn = document.createElement('button');
+    exitBtn.textContent = '🚪 下车';
+    exitBtn.style.cssText = 'position:absolute;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 48px);pointer-events:auto;border:0;padding:9px 14px;border-radius:18px;background:#8c7aa8;color:#fff;font:bold 15px system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer';
+    sh.root.appendChild(exitBtn);
+    var boostBtn = document.createElement('button');
+    boostBtn.innerHTML = '📯<br>冲刺';
+    boostBtn.style.cssText = 'position:absolute;right:20px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);width:84px;height:84px;border-radius:50%;pointer-events:auto;border:0;background:#ffa94d;color:#fff;font:bold 16px/1.25 system-ui,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.28);cursor:pointer;touch-action:none';
+    sh.root.appendChild(boostBtn);
+    var joy = document.createElement('div');
+    joy.style.cssText = 'position:absolute;width:128px;height:128px;border-radius:50%;background:rgba(255,246,232,.28);border:3px solid rgba(255,246,232,.7);display:none;pointer-events:none;transform:translate(-50%,-50%)';
+    joy.innerHTML = '<div style="position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#c94f66;border:3px solid #fff6e8;box-shadow:0 4px 0 rgba(0,0,0,.25)"></div>';
+    sh.root.appendChild(joy);
+    var J = { x: 0, y: 0, on: false }, keys = {}, joyId = null, joyX = 0, joyY = 0;
+    function onDown(ev) {
+      if (ev.target !== sh.cv && ev.target !== sh.root) return;
+      joyId = ev.pointerId; joyX = ev.clientX; joyY = ev.clientY; J.on = true; J.x = 0; J.y = 0;
+      joy.style.display = 'block'; joy.style.left = joyX + 'px'; joy.style.top = joyY + 'px';
+      joy.firstChild.style.transform = 'translate(0,0)';
+    }
+    function onMove(ev) {
+      if (ev.pointerId !== joyId) return;
+      var dx = ev.clientX - joyX, dy = ev.clientY - joyY, d = Math.hypot(dx, dy), max = 58;
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      J.x = dx / max; J.y = dy / max;
+      joy.firstChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }
+    function onUp(ev) {
+      if (ev.pointerId !== joyId) return;
+      joyId = null; J.on = false; J.x = 0; J.y = 0; joy.style.display = 'none';
+    }
+    sh.root.addEventListener('pointerdown', onDown);
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+    var kd = function (ev) {
+      var k = ev.key.toLowerCase();
+      if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].indexOf(k) >= 0) ev.preventDefault();
+      if (k === ' ' && !ev.repeat) doBoost();
+      keys[k] = 1;
+    };
+    var ku = function (ev) { keys[ev.key.toLowerCase()] = 0; };
+    addEventListener('keydown', kd); addEventListener('keyup', ku);
+    var t = 0, hits = 0, dead = false, last = performance.now(), tG = 0, shake = 0;
+    var camPos = new T.Vector3(0, 13, 20);
+    function doBoost() {
+      if (dead || me.bcd > 0) return;
+      me.boost = 0.7; me.bcd = 1.6;
+      me.vx += Math.sin(me.heading) * 9; me.vz += Math.cos(me.heading) * 9;
+      beep(392, 0.16, 'square', 0.05); beep(494, 0.16, 'square', 0.05, 0, 0.1); whoosh(0.4, 0.05);
+    }
+    boostBtn.addEventListener('pointerdown', function (ev) { ev.preventDefault(); ev.stopPropagation(); doBoost(); });
+    exitBtn.addEventListener('click', function () { close(); });
+    function close() {
+      if (dead) return; dead = true;
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+      sh.destroy();
+      try { if (H.bumpEnd) H.bumpEnd(hits); } catch (e) {}
+    }
+    sh.show();
+    function loop(now) {
+      if (sh.dead || dead) return;
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; tG += dt; t += dt;
+      e.tick(tG, dt);
+      var remain = Math.max(0, 60 - t);
+      if (remain <= 0) { msg.textContent = '时间到！'; setTimeout(close, 900); }
+      /* 玩家：摇杆方向加速 */
+      var mx = J.on ? J.x : 0, mz = J.on ? J.y : 0;
+      if (keys.a || keys.arrowleft) mx -= 1;
+      if (keys.d || keys.arrowright) mx += 1;
+      if (keys.w || keys.arrowup) mz -= 1;
+      if (keys.s || keys.arrowdown) mz += 1;
+      var ml = Math.hypot(mx, mz);
+      if (ml > 1) { mx /= ml; mz /= ml; ml = 1; }
+      me.boost = Math.max(0, me.boost - dt); me.bcd -= dt;
+      me.vx += mx * 26 * dt; me.vz += mz * 26 * dt;
+      var damp = Math.exp(-(ml > 0.12 ? 0.55 : 1.5) * dt);
+      me.vx *= damp; me.vz *= damp;
+      var sp = Math.hypot(me.vx, me.vz), maxSp = me.boost > 0 ? 17 : 12.5;
+      if (sp > maxSp) { me.vx *= maxSp / sp; me.vz *= maxSp / sp; sp = maxSp; }
+      if (sp > 0.6) {
+        var wantH = Math.atan2(me.vx, me.vz), dH = wantH - me.heading;
+        while (dH > Math.PI) dH -= Math.PI * 2; while (dH < -Math.PI) dH += Math.PI * 2;
+        me.heading += dH * Math.min(1, 7 * dt);
+      }
+      /* AI 乱开 + 偶尔冲玩家 */
+      cars.slice(1).forEach(function (car) {
+        car.cool -= dt; car.wt -= dt;
+        if (car.wt <= 0) { car.wt = R(0.8, 2.4); car.wa = Math.random() < 0.45 ? Math.atan2(me.x - car.x, me.z - car.z) : R(0, Math.PI * 2); }
+        car.vx += Math.sin(car.wa) * 13 * dt; car.vz += Math.cos(car.wa) * 13 * dt;
+        var cd2 = Math.exp(-0.8 * dt); car.vx *= cd2; car.vz *= cd2;
+        var cs = Math.hypot(car.vx, car.vz);
+        if (cs > 9.5) { car.vx *= 9.5 / cs; car.vz *= 9.5 / cs; }
+        if (cs > 0.6) {
+          var wh = Math.atan2(car.vx, car.vz), dh = wh - car.heading;
+          while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
+          car.heading += dh * Math.min(1, 5 * dt);
+        }
+      });
+      /* 移动 + 墙壁反弹 */
+      cars.forEach(function (car) {
+        car.x += car.vx * dt; car.z += car.vz * dt;
+        var q = (car.x * car.x) / (AX * AX) + (car.z * car.z) / (AZ * AZ);
+        if (q > 1) {
+          var nx = car.x / (AX * AX), nz = car.z / (AZ * AZ), nl = Math.hypot(nx, nz);
+          nx /= nl; nz /= nl;
+          var vn = car.vx * nx + car.vz * nz;
+          if (vn > 0) { car.vx -= 1.75 * vn * nx; car.vz -= 1.75 * vn * nz; if (car === me && vn > 5) { shake = 0.35; beep(160, 0.12, 'square', 0.05, 90); } }
+          var sc2 = 1 / Math.sqrt(q); car.x *= sc2; car.z *= sc2;
+        }
+        car.spin *= Math.exp(-2.2 * dt);
+        car.mesh.position.set(car.x, 0.22 + Math.abs(Math.sin(tG * 13 + car.x)) * Math.min(1, Math.hypot(car.vx, car.vz) / 10) * 0.05, car.z);
+        car.mesh.rotation.y = car.heading + car.spin;
+        car.mesh.rotation.z = clamp(-car.spin * 0.25, -0.2, 0.2);
+        car.mesh.userData.spark.material.color.setHex(Math.floor(tG * 9 + car.x) % 2 ? 0xfff6a0 : 0xffd045);
+        armsUp(car.mesh.userData.driver, car === me && me.boost > 0 ? 1 : 0.3);
+      });
+      /* 车车碰撞 */
+      for (var i = 0; i < cars.length; i++) for (var j = i + 1; j < cars.length; j++) {
+        var A = cars[i], B = cars[j], dx = B.x - A.x, dz = B.z - A.z, d2 = dx * dx + dz * dz;
+        if (d2 > 5.8 || d2 < 0.0001) continue;
+        var d = Math.sqrt(d2), nx2 = dx / d, nz2 = dz / d, overlap = 2.4 - d;
+        A.x -= nx2 * overlap / 2; A.z -= nz2 * overlap / 2;
+        B.x += nx2 * overlap / 2; B.z += nz2 * overlap / 2;
+        var rvx = B.vx - A.vx, rvz = B.vz - A.vz, vn2 = rvx * nx2 + rvz * nz2;
+        if (vn2 < 0) {
+          var imp = -vn2 * 0.92;
+          A.vx -= imp * nx2; A.vz -= imp * nz2;
+          B.vx += imp * nx2; B.vz += imp * nz2;
+          A.spin += R(-1, 1) * Math.min(1.6, imp * 0.22);
+          B.spin += R(-1, 1) * Math.min(1.6, imp * 0.22);
+          if ((A === me || B === me) && imp > 2.2) {
+            var other = A === me ? B : A;
+            if (other.cool <= 0) {
+              other.cool = 0.9; hits++; shake = 0.5;
+              burst((A.x + B.x) / 2, (A.z + B.z) / 2, 12);
+              beep(220, 0.14, 'square', 0.06, 110); whoosh(0.3, 0.05);
+              msg.textContent = '💥 ' + hits + ' 撞！';
+              setTimeout(function () { if (!dead && remain > 0) msg.textContent = ''; }, 650);
+            }
+          }
+        }
+      }
+      stars.forEach(function (st) {
+        if (st.userData.life <= 0) return;
+        st.userData.life -= dt; st.userData.v.y -= 11 * dt;
+        st.position.addScaledVector(st.userData.v, dt);
+        if (st.userData.life <= 0) st.position.y = -30;
+      });
+      sh.hud.textContent = '🚗 碰碰车 · ⏱ ' + Math.ceil(remain) + ' · 💥 ' + hits + ' 撞';
+      sh.setProgress(t / 60);
+      boostBtn.style.opacity = me.bcd > 0 ? 0.5 : 1;
+      shake *= Math.exp(-5 * dt);
+      var want = new T.Vector3(me.x * 0.72, 14.5, me.z * 0.72 + 17.5);
+      camPos.lerp(want, 1 - Math.exp(-4.5 * dt));
+      sh.camera.position.set(camPos.x + Math.sin(tG * 39) * shake * 0.35, camPos.y + Math.cos(tG * 44) * shake * 0.25, camPos.z);
+      sh.camera.up.set(0, 1, 0);
+      sh.camera.lookAt(me.x * 0.85, 0.8, me.z * 0.85 - 2.5);
+      sh.camera.fov = 56; sh.camera.updateProjectionMatrix();
+      sh.renderer.render(scene, sh.camera);
+      sh.raf = requestAnimationFrame(loop);
+    }
+    sh.raf = requestAnimationFrame(loop);
+    window.__ride3dState = { id: 'bump', shell: sh, me: me, cars: cars, J: J,
+      get hits() { return hits; },
+      setJoy: function (x, y) { J.on = true; J.x = x; J.y = y; },
+      clearJoy: function () { J.on = false; J.x = 0; J.y = 0; },
+      close: close };
     return true;
   }
 
   window.__ride3d = runRide;
+  window.__bump3d = bump3d;
+  window.__circus3d = runCircus;
+  window.__castle3d = runCastle;
   window.__ghost3d = runGhost;
   window.__kart3d = kart3d;
 })();
