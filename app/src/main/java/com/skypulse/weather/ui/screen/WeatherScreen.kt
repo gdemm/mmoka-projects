@@ -865,7 +865,11 @@ private fun WeatherContentBody(
     val capsuleItem = capsuleItems.getOrNull(capsuleIndex % maxOf(1, capsuleItems.size))
     // 冰冻霜效与积雪统一：当前或短时预报有雪才出现，预报没雪不显示；
     // 结冰预警本身不再触发。demoIce 仅 CI 截图演示。
-    val frostOn = snowCapLevel > 0 || demoIce
+    // 用户 2026-12-13 定滚动行为：向上滑动离开第一屏（顶部）特效消失，
+    // 回到顶部恢复（与胶囊收缩同一阈值）。
+    val effectsVisible = !capsuleCollapsed
+    val frostOn = (snowCapLevel > 0 || demoIce) && effectsVisible
+    val visibleSnowCapLevel = if (effectsVisible) snowCapLevel else 0
 
     val haptic = LocalHapticFeedback.current
     val pullRefreshState = rememberPullRefreshState(
@@ -900,7 +904,7 @@ private fun WeatherContentBody(
             .pullRefresh(pullRefreshState)
     ) {
         // 天气场景已移到最外层铺满整屏（见 CityDetail 分支），这里不再重复绘制
-        CompositionLocalProvider(LocalSnowCap provides snowCapLevel) {
+        CompositionLocalProvider(LocalSnowCap provides visibleSnowCapLevel) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
