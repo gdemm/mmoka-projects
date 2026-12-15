@@ -37,6 +37,15 @@ class CaiyunApiService @Inject constructor(
         if (source == WeatherDataSource.OPEN_METEO) {
             return OpenMeteoWeather.fetch(okHttpClient, longitude, latitude)
         }
+        if (source == WeatherDataSource.XIAOMI) {
+            return DomesticWeather.fetchXiaomi(okHttpClient, longitude, latitude)
+        }
+        if (source == WeatherDataSource.NMC) {
+            return DomesticWeather.fetchNmc(okHttpClient, longitude, latitude)
+        }
+        if (source == WeatherDataSource.TENCENT) {
+            return DomesticWeather.fetchTencent(okHttpClient, longitude, latitude)
+        }
         if (source == WeatherDataSource.QWEATHER) {
             return QWeatherWeather.fetch(
                 okHttpClient, longitude, latitude,

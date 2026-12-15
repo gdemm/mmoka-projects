@@ -196,6 +196,24 @@ fun SettingsScreen(
                             onClick = { onWeatherDataSourceChange(WeatherDataSource.QWEATHER); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
                         )
                         IosDivider()
+                        RadioItem(
+                            title = "小米天气（免 Key）",
+                            selected = settings.weatherDataSource == WeatherDataSource.XIAOMI,
+                            onClick = { onWeatherDataSourceChange(WeatherDataSource.XIAOMI); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
+                        )
+                        IosDivider()
+                        RadioItem(
+                            title = "中央气象台（免 Key）",
+                            selected = settings.weatherDataSource == WeatherDataSource.NMC,
+                            onClick = { onWeatherDataSourceChange(WeatherDataSource.NMC); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
+                        )
+                        IosDivider()
+                        RadioItem(
+                            title = "腾讯天气（免 Key）",
+                            selected = settings.weatherDataSource == WeatherDataSource.TENCENT,
+                            onClick = { onWeatherDataSourceChange(WeatherDataSource.TENCENT); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
+                        )
+                        IosDivider()
                         SimpleItem(
                             title = "彩云天气 Token",
                             subtitle = buildAnnotatedString {

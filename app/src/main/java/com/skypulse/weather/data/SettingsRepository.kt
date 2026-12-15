@@ -13,7 +13,7 @@ import javax.inject.Singleton
 enum class ThemeMode { LIGHT, DARK, SYSTEM }
 
 /** 天气数据源：自动=彩云优先、失败切 Open-Meteo；彩云=只用彩云；Open-Meteo=只用 Open-Meteo（免密钥） */
-enum class WeatherDataSource { AUTO, CAIYUN, OPEN_METEO, QWEATHER }
+enum class WeatherDataSource { AUTO, CAIYUN, OPEN_METEO, QWEATHER, XIAOMI, NMC, TENCENT }
 
 data class WeatherSettings(
     val rainAlert: Boolean = true,
