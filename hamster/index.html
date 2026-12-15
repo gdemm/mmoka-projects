@@ -1252,7 +1252,7 @@ function layout(){
  const tH=$('.x-top').offsetHeight||120;L.wt=tH+4;const bH=$('.x-bottom').offsetHeight||150,top=tH,bot=H-bH,av=Math.max(220,bot-top);
  s=clamp(Math.min(W/400,av/430),.55,1.6);
  L.floor=top+av*.46;L.gy0=L.floor+26*s;L.gy1=Math.max(L.gy0+20,bot-12*s);
- WW=Math.max(W,Math.round(720*s));WW1=WW;/* 客厅缩小不留空:约720*s宽,五件套铺满 */const X=WW;
+ WW=Math.max(Math.round(W*1.15),Math.round(840*s));WW1=WW;/* 客厅再大一点:横屏约1.15屏/竖屏约840*s,五件套铺开 */const X=WW;
  L.house={x:X*.07,y:L.floor+16*s};L.wheel={x:X*.92,R:46*s,base:L.floor+18*s};L.wheel.y=L.wheel.base-L.wheel.R-8*s;
  L.bottle={x:X*.40,y:L.floor-22*s};L.bowl={x:X*.35,y:L.gy1-14*s};L.tray={x:X*.52,y:(L.gy0+L.gy1)/2+6*s};
  L.flower={x:X*.20,y:L.floor+4*s};L.bed={x:X*.765,y:L.gy1-12*s};L.tunnel={x:X*.14,y:L.gy1-10*s};L.hammock={x:X*.63,y:L.floor-78*s};
@@ -4218,15 +4218,15 @@ return api;})();
 let _wl=performance.now();
 WX.onThunder=function(){try{tone(70,1.1,'sawtooth',35,.13);tone(110,.6,'triangle',50,.08,.05)}catch(e){}};
 /* 落地窗位置（世界坐标） */
-function fwList(){if(S.fl===0)return[WW*.3,WW*.75];if(S.fl===1)return[WW2*.50];return[]}
-function fwRect(x){const top=L.wt+6*s,bot=L.floor-4*s,w=Math.min(300*s,W*.72);return{x:x-w/2,y:top,w:w,h:bot-top}}
+function fwList(){if(S.fl===0)return[WW*.52];if(S.fl===1)return[WW2*.50];return[]}/* 客厅玻璃统一一大块 */
+function fwRect(x){const top=L.wt+6*s,bot=L.floor-4*s,w=S.fl===0?WW*.70:Math.min(300*s,W*.72);return{x:x-w/2,y:top,w:w,h:bot-top}}
 function drawFW(c,x){const r=fwRect(x);
  WX.drawView(c,r.x,r.y,r.w,r.h,s,T);
  /* 玻璃反光 */
  c.save();c.globalAlpha=.18;c.fillStyle='#fff';c.beginPath();c.moveTo(r.x+r.w*.12,r.y);c.lineTo(r.x+r.w*.32,r.y);c.lineTo(r.x+r.w*.12,r.y+r.h*.45);c.lineTo(r.x,r.y+r.h*.45);c.lineTo(r.x,r.y+r.h*.15);c.closePath();c.fill();c.restore();
  /* 窗框 */
  c.strokeStyle='#FFFFFF';c.lineWidth=7*s;rr(c,r.x,r.y,r.w,r.h,6*s);c.stroke();
- c.lineWidth=5*s;c.beginPath();c.moveTo(r.x+r.w/2,r.y);c.lineTo(r.x+r.w/2,r.y+r.h);c.moveTo(r.x,r.y+r.h*.3);c.lineTo(r.x+r.w,r.y+r.h*.3);c.stroke();
+ if(S.fl!==0){c.lineWidth=5*s;c.beginPath();c.moveTo(r.x+r.w/2,r.y);c.lineTo(r.x+r.w/2,r.y+r.h);c.moveTo(r.x,r.y+r.h*.3);c.lineTo(r.x+r.w,r.y+r.h*.3);c.stroke()}/* 客厅整块玻璃无分隔 */
  c.strokeStyle='rgba(150,100,110,.35)';c.lineWidth=1.5*s;rr(c,r.x-4*s,r.y-4*s,r.w+8*s,r.h+8*s,8*s);c.stroke();
  /* 窗帘 */
  const sw=Math.sin(T*.8)*3*s;for(const sd of[-1,1]){const ex=sd<0?r.x:r.x+r.w;c.beginPath();c.moveTo(ex-sd*-18*s,r.y-16*s);c.quadraticCurveTo(ex+sd*(18*s)+sw,r.y+r.h*.5,ex+sd*(6*s),r.y+r.h+4*s);c.lineTo(ex+sd*30*s,r.y+r.h+4*s);c.lineTo(ex+sd*30*s,r.y-16*s);c.closePath();c.fillStyle=S.fl?'#A9C8F5':'#FFB3C8';c.fill();
