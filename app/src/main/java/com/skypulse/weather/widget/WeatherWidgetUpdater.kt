@@ -536,7 +536,7 @@ object WeatherWidgetUpdater {
             }
 
             // Check premium status
-            val membershipRepository = MembershipRepository(context)
+            val membershipRepository = MembershipRepository()
             val isPremium = membershipRepository.isPremium.value
             
             // If not premium, show locked state
@@ -785,7 +785,7 @@ object WeatherWidgetUpdater {
             }
 
             // Check premium status
-            val membershipRepository = MembershipRepository(context)
+            val membershipRepository = MembershipRepository()
             val isPremium = membershipRepository.isPremium.value
             
             // If not premium, show locked state
