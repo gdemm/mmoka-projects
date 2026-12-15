@@ -12,6 +12,11 @@ Android 天气应用，Kotlin + Jetpack Compose。全屏沉浸式天气场景，
 - 下雪时卡片霜冻特效
 - 应用内检查更新
 
+## 天气 API
+
+- **彩云天气**：主数据源，实时天气、短临降水、逐小时预报、3 天逐日预报、气象预警。需自备彩云 API Token，在 App 设置里填入。
+- **Open-Meteo**：免费补充源，把逐日预报从 3 天补齐到 15 天，无需 Token。
+
 ## 下载
 
 最新版 APK：https://xibu.mokaa.ccwu.cc/tianqi/v1/latest
