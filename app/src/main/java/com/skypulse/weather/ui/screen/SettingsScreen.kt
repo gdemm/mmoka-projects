@@ -173,15 +173,14 @@ fun SettingsScreen(
                     SectionHeader("数据源")
                     var sourceExpanded by remember { mutableStateOf(false) }
                     val sourceOptions = listOf(
-                        WeatherDataSource.AUTO to "自动",
+                        WeatherDataSource.AUTO to "彩云天气",
                         WeatherDataSource.XIAOMI to "小米天气",
                         WeatherDataSource.NMC to "中央气象台",
                         WeatherDataSource.TENCENT to "腾讯天气",
                         WeatherDataSource.OPEN_METEO to "Open-Meteo",
-                        WeatherDataSource.CAIYUN to "彩云天气",
                         WeatherDataSource.QWEATHER to "和风天气"
                     )
-                    val currentSourceLabel = sourceOptions.firstOrNull { it.first == settings.weatherDataSource }?.second ?: "自动"
+                    val currentSourceLabel = sourceOptions.firstOrNull { it.first == settings.weatherDataSource }?.second ?: "彩云天气"
                     IosCard {
                         SimpleItem(
                             title = "天气源",
@@ -204,7 +203,7 @@ fun SettingsScreen(
                                     selected = settings.weatherDataSource == source,
                                     onClick = {
                                         onWeatherDataSourceChange(source)
-                                        sourceExpanded = source == WeatherDataSource.QWEATHER || source == WeatherDataSource.CAIYUN
+                                        sourceExpanded = source == WeatherDataSource.QWEATHER || source == WeatherDataSource.AUTO
                                         Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show()
                                     }
                                 )
