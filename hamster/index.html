@@ -1256,7 +1256,7 @@ function layout(){
  L.house={x:X*.07,y:L.floor+16*s};L.wheel={x:X*.92,R:46*s,base:L.floor+18*s};L.wheel.y=L.wheel.base-L.wheel.R-8*s;
  L.bottle={x:X*.40,y:L.floor-22*s};L.bowl={x:X*.35,y:L.gy1-14*s};L.tray={x:X*.52,y:(L.gy0+L.gy1)/2+6*s};
  L.flower={x:X*.20,y:L.floor+4*s};L.bed={x:X*.765,y:L.gy1-12*s};L.tunnel={x:X*.14,y:L.gy1-10*s};L.hammock={x:X*.63,y:L.floor-78*s};
- fac();fac2();fac3();fac4();L._pk=0;if(S.fl)WW=WWf(S.fl);
+ fac();fac2();fac3();{const _w1=WW1;fac4();WW1=_w1;if(!S.fl)WW=WW1}/* 客厅仓鼠乐园已删:fac4对象仅供大型游乐场,不扩宽不绘制一楼 */L._pk=0;if(S.fl)WW=WWf(S.fl);
  if(!ham.x){ham.x=WW/2;ham.y=(L.gy0+L.gy1)/2}
  ham.x=clamp(ham.x,30*s,WW-30*s);ham.y=clamp(ham.y,L.gy0,L.gy1);camX=clamp(ham.x-W/2,0,WW-W);
 }
@@ -1877,8 +1877,7 @@ function drawBump(c){const k=L.bump,{x,y,w,h}=k;pshadow(c,x,y+h/2,w*.55);
   c.strokeStyle='#666';c.lineWidth=2*s;c.beginPath();c.moveTo(cx-d*12*s,cy-16*s);c.lineTo(cx-d*12*s,cy-58*s);c.stroke();if(((T*6+cr.x)|0)%3===0){c.font=`${12*s}px ${EMO}`;c.textAlign='center';c.textBaseline='bottom';c.fillText('⚡',cx-d*12*s,cy-56*s)}}
  c.strokeStyle='#555';c.lineWidth=1*s;c.beginPath();c.rect(x-w/2,y-h/2-48*s,w,2*s);c.stroke();
  c.font=`bold ${15*s}px sans-serif`;c.textAlign='center';c.textBaseline='middle';rr(c,x-46*s,y-h/2-70*s,92*s,22*s,11*s);c.fillStyle='#FFF6E8';c.fill();c.fillStyle='#C94F66';c.fillText('🚗 碰碰车',x,y-h/2-59*s)}
-FAC.push(['park',()=>L.gy0-1,drawPark],['carou',()=>L.carou.y,drawCarou],['ferris',()=>L.ferris.y,drawFerris],['bump',()=>L.bump.y+L.bump.h/2,drawBump]);
-Object.assign(FACX,{park:()=>camX+W/2,carou:()=>L.carou.x,sand:()=>L.sand.x,rock:()=>L.rock.x,train:()=>L.train.x,ferris:()=>L.ferris.x,bump:()=>L.bump.x});
+/* 仓鼠乐园设施已删 */
 function useCarou(){const k=L.carou;goTo(k.x+70*s,k.y+10*s,()=>{ham.on='carou';SFX.whee&&SFX.whee();startM('carou',10,()=>{ham.x=k.x+70*s;ham.y=k.y+10*s;ham.jump=1;hearts(4);add('happy',18);reward('play')})})}
 function useSand(){const k=L.sand;goTo(k.x-18*s,k.y+8*s,()=>{ham.on='sand';SFX.rustle&&SFX.rustle();startM('dig',3,()=>{if(L.cast===0)L.cshape=(Math.random()*CSH.length)|0;L.cast=Math.min(3,L.cast+1);hearts(3);add('happy',14);add('clean',-8);reward('play');if(L.cast>=3)confetti&&confetti();ftext(L.cast>=3?'超大'+['城堡','天守阁','铁塔','神殿','鸟居'][L.cshape%5]+'！':'堆沙子！',ham.x,ham.y-hr()*2.4,'#C98B4C');clearTimeout(useSand.t);useSand.t=setTimeout(()=>{L.cast=0},240000)})})}
 function useRock(){const k=L.rock;goTo(k.x,k.y+6*s,()=>{ham.on='rock';ham.dir=1;startM('rock',4.5,()=>{ham.jump=1;hearts(3);add('happy',14);reward('play')})})}
@@ -3689,7 +3688,7 @@ function drawF2(c,front){const f=L.f2;const items=[
  for(const [id,yy,fn] of items){if(front?yy>ham.y:yy<=ham.y)fn()}}
 function stairsOf(f){return f===0?L.stairs:f===1?L.f2.up:GF[f].up}
 function holeOf(f){return f===1?L.f2.hole:GF[f].hole}
-const FLN=Array.from({length:TOPF+1},(_,i)=>i<4?['一楼','二楼','三楼','四楼'][i]:(i+1)+'楼'),FLD0=['','二楼：卧室、书架、望远镜、沙发、衣柜','三楼：大商场，逛街、买衣服、吃美食','四楼：学校，上课、玩花园'];for(const k in GF)if(+k>=200)FLN[k]=GF[k].name;const FLD=i=>i===0?'一楼：客厅和游乐场':FLD0[i]||FLN[i]+'：'+GF[i].name;
+const FLN=Array.from({length:TOPF+1},(_,i)=>i<4?['一楼','二楼','三楼','四楼'][i]:(i+1)+'楼'),FLD0=['','二楼：卧室、书架、望远镜、沙发、衣柜','三楼：大商场，逛街、买衣服、吃美食','四楼：学校，上课、玩花园'];for(const k in GF)if(+k>=200)FLN[k]=GF[k].name;const FLD=i=>i===0?'一楼：客厅':FLD0[i]||FLN[i]+'：'+GF[i].name;
 function goUpFrom(f,cb){const st=stairsOf(f);if(!st){toast('已经是顶楼啦');return}if(f<200){goFloor(f+1,cb);return}BUMP['st'+st.x]=T;goTo(st.x-30*s,st.base+6*s,()=>{ham.dir=1;ham.st=st;startM('stairs',1.6,()=>{fade=1;setTimeout(()=>{S.fl=f+1;WW=WWf(S.fl);const h=holeOf(S.fl);ham.x=h.x+90*s;ham.y=h.y;camX=clamp(ham.x-W/2,0,WW-W);idle(.6);ham.jump=1;toast(FLD(S.fl),2400);cb&&setTimeout(cb,300)},250)})})}
 function goUp(){goUpFrom(S.fl)}
 function goDown(cb){if(!S.fl){cb&&cb();return}if(S.fl>=200){goFloor(0,cb);return}if(1){goFloor(S.fl-1,cb);return}const h=holeOf(S.fl);goTo(h.x+80*s,h.y,()=>{fade=1;setTimeout(()=>{S.fl--;WW=WWf(S.fl);const st=stairsOf(S.fl);ham.x=st.x-40*s;ham.y=st.base+10*s;camX=clamp(ham.x-W/2,0,WW-W);idle(.4);ham.jump=1;cb&&setTimeout(cb,300)},250)})}
@@ -3976,7 +3975,7 @@ function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo()
  if(a==='feed')menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
  else if(a==='drink')drink();
  else if(a==='play'){const F1=fn=>()=>{if(S.fl)goFloor(0,()=>setTimeout(fn,250));else fn()};
- if(S.fl===0){menu('🎢 一楼',[[FE.wheel[0],FE.wheel[1],F1(wheel)],['🎠','旋转木马',F1(useCarou)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['🏎️','卡丁车',useKart],['🚗','碰碰车',useBump],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
+ if(S.fl===0){menu('🎢 一楼',[[FE.wheel[0],FE.wheel[1],F1(wheel)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['🏎️','卡丁车',useKart],['🚗','碰碰车',useBump],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
  else if(a==='bath')bath();
  else if(a==='pet'){if(SP==='ham'){if(S.sleeping)wake();rpView()}else pet()}
  else if(a==='sleep'){if(S.sleeping){wake()}else{S.bowl=null;S.tray=false;S.ball=null;goSleep(1)}}
