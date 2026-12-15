@@ -1252,7 +1252,7 @@ function layout(){
  const tH=$('.x-top').offsetHeight||120;L.wt=tH+4;const bH=$('.x-bottom').offsetHeight||150,top=tH,bot=H-bH,av=Math.max(220,bot-top);
  s=clamp(Math.min(W/400,av/430),.55,1.6);
  L.floor=top+av*.46;L.gy0=L.floor+26*s;L.gy1=Math.max(L.gy0+20,bot-12*s);
- WW=Math.round(W*6.5);WW1=WW;const X=WW;
+ WW=Math.max(W,Math.round(720*s));WW1=WW;/* 客厅缩小不留空:约720*s宽,五件套铺满 */const X=WW;
  L.house={x:X*.07,y:L.floor+16*s};L.wheel={x:X*.92,R:46*s,base:L.floor+18*s};L.wheel.y=L.wheel.base-L.wheel.R-8*s;
  L.bottle={x:X*.40,y:L.floor-22*s};L.bowl={x:X*.35,y:L.gy1-14*s};L.tray={x:X*.52,y:(L.gy0+L.gy1)/2+6*s};
  L.flower={x:X*.20,y:L.floor+4*s};L.bed={x:X*.765,y:L.gy1-12*s};L.tunnel={x:X*.14,y:L.gy1-10*s};L.hammock={x:X*.63,y:L.floor-78*s};
@@ -1682,7 +1682,7 @@ function fac(){const X=WW;
  L.seesaw={x:X*.70,y:L.gy0+(L.gy1-L.gy0)*.45};L.bridge={x:X*.585,y:L.gy1-24*s,span:140*s,h:42*s};L.hay={x:X*.835,y:L.gy1-18*s};}
 function WY(k){return L.wt+(L.floor-L.wt)*(.15+k*1.2)}
 function drawWallDecor(c){const F=L.floor; /* 一楼客厅基础款: 只留窗户, 墙饰/挂画/时钟/置物架已删 */
- for(const fx of[.23,.54,.88]){const x=WW*fx,y=WY(.40),w=Math.min(190*s,W*.48),h=Math.min(150*s,(L.floor-L.wt)*.5);
+ for(const fx of(S.fl===0?[.30,.72]:[.23,.54,.88])){const x=WW*fx,y=WY(.40),w=Math.min(190*s,W*.48,WW*.36),h=Math.min(150*s,(L.floor-L.wt)*.5);
   let g=c.createLinearGradient(0,y-h/2,0,y+h/2);g.addColorStop(0,S.sleeping?'#2B2F6B':'#8FD3FF');g.addColorStop(1,S.sleeping?'#4B3C82':'#D8F1FF');
   rr(c,x-w/2,y-h/2,w,h,8*s);c.fillStyle=g;c.fill();
   if(S.sleeping){c.font=`${18*s}px ${EMO}`;c.textAlign='center';c.fillText('🌙',x+30*s,y-18*s)}else{const cx2=x-30*s+((T*6)%80)*s*.5;ell(c,cx2,y-14*s,16*s,7*s,'#fff');ell(c,cx2+10*s,y-19*s,10*s,7*s,'#fff');ell(c,x+32*s,y-24*s,11*s,11*s,'#FFE27A')}
@@ -1758,7 +1758,7 @@ function upFac(dt){{const pk=!!(GF[S.fl]&&GF[S.fl].park);if(pk!==!!L._pk)parkSwa
 window.__cam=()=>camX;window.__RS=()=>RS;window.__rset=()=>restSet();window.__h={ham:()=>ham,goFloor:(n)=>goFloor(n),gAct:it=>gAct(it),GFx:()=>GF,boatGo:i=>boatGame(i),boatMenu:()=>boatMenu(),chickenGame:()=>chickenGame(),aramGame:()=>aramGame(),car:()=>L.car,drive:(i,man,cg)=>{setTrip(i);if(cg)L.cargo=CARGO[0];useCar(i!=null?1:0,man)},tripGo:i=>{setTrip(i);useCar(1)},tripMenu:()=>tripMenu(),useCar:()=>useCar(),kgLesson:i=>kgLesson(KGL[i]),kgMenu:()=>kgMenu(),shootGame:()=>shootGame(),ringGame:()=>ringGame(),mallBuy:(i,j)=>mallBuy(i,mallG(i)[j]),mallShop:i=>mallShop(i),cTk:()=>cTrack(),pk:n=>({coaster:useCoaster,drop:useDrop,pirate:usePirate,cups:useCups,swinger:useSwinger,pend:usePend,flume:useFlume,kart:useKart,balloon:useBalloon,zip:useZip,ghost:useGhost,tram:useTram})[n](),elvClick:()=>elv.onclick(),goFloor,gAct,GF,S:()=>S,goUp,goDown,f2act,useTramp,useTower,usePool,usePiano,useGarden,startM:(m,d)=>startM(m,d),useSlide,useSwing,useSeesaw,useBridge,useHay,hideSeek,bellyUp,tickle,spinJump,callHam,ham:()=>ham,setCam:v=>{camX=v;followT=99},L:()=>L,S};
 
 /* ---------- more facilities (big room) ---------- */
-function fac2(){const k=3.4/5,X=WW;['house','wheel','bottle','bowl','tray','flower','bed','tunnel','hammock','swing','seesaw','bridge','hay'].forEach(n=>{if(L[n])L[n].x*=k});L.slide.x0*=k;/* 一楼客厅只留基础: 小屋/食盆/水壶/小床/跑轮排开 */L.house.x=X*.08;L.bowl.x=X*.30;L.bottle.x=X*.37;L.tray.x=X*.335;L.bed.x=X*.58;L.wheel.x=X*.82;
+function fac2(){const k=3.4/5,X=WW;['house','wheel','bottle','bowl','tray','flower','bed','tunnel','hammock','swing','seesaw','bridge','hay'].forEach(n=>{if(L[n])L[n].x*=k});L.slide.x0*=k;/* 一楼客厅只留基础: 小屋/食盆/水壶/小床/跑轮排开 */L.house.x=X*.10;L.bowl.x=X*.31;L.bottle.x=X*.40;L.tray.x=X*.355;L.bed.x=X*.61;L.wheel.x=X*.87;
  const gm=(L.gy0+L.gy1)/2;L.tramp={x:X*.705,y:gm+10*s};L.tower={x:X*.79,base:L.gy0+26*s};L.pool={x:X*.85,y:L.gy1-26*s};L.piano={x:X*.90,y:L.gy0+30*s,w:150*s};L.garden={x:X*.885,y:gm+20*s};}
 function drawTramp(c){const {x,y}=L.tramp,d=ham.mode==='bounce'&&ham.z<4*s?6*s:0;pshadow(c,x,y+6*s,70*s);
  c.strokeStyle='#5B8FD9';c.lineWidth=4*s;for(const dx of[-48,-18,18,48]){c.beginPath();c.moveTo(x+dx*s,y-8*s);c.lineTo(x+dx*s*1.05,y+6*s);c.stroke()}
@@ -3653,7 +3653,7 @@ function bigPark(c,X){const y0=L.gy0,F=L.floor;
 function drawGDecor(c){const G=GF[S.fl],F=L.floor,X=WWf(S.fl);if(G.mall){try{drawMall(c)}catch(e){console.warn(e)}return}if(G.park)try{bigPark(c,X)}catch(e){console.warn(e)}if(G.sky){for(let i=0;i<8;i++){const x=(i*X/8+T*8*s)%X,y=F*(.18+(i%3)*.12);ell(c,x,y,40*s,14*s,'rgba(255,255,255,.9)');ell(c,x+20*s,y-8*s,26*s,14*s,'rgba(255,255,255,.9)')}
   c.font=`${50*s}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText('☀️',X*.2,WY(.22));if(G.kg)try{drawKG(c)}catch(e){console.warn(e)}if(G.out){c.font=`${54*s}px ${EMO}`;c.textBaseline='bottom';if(!G.nodeco)for(let i=0;i<10;i++){const x=X*(.05+i*.1)+((i*37)%50)*s;if(x<camX-80*s||x>camX+W+80*s)continue;c.fillText(G.deco[i%G.deco.length],x,F+4*s)}}}
  else{for(const [fx,e] of G.deco.map((e,i)=>[.32+i*.16,e])){c.font=`${36*s}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,X*fx,WY(.3))}}}
-function fac3(){WW2=Math.round(W*3.6);WW3=Math.round(W*4);const X=WW2,gm=(L.gy0+L.gy1)/2;L.stairs={x:W*6.05,base:L.floor+6*s};
+function fac3(){WW2=Math.round(W*3.6);WW3=Math.round(W*4);const X=WW2,gm=(L.gy0+L.gy1)/2;L.stairs={x:WW1-55*s,base:L.floor+6*s};
  L.f2={hole:{x:X*.11,y:L.gy1-30*s},bed:{x:X*.27,y:L.gy0+40*s},shelf:{x:X*.42,y:L.gy0+6*s},tele:{x:X*.56,y:L.gy0+30*s},sofa:{x:X*.68,y:gm+30*s},robe:{x:X*.79,y:L.gy0+10*s},up:{x:X*.92,base:L.floor+6*s}};
  for(const f in GF){const G=GF[f];G.hole={x:WW3*(G.wm?.05:.10),y:L.gy1-30*s};if(+f<TOPF)G.up={x:G.wm?Math.round(WW3*G.wm)*.97:WW3*.92,base:L.floor+6*s};for(const it of G.items){it.x=(G.wm?Math.round(WW3*G.wm):WW3)*it.fx;it.y=it.fy==='b'?L.gy0+10*s:it.fy==='m'?gm+20*s:L.gy1-14*s}}}
 function drawStairs(c){drawStairsAt(c,L.stairs.x,L.stairs.base,'⬆ 二楼')}
@@ -4218,7 +4218,7 @@ return api;})();
 let _wl=performance.now();
 WX.onThunder=function(){try{tone(70,1.1,'sawtooth',35,.13);tone(110,.6,'triangle',50,.08,.05)}catch(e){}};
 /* 落地窗位置（世界坐标） */
-function fwList(){if(S.fl===0)return[W*3.2,W*7.3];if(S.fl===1)return[WW2*.50];return[]}
+function fwList(){if(S.fl===0)return[WW*.3,WW*.75];if(S.fl===1)return[WW2*.50];return[]}
 function fwRect(x){const top=L.wt+6*s,bot=L.floor-4*s,w=Math.min(300*s,W*.72);return{x:x-w/2,y:top,w:w,h:bot-top}}
 function drawFW(c,x){const r=fwRect(x);
  WX.drawView(c,r.x,r.y,r.w,r.h,s,T);
@@ -4236,7 +4236,7 @@ function drawFW(c,x){const r=fwRect(x);
  rr(c,r.x-10*s,r.y+r.h-2*s,r.w+20*s,8*s,3*s);c.fillStyle='#F2C084';c.fill();
  if(WX.k==='snow'){c.fillStyle='rgba(255,255,255,.95)';rr(c,r.x+4*s,r.y+r.h-9*s,r.w-8*s,6*s,3*s);c.fill()}}
 /* 小窗也显示天气 */
-function drawSmallWins(c){for(const fx of[.23,.54,.88]){const x=WW*fx,y=WY(.40),w=Math.min(190*s,W*.48),h=Math.min(150*s,(L.floor-L.wt)*.5);
+function drawSmallWins(c){for(const fx of(S.fl===0?[.30,.72]:[.23,.54,.88])){const x=WW*fx,y=WY(.40),w=Math.min(190*s,W*.48,WW*.36),h=Math.min(150*s,(L.floor-L.wt)*.5);
  WX.drawView(c,x-w/2,y-h/2,w,h,s,T);
  c.lineWidth=6*s;c.strokeStyle='#FFFFFF';rr(c,x-w/2,y-h/2,w,h,8*s);c.stroke();c.lineWidth=4*s;c.beginPath();c.moveTo(x,y-h/2);c.lineTo(x,y+h/2);c.moveTo(x-w/2,y-h*.1);c.lineTo(x+w/2,y-h*.1);c.stroke();rr(c,x-w/2-10*s,y+h/2-2*s,w+20*s,9*s,4*s);c.fillStyle='#F2C084';c.fill();if(WX.k==='snow'){c.fillStyle='#fff';rr(c,x-w/2+4*s,y+h/2-9*s,w-8*s,6*s,3*s);c.fill()}c.font=`${20*s}px ${EMO}`;c.textAlign='center';c.textBaseline='bottom';c.fillText('🪴',x-w/2+14*s,y+h/2);c.fillText('🌷',x+w/2-14*s,y+h/2)}}
 const _w1=drawWallDecor;drawWallDecor=function(c){_w1(c);try{if(!S.sleeping)drawSmallWins(c);for(const x of fwList())if(x>camX-260*s&&x<camX+W+260*s)drawFW(c,x)}catch(e){console.warn(e)}};
