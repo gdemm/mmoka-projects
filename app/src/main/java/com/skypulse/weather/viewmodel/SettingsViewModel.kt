@@ -6,6 +6,7 @@ import com.skypulse.weather.data.DebugWeatherPreset
 import com.skypulse.weather.data.MembershipRepository
 import com.skypulse.weather.data.SettingsRepository
 import com.skypulse.weather.data.ThemeMode
+import com.skypulse.weather.data.WeatherDataSource
 import com.skypulse.weather.data.WeatherSettings
 import com.skypulse.weather.notification.WeatherNotificationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -56,6 +57,7 @@ class SettingsViewModel @Inject constructor(
     fun setWindCapsuleEnabled(enabled: Boolean) = settingsRepository.setWindCapsuleEnabled(enabled)
     fun setWindCapsuleMinLevel(level: Int) = settingsRepository.setWindCapsuleMinLevel(level)
     fun setThemeMode(mode: ThemeMode) = settingsRepository.setThemeMode(mode)
+    fun setWeatherDataSource(source: WeatherDataSource) = settingsRepository.setWeatherDataSource(source)
 
     /** 设置页底部版本号双击开启开发者选项，返回是否刚刚开启 */
     fun onVersionDoubleTap(): Boolean = settingsRepository.enableDeveloperMode()

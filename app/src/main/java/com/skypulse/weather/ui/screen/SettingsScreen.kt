@@ -44,6 +44,7 @@ import androidx.core.net.toUri
 import com.skypulse.weather.BuildConfig
 import com.skypulse.weather.data.DebugWeatherPreset
 import com.skypulse.weather.data.ThemeMode
+import com.skypulse.weather.data.WeatherDataSource
 import com.skypulse.weather.data.WeatherSettings
 import com.skypulse.weather.ui.theme.*
 import com.skypulse.weather.viewmodel.UpdateCheckResult
@@ -70,6 +71,7 @@ fun SettingsScreen(
     onShowCardMinutelyChange: (Boolean) -> Unit,
     onShowCardTyphoonChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onWeatherDataSourceChange: (WeatherDataSource) -> Unit = {},
     onCapsuleEnabledChange: (Boolean) -> Unit = {},
     onWindCapsuleEnabledChange: (Boolean) -> Unit = {},
     onWindCapsuleMinLevelChange: (Int) -> Unit = {},
@@ -162,6 +164,24 @@ fun SettingsScreen(
                     }
                     SectionHeader("数据源")
                     IosCard {
+                        RadioItem(
+                            title = "自动（彩云优先，失败切换）",
+                            selected = settings.weatherDataSource == WeatherDataSource.AUTO,
+                            onClick = { onWeatherDataSourceChange(WeatherDataSource.AUTO); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
+                        )
+                        IosDivider()
+                        RadioItem(
+                            title = "彩云天气",
+                            selected = settings.weatherDataSource == WeatherDataSource.CAIYUN,
+                            onClick = { onWeatherDataSourceChange(WeatherDataSource.CAIYUN); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
+                        )
+                        IosDivider()
+                        RadioItem(
+                            title = "Open-Meteo（免密钥）",
+                            selected = settings.weatherDataSource == WeatherDataSource.OPEN_METEO,
+                            onClick = { onWeatherDataSourceChange(WeatherDataSource.OPEN_METEO); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
+                        )
+                        IosDivider()
                         SimpleItem(
                             title = "彩云天气 Token",
                             subtitle = buildAnnotatedString {

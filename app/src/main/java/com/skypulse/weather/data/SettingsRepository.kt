@@ -12,6 +12,9 @@ import javax.inject.Singleton
 
 enum class ThemeMode { LIGHT, DARK, SYSTEM }
 
+/** 天气数据源：自动=彩云优先、失败切 Open-Meteo；彩云=只用彩云；Open-Meteo=只用 Open-Meteo（免密钥） */
+enum class WeatherDataSource { AUTO, CAIYUN, OPEN_METEO }
+
 data class WeatherSettings(
     val rainAlert: Boolean = true,
     val warningAlert: Boolean = true,
@@ -30,6 +33,7 @@ data class WeatherSettings(
     val windCapsuleEnabled: Boolean = true,
     val windCapsuleMinLevel: Int = 6,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val weatherDataSource: WeatherDataSource = WeatherDataSource.AUTO,
     val developerModeEnabled: Boolean = false,
     val debugWeatherPreset: DebugWeatherPreset? = null
 )
@@ -78,6 +82,13 @@ class SettingsRepository @Inject constructor(
         _settings.value = readSettings()
     }
 
+    fun setWeatherDataSource(source: WeatherDataSource) {
+        prefs.edit().putString(KEY_WEATHER_DATA_SOURCE, source.name).apply()
+        _settings.value = readSettings()
+    }
+
+    fun weatherDataSource(): WeatherDataSource = _settings.value.weatherDataSource
+
     fun caiyunToken(): String = prefs.getString(KEY_CAIYUN_TOKEN, "")?.trim().orEmpty()
 
     fun setDeveloperModeEnabled(enabled: Boolean) = updateBoolean(KEY_DEVELOPER_MODE_ENABLED, enabled)
@@ -125,6 +136,9 @@ class SettingsRepository @Inject constructor(
         themeMode = try {
             ThemeMode.valueOf(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
         } catch (_: Exception) { ThemeMode.SYSTEM },
+        weatherDataSource = try {
+            WeatherDataSource.valueOf(prefs.getString(KEY_WEATHER_DATA_SOURCE, WeatherDataSource.AUTO.name) ?: WeatherDataSource.AUTO.name)
+        } catch (_: Exception) { WeatherDataSource.AUTO },
         developerModeEnabled = prefs.getBoolean(KEY_DEVELOPER_MODE_ENABLED, false),
         debugWeatherPreset = DebugWeatherPreset.fromName(prefs.getString(KEY_DEBUG_WEATHER_PRESET, null))
     )
@@ -145,6 +159,7 @@ class SettingsRepository @Inject constructor(
         private const val KEY_SHOW_CARD_MINUTELY = "show_card_minutely"
         private const val KEY_SHOW_CARD_TYPHOON = "show_card_typhoon"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_WEATHER_DATA_SOURCE = "weather_data_source"
         private const val KEY_CAPSULE_ENABLED = "capsule_enabled"
         private const val KEY_WIND_CAPSULE_ENABLED = "wind_capsule_enabled"
         private const val KEY_WIND_CAPSULE_MIN_LEVEL = "wind_capsule_min_level"
