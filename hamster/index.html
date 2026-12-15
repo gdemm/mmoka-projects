@@ -3997,7 +3997,10 @@ function jobInfo(){const J=JOBS.find(j=>j.id===S.job.id)||JOBS[0],l=Math.max(0,S
 function jobTick(){if(!S.job||Date.now()<S.job.end)return;const J=JOBS.find(j=>j.id===S.job.id)||JOBS[0];S.job=null;S.seeds+=J.sd;S.hearts+=J.ht;add('energy',-15);add('hunger',-12);S.exp+=J.ht*3;idle(.5);ham.jump=1;
  if(S.fl){S.fl=0;WW=WWf(0);ham.x=W/2;ham.y=(L.gy0+L.gy1)/2;camX=0}SFX.chime();hearts(5);ui();save();
  setTimeout(()=>openM(`<h2>🏠 打工回来啦！</h2><div style="font-size:18px;margin:10px 0 14px">${S.name}${J.n}辛苦啦<br>带回 🌻 ${J.sd} 颗瓜子、❤️ ${J.ht} 颗爱心</div><button class="x-big x-close">太棒了</button>`)||(sheet.querySelector('.x-close').onclick=()=>closeM()),400)}
-function openM(html){sheet.innerHTML=html;modal.classList.add('on');const t=document.getElementById('x-toast');if(t)t.style.display='none'}
+/* 防幽灵click: canvas在pointerup打开弹窗后,浏览器合成click重新hit-test会落到弹窗关闭/选项上误关误选;打开后350ms内吞掉同位置的合成click(同类canvas点开入口共用) */
+let _ghost=null;function ghostGuard(x,y){_ghost={x:x,y:y,until:performance.now()+350}}
+document.addEventListener('click',function(e){window._lastClick=performance.now();if(_ghost&&performance.now()<_ghost.until&&Math.hypot(e.clientX-_ghost.x,e.clientY-_ghost.y)<40){e.preventDefault();e.stopPropagation();_ghost=null}},true);
+function openM(html){sheet.innerHTML=html;modal.classList.add('on');const t=document.getElementById('x-toast');if(t)t.style.display='none';const up=window._lastUp;if(up&&performance.now()-up.t<120&&(!window._lastClick||window._lastClick<up.t))ghostGuard(up.x,up.y)}
 function closeM(){modal.classList.remove('on')}
 modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
 function menu(title,opts){openM(`<h2>${title}</h2><div class="x-opts${opts.length>8?' x-opts3':''}">${opts.map((o,i)=>`<button class="x-opt" data-i="${i}"><span>${o[0]}</span>${o[1]}${o[3]?`<small class="x-sub">${o[3]}</small>`:''}</button>`).join('')}</div><button class="x-big x-close">关闭</button>`);
@@ -4088,11 +4091,11 @@ cv.addEventListener('pointermove',e=>{if(S.scene==='game'){if(down||e.pointerTyp
  if(!drag.moved){if(Math.abs(e.clientX-drag.x0)>6){drag.moved=true;drag.x0=e.clientX;drag.c0=camX;drag.lt=performance.now();drag.lx=e.clientX;camV=0}else return}
  const mx=Math.max(0,WW-W);let cx2=drag.c0-(e.clientX-drag.x0);if(cx2<0)cx2*=.35;else if(cx2>mx)cx2=mx+(cx2-mx)*.35;camX=cx2;followT=4;
  const nw=performance.now(),ddt=Math.max(1,nw-drag.lt);const v=-(e.clientX-drag.lx)/ddt*1000;drag.v=drag.v*.6+v*.4;drag.lt=nw;drag.lx=e.clientX});
-function endDrag(e){if(drag&&drag.moved){camV=(performance.now()-drag.lt<120)?clamp(drag.v,-3500,3500):0;followT=4}if(drag&&!drag.pet&&!drag.moved&&S.scene==='home'&&e&&!S.sleeping&&!S.hide){const f=hitFac(e.clientX+camX,e.clientY);if(f&&S.job){jobInfo();drag=null;return}if(f){cancelAct();idle(.1);followT=0;SFX.click();f();drag=null;return}}
+function endDrag(e){if(drag&&drag.moved){camV=(performance.now()-drag.lt<120)?clamp(drag.v,-3500,3500):0;followT=4}if(drag&&!drag.pet&&!drag.moved&&S.scene==='home'&&e&&!S.sleeping&&!S.hide){const f=hitFac(e.clientX+camX,e.clientY);if(f&&S.job){jobInfo();drag=null;return}if(f){cancelAct();idle(.1);followT=0;SFX.click();ghostGuard(e.clientX,e.clientY);f();drag=null;return}}
  if(drag&&!drag.pet&&!drag.moved&&S.scene==='home'&&e&&bd.ride&&e.clientY>L.gy0-20*s){budGo(e.clientX+camX,e.clientY);bd.wt=4;followT=0;drag=null;return}
  if(drag&&!drag.pet&&!drag.moved&&S.scene==='home'&&e&&!S.hide&&e.clientY>L.gy0-20*s&&(ham.mode==='idle'||(ham.mode==='walk'&&!ham.cb))&&!S.sleeping){goTo(e.clientX+camX,e.clientY);followT=0}
  drag=null}
-addEventListener('pointerup',e=>{down=false;pfEnd();endDrag(e)});addEventListener('pointercancel',()=>{down=false;pfEnd();drag=null});
+addEventListener('pointerup',e=>{window._lastUp={x:e.clientX,y:e.clientY,t:performance.now()};down=false;pfEnd();endDrag(e)});addEventListener('pointercancel',()=>{down=false;pfEnd();drag=null});
 
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.x-sheet'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
