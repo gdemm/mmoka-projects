@@ -83,11 +83,20 @@ class SettingsRepository @Inject constructor(
     }
 
     fun setWeatherDataSource(source: WeatherDataSource) {
-        prefs.edit().putString(KEY_WEATHER_DATA_SOURCE, source.name).apply()
+        // 即使重选当前源也打时间戳：旧版本切源留下的旧缓存靠重点一次失效
+        // 记录切换时刻：此前缓存属于旧数据源，新鲜度判断必须失效，
+        // 否则切源后 90 秒内下拉刷新会被当作“缓存新鲜”跳过，看起来没生效。
+        prefs.edit()
+            .putString(KEY_WEATHER_DATA_SOURCE, source.name)
+            .putLong(KEY_WEATHER_DATA_SOURCE_CHANGED_AT, System.currentTimeMillis())
+            .apply()
         _settings.value = readSettings()
     }
 
     fun weatherDataSource(): WeatherDataSource = _settings.value.weatherDataSource
+
+    fun weatherDataSourceChangedAt(): Long =
+        prefs.getLong(KEY_WEATHER_DATA_SOURCE_CHANGED_AT, 0L)
 
     fun qweatherApiKey(): String = prefs.getString(KEY_QWEATHER_API_KEY, "")?.trim().orEmpty()
     fun qweatherApiHost(): String = prefs.getString(KEY_QWEATHER_API_HOST, "")?.trim().orEmpty()
@@ -165,6 +174,7 @@ class SettingsRepository @Inject constructor(
         private const val KEY_SHOW_CARD_TYPHOON = "show_card_typhoon"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_WEATHER_DATA_SOURCE = "weather_data_source"
+        private const val KEY_WEATHER_DATA_SOURCE_CHANGED_AT = "weather_data_source_changed_at"
         private const val KEY_CAPSULE_ENABLED = "capsule_enabled"
         private const val KEY_WIND_CAPSULE_ENABLED = "wind_capsule_enabled"
         private const val KEY_WIND_CAPSULE_MIN_LEVEL = "wind_capsule_min_level"

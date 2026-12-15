@@ -1,4 +1,4 @@
-﻿package com.skypulse.weather.viewmodel
+package com.skypulse.weather.viewmodel
 
 import android.content.Context
 import android.util.Log
@@ -374,6 +374,10 @@ class WeatherViewModel @Inject constructor(
         when (currentScreen.value) {
             AppScreen.Settings, AppScreen.AlertDetail, AppScreen.RadarMap -> {
                 navigation.showCityDetail()
+                // 从设置返回时若切过数据源，缓存已失效，立即按新源刷新
+                val cityId = selectedCityId.value ?: _savedCities.value.firstOrNull()?.id
+                val city = _savedCities.value.find { it.id == cityId }
+                if (city != null) fetchWeatherForCity(city)
             }
             AppScreen.CityList -> {
                 navigation.showCityDetail()

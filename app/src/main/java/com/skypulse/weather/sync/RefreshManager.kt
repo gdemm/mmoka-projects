@@ -1,6 +1,7 @@
 package com.skypulse.weather.sync
 
 import android.util.Log
+import com.skypulse.weather.data.SettingsRepository
 import com.skypulse.weather.repository.CityRepository
 import com.skypulse.weather.repository.WeatherRepository
 import com.skypulse.weather.util.FileLogger
@@ -22,6 +23,7 @@ class RefreshManager @Inject constructor(
     private val syncManager: WeatherSyncManager,
     private val cityRepository: CityRepository,
     private val weatherRepository: WeatherRepository,
+    private val settingsRepository: SettingsRepository,
 ) {
 
     companion object {
@@ -60,8 +62,11 @@ class RefreshManager @Inject constructor(
         }
 
         return syncMutex.withLock {
+            // 切源后旧缓存失效，本次同步绕过限流与新鲜缓存检查
+            val sourceChangedAt = settingsRepository.weatherDataSourceChangedAt()
+            val sourceJustChanged = sourceChangedAt > lastSyncTime
             // 2. 全局限流：距离上次同步不足 120 秒
-            if (!force) {
+            if (!force && !sourceJustChanged) {
                 val now = System.currentTimeMillis()
                 val elapsed = now - lastSyncTime
                 FileLogger.i(TAG, "requestSync($reason): [检查2] 距上次同步=${elapsed}ms, 限流阈值=${RefreshPolicy.GLOBAL_SYNC_INTERVAL_MS}ms")
@@ -73,7 +78,7 @@ class RefreshManager @Inject constructor(
             }
 
             // 3. 缓存检查：天气数据未过期则跳过（Repository 决定缓存策略）
-            if (!force) {
+            if (!force && !sourceJustChanged) {
                 val city = cityRepository.getCurrentLocationCity()
                     ?: cityRepository.getCities().firstOrNull()
                 if (city != null) {

@@ -1,8 +1,10 @@
-﻿package com.skypulse.weather.sync
+package com.skypulse.weather.sync
 
 import android.util.Log
 import com.skypulse.weather.data.LocationManager
 import com.skypulse.weather.data.LocationRequestCoordinator
+import com.skypulse.weather.data.SettingsRepository
+import com.skypulse.weather.data.WeatherDataSource
 import com.skypulse.weather.data.remote.SkyconCalibrator
 import com.skypulse.weather.model.City
 import com.skypulse.weather.model.WeatherResponse
@@ -35,7 +37,8 @@ class WeatherSyncManager @Inject constructor(
     private val cityRepository: CityRepository,
     private val locationManager: LocationManager,
     private val skyconCalibrator: SkyconCalibrator,
-    private val locationRequestCoordinator: LocationRequestCoordinator
+    private val locationRequestCoordinator: LocationRequestCoordinator,
+    private val settingsRepository: SettingsRepository
 ) {
 
     companion object {
@@ -64,7 +67,8 @@ class WeatherSyncManager @Inject constructor(
     private data class FetchRecord(
         val timeMillis: Long,
         val longitude: Double,
-        val latitude: Double
+        val latitude: Double,
+        val source: WeatherDataSource
     )
 
     private val lastFetchRecordsByCityId = ConcurrentHashMap<String, FetchRecord>()
@@ -128,6 +132,7 @@ class WeatherSyncManager @Inject constructor(
             val lastFetch = lastFetchRecordsByCityId[cityId]
             if (
                 lastFetch != null &&
+                lastFetch.source == settingsRepository.weatherDataSource() &&
                 RefreshPolicy.isSameCoordinateDedupeWindow(System.currentTimeMillis(), lastFetch.timeMillis) &&
                 isSameCoordinate(lastFetch, longitude, latitude)
             ) {
@@ -474,11 +479,18 @@ class WeatherSyncManager @Inject constructor(
     fun isRecentlyFetched(cityId: String?): Boolean {
         if (cityId == null) return false
         val lastFetch = lastFetchRecordsByCityId[cityId] ?: return false
+        // 旧数据源的请求记录不能限流新数据源
+        if (lastFetch.source != settingsRepository.weatherDataSource()) return false
         return RefreshPolicy.isCityRateLimited(System.currentTimeMillis(), lastFetch.timeMillis)
     }
 
     suspend fun isFreshEnough(cityId: String?): Boolean = withContext(Dispatchers.IO) {
         if (cityId == null) return@withContext false
+        // 切源前的缓存属于旧源，哪怕刚刷新过也必须重新拉取
+        val changedAt = settingsRepository.weatherDataSourceChangedAt()
+        if (changedAt > 0L && repository.getLastFetchTime(cityId) < changedAt) {
+            return@withContext false
+        }
         if (isRecentlyFetched(cityId)) return@withContext true
         !repository.isCacheStale(cityId, RefreshPolicy.CITY_RATE_LIMIT_MS)
     }
@@ -521,7 +533,8 @@ class WeatherSyncManager @Inject constructor(
         lastFetchRecordsByCityId[cityId] = FetchRecord(
             timeMillis = System.currentTimeMillis(),
             longitude = longitude,
-            latitude = latitude
+            latitude = latitude,
+            source = settingsRepository.weatherDataSource()
         )
     }
 
