@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.skypulse.weather.BuildConfig
-import com.skypulse.weather.data.ActivationResult
 import com.skypulse.weather.data.DebugWeatherPreset
 import com.skypulse.weather.data.ThemeMode
 import com.skypulse.weather.data.WeatherSettings
@@ -77,10 +76,6 @@ fun SettingsScreen(
     onVersionDoubleTap: () -> Boolean = { false },
     onDeveloperModeToggle: (Boolean) -> Unit = {},
     onDebugWeatherPresetChange: (DebugWeatherPreset?) -> Unit = {},
-    isPremium: Boolean = false,
-    activatedAt: Long = 0L,
-    deviceId: String = "",
-    onActivateCode: (String) -> ActivationResult = { _ -> ActivationResult.INVALID_CODE }
 ) {
     val context = LocalContext.current
     val page = LocalSecondaryPageTheme.current

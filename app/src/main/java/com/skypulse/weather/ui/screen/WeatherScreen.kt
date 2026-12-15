@@ -103,7 +103,6 @@ fun WeatherScreen(
     val onboardingReady by viewModel.onboardingReady.collectAsStateWithLifecycle()
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val isPremium by settingsViewModel.isPremium.collectAsStateWithLifecycle()
-    var showMembershipDialog by remember { mutableStateOf(false) }
     // 免费用户定位名称截断到区/县级（取空格前第一段）
     val effectiveLocationName by remember {
         derivedStateOf {
@@ -310,13 +309,6 @@ fun WeatherScreen(
             }
 
             AppScreen.CityDetail -> {
-                if (showMembershipDialog) {
-                    MembershipDialog(
-                        onDismiss = { showMembershipDialog = false },
-                        onActivate = { code -> settingsViewModel.activateCode(code) },
-                        deviceId = settingsViewModel.getDeviceId()
-                    )
-                }
                 WeatherBackground(
                     skycon = skycon,
                     daily = daily,
@@ -513,8 +505,6 @@ fun WeatherScreen(
                                                                 }
                                                                 viewModel.removeCity(city.id)
                                                             }
-                                                        } else {
-                                                            showMembershipDialog = true
                                                         }
                                                     },
                                                     onRadarClick = { viewModel.navigateToRadarMap() }
@@ -593,10 +583,6 @@ fun WeatherScreen(
                     onVersionDoubleTap = { settingsViewModel.onVersionDoubleTap() },
                     onDeveloperModeToggle = { settingsViewModel.setDeveloperModeEnabled(it) },
                     onDebugWeatherPresetChange = { settingsViewModel.setDebugWeatherPreset(it) },
-                    isPremium = isPremium,
-                    activatedAt = settingsViewModel.getActivatedAt(),
-                    deviceId = settingsViewModel.getDeviceId(),
-                    onActivateCode = { code -> settingsViewModel.activateCode(code) }
                 )
             }
 

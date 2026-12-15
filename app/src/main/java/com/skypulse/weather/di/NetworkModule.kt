@@ -4,7 +4,6 @@ import com.skypulse.weather.BuildConfig
 import com.skypulse.weather.data.XiaomiGeocodingApi
 import com.skypulse.weather.data.remote.CaiyunAlertApi
 import com.skypulse.weather.data.remote.CaiyunApi
-import com.skypulse.weather.data.remote.GithubApi
 import com.skypulse.weather.data.remote.WeatherApiService
 import com.skypulse.weather.data.remote.XiaomiWeatherApi
 import com.squareup.moshi.Moshi
@@ -74,15 +73,6 @@ object NetworkModule {
             .build()
             .create(CaiyunAlertApi::class.java)
 
-    @Provides
-    @Singleton
-    fun provideGithubApi(client: OkHttpClient, moshi: Moshi): GithubApi =
-        Retrofit.Builder()
-            .baseUrl("https://api.github.com/")
-            .client(client)
-            .addConverterFactory(MoshiConverterFactory.create(moshi))
-            .build()
-            .create(GithubApi::class.java)
 
     @Provides
     @Singleton
