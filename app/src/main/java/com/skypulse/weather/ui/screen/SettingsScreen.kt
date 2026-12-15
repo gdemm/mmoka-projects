@@ -171,72 +171,75 @@ fun SettingsScreen(
                         mutableStateOf(tokenPrefs.getString(com.skypulse.weather.data.SettingsRepository.KEY_QWEATHER_API_KEY, "").orEmpty())
                     }
                     SectionHeader("数据源")
+                    var sourceExpanded by remember { mutableStateOf(false) }
+                    val sourceOptions = listOf(
+                        WeatherDataSource.AUTO to "自动",
+                        WeatherDataSource.XIAOMI to "小米天气",
+                        WeatherDataSource.NMC to "中央气象台",
+                        WeatherDataSource.TENCENT to "腾讯天气",
+                        WeatherDataSource.OPEN_METEO to "Open-Meteo",
+                        WeatherDataSource.CAIYUN to "彩云天气",
+                        WeatherDataSource.QWEATHER to "和风天气"
+                    )
+                    val currentSourceLabel = sourceOptions.firstOrNull { it.first == settings.weatherDataSource }?.second ?: "自动"
                     IosCard {
-                        RadioItem(
-                            title = "自动（彩云优先，失败切换）",
-                            selected = settings.weatherDataSource == WeatherDataSource.AUTO,
-                            onClick = { onWeatherDataSourceChange(WeatherDataSource.AUTO); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
-                        )
-                        IosDivider()
-                        RadioItem(
-                            title = "彩云天气",
-                            selected = settings.weatherDataSource == WeatherDataSource.CAIYUN,
-                            onClick = { onWeatherDataSourceChange(WeatherDataSource.CAIYUN); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
-                        )
-                        IosDivider()
-                        RadioItem(
-                            title = "Open-Meteo（免密钥）",
-                            selected = settings.weatherDataSource == WeatherDataSource.OPEN_METEO,
-                            onClick = { onWeatherDataSourceChange(WeatherDataSource.OPEN_METEO); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
-                        )
-                        IosDivider()
-                        RadioItem(
-                            title = "和风天气（需 Key）",
-                            selected = settings.weatherDataSource == WeatherDataSource.QWEATHER,
-                            onClick = { onWeatherDataSourceChange(WeatherDataSource.QWEATHER); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
-                        )
-                        IosDivider()
-                        RadioItem(
-                            title = "小米天气（免 Key）",
-                            selected = settings.weatherDataSource == WeatherDataSource.XIAOMI,
-                            onClick = { onWeatherDataSourceChange(WeatherDataSource.XIAOMI); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
-                        )
-                        IosDivider()
-                        RadioItem(
-                            title = "中央气象台（免 Key）",
-                            selected = settings.weatherDataSource == WeatherDataSource.NMC,
-                            onClick = { onWeatherDataSourceChange(WeatherDataSource.NMC); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
-                        )
-                        IosDivider()
-                        RadioItem(
-                            title = "腾讯天气（免 Key）",
-                            selected = settings.weatherDataSource == WeatherDataSource.TENCENT,
-                            onClick = { onWeatherDataSourceChange(WeatherDataSource.TENCENT); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
-                        )
-                        IosDivider()
                         SimpleItem(
-                            title = "彩云天气 Token",
-                            subtitle = buildAnnotatedString {
-                                append(if (tokenSaved.isBlank()) "未填写，点此填写" else "已填写（" + tokenSaved.take(4) + "…），点此修改")
+                            title = "天气源",
+                            subtitle = buildAnnotatedString { append(currentSourceLabel) },
+                            trailing = {
+                                LucideIcon(
+                                    name = "chevron-down",
+                                    contentDescription = if (sourceExpanded) "收起" else "展开",
+                                    tint = page.textSecondary,
+                                    modifier = Modifier.rotate(if (sourceExpanded) 180f else 0f)
+                                )
                             },
-                            onClick = { showTokenDialog = true }
+                            onClick = { sourceExpanded = !sourceExpanded }
                         )
-                        IosDivider()
-                        SimpleItem(
-                            title = "和风 API Host",
-                            subtitle = buildAnnotatedString {
-                                append(if (qHostSaved.isBlank()) "未填写，点此填写（控制台-设置里查看）" else qHostSaved)
-                            },
-                            onClick = { showQHostDialog = true }
-                        )
-                        IosDivider()
-                        SimpleItem(
-                            title = "和风 API Key",
-                            subtitle = buildAnnotatedString {
-                                append(if (qKeySaved.isBlank()) "未填写，点此填写" else "已填写（" + qKeySaved.take(4) + "…），点此修改")
-                            },
-                            onClick = { showQKeyDialog = true }
-                        )
+                        if (sourceExpanded) {
+                            sourceOptions.forEach { (source, label) ->
+                                IosDivider()
+                                RadioItem(
+                                    title = label,
+                                    selected = settings.weatherDataSource == source,
+                                    onClick = {
+                                        onWeatherDataSourceChange(source)
+                                        sourceExpanded = source == WeatherDataSource.QWEATHER || source == WeatherDataSource.CAIYUN
+                                        Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
+                            if (settings.weatherDataSource == WeatherDataSource.AUTO ||
+                                settings.weatherDataSource == WeatherDataSource.CAIYUN
+                            ) {
+                                IosDivider()
+                                SimpleItem(
+                                    title = "彩云 Token",
+                                    subtitle = buildAnnotatedString {
+                                        append(if (tokenSaved.isBlank()) "未填写（可选）" else "已填写（" + tokenSaved.take(4) + "…）")
+                                    },
+                                    onClick = { showTokenDialog = true }
+                                )
+                            }
+                            if (settings.weatherDataSource == WeatherDataSource.QWEATHER) {
+                                IosDivider()
+                                SimpleItem(
+                                    title = "和风 API Host",
+                                    subtitle = buildAnnotatedString {
+                                        append(if (qHostSaved.isBlank()) "未填写，点此填写" else qHostSaved)
+                                    },
+                                    onClick = { showQHostDialog = true }
+                                )
+                                IosDivider()
+                                SimpleItem(
+                                    title = "和风 API Key",
+                                    subtitle = buildAnnotatedString {
+                                        append(if (qKeySaved.isBlank()) "未填写，点此填写" else "已填写（" + qKeySaved.take(4) + "…）")
+                                    },
+                                    onClick = { showQKeyDialog = true }
+                                )
+                            }
+                        }
                     }
                     if (showQHostDialog) {
                         var input by remember { mutableStateOf(qHostSaved) }
