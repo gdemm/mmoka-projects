@@ -1,13 +1,15 @@
 package com.skypulse.weather.data
 
 import android.util.Log
-import com.skypulse.weather.BuildConfig
 import com.squareup.moshi.JsonClass
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import retrofit2.http.GET
 import retrofit2.http.Query
 import javax.inject.Inject
+import kotlin.math.round
 
 data class CityEntry(
     val name: String,
@@ -17,85 +19,83 @@ data class CityEntry(
 )
 
 @JsonClass(generateAdapter = true)
-data class XiaomiCityResult(
+data class OpenMeteoCityResult(
     val name: String? = null,
-    val latitude: String? = null,
-    val longitude: String? = null,
-    val affiliation: String? = null,
-    val key: String? = null,
-    val locationKey: String? = null,
-    val status: Int? = null,
-    val timeZoneShift: Int? = null
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val admin1: String? = null,
+    val admin2: String? = null,
+    val country: String? = null,
+    val population: Long? = null
 )
 
-interface XiaomiGeocodingApi {
-    @GET("wtr-v3/location/city/search")
+@JsonClass(generateAdapter = true)
+data class OpenMeteoGeocodingResponse(
+    val results: List<OpenMeteoCityResult>? = null
+)
+
+interface OpenMeteoGeocodingApi {
+    @GET("v1/search")
     suspend fun search(
         @Query("name") name: String,
-        @Query("appKey") appKey: String,
-        @Query("sign") sign: String,
-        @Query("romVersion") romVersion: String = "eng.localh.20231105.141708",
-        @Query("appVersion") appVersion: String = "17000318",
-        @Query("alpha") alpha: Boolean = false,
-        @Query("isGlobal") isGlobal: Boolean = false,
-        @Query("device") device: String = "dandelion",
-        @Query("modDevice") modDevice: String = "dandelion",
-        @Query("locale") locale: String = "zh_cn",
-        @Query("oaid") oaid: String = ""
-    ): List<XiaomiCityResult>
+        @Query("count") count: Int = 20,
+        @Query("language") language: String = "zh",
+        @Query("format") format: String = "json"
+    ): OpenMeteoGeocodingResponse
 }
 
+/**
+ * City search via Open-Meteo geocoding (free, no API key).
+ * The previous Xiaomi endpoint needed appKey/sign that CI never injected,
+ * so search always returned empty and no city could be added.
+ * Querying both "洛阳" and "洛阳市" then sorting by population puts the
+ * real prefecture city first (Open-Meteo ranks small same-name towns higher).
+ */
 class GeocodingService @Inject constructor(
-    private val api: XiaomiGeocodingApi
+    private val api: OpenMeteoGeocodingApi
 ) {
 
     suspend fun search(query: String): List<CityEntry> {
-        if (query.isBlank()) return emptyList()
+        val q = query.trim()
+        if (q.isBlank()) return emptyList()
 
         return withContext(Dispatchers.IO) {
             try {
-                val appKey = BuildConfig.XIAOMI_APP_KEY
-                val sign = BuildConfig.XIAOMI_SIGN
-
-                if (appKey.isBlank() || sign.isBlank()) {
-                    Log.e("GeocodingService", "Xiaomi API credentials are not configured")
-                    return@withContext emptyList()
-                }
-
-                val response = api.search(query, appKey, sign)
-                Log.d("GeocodingService", "Xiaomi API returned ${response.size} results for '$query'")
-
-                response.mapNotNull { item ->
-                    try {
-                        val name = item.name ?: return@mapNotNull null
-                        val latStr = item.latitude ?: return@mapNotNull null
-                        val lonStr = item.longitude ?: return@mapNotNull null
-                        val affiliation = item.affiliation ?: ""
-
-                        val lat = latStr.toDoubleOrNull() ?: return@mapNotNull null
-                        val lon = lonStr.toDoubleOrNull() ?: return@mapNotNull null
-
-                        val province = extractProvince(affiliation)
-
-                        CityEntry(name = name, province = province, lat = lat, lon = lon)
-                    } catch (e: Exception) {
-                        Log.w("GeocodingService", "Failed to parse Xiaomi city result", e)
-                        null
+                val merged = coroutineScope {
+                    val plain = async { runCatching { api.search(q).results.orEmpty() }.getOrDefault(emptyList()) }
+                    val suffixed = async {
+                        if (q.endsWith("市") || q.any { it.code < 128 }) emptyList()
+                        else runCatching { api.search(q + "市").results.orEmpty() }.getOrDefault(emptyList())
                     }
+                    plain.await() + suffixed.await()
                 }
+                val entries = merged
+                    .mapNotNull { item ->
+                        val name = item.name ?: return@mapNotNull null
+                        val lat = item.latitude ?: return@mapNotNull null
+                        val lon = item.longitude ?: return@mapNotNull null
+                        Triple(
+                            CityEntry(
+                                name = name.removeSuffix("市").ifBlank { name },
+                                province = listOfNotNull(item.admin1, item.admin2)
+                                    .distinct().joinToString(" · "),
+                                lat = lat,
+                                lon = lon
+                            ),
+                            item.population ?: 0L,
+                            Pair(round(lat * 1000), round(lon * 1000))
+                        )
+                    }
+                    .distinctBy { it.third }
+                    .sortedByDescending { it.second }
+                    .take(15)
+                    .map { it.first }
+                Log.d("GeocodingService", "Open-Meteo returned ${entries.size} results for '$q'")
+                entries
             } catch (e: Exception) {
                 Log.e("GeocodingService", "search failed", e)
                 emptyList()
             }
-        }
-    }
-
-    private fun extractProvince(affiliation: String): String {
-        val parts = affiliation.split(",").map { it.trim() }
-        return when {
-            parts.size >= 3 -> parts[1]
-            parts.size == 2 -> parts[0]
-            else -> ""
         }
     }
 }
