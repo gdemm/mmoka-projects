@@ -1022,26 +1022,42 @@ private fun WeatherContentBody(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // 跟随实际数据源（api_status），彩云才显示彩云 logo
+                val sourceName = when (state.weather.api_status) {
+                    "xiaomi" -> "小米天气"
+                    "nmc" -> "中央气象台"
+                    "tencent" -> "腾讯天气"
+                    "qweather" -> "和风天气"
+                    else -> if ((state.weather.api_status ?: "").startsWith("open-meteo")) "Open-Meteo" else null
+                }
                 Text(
                     text = "\u6c14\u8c61\u6570\u636e\u6765\u81ea",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary.copy(alpha = 0.4f)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                val ctx = LocalContext.current
-                val logoBitmap = remember(ctx) {
-                    val bmp = android.graphics.BitmapFactory.decodeResource(
-                        ctx.resources, com.skypulse.weather.R.drawable.ic_caiyun_logo
+                if (sourceName != null) {
+                    Text(
+                        text = sourceName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary.copy(alpha = 0.4f)
                     )
-                    bmp?.asImageBitmap()
-                }
-                logoBitmap?.let { bitmap ->
-                    Image(
-                        bitmap = bitmap,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.height(10.dp)
-                    )
+                } else {
+                    val ctx = LocalContext.current
+                    val logoBitmap = remember(ctx) {
+                        val bmp = android.graphics.BitmapFactory.decodeResource(
+                            ctx.resources, com.skypulse.weather.R.drawable.ic_caiyun_logo
+                        )
+                        bmp?.asImageBitmap()
+                    }
+                    logoBitmap?.let { bitmap ->
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.height(10.dp)
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
