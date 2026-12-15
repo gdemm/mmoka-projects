@@ -1600,31 +1600,13 @@ function drawRoomStatic(c){
  g=c.createLinearGradient(0,F,0,F+30*s);g.addColorStop(0,'rgba(120,70,30,.28)');g.addColorStop(1,'rgba(120,70,30,0)');c.fillStyle=g;c.fillRect(0,F,WW,30*s);
  /* soft lamp light pool */
  g=c.createRadialGradient(WW*.5,(F+H)/2,10,WW*.5,(F+H)/2,WW*.6);g.addColorStop(0,'rgba(255,250,235,.28)');g.addColorStop(1,'rgba(255,250,235,0)');c.fillStyle=g;c.fillRect(0,F,WW,H-F);
- if(!S.fl){ /* 一楼: 地板木纹缝 + 分区圆地毯 */
+ if(!S.fl){ /* 一楼: 只留地板木纹缝, 分区地毯已删 */
   c.strokeStyle='rgba(170,110,55,.14)';c.lineWidth=2*s;
-  for(let x=ins;x<WW-ins;x+=190*s){c.beginPath();c.moveTo(x,F);c.lineTo(x+(x-WW/2)*.16,H);c.stroke()}
-  const RUGS=[['house','#FFC9DA','#FF9FBC'],['swing','#BFE3FF','#8FC7F2'],['wheel','#FFE3A8','#FFC96B'],['tramp','#C9F0D8','#93D9AC'],['garden','#D8F3C0','#A9DE7E'],['carou','#E4D4FF','#C3A6FF'],['train','#FFD9C0','#FFB287'],['bump','#C0E8F5','#8FD0E8']];
-  for(const [nm,c1,c2] of RUGS){const o=L[nm];if(!o)continue;const rx=(nm==='bump'?250:165)*s,ry=rx*.21,cy=Math.min(H-46*s,(o.y||o.base||F)+52*s);
-   ell(c,o.x,cy,rx,ry,c1);c.strokeStyle=c2;c.lineWidth=5*s;c.beginPath();c.ellipse(o.x,cy,rx-7*s,ry-4*s,0,0,6.283);c.stroke();
-   ell(c,o.x,cy,rx*.55,ry*.52,'rgba(255,255,255,.35)');}}
+  for(let x=ins;x<WW-ins;x+=190*s){c.beginPath();c.moveTo(x,F);c.lineTo(x+(x-WW/2)*.16,H);c.stroke()}}
  c.restore();
- if(!S.fl){ /* 一楼: 墙裙 + 彩旗串 + 小画框 */
+ if(!S.fl){ /* 一楼: 只留墙裙 */
   c.fillStyle='rgba(255,246,232,.55)';c.fillRect(ins,F-66*s,WW-ins*2,59*s);
-  c.strokeStyle='rgba(217,160,120,.7)';c.lineWidth=4*s;c.beginPath();c.moveTo(ins,F-66*s);c.lineTo(WW-ins,F-66*s);c.stroke();
-  const FC=['#FF8FB1','#FFD36E','#7EB6FF','#9BD770','#C3A6FF'];
-  for(let x0=ins+30*s;x0<WW-ins-200*s;x0+=560*s){c.strokeStyle='rgba(180,120,90,.55)';c.lineWidth=2.4*s;
-   c.beginPath();c.moveTo(x0,92*s);c.quadraticCurveTo(x0+260*s,156*s,x0+520*s,92*s);c.stroke();
-   for(let i=0;i<9;i++){const t=(i+.5)/9,fx=x0+520*s*t,fy=92*s+64*s*2*t*(1-t);
-    c.beginPath();c.moveTo(fx-17*s,fy);c.lineTo(fx+17*s,fy);c.lineTo(fx,fy+36*s);c.closePath();
-    c.fillStyle=FC[i%5];c.globalAlpha=.88;c.fill();c.globalAlpha=1}}
-  for(let x0=ins+330*s,i=0;x0<WW-ins-120*s;x0+=840*s,i++){const fy=168*s;
-   rr(c,x0-52*s,fy-42*s,104*s,84*s,12*s);c.fillStyle='#FFF8EE';c.fill();
-   c.strokeStyle='#D9A878';c.lineWidth=5*s;c.stroke();
-   if(i%3===0){ell(c,x0,fy-8*s,17*s,17*s,'#FFD36E');c.strokeStyle='#8FCB6B';c.lineWidth=5*s;
-    c.beginPath();c.moveTo(x0-38*s,fy+30*s);c.quadraticCurveTo(x0,fy+2*s,x0+38*s,fy+30*s);c.stroke()}
-   else if(i%3===1){for(let k=0;k<5;k++){const a=k*1.256-1.57;ell(c,x0+Math.cos(a)*15*s,fy+Math.sin(a)*15*s,10*s,10*s,'#FF9FBC')}ell(c,x0,fy,8*s,8*s,'#FFD36E')}
-   else{ell(c,x0,fy+4*s,24*s,19*s,'#C9A186');ell(c,x0-17*s,fy-15*s,8*s,8*s,'#C9A186');ell(c,x0+17*s,fy-15*s,8*s,8*s,'#C9A186');
-    ell(c,x0-8*s,fy,3.4*s,3.4*s,'#4A3226');ell(c,x0+8*s,fy,3.4*s,3.4*s,'#4A3226');ell(c,x0,fy+9*s,5*s,3.6*s,'#FF9FBC')}}}
+  c.strokeStyle='rgba(217,160,120,.7)';c.lineWidth=4*s;c.beginPath();c.moveTo(ins,F-66*s);c.lineTo(WW-ins,F-66*s);c.stroke();}
  /* baseboard with lit top */
  g=c.createLinearGradient(0,F-7*s,0,F);g.addColorStop(0,'#F2C084');g.addColorStop(1,'#C98B4C');c.fillStyle=g;c.fillRect(ins,F-7*s,WW-ins*2,7*s);
  c.strokeStyle='rgba(150,90,110,.25)';c.lineWidth=2*s;c.beginPath();c.moveTo(ins,0);c.lineTo(ins,F);c.lineTo(0,H);c.moveTo(WW-ins,0);c.lineTo(WW-ins,F);c.lineTo(WW,H);c.stroke();
@@ -1654,20 +1636,8 @@ function drawBowl(c){const {x,y}=L.bowl;c.lineWidth=3*s;c.strokeStyle='#4E9C7A';
  if(S.bowl){c.font=`${22*s}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText(S.bowl,x-8*s,y-10*s);c.fillText(S.bowl,x+9*s,y-12*s)}
  else for(let i=0;i<5;i++)ell(c,x-12*s+i*6*s,y-6*s-(i%2)*2*s,3*s,2*s,'#6B4A2B');
  c.beginPath();c.moveTo(x-30*s,y-8*s);c.quadraticCurveTo(x,y+26*s,x+30*s,y-8*s);c.closePath();c.fillStyle='#8FD9B6';c.fill();c.stroke();ell(c,x,y-8*s,30*s,6*s,'#B8EBD3',1);}
-function drawDeco(c,front){
- if(!front){
-  if(S.on.hammock){const {x,y}=L.hammock,w=60*s;c.strokeStyle='#B08968';c.lineWidth=2*s;c.beginPath();c.moveTo(x-w,y-60*s);c.lineTo(x-w,y);c.moveTo(x+w,y-60*s);c.lineTo(x+w,y);c.stroke();
-   c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x,y+40*s,x+w,y);c.quadraticCurveTo(x,y+22*s,x-w,y);c.fillStyle='#FFD36E';c.fill();c.strokeStyle='#E0A93B';c.stroke();
-   for(let i=-2;i<=2;i++)ell(c,x+i*20*s,y+12*s+(2-Math.abs(i))*3*s,3*s,3*s,'#FF8FB1')}
-  if(S.on.flower){const {x,y}=L.flower;c.strokeStyle='#5DAA4A';c.lineWidth=3*s;c.beginPath();c.moveTo(x,y-22*s);c.lineTo(x,y-50*s);c.stroke();ell(c,x+7*s,y-36*s,7*s,3.5*s,'#7CC26A');
-   for(let i=0;i<5;i++){const a=i*1.256+T*.3;ell(c,x+Math.cos(a)*8*s,y-54*s+Math.sin(a)*8*s,6*s,6*s,'#FF8FB1')}ell(c,x,y-54*s,5*s,5*s,'#FFD36E');
-   c.beginPath();c.moveTo(x-16*s,y-24*s);c.lineTo(x+16*s,y-24*s);c.lineTo(x+11*s,y);c.lineTo(x-11*s,y);c.closePath();c.fillStyle='#E58F5C';c.fill()}
- }else{
-  if(S.on.tunnel){const {x,y}=L.tunnel,w=64*s,h=30*s;rr(c,x-w/2,y-h,w,h,h/2);c.fillStyle='#9BD770';c.fill();c.strokeStyle='#5DAA4A';c.lineWidth=3*s;c.stroke();
-   for(let i=1;i<4;i++){c.beginPath();c.moveTo(x-w/2+i*w/4,y-h);c.lineTo(x-w/2+i*w/4,y);c.stroke()}ell(c,x+w/2-4*s,y-h/2,9*s,h/2-3*s,'#3E6B2F')}
-  if(S.on.bed){const {x,y}=L.bed;ell(c,x,y,46*s,16*s,'#C3A6FF');c.strokeStyle='#8E6BE0';c.lineWidth=3*s;c.stroke();ell(c,x,y-4*s,36*s,10*s,'#E6DBFF');ell(c,x-24*s,y-8*s,12*s,7*s,'#fff')}
- }
- if(!front&&S.ball){}
+function drawDeco(c,front){ /* 一楼客厅基础款: 只留小床(常显), 吊床/花盆/隧道已删 */
+ if(front){const {x,y}=L.bed;pshadow(c,x,y+6*s,52*s);ell(c,x,y,46*s,16*s,'#C3A6FF');c.strokeStyle='#8E6BE0';c.lineWidth=3*s;c.stroke();ell(c,x,y-4*s,36*s,10*s,'#E6DBFF');ell(c,x-24*s,y-8*s,12*s,7*s,'#fff')}
 }
 function drawTray(c){if(!S.tray)return;const {x,y}=L.tray;ell(c,x,y,58*s,20*s,'#FFC9DA');c.strokeStyle='#E5677B';c.lineWidth=3*s;c.stroke();ell(c,x,y-2*s,48*s,13*s,'#FBE6B8')}
 function drawBall(c){const b=S.ball;if(!b)return;const r=14*s;c.save();c.translate(b.x,b.y-r);c.rotate(b.a);ell(c,0,0,r,r,'#FF8FB1');c.strokeStyle='#fff';c.lineWidth=3*s;c.beginPath();c.arc(0,0,r*.6,0,3);c.stroke();ell(c,0,0,r,r,0);c.strokeStyle='#D9658A';c.lineWidth=2*s;c.stroke();c.restore()}
@@ -1711,8 +1681,7 @@ function fac(){const X=WW;
  L.slide={x0:X*.255,base:L.gy0+30*s,h:110*s};L.swing={x:X*.47,top:L.floor-150*s,seat:L.floor+44*s,ground:L.floor+64*s};
  L.seesaw={x:X*.70,y:L.gy0+(L.gy1-L.gy0)*.45};L.bridge={x:X*.585,y:L.gy1-24*s,span:140*s,h:42*s};L.hay={x:X*.835,y:L.gy1-18*s};}
 function WY(k){return L.wt+(L.floor-L.wt)*(.15+k*1.2)}
-function drawWallDecor(c){const F=L.floor;
- for(const it of SHOP){if(it.dec&&S.on&&S.on[it.id]){c.font=`${44*s}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText(it.e,WW*it.dec,WY(.45)+(it.id==='disco'||it.id==='lantern'||it.id==='globe'?-30*s+Math.sin(T*2)*3*s:40*s))}}
+function drawWallDecor(c){const F=L.floor; /* 一楼客厅基础款: 只留窗户, 墙饰/挂画/时钟/置物架已删 */
  for(const fx of[.23,.54,.88]){const x=WW*fx,y=WY(.40),w=Math.min(190*s,W*.48),h=Math.min(150*s,(L.floor-L.wt)*.5);
   let g=c.createLinearGradient(0,y-h/2,0,y+h/2);g.addColorStop(0,S.sleeping?'#2B2F6B':'#8FD3FF');g.addColorStop(1,S.sleeping?'#4B3C82':'#D8F1FF');
   rr(c,x-w/2,y-h/2,w,h,8*s);c.fillStyle=g;c.fill();
@@ -1720,11 +1689,6 @@ function drawWallDecor(c){const F=L.floor;
   c.lineWidth=6*s;c.strokeStyle='#FFFFFF';rr(c,x-w/2,y-h/2,w,h,8*s);c.stroke();c.lineWidth=4*s;c.beginPath();c.moveTo(x,y-h/2);c.lineTo(x,y+h/2);c.moveTo(x-w/2,y);c.lineTo(x+w/2,y);c.stroke();
   for(const sd of[-1,1]){c.beginPath();c.moveTo(x+sd*(w/2+14*s),y-h/2-14*s);c.quadraticCurveTo(x+sd*(w/2-18*s),y,x+sd*(w/2+6*s),y+h/2+12*s);c.lineTo(x+sd*(w/2+22*s),y+h/2+12*s);c.lineTo(x+sd*(w/2+22*s),y-h/2-14*s);c.closePath();c.fillStyle='#FFB3C8';c.fill()}
   rr(c,x-w/2-26*s,y-h/2-20*s,w+52*s,8*s,4*s);c.fillStyle='#E29BB0';c.fill()}
- {const x=WW*.10,y=WY(.38);rr(c,x-30*s,y-36*s,60*s,72*s,6*s);c.fillStyle='#FFF7E8';c.fill();c.lineWidth=5*s;c.strokeStyle='#D9A066';c.stroke();c.font=`${30*s}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillText('🌻',x,y)}
- {const x=WW*.38,y=WY(.32),R=26*s;ell(c,x,y,R+5*s,R+5*s,'#F2B6C6');ell(c,x,y,R,R,'#FFFDF8');const d=new Date(),hh=d.getHours()%12+d.getMinutes()/60,mm=d.getMinutes();
-  c.strokeStyle='#6B3B2B';c.lineCap='round';c.lineWidth=3.5*s;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(hh/12*6.283)*R*.5,y-Math.cos(hh/12*6.283)*R*.5);c.stroke();
-  c.lineWidth=2.2*s;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(mm/60*6.283)*R*.8,y-Math.cos(mm/60*6.283)*R*.8);c.stroke();ell(c,x,y,3*s,3*s,'#E5677B')}
- {const x=WW*.45,y=WY(.62);rr(c,x-60*s,y,120*s,8*s,3*s);c.fillStyle='#D9A066';c.fill();c.font=`${24*s}px ${EMO}`;c.textAlign='center';c.textBaseline='bottom';c.fillText('🧸',x-30*s,y+2*s);c.fillText('🪴',x+4*s,y+2*s);c.fillText('📚',x+36*s,y+2*s)}
 }
 function drawSlide(c){const {x0,base,h}=L.slide,top=base-h;pshadow(c,x0+70*s,base+6*s,95*s);
  c.lineCap='round';c.strokeStyle=(SP==='dog'?'#F2F2F2':SP==='cat'?'#C9A77A':'#E5A85A');c.lineWidth=6*s;c.beginPath();c.moveTo(x0,base);c.lineTo(x0,top-16*s);c.moveTo(x0+26*s,base);c.lineTo(x0+26*s,top-16*s);c.stroke();
@@ -1753,7 +1717,7 @@ function drawHay(c){const {x,y}=L.hay,wig=ham.mode==='dig'?Math.sin(T*30)*2*s:0;
  ell(c,x+wig,y-12*s,46*s,22*s,'#E8C95A');ell(c,x-14*s+wig,y-22*s,26*s,14*s,'#F2DA7A');ell(c,x+16*s,y-18*s,22*s,12*s,'#F5E08C');
  c.strokeStyle='#C9A63A';c.lineWidth=2*s;for(let i=0;i<14;i++){const a=i*.45,r=20+(i%3)*10;c.beginPath();c.moveTo(x+Math.cos(a)*r*s*.8+wig,y-14*s+Math.sin(a)*8*s);c.lineTo(x+Math.cos(a+.4)*r*s+wig,y-22*s+Math.sin(a+.3)*10*s);c.stroke()}}
 function drawPiles(c){if(!S.hide)return;for(const p of S.hide.piles){if(p.gone)continue;const w=Math.sin(T*3+p.x)*1.5*s;ell(c,p.x,p.y-10*s,40*s,20*s,'#F0CF7A');ell(c,p.x-12*s+w,p.y-20*s,22*s,12*s,'#F7DE95');ell(c,p.x+14*s,p.y-16*s,18*s,10*s,'#E6C064')}}
-const FAC=[['slide',()=>L.slide.base,drawSlide],['swing',()=>L.swing.ground,drawSwing],['seesaw',()=>L.seesaw.y,drawSeesaw],['bridge',()=>L.bridge.y,drawBridge],['hay',()=>L.hay.y,drawHay]];
+const FAC=[];/* 一楼客厅基础款: 滑梯/秋千/跷跷板/小桥/干草已删 */
 const FACX={slide:()=>L.slide.x0+80*s,swing:()=>L.swing.x,seesaw:()=>L.seesaw.x,bridge:()=>L.bridge.x,hay:()=>L.hay.x,tramp:()=>L.tramp.x,tower:()=>L.tower.x,pool:()=>L.pool.x,piano:()=>L.piano.x,garden:()=>L.garden.x};
 function drawFac(c,front){if(front)drawBal(c);for(const [id,yf,fn] of FAC){const fx=FACX[id]();if(fx<camX-220*s||fx>camX+W+220*s)continue;const onIt=ham.on===id,yy=yf();if(onIt?!front:(front?yy>ham.y:yy<=ham.y))fn(c)}if(!front)drawPiles(c)}
 /* using facilities */
@@ -1776,12 +1740,8 @@ function tapPile(wx,wy){if(!S.hide)return false;for(const [i,p] of S.hide.piles.
   if(i===S.hide.idx){ham.x=p.x;ham.y=p.y;S.hide=null;ham.jump=1;idle(1);SFX.chime();hearts(5);ftext('找到啦！+3 ❤️',ham.x,ham.y-hr()*2.4);S.hearts+=3;add('happy',15);reward('play')}
   else{p.gone=true;toast('不在这里～再找找',1400)}return true}}return false}
 function hitFac(wx,wy){{const b=hitBal(wx,wy);if(b)return b}if(S.fl>=2)return hitG(wx,wy);if(S.fl){const id=hitF2(wx,wy);return id?()=>f2act(id):null}{const f=hitFac2(wx,wy);if(f)return f}const sl=L.slide,sw=L.swing,z=L.seesaw,b=L.bridge,h=L.hay,ho=L.house,wh=L.wheel,bt=L.bottle,bw=L.bowl;
- if(wx>sl.x0-12*s&&wx<sl.x0+165*s&&wy>sl.base-sl.h-20*s&&wy<sl.base+14*s)return useSlide;
- if(Math.abs(wx-sw.x)<64*s&&wy>sw.top&&wy<sw.ground+12*s)return useSwing;
- if(Math.abs(wx-z.x)<92*s&&Math.abs(wy-z.y+14*s)<36*s)return useSeesaw;
- if(Math.abs(wx-b.x)<b.span/2+10*s&&wy>b.y-b.h-30*s&&wy<b.y+14*s)return useBridge;
- if(Math.abs(wx-h.x)<50*s&&Math.abs(wy-h.y+12*s)<36*s)return useHay;
  if(Math.abs(wx-ho.x)<52*s&&wy>ho.y-110*s&&wy<ho.y+12*s)return hideHouse;
+ if(Math.abs(wx-L.bed.x)<50*s&&Math.abs(wy-L.bed.y+6*s)<30*s)return ()=>goSleep(1);
  if(Math.hypot(wx-wh.x,wy-wh.y)<wh.R+12*s)return wheel;
  if(Math.abs(wx-bt.x)<24*s&&wy>bt.y-132*s&&wy<bt.y+10*s)return drink;
  if(Math.abs(wx-bw.x)<38*s&&Math.abs(wy-bw.y)<28*s)return ()=>menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
@@ -1798,7 +1758,7 @@ function upFac(dt){{const pk=!!(GF[S.fl]&&GF[S.fl].park);if(pk!==!!L._pk)parkSwa
 window.__cam=()=>camX;window.__RS=()=>RS;window.__rset=()=>restSet();window.__h={ham:()=>ham,goFloor:(n)=>goFloor(n),gAct:it=>gAct(it),GFx:()=>GF,boatGo:i=>boatGame(i),boatMenu:()=>boatMenu(),chickenGame:()=>chickenGame(),aramGame:()=>aramGame(),car:()=>L.car,drive:(i,man,cg)=>{setTrip(i);if(cg)L.cargo=CARGO[0];useCar(i!=null?1:0,man)},tripGo:i=>{setTrip(i);useCar(1)},tripMenu:()=>tripMenu(),useCar:()=>useCar(),kgLesson:i=>kgLesson(KGL[i]),kgMenu:()=>kgMenu(),shootGame:()=>shootGame(),ringGame:()=>ringGame(),mallBuy:(i,j)=>mallBuy(i,mallG(i)[j]),mallShop:i=>mallShop(i),cTk:()=>cTrack(),pk:n=>({coaster:useCoaster,drop:useDrop,pirate:usePirate,cups:useCups,swinger:useSwinger,pend:usePend,flume:useFlume,kart:useKart,balloon:useBalloon,zip:useZip,ghost:useGhost,tram:useTram})[n](),elvClick:()=>elv.onclick(),goFloor,gAct,GF,S:()=>S,goUp,goDown,f2act,useTramp,useTower,usePool,usePiano,useGarden,startM:(m,d)=>startM(m,d),useSlide,useSwing,useSeesaw,useBridge,useHay,hideSeek,bellyUp,tickle,spinJump,callHam,ham:()=>ham,setCam:v=>{camX=v;followT=99},L:()=>L,S};
 
 /* ---------- more facilities (big room) ---------- */
-function fac2(){const k=3.4/5,X=WW;['house','wheel','bottle','bowl','tray','flower','bed','tunnel','hammock','swing','seesaw','bridge','hay'].forEach(n=>{if(L[n])L[n].x*=k});L.slide.x0*=k;L.wheel.x=X*.612;
+function fac2(){const k=3.4/5,X=WW;['house','wheel','bottle','bowl','tray','flower','bed','tunnel','hammock','swing','seesaw','bridge','hay'].forEach(n=>{if(L[n])L[n].x*=k});L.slide.x0*=k;/* 一楼客厅只留基础: 小屋/食盆/水壶/小床/跑轮排开 */L.house.x=X*.08;L.bowl.x=X*.30;L.bottle.x=X*.37;L.tray.x=X*.335;L.bed.x=X*.58;L.wheel.x=X*.82;
  const gm=(L.gy0+L.gy1)/2;L.tramp={x:X*.705,y:gm+10*s};L.tower={x:X*.79,base:L.gy0+26*s};L.pool={x:X*.85,y:L.gy1-26*s};L.piano={x:X*.90,y:L.gy0+30*s,w:150*s};L.garden={x:X*.885,y:gm+20*s};}
 function drawTramp(c){const {x,y}=L.tramp,d=ham.mode==='bounce'&&ham.z<4*s?6*s:0;pshadow(c,x,y+6*s,70*s);
  c.strokeStyle='#5B8FD9';c.lineWidth=4*s;for(const dx of[-48,-18,18,48]){c.beginPath();c.moveTo(x+dx*s,y-8*s);c.lineTo(x+dx*s*1.05,y+6*s);c.stroke()}
@@ -1818,7 +1778,7 @@ function drawPiano(c){const {x,y,w}=L.piano;pshadow(c,x,y+6*s,w*.55);rr(c,x-w/2-
  c.font=`${16*s}px ${EMO}`;c.textAlign='center';c.fillText((SP==='dog'?'🐾':SP==='cat'?'🐾':'🎵'),x+w/2-6*s,y-46*s+Math.sin(T*3)*3*s)}
 function drawGarden(c){const {x,y}=L.garden;pshadow(c,x,y+6*s,70*s);rr(c,x-60*s,y-26*s,120*s,30*s,10*s);c.fillStyle=(SP==='dog'?'#5C9ED6':SP==='cat'?'#B9A3D9':'#A8703F');c.fill();ell(c,x,y-22*s,54*s,9*s,(SP==='dog'?'#F2DDA4':SP==='cat'?'#7FC77A':'#6B4A2B'));
  c.font=`${24*s}px ${EMO}`;c.textAlign='center';c.textBaseline='bottom';(SP==='dog'?['🦴','🎾','🥩','🧦']:SP==='cat'?['🌿','🐟','🧶','🌸']:['🥕','🥬','🌽','🍓']).forEach((e,i)=>{if(!(S.picked&&S.picked[i]))c.fillText(e,x-42*s+i*28*s,y-18*s+Math.sin(T*2+i)*1.5*s)})}
-FAC.push(['tramp',()=>L.tramp.y,drawTramp],['tower',()=>L.tower.base,drawTower],['garden',()=>L.garden.y,drawGarden]);
+/* 蹦床/攀爬塔/菜园已删 */
 function useTramp(){const t=L.tramp;goTo(t.x,t.y-4*s,()=>{ham.on='tramp';startM('bounce',4,()=>{ham.jump=1;hearts(3);add('happy',15);add('energy',-6);reward('play')})})}
 function useTower(){const t=L.tower;goTo(t.x+52*s,t.base+4*s,()=>{ham.on='tower';startM('tower',5,()=>{hearts(4);add('happy',16);add('energy',-6);reward('play');ftext('登顶！',ham.x,ham.y-hr()*2.4,'#E5677B')})})}
 function usePool(){const p=L.pool;goTo(p.x-74*s,p.y+2*s,()=>{ham.on='pool';SFX.splash();startM('swim',5,()=>{ham.jump=1;SFX.splash();hearts(3);add('happy',14);add('clean',20);reward('play')})})}
@@ -1832,10 +1792,7 @@ function upFac2(dt){upFac4(dt);const m=ham.mode,p=ham.dur?clamp(1-ham.t/ham.dur,
  else if(m==='swim'){const P=L.pool;ham.x=P.x+Math.sin(p*6.283)*40*s;ham.y=P.y-4*s;ham.z=-10*s+Math.sin(T*5)*2*s;ham.dir=Math.cos(p*6.283)>0?1:-1}
  else if(m==='piano'){const P=L.piano,q=p<.5?p*2:(1-p)*2;ham.x=P.x-P.w/2+8*s+q*(P.w-16*s);ham.y=P.y+4*s;ham.z=12*s;ham.dir=p<.5?1:-1;const k=Math.floor((ham.x-(P.x-P.w/2))/(P.w/8));if(k!==ham.key){ham.key=k;tone([523,587,659,698,784,880,988,1047][clamp(k,0,7)],.25,'triangle',0,.12);emit({k:'e',e:'🎵',x:ham.x,y:ham.y-hr()*2,vy:-40*s,r:14*s,life:1})}}
  else if(m==='dance'&&ham.snd<=0){ham.snd=.4;emit({k:'e',e:['🎵','🎶','✨'][Math.random()*3|0],x:ham.x+rnd(-30,30)*s,y:ham.y-hr()*2,vy:-40*s,r:14*s,life:1});tone(600+Math.random()*500,.12,'sine',0,.1)}}
-function hitFac2(wx,wy){{const f4=hitFac4(wx,wy);if(f4)return f4}const t=L.tramp,w=L.tower,p=L.pool,pi=L.piano,g=L.garden;
- if(Math.abs(wx-t.x)<66*s&&Math.abs(wy-t.y+10*s)<30*s)return useTramp;
- if(wx>w.x-50*s&&wx<w.x+64*s&&wy>w.base-170*s&&wy<w.base+12*s)return useTower;
- if(Math.abs(wx-g.x)<62*s&&wy>g.y-50*s&&wy<g.y+10*s)return useGarden;return null}
+function hitFac2(wx,wy){{const f4=hitFac4(wx,wy);if(f4)return f4}return null}
 /* ---------- playground extension (fac4) ---------- */
 function fac4(){const X0=WW1,gm=(L.gy0+L.gy1)/2;WW1=Math.round(WW1+W*2.65);if(!S.fl)WW=WW1;
  L.park={x0:X0,x1:WW1};
@@ -2213,7 +2170,7 @@ function passport(){S.stamp=S.stamp||{};const n=STAMPS.filter(x=>S.stamp[x[0]]).
  openM(`<h2>🎫 游乐场护照</h2><div style="text-align:center;color:#8A6A50;margin:-4px 0 10px">每个设施玩一次就盖一个章（${n}/${STAMPS.length}）<br>${S.stamp.done?'🏆 已集齐！':'集齐奖励 30 ❤️ + 20 🌻'}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${STAMPS.map(x=>`<div style="background:${S.stamp[x[0]]?'#FFE3EA':'#F3ECE4'};border-radius:14px;padding:8px 2px;text-align:center;${S.stamp[x[0]]?'':'opacity:.45;filter:grayscale(1)'}"><div style="font-size:26px">${x[1]}</div><div style="font-size:12px">${x[2]}</div></div>`).join('')}</div><button class="x-big x-close" style="margin-top:12px">关闭</button>`);
  sheet.querySelector('.x-close').onclick=()=>{SFX.click();closeM()}}
 const BAL=[];let balT=25;
-function upBal(dt){if(S.scene!=='home'||S.fl||S.sleeping){BAL.length=0;return}balT-=dt;if(balT<=0&&BAL.length<2){balT=rnd(40,90);const e=Math.random()<.25?'🎁':Math.random()<.3?'⭐':'🎈';BAL.push({x:camX+W*rnd(.2,.8),y:L.gy1,vy:-rnd(28,40)*s,ph:Math.random()*6,e})}
+function upBal(dt){BAL.length=0;return;if(S.scene!=='home'||S.fl||S.sleeping){BAL.length=0;return}balT-=dt;if(balT<=0&&BAL.length<2){balT=rnd(40,90);const e=Math.random()<.25?'🎁':Math.random()<.3?'⭐':'🎈';BAL.push({x:camX+W*rnd(.2,.8),y:L.gy1,vy:-rnd(28,40)*s,ph:Math.random()*6,e})}
  for(let i=BAL.length-1;i>=0;i--){const b=BAL[i];b.y+=b.vy*dt;b.ph+=dt;if(b.y<(L.wt||0)-40*s)BAL.splice(i,1)}}
 function drawBal(c){for(const b of BAL){const x=b.x+Math.sin(b.ph*1.6)*14*s;c.strokeStyle='rgba(120,90,60,.5)';c.lineWidth=1.2*s;c.beginPath();c.moveTo(x,b.y);c.quadraticCurveTo(x+6*s,b.y+24*s,x,b.y+44*s);c.stroke();c.font=`${34*s}px ${EMO}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(b.e,x,b.y+4*s)}}
 function hitBal(wx,wy){for(let i=0;i<BAL.length;i++){const b=BAL[i],x=b.x+Math.sin(b.ph*1.6)*14*s;if(Math.abs(wx-x)<30*s&&wy>b.y-40*s&&wy<b.y+20*s)return()=>{BAL.splice(i,1);SFX.pop();for(let k=0;k<8;k++)emit({k:'e',e:'✨',x,y:b.y-16*s,vx:rnd(-90,90)*s,vy:rnd(-90,40)*s,r:10*s,life:.7});
@@ -3811,7 +3768,7 @@ function auto(){
  if(q<.10){startM('groom',2.4);return}
  if(q<.17){startM('stand',2);return}
  if(q<.22&&S.energy<60){startM('yawn',1.6);return}
- if(q<.34&&S.happy>45&&S.energy>30){S.fl>=2?gAct(GF[S.fl].items[Math.random()*GF[S.fl].items.length|0]):S.fl?f2act(['shelf','tele','sofa'][Math.random()*3|0]):(a=>a[Math.random()*a.length|0])([useSlide,useSwing,useSeesaw,useBridge,useHay,useTramp,useTower])();return}
+ if(q<.34&&S.happy>45&&S.energy>30){S.fl>=2?gAct(GF[S.fl].items[Math.random()*GF[S.fl].items.length|0]):S.fl?f2act(['shelf','tele','sofa'][Math.random()*3|0]):wheel();return}
  if(q<.75)goTo(clamp(ham.x+rnd(-W*.9,W*.9),30*s,WW-30*s),rnd(L.gy0,L.gy1));else idle();
 }
 function upHam(dt){
@@ -4010,7 +3967,7 @@ function pet(){if(ham.petCd>0)return;ham.petCd=.6;hearts(3);SFX.squeak();add('ha
   if(ham.petN%6===0){ham.mode='idle';bellyUp()}else if(r<.2){ham.mode='idle';spinJump()}else if(r<.38){ham.mode='idle';tickle()}else if(r<.55){startM('pet',1.1);ham.jump=1;ham.dir=-ham.dir}else{startM('pet',.9);ham.jump=r<.75?1:0}
   if(Math.random()<.7)ftext(say[Math.floor(Math.random()*say.length)],tx,ty,SP==='cat'?'#B05FD0':SP==='dog'?'#D9822B':'#E5677B')}
  reward('pet',1)}
-function goSleep(byBtn){const bed=S.on.bed;goTo(bed?L.bed.x:L.house.x,bed?L.bed.y+4*s:L.house.y+6*s,()=>{S.sleeping=true;ham.spot=bed?'bed':'house';ham.mode='sleep';if(byBtn)reward(null,1)})}
+function goSleep(byBtn){const bed=true;/* 小床为一楼基础家具常显 */goTo(bed?L.bed.x:L.house.x,bed?L.bed.y+4*s:L.house.y+6*s,()=>{S.sleeping=true;ham.spot=bed?'bed':'house';ham.mode='sleep';if(byBtn)reward(null,1)})}
 function wake(){if(!S.sleeping)return;S.sleeping=false;ham.y=clamp(ham.y+(ham.spot==='bed'?0:10*s),L.gy0,L.gy1);ham.spot=null;SFX.squeak();idle(1);ham.jump=1;ui()}
 function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo();return}if(S.fl&&a!=='pet'&&a!=='sleep'&&a!=='play'){goFloor(0,()=>action(a));return}if(S.fl===1&&a==='sleep'&&!S.sleeping){f2act('bed');return}if(S.fl>=2&&a==='sleep'&&!S.sleeping){goFloor(1,()=>f2act('bed'));return}
  if(S.scene!=='home')return;SFX.click();
@@ -4019,7 +3976,7 @@ function action(a){followT=0;if(bd.ride&&a!=='pet')budDown();if(S.job){jobInfo()
  if(a==='feed')menu('选一种吃的',FOOD.map(f=>[f.e,f.n,()=>feed(f),`饱+${f.h}`+(f.p?` 乐+${f.p+4}`:'')]));
  else if(a==='drink')drink();
  else if(a==='play'){const F1=fn=>()=>{if(S.fl)goFloor(0,()=>setTimeout(fn,250));else fn()};
- if(S.fl===0){menu('🎢 一楼游乐场',[[FE.wheel[0],FE.wheel[1],F1(wheel)],[FE.slide[0],FE.slide[1],F1(useSlide)],[FE.swing[0],FE.swing[1],F1(useSwing)],['⚖️','跷跷板',F1(useSeesaw)],[FE.bridge[0],FE.bridge[1],F1(useBridge)],[FE.hay[0],FE.hay[1],F1(useHay)],[FE.tramp[0],FE.tramp[1],F1(useTramp)],[FE.tower[0],FE.tower[1],F1(useTower)],[FE.garden[0],FE.garden[1],F1(useGarden)],['🎠','旋转木马',F1(useCarou)],]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['🏎️','卡丁车',useKart],['🚗','碰碰车',useBump],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
+ if(S.fl===0){menu('🎢 一楼',[[FE.wheel[0],FE.wheel[1],F1(wheel)],['🎠','旋转木马',F1(useCarou)]]);return}if(S.fl===1){menu('🛏️ 二楼',[['📚','看书',()=>f2act('shelf')],['🔭','看星星',()=>f2act('tele')],['🛋️','沙发',()=>f2act('sofa')],['👗','衣柜',()=>f2act('robe')]]);return}const G=GF[S.fl];let ex=[];if(G&&G.mall){menu('🛍️ '+G.name,MALL.map((m,i)=>[m[0],m[1],()=>mallShop(i)]));return}if(G&&G.kg)ex=KGL.map(l=>[l[0],l[1],()=>kgLesson(l)]);if(G&&G.road)ex=[['🚗','环球自驾',()=>tripMenu()]];if(G&&G.park&&L._pk)ex=[['🚌','观光车',useTram],['🪂','滑索',useZip],['🗼','跳楼机',useDrop],['🎈','热气球',useBalloon],['🎡','旋转秋千',useSwinger],['🏎️','卡丁车',useKart],['🚗','碰碰车',useBump],['🎡','摩天轮',useFerris],['👻','鬼屋',useGhost],['🌊','激流勇进',useFlume],['🌀','大摆锤',usePend],['🏴‍☠️','海盗船',usePirate],['🎢','过山车',useCoaster]];if(G&&G.arcade)ex=[['💃','跳舞',()=>dance()],['⚽','玩小球',()=>ball()],['🙈','捉迷藏',()=>hideSeek()]];if(G&&(ex.length||(G.items&&G.items.length))){menu((G.arcade?'🕹️ ':'')+G.name,[...ex,...(G.items||[]).map(it=>[it.e,it.n,()=>gAct(it)])]);return}toast('这一层没有可以玩的哦',1600)}
  else if(a==='bath')bath();
  else if(a==='pet'){if(SP==='ham'){if(S.sleeping)wake();rpView()}else pet()}
  else if(a==='sleep'){if(S.sleeping){wake()}else{S.bowl=null;S.tray=false;S.ball=null;goSleep(1)}}
@@ -4046,10 +4003,9 @@ function closeM(){modal.classList.remove('on')}
 modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
 function menu(title,opts){openM(`<h2>${title}</h2><div class="x-opts${opts.length>8?' x-opts3':''}">${opts.map((o,i)=>`<button class="x-opt" data-i="${i}"><span>${o[0]}</span>${o[1]}${o[3]?`<small class="x-sub">${o[3]}</small>`:''}</button>`).join('')}</div><button class="x-big x-close">关闭</button>`);
  sheet.querySelectorAll('.x-opt').forEach(b=>b.onclick=()=>{closeM();opts[+b.dataset.i][2]()});sheet.querySelector('.x-close').onclick=()=>{SFX.click();closeM()}}
-const SHOP=[{id:'wheel',e:'🌈',n:'彩虹轮子',d:'轮子变成彩虹色',p:15},{id:'flower',e:'🌷',n:'小花盆',d:'放在小窝里',p:10},{id:'tunnel',e:'🟢',n:'钻钻隧道',d:'绿色小隧道',p:20},{id:'hammock',e:'🧶',n:'小吊床',d:'挂在墙上',p:25},{id:'bed',e:'🛏️',n:'软软小床',d:'在小床上睡觉',p:20},{id:'hat',e:'🎉',n:'小帽子',d:'戴在头上',w:1,p:15},{id:'bow',e:'🎀',n:'蝴蝶结',d:'戴在耳朵上',w:1,p:12},
+const SHOP=[{id:'wheel',e:'🌈',n:'彩虹轮子',d:'轮子变成彩虹色',p:15},{id:'bed',e:'🛏️',n:'软软小床',d:'在小床上睡觉',p:20},{id:'hat',e:'🎉',n:'小帽子',d:'戴在头上',w:1,p:15},{id:'bow',e:'🎀',n:'蝴蝶结',d:'戴在耳朵上',w:1,p:12},
  {id:'crown',e:'👑',n:'小皇冠',d:'戴在头上',w:2,slot:'head',p:30},{id:'flw',e:'🌸',n:'头上小花',d:'戴在头上',w:2,slot:'head',p:10},{id:'phones',e:'🎧',n:'小耳机',d:'戴在头上',w:2,slot:'head',p:22},
  {id:'shades',e:'🕶️',n:'墨镜',d:'酷酷的',w:2,slot:'face',p:18},{id:'scarf',e:'🧣',n:'围巾',d:'围在脖子上',w:2,slot:'neck',p:16},{id:'bell',e:'🔔',n:'小铃铛',d:'挂在脖子上',w:2,slot:'neck',p:12},
- {id:'lantern',e:'🏮',n:'小灯笼',d:'挂在一楼墙上',dec:.17,p:14},{id:'teddy',e:'🧸',n:'泰迪熊',d:'放在一楼墙边',dec:.47,p:18},{id:'plant',e:'🪴',n:'大盆栽',d:'放在一楼墙边',dec:.63,p:15},{id:'disco',e:'🪩',n:'迪斯科球',d:'挂在一楼墙上',dec:.80,p:28},{id:'flag',e:'🎏',n:'鲤鱼旗',d:'挂在一楼墙上',dec:.95,p:12},
  {id:'cake',e:'🍰',n:'小蛋糕',d:'饱饱 +40，开心 +10',use:{hunger:40,happy:10},p:8},{id:'juice',e:'🧃',n:'果汁',d:'口渴 +40',use:{thirst:40},p:5},{id:'soap',e:'🧴',n:'泡泡浴露',d:'干净 +40',use:{clean:40},p:6},
  {id:'energy',e:'☕',n:'元气饮料',d:'精力 +40',use:{energy:40},p:8},{id:'toy',e:'🪀',n:'新玩具',d:'开心 +35',use:{happy:35},p:7},{id:'sbag',e:'🌻',n:'瓜子大礼包',d:'仓库 +100 瓜子',use:{seeds:100},p:20},{id:'box',e:'🎁',n:'惊喜盒',d:'随机 10–60 瓜子',use:{rnd:1},p:10},
  {id:'grad',e:'🎓',n:'学士帽',d:'幼儿园毕业奖励',w:2,slot:'head',kg:1,p:0},{id:'mdress',e:'👗',n:'小裙子',d:'穿在身上',w:2,slot:'body',mall:1,p:15},{id:'mtee',e:'👕',n:'小T恤',d:'穿在身上',w:2,slot:'body',mall:1,p:12},{id:'mcoat',e:'🧥',n:'小外套',d:'穿在身上',w:2,slot:'body',mall:1,p:16},{id:'mcap',e:'🧢',n:'棒球帽',d:'戴在头上',w:2,slot:'head',mall:1,p:10},{id:'mstraw',e:'👒',n:'小草帽',d:'戴在头上',w:2,slot:'head',mall:1,p:12},{id:'mtop',e:'🎩',n:'小礼帽',d:'戴在头上',w:2,slot:'head',mall:1,p:14},{id:'mglass',e:'👓',n:'小眼镜',d:'戴在脸上',w:2,slot:'face',mall:1,p:8},{id:'mshoe',e:'👟',n:'小球鞋',d:'穿在脚上',w:2,slot:'feet',mall:1,p:12},
@@ -4058,7 +4014,6 @@ const SHOP=[{id:'wheel',e:'🌈',n:'彩虹轮子',d:'轮子变成彩虹色',p:15
  {id:'cglass',e:'👓',n:'小眼镜',d:'戴在脸上',w:2,slot:'face',p:10},{id:'goggle',e:'🥽',n:'游泳镜',d:'戴在脸上',w:2,slot:'face',p:12},
  {id:'necklace',e:'📿',n:'珠珠项链',d:'挂在脖子上',w:2,slot:'neck',p:14},{id:'medal',e:'🏅',n:'小奖牌',d:'挂在脖子上',w:2,slot:'neck',p:18},
  {id:'cshoe',e:'👟',n:'小球鞋',d:'穿在脚上',w:2,slot:'feet',p:12},{id:'boots',e:'👢',n:'小雨靴',d:'穿在脚上',w:2,slot:'feet',p:14},{id:'ballet',e:'🩰',n:'芭蕾鞋',d:'穿在脚上',w:2,slot:'feet',p:16},{id:'flip',e:'🩴',n:'人字拖',d:'穿在脚上',w:2,slot:'feet',p:8},
- {id:'globe',e:'🎈',n:'气球',d:'挂在一楼墙上',dec:.30,p:10},{id:'piano',e:'🎹',n:'小钢琴',d:'放在一楼墙边',dec:.39,p:26},{id:'aqua',e:'🐠',n:'小鱼缸',d:'放在一楼墙边',dec:.55,p:22},{id:'clock',e:'🕰️',n:'老座钟',d:'放在一楼墙边',dec:.72,p:20},{id:'tree',e:'🎄',n:'圣诞树',d:'放在一楼墙边',dec:.88,p:24},
  {id:'icecream',e:'🍦',n:'冰淇淋',d:'开心 +20，口渴 +10',use:{happy:20,thirst:10},p:6},{id:'apple',e:'🍎',n:'大苹果',d:'饱饱 +25，口渴 +10',use:{hunger:25,thirst:10},p:5},{id:'milk',e:'🥛',n:'小牛奶',d:'口渴 +30，精力 +10',use:{thirst:30,energy:10},p:6},{id:'cupcake',e:'🧁',n:'纸杯蛋糕',d:'饱饱 +30，开心 +15',use:{hunger:30,happy:15},p:9},{id:'ball',e:'⚽',n:'小足球',d:'开心 +30，精力 -5',use:{happy:30,energy:-5},p:6},{id:'spa',e:'🛁',n:'泡泡浴缸',d:'干净 +60，开心 +10',use:{clean:60,happy:10},p:10}];
 const CUSK='ham_custom_items';let CUS=[];try{CUS=JSON.parse(localStorage.getItem(CUSK)||'[]')}catch(e){CUS=[]}CUS.forEach(it=>SHOP.push(it));function saveCUS(){try{localStorage.setItem(CUSK,JSON.stringify(CUS))}catch(e){}}
 let shopCat='👗 服装';function shop(){const GN=it=>it.w?'👗 服装':it.use?'🍰 吃的用的':'🏠 小窝摆设',CATS=['👗 服装','🏠 小窝摆设','🍰 吃的用的'];openM(`<h2>🛍️ 商店 <small style="font-size:16px">❤️ ${S.hearts}</small></h2><div style="display:flex;gap:6px;margin:0 2px 8px;position:sticky;top:-2px;z-index:2;background:inherit;padding:4px 0">${CATS.map(c=>`<button data-cat="${c}" style="flex:1;border:0;border-radius:14px;padding:9px 2px;font:bold 14px sans-serif;white-space:nowrap;background:${c===shopCat?'#FF8FB1':'#f3e6ea'};color:${c===shopCat?'#fff':'#a66'}">${c}</button>`).join('')}</div>${SHOP.filter(it=>(!(it.mall||it.kg)||S.own[it.id])&&GN(it)===shopCat).map(it=>{let b;const hd='';
