@@ -13,7 +13,7 @@ import javax.inject.Singleton
 enum class ThemeMode { LIGHT, DARK, SYSTEM }
 
 /** 天气数据源：自动=彩云优先、失败切 Open-Meteo；彩云=只用彩云；Open-Meteo=只用 Open-Meteo（免密钥） */
-enum class WeatherDataSource { AUTO, CAIYUN, OPEN_METEO }
+enum class WeatherDataSource { AUTO, CAIYUN, OPEN_METEO, QWEATHER }
 
 data class WeatherSettings(
     val rainAlert: Boolean = true,
@@ -89,6 +89,9 @@ class SettingsRepository @Inject constructor(
 
     fun weatherDataSource(): WeatherDataSource = _settings.value.weatherDataSource
 
+    fun qweatherApiKey(): String = prefs.getString(KEY_QWEATHER_API_KEY, "")?.trim().orEmpty()
+    fun qweatherApiHost(): String = prefs.getString(KEY_QWEATHER_API_HOST, "")?.trim().orEmpty()
+
     fun caiyunToken(): String = prefs.getString(KEY_CAIYUN_TOKEN, "")?.trim().orEmpty()
 
     fun setDeveloperModeEnabled(enabled: Boolean) = updateBoolean(KEY_DEVELOPER_MODE_ENABLED, enabled)
@@ -145,6 +148,8 @@ class SettingsRepository @Inject constructor(
 
     companion object {
         const val KEY_CAIYUN_TOKEN = "caiyun_user_token"
+        const val KEY_QWEATHER_API_KEY = "qweather_api_key"
+        const val KEY_QWEATHER_API_HOST = "qweather_api_host"
         private const val KEY_RAIN_ALERT = "rain_alert"
         private const val KEY_WARNING_ALERT = "warning_alert"
         private const val KEY_TEMP_CHANGE_ALERT = "temp_change_alert"

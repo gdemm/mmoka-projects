@@ -37,6 +37,12 @@ class CaiyunApiService @Inject constructor(
         if (source == WeatherDataSource.OPEN_METEO) {
             return OpenMeteoWeather.fetch(okHttpClient, longitude, latitude)
         }
+        if (source == WeatherDataSource.QWEATHER) {
+            return QWeatherWeather.fetch(
+                okHttpClient, longitude, latitude,
+                settingsRepository.qweatherApiKey(), settingsRepository.qweatherApiHost()
+            )
+        }
         val userToken = settingsRepository.caiyunToken()
         // 用户自填的开发者 Token 小时数据有条数上限，带 dailystart=-1 时小时数据会从昨天 0 点算起，
         // 过滤掉过去的小时后只剩当天几小时。所以用户 Token 不请求昨天，并显式要 16 天。

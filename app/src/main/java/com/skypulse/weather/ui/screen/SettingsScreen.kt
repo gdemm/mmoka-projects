@@ -162,6 +162,14 @@ fun SettingsScreen(
                     var tokenSaved by remember {
                         mutableStateOf(tokenPrefs.getString(com.skypulse.weather.data.SettingsRepository.KEY_CAIYUN_TOKEN, "").orEmpty())
                     }
+                    var showQHostDialog by remember { mutableStateOf(false) }
+                    var qHostSaved by remember {
+                        mutableStateOf(tokenPrefs.getString(com.skypulse.weather.data.SettingsRepository.KEY_QWEATHER_API_HOST, "").orEmpty())
+                    }
+                    var showQKeyDialog by remember { mutableStateOf(false) }
+                    var qKeySaved by remember {
+                        mutableStateOf(tokenPrefs.getString(com.skypulse.weather.data.SettingsRepository.KEY_QWEATHER_API_KEY, "").orEmpty())
+                    }
                     SectionHeader("数据源")
                     IosCard {
                         RadioItem(
@@ -182,12 +190,88 @@ fun SettingsScreen(
                             onClick = { onWeatherDataSourceChange(WeatherDataSource.OPEN_METEO); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
                         )
                         IosDivider()
+                        RadioItem(
+                            title = "和风天气（需 Key）",
+                            selected = settings.weatherDataSource == WeatherDataSource.QWEATHER,
+                            onClick = { onWeatherDataSourceChange(WeatherDataSource.QWEATHER); Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show() }
+                        )
+                        IosDivider()
                         SimpleItem(
                             title = "彩云天气 Token",
                             subtitle = buildAnnotatedString {
                                 append(if (tokenSaved.isBlank()) "未填写，点此填写" else "已填写（" + tokenSaved.take(4) + "…），点此修改")
                             },
                             onClick = { showTokenDialog = true }
+                        )
+                        IosDivider()
+                        SimpleItem(
+                            title = "和风 API Host",
+                            subtitle = buildAnnotatedString {
+                                append(if (qHostSaved.isBlank()) "未填写，点此填写（控制台-设置里查看）" else qHostSaved)
+                            },
+                            onClick = { showQHostDialog = true }
+                        )
+                        IosDivider()
+                        SimpleItem(
+                            title = "和风 API Key",
+                            subtitle = buildAnnotatedString {
+                                append(if (qKeySaved.isBlank()) "未填写，点此填写" else "已填写（" + qKeySaved.take(4) + "…），点此修改")
+                            },
+                            onClick = { showQKeyDialog = true }
+                        )
+                    }
+                    if (showQHostDialog) {
+                        var input by remember { mutableStateOf(qHostSaved) }
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { showQHostDialog = false },
+                            title = { Text("和风 API Host") },
+                            text = {
+                                androidx.compose.material3.OutlinedTextField(
+                                    value = input,
+                                    onValueChange = { input = it },
+                                    singleLine = true,
+                                    label = { Text("如 xxx.re.qweatherapi.com") }
+                                )
+                            },
+                            confirmButton = {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    val v = input.trim().removePrefix("https://").removePrefix("http://").trimEnd('/')
+                                    tokenPrefs.edit().putString(com.skypulse.weather.data.SettingsRepository.KEY_QWEATHER_API_HOST, v).apply()
+                                    qHostSaved = v
+                                    showQHostDialog = false
+                                    android.widget.Toast.makeText(context, "已保存，下拉刷新生效", android.widget.Toast.LENGTH_SHORT).show()
+                                }) { Text("保存") }
+                            },
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(onClick = { showQHostDialog = false }) { Text("取消") }
+                            }
+                        )
+                    }
+                    if (showQKeyDialog) {
+                        var input by remember { mutableStateOf(qKeySaved) }
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { showQKeyDialog = false },
+                            title = { Text("和风 API Key") },
+                            text = {
+                                androidx.compose.material3.OutlinedTextField(
+                                    value = input,
+                                    onValueChange = { input = it },
+                                    singleLine = true,
+                                    label = { Text("粘贴你的和风 API Key") }
+                                )
+                            },
+                            confirmButton = {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    val v = input.trim()
+                                    tokenPrefs.edit().putString(com.skypulse.weather.data.SettingsRepository.KEY_QWEATHER_API_KEY, v).apply()
+                                    qKeySaved = v
+                                    showQKeyDialog = false
+                                    android.widget.Toast.makeText(context, "已保存，下拉刷新生效", android.widget.Toast.LENGTH_SHORT).show()
+                                }) { Text("保存") }
+                            },
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(onClick = { showQKeyDialog = false }) { Text("取消") }
+                            }
                         )
                     }
                     if (showTokenDialog) {
