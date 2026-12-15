@@ -4,6 +4,8 @@
 
 Android 天气应用，Kotlin + Jetpack Compose。全屏沉浸式天气场景，彩云天气数据源。
 
+<img src="screenshot.png" width="320" alt="主页截图">
+
 ## 功能
 
 - 实时天气、逐小时预报、15 天预报（彩云 3 天 + Open-Meteo 补齐）
