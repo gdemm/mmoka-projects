@@ -100,6 +100,13 @@ object DomesticWeather {
             .toList().maxOrNull()?.times(5.0)
     }
 
+    private fun aqiLevel(aqi: Double?): String? = aqi?.toInt()?.let {
+        when {
+            it <= 50 -> "优"; it <= 100 -> "良"; it <= 150 -> "轻度"
+            it <= 200 -> "中度"; it <= 300 -> "重度"; else -> "严重"
+        }
+    }
+
     private fun isDayNow(): Boolean {
         val h = LocalDateTime.now(ZoneOffset.ofHours(8)).hour
         return h in 6..18
@@ -176,7 +183,8 @@ object DomesticWeather {
                         pm25 = it.d("pm25"), pm10 = it.d("pm10"), o3 = it.d("o3"),
                         so2 = it.d("so2"), no2 = it.d("no2"), co = it.d("co"),
                         aqi = AirQualityIndex(chn = it.d("aqi")),
-                        description = AirQualityDescription(chn = it.s("suggest"))
+                        // suggest 是整句长文案，UI 只显示短等级（同彩云 description.chn）
+                        description = AirQualityDescription(chn = aqiLevel(it.d("aqi")))
                     )
                 }
             )
@@ -191,14 +199,26 @@ object DomesticWeather {
             val codes = hWeather?.optJSONArray("value")?.let { a ->
                 (0 until a.length()).map { if (a.isNull(it)) null else a.optInt(it).toString() }
             } ?: emptyList()
+            val hWind = fh?.optJSONObject("wind")?.optJSONArray("value").objects()
             val hourly = if (start != null && temps.isNotEmpty()) {
                 val fmt = DateTimeFormatter.ISO_OFFSET_DATE_TIME
+                // 小米逐时从下一整点起，UI 首项标「现在」：补一条实况当前小时，避免错位
+                val nowHour = java.time.OffsetDateTime.now(ZoneOffset.ofHours(8))
+                    .withMinute(0).withSecond(0).withNano(0)
+                val prepend = start.isAfter(nowHour)
+                val headTemp = if (prepend) listOf(HourlyValue(nowHour.format(fmt), realtime.temperature)) else emptyList()
+                val headSky = if (prepend) listOf(HourlySkycon(nowHour.format(fmt), realtime.skycon)) else emptyList()
+                val headWind = if (prepend) listOf(HourlyWind(nowHour.format(fmt), realtime.wind?.speed, realtime.wind?.direction)) else emptyList()
                 HourlyForecast(
                     status = "ok",
-                    temperature = temps.mapIndexed { i, v -> HourlyValue(start.plusHours(i.toLong()).format(fmt), v) },
-                    skycon = temps.indices.map { i ->
+                    temperature = headTemp + temps.mapIndexed { i, v -> HourlyValue(start.plusHours(i.toLong()).format(fmt), v) },
+                    skycon = headSky + temps.indices.map { i ->
                         val t = start.plusHours(i.toLong())
                         HourlySkycon(t.format(fmt), chinaSkycon(codes.getOrNull(i), t.hour in 6..18))
+                    },
+                    wind = headWind + temps.indices.map { i ->
+                        val w = hWind.getOrNull(i)
+                        HourlyWind(start.plusHours(i.toLong()).format(fmt), w?.d("speed"), w?.d("direction"))
                     }
                 )
             } else null

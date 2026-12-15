@@ -275,7 +275,9 @@ fun CurrentWeather(
     LaunchedEffect(Unit) { visible = true }
     LaunchedEffect(skipAnimation) { if (skipAnimation) visible = true }
 
-    val aqiDesc = realtime?.air_quality?.description?.chn ?: realtime?.air_quality?.aqi?.chn?.toInt()?.let {
+    // 长文案（整句）不进这一行，只显示短等级，避免和天气/温度挤成两行错位
+    val aqiDesc = realtime?.air_quality?.description?.chn?.takeIf { it.length <= 4 }
+        ?: realtime?.air_quality?.aqi?.chn?.toInt()?.let {
         when {
             it <= 50 -> "优"
             it <= 100 -> "良"
@@ -317,7 +319,9 @@ fun CurrentWeather(
                 Text(
                     text = weatherInfo.description,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 val lowText = WeatherUtils.formatTemperature(todayLow)
@@ -325,13 +329,17 @@ fun CurrentWeather(
                 Text(
                     text = "$lowText / $highText",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "空气 $aqiDesc",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
