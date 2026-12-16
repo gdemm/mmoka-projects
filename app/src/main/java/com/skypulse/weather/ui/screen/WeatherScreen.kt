@@ -578,6 +578,7 @@ fun WeatherScreen(
                     onShowCardTyphoonChange = { settingsViewModel.setShowCardTyphoon(it) },
                     onThemeModeChange = { settingsViewModel.setThemeMode(it) },
                     onWeatherDataSourceChange = { settingsViewModel.setWeatherDataSource(it) },
+                    onPreciseLocationEnabledChange = { settingsViewModel.setPreciseLocationEnabled(it) },
                     onCapsuleEnabledChange = { settingsViewModel.setCapsuleEnabled(it) },
                     onWindCapsuleEnabledChange = { settingsViewModel.setWindCapsuleEnabled(it) },
                     onWindCapsuleMinLevelChange = { settingsViewModel.setWindCapsuleMinLevel(it) },

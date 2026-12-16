@@ -27,7 +27,8 @@ class LocationManager @Inject constructor(
     private val systemLocationProvider: SystemLocationProvider,
     private val amapLocationProvider: AmapLocationProvider,
     private val systemGeocoderProvider: SystemGeocoderProvider,
-    private val amapGeocodingProvider: AmapGeocodingProvider
+    private val amapGeocodingProvider: AmapGeocodingProvider,
+    private val settingsRepository: SettingsRepository
 ) {
     data class CachedLocation(
         val latitude: Double,
@@ -63,6 +64,8 @@ class LocationManager @Inject constructor(
         private const val PREFS_NAME = "location_cache"
         private const val KEY_CACHED_LAT = "cached_lat"
         private const val KEY_CACHED_LON = "cached_lon"
+        private const val KEY_CACHED_LAT_BITS = "cached_lat_bits"
+        private const val KEY_CACHED_LON_BITS = "cached_lon_bits"
         private const val KEY_CACHED_NAME = "cached_name"
         private const val KEY_CACHED_TIME = "cached_time"
         private const val KEY_CACHED_ACCURACY = "cached_accuracy"
@@ -106,19 +109,35 @@ class LocationManager @Inject constructor(
             hasPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
     }
 
+    /** 精确定位开关：开启后所有定位强制高精度（GPS），坐标按 WGS-84 精确值取天气。 */
+    fun isPreciseLocationEnabled(): Boolean = settingsRepository.preciseLocationEnabled()
+
+    fun hasFineLocationPermission(): Boolean =
+        hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+
+    /** 高德坐标是 GCJ-02；精确定位模式下转 WGS-84 再喂天气接口，消除几百米偏移。 */
+    private fun preciseCoords(lat: Double, lon: Double): Pair<Double, Double> =
+        if (isPreciseLocationEnabled()) CoordinateConverter.gcj02ToWgs84(lat, lon) else lat to lon
+
     fun hasLocationPermission(): Boolean {
         return hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) ||
             hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
     fun getCachedLocation(): CachedLocation? {
-        val lat = cachePrefs.getFloat(KEY_CACHED_LAT, 0f).toDouble()
-        val lon = cachePrefs.getFloat(KEY_CACHED_LON, 0f).toDouble()
+        val lat = readDouble(KEY_CACHED_LAT_BITS, KEY_CACHED_LAT)
+        val lon = readDouble(KEY_CACHED_LON_BITS, KEY_CACHED_LON)
         val name = cachePrefs.getString(KEY_CACHED_NAME, null)?.takeIf { it.isNotBlank() }
         val time = cachePrefs.getLong(KEY_CACHED_TIME, 0L)
         val accuracy = cachePrefs.getFloat(KEY_CACHED_ACCURACY, 0f)
         if (lat == 0.0 || lon == 0.0 || name == null) return null
         return CachedLocation(latitude = lat, longitude = lon, name = name, time = time, accuracy = accuracy)
+    }
+
+    private fun readDouble(bitsKey: String, legacyFloatKey: String): Double {
+        val bits = cachePrefs.getLong(bitsKey, 0L)
+        if (bits != 0L) return Double.fromBits(bits)
+        return cachePrefs.getFloat(legacyFloatKey, 0f).toDouble()
     }
 
     fun saveCachedLocation(
@@ -153,6 +172,8 @@ class LocationManager @Inject constructor(
         cachePrefs.edit()
             .putFloat(KEY_CACHED_LAT, latitude.toFloat())
             .putFloat(KEY_CACHED_LON, longitude.toFloat())
+            .putLong(KEY_CACHED_LAT_BITS, latitude.toRawBits())
+            .putLong(KEY_CACHED_LON_BITS, longitude.toRawBits())
             .putString(KEY_CACHED_NAME, displayName)
             .putLong(KEY_CACHED_TIME, time)
             .putFloat(KEY_CACHED_ACCURACY, accuracy)
@@ -243,6 +264,11 @@ class LocationManager @Inject constructor(
         highAccuracy: Boolean = false,
         isReliableName: Boolean = true
     ): CachedLocation {
+        // 精确定位：精度达标的新坐标直接采用，不复用 200m 内的旧坐标
+        if (isPreciseLocationEnabled() && accuracy > 0f && accuracy <= ACCEPTABLE_ACCURACY_METERS) {
+            clearPendingLocation()
+            return CachedLocation(latitude = lat, longitude = lon, name = name, time = time, accuracy = accuracy, isReliableName = isReliableName)
+        }
         val cached = getCachedLocation()
         if (cached != null && cached.name.isNotBlank() && cached.name != "未知位置") {
             val now = System.currentTimeMillis()
@@ -308,6 +334,7 @@ class LocationManager @Inject constructor(
     }
 
     suspend fun requestBestLocation(highAccuracy: Boolean = false): CachedLocation? {
+        val highAccuracy = highAccuracy || isPreciseLocationEnabled()
         val startMs = android.os.SystemClock.elapsedRealtime()
         val totalTimeoutMillis = if (highAccuracy) {
             HIGH_ACCURACY_LOCATION_TOTAL_TIMEOUT_MS
@@ -389,9 +416,10 @@ class LocationManager @Inject constructor(
                             isReliableName = true
                             locI("amap_unreliable_retry_success: city=${retryLoc.cityName}, district=${retryLoc.districtName}, name=${name.safeLogValue()}")
                             Log.i(TAG, "高德语义字段重试成功: city=${retryLoc.cityName}, district=${retryLoc.districtName}")
+                            val (wLat, wLon) = preciseCoords(retryLoc.latitude, retryLoc.longitude)
                             return applyAntiJitter(
-                                retryLoc.latitude,
-                                retryLoc.longitude,
+                                wLat,
+                                wLon,
                                 name,
                                 retryLoc.accuracy,
                                 retryLoc.time,
@@ -407,9 +435,10 @@ class LocationManager @Inject constructor(
                 
                 Log.i(TAG, "高德主定位成功: lat=${amapLoc.latitude}, lon=${amapLoc.longitude}, name=$name, isReliableName=$isReliableName")
                 locI("amap_primary_used: elapsed=${elapsedSince(amapStartMs)}ms, total=${elapsedSince(startMs)}ms, directName=${directName.safeLogValue()}, name=${name.safeLogValue()}, isReliableName=$isReliableName, ${amapLoc.locSummary()}")
+                val (wLat, wLon) = preciseCoords(amapLoc.latitude, amapLoc.longitude)
                 return applyAntiJitter(
-                    amapLoc.latitude,
-                    amapLoc.longitude,
+                    wLat,
+                    wLon,
                     name,
                     amapLoc.accuracy,
                     amapLoc.time,
@@ -442,9 +471,10 @@ class LocationManager @Inject constructor(
                     }
                     val isReliableName = !amapRetryLoc.cityName.isNullOrBlank() || !amapRetryLoc.districtName.isNullOrBlank()
                     locI("amap_retry_success: elapsed=${elapsedSince(retryStartMs)}ms, total=${elapsedSince(startMs)}ms, isReliableName=$isReliableName, ${amapRetryLoc.locSummary()}")
+                    val (wLat, wLon) = preciseCoords(amapRetryLoc.latitude, amapRetryLoc.longitude)
                     return applyAntiJitter(
-                        amapRetryLoc.latitude,
-                        amapRetryLoc.longitude,
+                        wLat,
+                        wLon,
                         name,
                         amapRetryLoc.accuracy,
                         amapRetryLoc.time,

@@ -58,6 +58,11 @@ class AmapLocationProvider @Inject constructor(
                     isNeedAddress = true
                     locationMode = targetMode
                     httpTimeOut = timeoutMillis
+                    if (highAccuracy) {
+                        // 精确定位：等最新高精度结果，不回定位缓存里的粗坐标
+                        setOnceLocationLatest(true)
+                        setLocationCacheEnable(false)
+                    }
                 }
                 client.setLocationOption(option)
 

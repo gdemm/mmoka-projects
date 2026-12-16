@@ -1,6 +1,11 @@
 package com.skypulse.weather.ui.screen
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -72,6 +77,7 @@ fun SettingsScreen(
     onShowCardTyphoonChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onWeatherDataSourceChange: (WeatherDataSource) -> Unit = {},
+    onPreciseLocationEnabledChange: (Boolean) -> Unit = {},
     onCapsuleEnabledChange: (Boolean) -> Unit = {},
     onWindCapsuleEnabledChange: (Boolean) -> Unit = {},
     onWindCapsuleMinLevelChange: (Int) -> Unit = {},
@@ -81,6 +87,25 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val page = LocalSecondaryPageTheme.current
+
+    // 精确定位需要 ACCESS_FINE_LOCATION；只有粗略权限时点开关先申请
+    var hasFineLocation by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val preciseLocationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        hasFineLocation = result[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        if (hasFineLocation) {
+            onPreciseLocationEnabledChange(true)
+            Toast.makeText(context, "精确定位已开启，下拉刷新生效", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(context, "未授予精确位置权限", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // 开发者选项彩蛋：三连击版本号开启（防止误触），500ms 内连续 3 次点击
     var versionTapCount by remember { mutableStateOf(0) }
@@ -382,6 +407,48 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // 精确定位：GPS 精确坐标取天气（默认开）
+                SectionHeader("定位")
+                IosCard {
+                    ToggleItem(
+                        title = "精确定位",
+                        subtitle = if (hasFineLocation) "GPS 精确坐标取天气" else "未授予精确位置权限",
+                        checked = settings.preciseLocationEnabled,
+                        onCheckedChange = { want ->
+                            when {
+                                !want -> onPreciseLocationEnabledChange(false)
+                                hasFineLocation -> {
+                                    onPreciseLocationEnabledChange(true)
+                                    Toast.makeText(context, "精确定位已开启，下拉刷新生效", Toast.LENGTH_SHORT).show()
+                                }
+                                else -> preciseLocationLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
+                            }
+                        }
+                    )
+                    if (settings.preciseLocationEnabled && !hasFineLocation) {
+                        IosDivider()
+                        SimpleItem(
+                            title = "授予精确位置权限",
+                            subtitle = buildAnnotatedString { append("当前只有粗略定位，天气按大概位置取") },
+                            onClick = {
+                                preciseLocationLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 // Appearance settings（仅城市管理/预警详情/设置三页生效，主页与小组件不变）
                 SectionHeader("外观")
                 IosCard {
@@ -630,7 +697,8 @@ private fun SectionHeader(title: String) {
 private fun ToggleItem(
     title: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    subtitle: String? = null
 ) {
     val page = LocalSecondaryPageTheme.current
     Row(
@@ -641,12 +709,20 @@ private fun ToggleItem(
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = page.textPrimary,
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = page.textPrimary
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = page.textSecondary
+                )
+            }
+        }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
