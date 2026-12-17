@@ -28,7 +28,7 @@ class LocationManager @Inject constructor(
     private val amapLocationProvider: AmapLocationProvider,
     private val systemGeocoderProvider: SystemGeocoderProvider,
     private val amapGeocodingProvider: AmapGeocodingProvider,
-    private val settingsRepository: SettingsRepository
+    private val okHttpClient: okhttp3.OkHttpClient
 ) {
     data class CachedLocation(
         val latitude: Double,
@@ -109,8 +109,11 @@ class LocationManager @Inject constructor(
             hasPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
     }
 
-    /** 精确定位开关：开启后所有定位强制高精度（GPS），坐标按 WGS-84 精确值取天气。 */
-    fun isPreciseLocationEnabled(): Boolean = settingsRepository.preciseLocationEnabled()
+    /** 始终按精确定位处理：高精度（GPS）、WGS-84 坐标取天气。设置里的开关已去掉。 */
+    fun isPreciseLocationEnabled(): Boolean = true
+
+    /** 高德 SDK 没配 key 时直接跳过，避免白等超时、拿到错误结果。 */
+    private val amapAvailable: Boolean = com.skypulse.weather.BuildConfig.AMAP_API_KEY.isNotBlank()
 
     fun hasFineLocationPermission(): Boolean =
         hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -371,7 +374,7 @@ class LocationManager @Inject constructor(
             // 1. 国内设备主路径：高德 SDK 同时返回坐标和地址语义，优先用于当前定位城市。
             val amapStartMs = android.os.SystemClock.elapsedRealtime()
             locI("amap_primary_start: timeout=${profile.timeoutMillis}ms, highAccuracy=$highAccuracy")
-            val amapLoc = amapLocationProvider.requestLocation(
+            val amapLoc = if (!amapAvailable) null else amapLocationProvider.requestLocation(
                 highAccuracy = profile.highAccuracy,
                 timeoutMillis = profile.timeoutMillis
             )
@@ -492,7 +495,7 @@ class LocationManager @Inject constructor(
 
             // 2. 系统定位提供者作为兜底（GMS Fused / 原生 LocationManager），常规场景保留有限重试。
             var sysLoc: SimpleLocation? = null
-            val maxAttempts = if (highAccuracy) 1 else 2
+            val maxAttempts = 2
             for (attempt in 1..maxAttempts) {
                 val remainingMillis = totalTimeoutMillis - elapsedSince(startMs)
                 if (remainingMillis < 2_500L) {
@@ -502,7 +505,8 @@ class LocationManager @Inject constructor(
                 val attemptTimeoutMillis = minOf(profile.timeoutMillis, remainingMillis - 500L)
                 val attemptStartMs = android.os.SystemClock.elapsedRealtime()
                 locI("system_fallback_attempt_start: attempt=$attempt/$maxAttempts, timeout=${attemptTimeoutMillis}ms")
-                sysLoc = systemLocationProvider.requestLocation(profile.highAccuracy, attemptTimeoutMillis)
+                // 第 1 次按 GPS 高精度；GPS 没信号（室内）第 2 次退到网络定位，避免直接失败回落到旧位置
+                sysLoc = systemLocationProvider.requestLocation(profile.highAccuracy && attempt == 1, attemptTimeoutMillis)
                 if (sysLoc != null) {
                     locI("system_fallback_attempt_success: attempt=$attempt/$maxAttempts, elapsed=${elapsedSince(attemptStartMs)}ms, ${sysLoc.locSummary()}")
                     break
@@ -598,7 +602,15 @@ class LocationManager @Inject constructor(
             return@withContext amapResult
         }
 
-        // 2. 高德 Web 失败后，降级系统 Geocoder，避免 API key/网络异常导致地址完全不可用。
+        // 2. OpenStreetMap 逆地理（免 key），区县 + 街道/乡镇
+        val osmResult = runCatching { nominatimReverse(lat, lon) }.getOrNull()
+        locI("reverse_geocode_osm_done: result=${osmResult.safeLogValue()}")
+        if (!osmResult.isNullOrBlank()) {
+            locI("reverse_geocode_selected: source=osm, total=${elapsedSince(startMs)}ms, result=${osmResult.safeLogValue()}")
+            return@withContext osmResult
+        }
+
+        // 3. 再降级系统 Geocoder，避免 API key/网络异常导致地址完全不可用。
         Log.i(TAG, "reverseGeocode: 高德 Web 失败，降级尝试系统 Geocoder...")
         val systemStartMs = android.os.SystemClock.elapsedRealtime()
         val systemResult = systemGeocoderProvider.reverseGeocode(lat, lon)
@@ -611,6 +623,31 @@ class LocationManager @Inject constructor(
 
         locW("reverse_geocode_all_failed: total=${elapsedSince(startMs)}ms")
         "未知位置"
+    }
+
+    private fun nominatimReverse(lat: Double, lon: Double): String? {
+        val url = okhttp3.HttpUrl.Builder().scheme("https").host("nominatim.openstreetmap.org")
+            .addPathSegment("reverse")
+            .addQueryParameter("lat", String.format(java.util.Locale.US, "%.6f", lat))
+            .addQueryParameter("lon", String.format(java.util.Locale.US, "%.6f", lon))
+            .addQueryParameter("format", "jsonv2")
+            .addQueryParameter("zoom", "14")
+            .addQueryParameter("accept-language", "zh-CN")
+            .build()
+        val client = okHttpClient.newBuilder()
+            .connectTimeout(4, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(4, java.util.concurrent.TimeUnit.SECONDS).build()
+        val req = okhttp3.Request.Builder().url(url)
+            .header("User-Agent", "SkyPulseWeather/1.0 (com.skypulse.weather)").build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) return null
+            val addr = org.json.JSONObject(resp.body?.string() ?: return null).optJSONObject("address") ?: return null
+            fun a(k: String) = addr.optString(k).takeIf { it.isNotBlank() }
+            val area = a("county") ?: a("city_district") ?: a("district") ?: a("city") ?: a("state")
+            val detail = a("suburb") ?: a("town") ?: a("village") ?: a("quarter")
+            val name = listOfNotNull(area, detail?.takeIf { it != area }).joinToString(" ")
+            return name.takeIf { it.isNotBlank() }?.let { LocationNameNormalizer.normalizeAddressDetail(it) ?: it }
+        }
     }
 
     fun resolveLocationName(location: SimpleLocation): String {
