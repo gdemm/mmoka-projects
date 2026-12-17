@@ -23,7 +23,7 @@
     <string name="grant_permission">允许 USB 访问</string>
     <string name="ready">就绪</string>
     <string name="printer_mode">USB OTG • 免驱 IPP（600 DPI）</string>
-    <string name="printer_mode_spl">USB OTG • Samsung SPL，黑白</string>
+    <string name="printer_mode_spl">USB OTG • 主机驱动（三星/兄弟/联想），黑白</string>
     <string name="hero_title">准备打印</string>
     <string name="hero_body">选择任意 PDF 或图片，设置选项后直接打印到 USB 打印机。</string>
     <string name="select_document">选择文档或图片</string>

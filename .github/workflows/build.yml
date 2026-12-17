@@ -21,9 +21,9 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           set -o pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > /dev/null
-      - run: ./gradlew assembleDebug --console=plain
+      - run: ./gradlew assembleRelease --console=plain
       - name: publish apk to branch
         run: |
-          mkdir out && cp app/build/outputs/apk/debug/app-debug.apk out/freeprint-zh.apk
+          mkdir out && cp app/build/outputs/apk/release/app-release-unsigned.apk out/freeprint-zh-unsigned.apk
           cd out && git init -q && git checkout -q -b freeprint-apk && git add . && git -c user.name=gdemm -c user.email=bfmoka@proton.me commit -qm apk
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" freeprint-apk

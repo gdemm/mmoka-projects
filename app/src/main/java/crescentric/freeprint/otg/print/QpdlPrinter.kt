@@ -30,6 +30,20 @@ object QpdlPrinter {
 
     fun matches(device: UsbDevice) = portOf(device) != null
 
+    /** Any plain printer-port interface (class 7, subclass 1, protocol 1 or 2) with a bulk-out endpoint. */
+    fun plainPortOf(device: UsbDevice): UsbInterface? = (0 until device.interfaceCount).map { device.getInterface(it) }.firstOrNull { itf ->
+        itf.interfaceClass == UsbConstants.USB_CLASS_PRINTER && itf.interfaceSubclass == 1 &&
+            (itf.interfaceProtocol == 1 || itf.interfaceProtocol == 2) && bulkOut(itf) != null
+    }
+
+    /** Like [open] but for any plain printer port, used by the Brother/Lenovo path. */
+    fun openPlain(connection: UsbDeviceConnection, device: UsbDevice): OutputStream {
+        val itf = plainPortOf(device) ?: throw IOException("This printer has no usable USB printer port.")
+        val endpoint = bulkOut(itf)!!
+        if (!connection.claimInterface(itf, true)) throw IOException("Could not claim the printer's USB interface.")
+        return UsbBulkStream(connection, itf, endpoint)
+    }
+
     private fun bulkOut(itf: UsbInterface): UsbEndpoint? = (0 until itf.endpointCount).map { itf.getEndpoint(it) }.firstOrNull {
         it.type == UsbConstants.USB_ENDPOINT_XFER_BULK && it.direction == UsbConstants.USB_DIR_OUT
     }

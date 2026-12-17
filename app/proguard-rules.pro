@@ -1,0 +1,6 @@
+-keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
+-keep class crescentric.freeprint.otg.HttpSession { *; }
+-keep class crescentric.freeprint.otg.PrintSession { *; }
+-keep class crescentric.freeprint.otg.NativeIpp { *; }
+-keep class crescentric.freeprint.otg.printservice.** { *; }
+-dontwarn org.xmlpull.**

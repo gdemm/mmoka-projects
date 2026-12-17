@@ -13,15 +13,17 @@ android {
         applicationId = "crescentric.freeprint.otg"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "2.2.0"
+        versionCode = 12
+        versionName = "2.3.0"
 
         ndk { abiFilters += "arm64-v8a" }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Do not record the git state the APK was built from: it differs between a clone, a worktree and a source archive,
             // which made two builds of the same source different files. Reproducible builds need the same bytes everywhere.
             vcsInfo.include = false

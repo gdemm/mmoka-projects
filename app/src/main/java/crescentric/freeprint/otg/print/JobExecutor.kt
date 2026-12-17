@@ -27,6 +27,17 @@ object JobExecutor {
                     else -> JobState.Failed(err)
                 }
             }
+            if (BrotherPrinter.matches(device)) {
+                // A host-based Brother laser or a Lenovo rebrand (e.g. LJ2605D): Brother raster over the plain printer port.
+                val err = QpdlPrinter.openPlain(conn, device).use { out ->
+                    BrotherRunner.run(source, options, out, copies, sheets, rotate180, cancelled = cancelled, paused = paused, progress = progress)
+                }
+                return when (err) {
+                    null -> JobState.Done("Sent to the printer.")
+                    JobRunner.CANCELLED -> JobState.Cancelled
+                    else -> JobState.Failed(err)
+                }
+            }
             PrintSession(conn.fileDescriptor).use { session ->
                 if (!session.isOpen) return JobState.Failed("Printer connection failed: ${session.error}")
                 when (val err = JobRunner.run(source, options, session, copies, sheets, rotate180, cancelled, paused, progress)) {

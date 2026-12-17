@@ -199,7 +199,7 @@ class PrintViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshPrinter() {
         device = usb.findPrinter()
-        hostBased = device?.let { crescentric.freeprint.otg.print.QpdlPrinter.matches(it) } == true
+        hostBased = device?.let { crescentric.freeprint.otg.print.QpdlPrinter.matches(it) || crescentric.freeprint.otg.print.BrotherPrinter.matches(it) } == true
         printerName = device?.let { listOfNotNull(it.manufacturerName, it.productName).joinToString(" ").ifBlank { "USB printer" } }
         hasPermission = device?.let { usb.hasPermission(it) } ?: false
     }
