@@ -24,8 +24,6 @@ import com.skypulse.weather.ui.theme.TextPrimary
 import com.skypulse.weather.ui.theme.TextSecondary
 import com.skypulse.weather.util.RainTipInfo
 
-private val RainGreen = Color(0xFF3DAA78)
-private val RainGreenLight = Color(0xFFE6F4EC)
 private val CurveGreen = Color(0xFF7CB342)
 private val CurveLabelGreen = Color(0xFF558B2F)
 private val GridLine = Color(0xFFE3E3E3)

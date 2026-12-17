@@ -261,48 +261,6 @@ private fun DrawScope.drawSnowflake(
 }
 
 /**
- * 绘制太阳（屏幕右上方）：外层暖色光晕 + 中层光晕 + 白心核心 + 微实感圆面，
- * 约 12.6s 慢呼吸。替代原窄条状“射灯”射线，可读性更贴近真实阳光。
- * @param dim 整体强度系数（多云时降低）
- */
-private fun DrawScope.drawSun(animationTime: Float, dim: Float = 1f) {
-    val sunX = size.width * 0.74f
-    val sunY = size.height * 0.15f
-    val breath = 0.93f + 0.07f * sin(animationTime * 0.5f)
-    val base = size.width
-
-    // 外层暖色大光晕
-    drawGlow(
-        sprite = ParticleSprites.glowSoft,
-        centerX = sunX, centerY = sunY,
-        radius = base * 0.30f * breath,
-        alpha = 0.30f * dim,
-        colorFilter = ParticleSprites.tint(SunOuterColor)
-    )
-    // 中层光晕
-    drawGlow(
-        sprite = ParticleSprites.glowSoft,
-        centerX = sunX, centerY = sunY,
-        radius = base * 0.17f * breath,
-        alpha = 0.45f * dim,
-        colorFilter = ParticleSprites.tint(SunMidColor)
-    )
-    // 核心（白心暖边）
-    drawGlow(
-        sprite = ParticleSprites.whiteCoreGlow(SunCoreColor, midAlpha = 0.85f),
-        centerX = sunX, centerY = sunY,
-        radius = base * 0.085f * breath,
-        alpha = 0.95f * dim
-    )
-    // 太阳圆面（轻微实感，帮助识别为太阳）
-    drawCircle(
-        color = Color.White.copy(alpha = 0.85f * dim),
-        radius = base * 0.038f * breath,
-        center = Offset(sunX, sunY)
-    )
-}
-
-/**
  * 晴天效果 - 阳光光束
  */
 @Composable
@@ -1384,18 +1342,6 @@ private data class SunBeam(
     val color: Color
 )
 
-private data class FloatingMote(
-    val x: Float,
-    val y: Float,
-    val alpha: Float,
-    val size: Float,
-    val speedX: Float,
-    val speedY: Float,
-    val pulseSpeed: Float,
-    val pulseOffset: Float,
-    val color: Color
-)
-
 private data class Cloud(
     val x: Float,
     val y: Float,
@@ -1494,29 +1440,6 @@ private fun generateSunBeams(width: Float, height: Float): List<SunBeam> {
             speedX = Random.nextFloat() * 0.3f - 0.15f,
             speedY = Random.nextFloat() * 0.15f - 0.075f,
             pulseSpeed = Random.nextFloat() * 0.8f + 0.3f,  // 更慢的脉动
-            pulseOffset = Random.nextFloat() * PI.toFloat() * 2f,
-            color = colors[Random.nextInt(colors.size)]
-        )
-    }
-}
-
-private fun generateFloatingMotes(width: Float, height: Float): List<FloatingMote> {
-    val colors = listOf(
-        Color(0xFFFFF9C4),  // 暖黄
-        Color(0xFFFFECB3),  // 浅橙
-        Color(0xFFFFF8E1),  // 奶白
-        Color(0xFFFFD54F),  // 金色
-        Color(0xFFFFFFE0)   // 浅黄
-    )
-    return List(30) {
-        FloatingMote(
-            x = Random.nextFloat() * width,
-            y = Random.nextFloat() * height,
-            alpha = Random.nextFloat() * 0.2f + 0.1f,  // 0.1-0.3
-            size = Random.nextFloat() * 3f + 1f,  // 1-4
-            speedX = Random.nextFloat() * 0.6f - 0.3f,
-            speedY = Random.nextFloat() * 0.4f - 0.2f,
-            pulseSpeed = Random.nextFloat() * 2f + 1f,
             pulseOffset = Random.nextFloat() * PI.toFloat() * 2f,
             color = colors[Random.nextInt(colors.size)]
         )

@@ -202,10 +202,6 @@ val IosCardBg = Color(0xFFFFFFFF)
 val IosDividerColor = Color(0xFFE5E5EA)
 val IosTextPrimary = Color(0xFF1C1C1E)
 val IosTextSecondary = Color(0xFF8E8E93)
-val IosBackArrow = Color(0xFF333333)
-val IosAccentBlue = Color(0xFF007AFF)
-val IosAccentGreen = Color(0xFF34C759)
-val IosSwitchOff = Color(0xFFE5E5EA)
 
 // ============ Accent Colors ============
 val PrecipitationBlue = Color(0xFF29B6F6)

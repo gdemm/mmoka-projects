@@ -33,9 +33,6 @@ import com.skypulse.weather.util.WeatherUtils
 import com.skypulse.weather.util.WindTipInfo
 
 private val WindTipGreen = Color(0xFF3DAA78)
-private val WindTipCardBg = Color(0xFFEAF8F1)
-private val WindTipTitle = Color(0xFF1E6B49)
-private val WindTipSubtitle = Color(0xFF5F7D6E)
 
 @Composable
 fun WindTipDialog(info: WindTipInfo, onDismiss: () -> Unit) {
