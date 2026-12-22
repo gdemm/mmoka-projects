@@ -2,41 +2,119 @@ package com.skypulse.weather.data.remote
 
 import com.skypulse.weather.model.*
 import com.skypulse.weather.util.FileLogger
+import java.net.URLEncoder
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Locale
 
 /**
- * 彩云逐日数据不足（免费 Token 只有 3 天）时，用 Open-Meteo 把缺的天补到 [want] 天。
- * 只追加彩云没有的日期，彩云已有的天保持原样；补数据失败就原样返回。
+ * 彩云逐日数据不足（免费 Token 只有 3 天）时，用中国天气网（weather.com.cn）
+ * 把后面缺的天补到 [want] 天。只追加彩云没有的日期，前面保持原源；
+ * 补数据失败就原样返回。
  */
 object DailyGapFiller {
     private const val TAG = "DailyGapFiller"
+    private const val UA =
+        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
+    private const val XIAOMI_APP_KEY = "weather20151024"
+    private const val XIAOMI_SIGN = "zUFJoAR2ZVrDy1vF3D07"
 
     /** 最近一次补数据的结果，显示在多日预报卡片上便于排查（null = 成功或无需补） */
     @Volatile var lastError: String? = null
 
-    private class Om(j: org.json.JSONObject) {
-        private val d = j.getJSONObject("daily")
-        private fun dl(k: String): List<Double?>? = d.optJSONArray(k)?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.optDouble(it) } }
-        private fun sl(k: String): List<String?>? = d.optJSONArray(k)?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.optString(it) } }
-        val time = sl("time")?.filterNotNull()
-        val weather_code = dl("weather_code")?.map { it?.toInt() }
-        val temperature_2m_max = dl("temperature_2m_max"); val temperature_2m_min = dl("temperature_2m_min")
-        val precipitation_sum = dl("precipitation_sum"); val precipitation_probability_max = dl("precipitation_probability_max")
-        val wind_speed_10m_max = dl("wind_speed_10m_max"); val wind_speed_10m_mean = dl("wind_speed_10m_mean")
-        val wind_gusts_10m_max = dl("wind_gusts_10m_max"); val wind_direction_10m_dominant = dl("wind_direction_10m_dominant")
-        val sunrise = sl("sunrise"); val sunset = sl("sunset"); val relative_humidity_2m_mean = dl("relative_humidity_2m_mean")
+    private data class Day(
+        val date: LocalDate, val max: Double?, val min: Double?,
+        val code: String?, val windDir: String?, val windPower: String?
+    )
+
+    private fun getText(c: okhttp3.OkHttpClient, url: String): String {
+        val req = okhttp3.Request.Builder().url(url)
+            .header("User-Agent", UA)
+            .header("Referer", "https://www.weather.com.cn/")
+            .build()
+        return c.newCall(req).execute().use { r ->
+            val b = r.body?.string().orEmpty()
+            if (!r.isSuccessful) throw RuntimeException("HTTP ${r.code} $url")
+            b
+        }
     }
 
-    private const val FIELDS = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_speed_10m_mean,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,relative_humidity_2m_mean"
+    /** 坐标 → 区/县名 + 市名（小米 geo 反查，与 DomesticWeather 同一公开接口） */
+    private fun cityNames(c: okhttp3.OkHttpClient, lon: Double, lat: Double): List<String> {
+        val url = String.format(
+            Locale.US,
+            "https://weatherapi.market.xiaomi.com/wtr-v3/location/city/geo?latitude=%.4f&longitude=%.4f&locale=zh_CN&appKey=%s&sign=%s",
+            lat, lon, XIAOMI_APP_KEY, XIAOMI_SIGN
+        )
+        val arr = org.json.JSONArray(getText(c, url))
+        val first = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
+            .firstOrNull { it.optInt("status", -1) == 0 }
+            ?: throw RuntimeException("反查城市失败")
+        val parts = first.optString("affiliation").split(",").map { it.trim() }
+            .filter { it.isNotBlank() && it != "中国" }
+        return listOfNotNull(first.optString("name").takeIf { it.isNotBlank() }, parts.getOrNull(0))
+            .distinct()
+    }
 
-    private fun fetch(client: okhttp3.OkHttpClient, lat: Double, lon: Double): Om {
-        val url = String.format(Locale.US, "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&timezone=auto&forecast_days=16&wind_speed_unit=kmh&daily=%s", lat, lon, FIELDS)
-        val c = client.newBuilder().connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS).readTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build()
-        c.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r ->
-            val body = r.body?.string().orEmpty()
-            if (!r.isSuccessful) throw RuntimeException("HTTP ${r.code} ${body.take(80)}")
-            return Om(org.json.JSONObject(body))
+    /** 城市名 → 中国天气站号（toy1 搜索，取 9 位站号、名称最匹配的一条） */
+    private fun stationId(c: okhttp3.OkHttpClient, names: List<String>): String {
+        for (name in names) {
+            val q = URLEncoder.encode(name.removeSuffix("市").removeSuffix("区").removeSuffix("县"), "UTF-8")
+            val body = getText(c, "http://toy1.weather.com.cn/search?cityname=$q")
+            val refs = Regex(""""ref":"([^"]+)"""").findAll(body).map { it.groupValues[1] }.toList()
+            val parsed = refs.map { it.split("~") }
+                .filter { it.size >= 3 && it[0].length == 9 && it[0].all(Char::isDigit) }
+            val hit = parsed.firstOrNull { it[2] == name.removeSuffix("市") }
+                ?: parsed.firstOrNull()
+            if (hit != null) return hit[0]
         }
+        throw RuntimeException("中国天气无此城市 $names")
+    }
+
+    private fun stripTags(s: String) = s.replace(Regex("<[^>]+>"), " ")
+        .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ")
+        .replace(Regex("\\s+"), " ").trim()
+
+    /** 解析 7 天页（weather/）或 8-15 天页（weather15d/）的逐日 li，日期按起始日顺序推 */
+    private fun parseDays(html: String, start: LocalDate): List<Day> {
+        val ul = Regex("""<ul class="t clearfix">(.*?)</ul>""", RegexOption.DOT_MATCHES_ALL)
+            .find(html)?.groupValues?.get(1) ?: return emptyList()
+        val lis = Regex("""<li[^>]*>(.*?)</li>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(ul).map { it.groupValues[1] }.toList()
+        return lis.mapIndexedNotNull { i, li ->
+            val tem = Regex("""class="tem"[^>]*>(.*?)(?:</p>|</span>\s*<span class="wind")""", RegexOption.DOT_MATCHES_ALL)
+                .find(li)?.groupValues?.get(1) ?: return@mapIndexedNotNull null
+            val nums = Regex("""-?\d+(?:\.\d+)?""").findAll(stripTags(tem))
+                .map { it.value.toDouble() }.toList()
+            if (nums.isEmpty()) return@mapIndexedNotNull null
+            val max = if (nums.size >= 2) nums[0] else null
+            val min = if (nums.size >= 2) nums[1] else nums[0]
+            val code = Regex("""png(?:30|40) d(\d+)""").find(li)?.groupValues?.get(1)
+                ?: Regex("""png(?:30|40) n(\d+)""").find(li)?.groupValues?.get(1)
+            val windDir = Regex("""<span title="([^"]*风)"""").find(li)?.groupValues?.get(1)
+                ?: Regex("""class="wind">([^<]+)</span>""").find(li)?.groupValues?.get(1)?.trim()
+                    ?.substringBefore("转")
+            val windPower = Regex("""class="wind1">([^<]+)</span>""").find(li)?.groupValues?.get(1)
+                ?: Regex("""<i>((?:&lt;)?\d[^<]*级[^<]*)</i>""").find(li)?.groupValues?.get(1)
+            Day(start.plusDays(i.toLong()), max, min, code, windDir,
+                windPower?.replace("&lt;", "<")?.trim())
+        }
+    }
+
+    private fun fetch(client: okhttp3.OkHttpClient, lon: Double, lat: Double): List<Day> {
+        val c = client.newBuilder().connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build()
+        val id = stationId(c, cityNames(c, lon, lat))
+        val today = LocalDate.now(ZoneOffset.ofHours(8))
+        val week = parseDays(getText(c, "https://www.weather.com.cn/weather/$id.shtml"), today)
+        val later = try {
+            parseDays(getText(c, "https://www.weather.com.cn/weather15d/$id.shtml"), today.plusDays(7))
+        } catch (e: Throwable) {
+            FileLogger.w(TAG, "中国天气15天页失败: ${e.message}"); emptyList()
+        }
+        val days = (week + later).distinctBy { it.date }.sortedBy { it.date }
+        if (days.isEmpty()) throw RuntimeException("中国天气解析为空")
+        return days
     }
 
     suspend fun fill(resp: WeatherResponse, client: okhttp3.OkHttpClient, lon: Double, lat: Double, want: Int): WeatherResponse {
@@ -45,40 +123,35 @@ object DailyGapFiller {
         val have = d.temperature.orEmpty()
         if (have.size >= want.coerceAtMost(15)) { lastError = null; return resp }
         var err: String? = null
-        var om: Om? = null
+        var fetched: List<Day>? = null
         for (attempt in 1..2) {
-            om = try {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { fetch(client, lat, lon) }
+            fetched = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { fetch(client, lon, lat) }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Throwable) { err = "${e.javaClass.simpleName}: ${e.message}"; FileLogger.w(TAG, "Open-Meteo 失败($attempt): $err"); null }
-            if (om != null) break
+            catch (e: Throwable) { err = "${e.javaClass.simpleName}: ${e.message}"; FileLogger.w(TAG, "中国天气失败($attempt): $err"); null }
+            if (fetched != null) break
         }
-        if (om == null) { lastError = "后续天数获取失败（$err）"; return resp }
+        if (fetched == null) { lastError = "后续天数获取失败（$err）"; return resp }
         lastError = null
-        val o: Om = om
-        val days = o.time ?: return resp
         val haveDates = have.mapNotNull { it.date?.take(10) }.toSet()
         val lastHave = haveDates.maxOrNull() ?: ""
         val tz = offsetStr(resp.tzshift ?: 28800)
-        val idx = days.indices.filter { days[it] > lastHave && days[it] !in haveDates }.take((want - have.size).coerceAtLeast(0))
-        if (idx.isEmpty()) return resp
-        FileLogger.i(TAG, "彩云 ${have.size} 天，Open-Meteo 补 ${idx.size} 天")
+        val add = fetched.filter { it.date.toString() > lastHave && it.date.toString() !in haveDates }
+            .take((want - have.size).coerceAtLeast(0))
+        if (add.isEmpty()) return resp
+        FileLogger.i(TAG, "彩云 ${have.size} 天，中国天气补 ${add.size} 天")
 
-        fun date(i: Int) = days[i] + "T00:00" + tz
-        fun <T> at(l: List<T?>?, i: Int): T? = l?.getOrNull(i)
-        val temps = idx.map { DailyTemperature(date(it), at(o.temperature_2m_max, it), at(o.temperature_2m_min, it),
-            avgOf(at(o.temperature_2m_max, it), at(o.temperature_2m_min, it))) }
-        val winds = idx.map { i ->
-            val dir = at(o.wind_direction_10m_dominant, i)
-            DailyWind(date(i), Wind(at(o.wind_speed_10m_max, i), dir), null, Wind(at(o.wind_speed_10m_mean, i) ?: at(o.wind_speed_10m_max, i), dir))
+        fun date(day: Day) = day.date.toString() + "T00:00" + tz
+        val temps = add.map { DailyTemperature(date(it), it.max, it.min, avgOf(it.max, it.min)) }
+        val winds = add.map { day ->
+            val dir = windDirDegree(day.windDir)
+            val speed = windPowerSpeed(day.windPower)
+            DailyWind(date(day), Wind(speed, dir), null, Wind(speed, dir))
         }
-        val skycons = idx.map { DailySkycon(date(it), wmoToSkycon(at(o.weather_code, it))) }
-        val precs = idx.map { i ->
-            val sum = at(o.precipitation_sum, i)
-            DailyPrecipitation(date(i), sum, 0.0, sum?.div(24.0), at(o.precipitation_probability_max, i))
-        }
-        val astro = idx.map { i -> DailyAstro(date(i), AstroTime(at(o.sunrise, i)?.substringAfter('T')), AstroTime(at(o.sunset, i)?.substringAfter('T'))) }
-        val hum = idx.map { i -> at(o.relative_humidity_2m_mean, i)?.div(100.0).let { DailyValue(date(i), it, it, it) } }
+        val skycons = add.map { DailySkycon(date(it), chinaSkycon(it.code)) }
+        val precs = add.map { DailyPrecipitation(date(it), null, null, null, null) }
+        val astro = add.map { DailyAstro(date(it), null, null) }
+        val hum = add.map { DailyValue(date(it), null, null, null) }
 
         fun <T> plus(a: List<T>?, b: List<T>) = if (a == null) null else a + b
         val newDaily = d.copy(
@@ -95,16 +168,7 @@ object DailyGapFiller {
             astro = plus(d.astro, astro),
             humidity = plus(d.humidity, hum)
         )
-        // 多日预报的阵风按日期从逐小时阵风取最大值；补的日子没有逐小时，追加每天一条中午阵风。
-        val hourly = result.hourly
-        val newHourly = hourly?.gust?.let { g ->
-            val gDates = g.mapNotNull { it.datetime?.take(10) }.toSet()
-            val extra = idx.filter { days[it] !in gDates }.mapNotNull { i ->
-                at(o.wind_gusts_10m_max, i)?.let { HourlyValue(days[i] + "T12:00" + tz, it) }
-            }
-            hourly.copy(gust = g + extra)
-        } ?: hourly
-        return resp.copy(result = result.copy(daily = newDaily, hourly = newHourly))
+        return resp.copy(result = result.copy(daily = newDaily))
     }
 
     private fun avgOf(a: Double?, b: Double?) = if (a != null && b != null) (a + b) / 2 else a ?: b
@@ -114,7 +178,53 @@ object DailyGapFiller {
         return String.format(Locale.US, "%s%02d:%02d", s, m / 60, m % 60)
     }
 
-    /** WMO 天气代码 → 彩云 skycon */
+    private fun windDirDegree(text: String?): Double? {
+        val t = text?.trim()?.removeSuffix("风") ?: return null
+        return when (t) {
+            "北" -> 0.0; "东北" -> 45.0; "东" -> 90.0; "东南" -> 135.0
+            "南" -> 180.0; "西南" -> 225.0; "西" -> 270.0; "西北" -> 315.0
+            else -> null
+        }
+    }
+
+    /** 蒲福风级文本（<3级/3-4级）→ km/h 保守估值 */
+    private fun windPowerSpeed(text: String?): Double? = when {
+        text.isNullOrBlank() -> null
+        text.contains("微风") -> 8.0
+        else -> Regex("""\d+""").findAll(text).mapNotNull { it.value.toDoubleOrNull() }
+            .toList().maxOrNull()?.times(5.0)
+    }
+
+    /** 中国天气图标码（国标天气现象码）→ 彩云 skycon */
+    fun chinaSkycon(code: String?): String {
+        val n = code?.filter { it.isDigit() }?.trimStart('0')?.ifEmpty { "0" } ?: return "CLOUDY"
+        return when (n) {
+            "0" -> "CLEAR_DAY"
+            "1" -> "PARTLY_CLOUDY_DAY"
+            "2" -> "CLOUDY"
+            "3", "301" -> "LIGHT_RAIN"
+            "4", "5" -> "THUNDER_SHOWER"
+            "6", "19" -> "SLEET"
+            "7", "21" -> "LIGHT_RAIN"
+            "8", "22" -> "MODERATE_RAIN"
+            "9", "23" -> "HEAVY_RAIN"
+            "10", "11", "12", "24", "25" -> "STORM_RAIN"
+            "13", "302" -> "LIGHT_SNOW"
+            "14", "26", "34" -> "LIGHT_SNOW"
+            "15", "27" -> "MODERATE_SNOW"
+            "16", "28" -> "HEAVY_SNOW"
+            "17" -> "STORM_SNOW"
+            "18", "32", "35", "49", "57", "58" -> "FOG"
+            "29", "30" -> "DUST"
+            "20", "31" -> "SAND"
+            "53" -> "LIGHT_HAZE"
+            "54" -> "MODERATE_HAZE"
+            "55", "56" -> "HEAVY_HAZE"
+            else -> "CLOUDY"
+        }
+    }
+
+    /** WMO 天气代码 → 彩云 skycon（Open-Meteo 源仍在用） */
     fun wmoToSkycon(c: Int?): String = when (c) {
         0 -> "CLEAR_DAY"
         1, 2 -> "PARTLY_CLOUDY_DAY"

@@ -56,8 +56,8 @@ android {
         applicationId = "com.skypulse.weather"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1111
-        versionName = "3.5.100"
+        versionCode = 1110
+        versionName = "3.5.99"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -140,16 +140,18 @@ dependencies {
     // Networking
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)
-    implementation(libs.moshi)
+    implementation(libs.moshi.kotlin)
     ksp(libs.moshi.kotlin.codegen)
     implementation(libs.okhttp.logging)
 
     // Location
     implementation(libs.play.services.location)
     implementation(libs.amap.location)
+    implementation(libs.accompanist.permissions)
 
     // UI
     implementation(libs.androidsvg)
+    implementation(libs.browser)
     implementation(libs.haze)
     implementation(libs.splashscreen)
 
@@ -172,6 +174,7 @@ dependencies {
     implementation(libs.datastore.preferences)
 
     // Security — EncryptedSharedPreferences
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     // Debug
     debugImplementation("androidx.compose.ui:ui-tooling")
