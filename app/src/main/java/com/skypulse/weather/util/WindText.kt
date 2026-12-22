@@ -42,7 +42,8 @@ object WindText {
     }
 
     fun gust(speedKmh: Double?): String {
-        val level = level(speedKmh) ?: return "—"
+        // 后几天（中国天气补）没有逐小时阵风数据，留空占位，不显示 —
+        val level = level(speedKmh) ?: return " "
         return "阵风${level}级"
     }
 }

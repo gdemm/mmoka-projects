@@ -94,8 +94,12 @@ object DailyGapFiller {
             val windDir = Regex("""<span title="([^"]*风)"""").find(li)?.groupValues?.get(1)
                 ?: Regex("""class="wind">([^<]+)</span>""").find(li)?.groupValues?.get(1)?.trim()
                     ?.substringBefore("转")
-            val windPower = Regex("""class="wind1">([^<]+)</span>""").find(li)?.groupValues?.get(1)
-                ?: Regex("""<i>((?:&lt;)?\d[^<]*级[^<]*)</i>""").find(li)?.groupValues?.get(1)
+            // 风力原文带裸 "<"（如 <i><3级</i>、<span class="wind1"><3级</span>），
+            // 不能用 [^<]+ 匹配，否则 <3级 / 3-4级转<3级 全部取不到
+            val windPower = Regex("""class="wind1">(.*?)</span>""", RegexOption.DOT_MATCHES_ALL)
+                .find(li)?.groupValues?.get(1)
+                ?: Regex("""class="win">.*?<i>(.*?)</i>""", RegexOption.DOT_MATCHES_ALL)
+                    .find(li)?.groupValues?.get(1)
             Day(start.plusDays(i.toLong()), max, min, code, windDir,
                 windPower?.replace("&lt;", "<")?.trim())
         }
@@ -190,12 +194,20 @@ object DailyGapFiller {
         }
     }
 
-    /** 蒲福风级文本（<3级/3-4级）→ km/h 保守估值 */
-    private fun windPowerSpeed(text: String?): Double? = when {
-        text.isNullOrBlank() -> null
-        text.contains("微风") -> 8.0
-        else -> Regex("""\d+""").findAll(text).mapNotNull { it.value.toDoubleOrNull() }
-            .toList().maxOrNull()?.times(5.0)
+    /**
+     * 蒲福风级文本 → km/h 代表值（落在 WindText.level 对应档位内）。
+     * "<3级" 是小于 3 级，按 2 级；"3-4级" 取上限 4 级；带"转"取白天一段。
+     */
+    private fun windPowerSpeed(text: String?): Double? {
+        val t = text?.trim()?.substringBefore("转")?.trim() ?: return null
+        if (t.isEmpty()) return null
+        if (t.contains("微风")) return 8.0
+        val nums = Regex("""\d+""").findAll(t).mapNotNull { it.value.toIntOrNull() }.toList()
+        if (nums.isEmpty()) return null
+        val level = if (t.startsWith("<")) (nums[0] - 1).coerceAtLeast(0) else nums.max()
+        // 各风级 km/h 代表值，与 WindText.level 阈值对齐
+        val speeds = doubleArrayOf(0.0, 3.0, 8.0, 15.0, 24.0, 33.0, 44.0, 55.0, 68.0, 82.0, 96.0, 110.0, 125.0)
+        return speeds[level.coerceIn(0, speeds.lastIndex)]
     }
 
     /** 中国天气图标码（国标天气现象码）→ 彩云 skycon */
