@@ -138,7 +138,10 @@ object DailyGapFiller {
         val tz = offsetStr(resp.tzshift ?: 28800)
         val add = fetched.filter { it.date.toString() > lastHave && it.date.toString() !in haveDates }
             .take((want - have.size).coerceAtLeast(0))
-        if (add.isEmpty()) return resp
+        if (add.isEmpty()) {
+            lastError = "后续天数获取失败（中国天气 ${fetched.size} 天，彩云已有至 $lastHave，无可补日期）"
+            return resp
+        }
         FileLogger.i(TAG, "彩云 ${have.size} 天，中国天气补 ${add.size} 天")
 
         fun date(day: Day) = day.date.toString() + "T00:00" + tz

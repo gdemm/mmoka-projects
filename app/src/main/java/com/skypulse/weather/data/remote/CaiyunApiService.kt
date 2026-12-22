@@ -80,8 +80,7 @@ class CaiyunApiService @Inject constructor(
             if (source == WeatherDataSource.CAIYUN) return resp
             return OpenMeteoWeather.fetch(okHttpClient, longitude, latitude)
         }
-        if (source == WeatherDataSource.CAIYUN) return resp
-        // 免费 Token 逐日只有 3 天，后面缺的天用中国天气补齐
+        // 免费 Token 逐日只有 3 天，后面缺的天用中国天气补齐（CAIYUN 旧偏好也补）
         return DailyGapFiller.fill(resp, okHttpClient, longitude, latitude, if (span >= 16) 15 else span)
     }
 }

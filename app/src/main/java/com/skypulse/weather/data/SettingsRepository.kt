@@ -29,6 +29,7 @@ data class WeatherSettings(
     val showCardSunriseSunset: Boolean = true,
     val showCardMinutely: Boolean = true,
     val showCardTyphoon: Boolean = true,
+    val preciseLocationEnabled: Boolean = true,
     val capsuleEnabled: Boolean = true,
     val windCapsuleEnabled: Boolean = true,
     val windCapsuleMinLevel: Int = 6,
@@ -71,6 +72,8 @@ class SettingsRepository @Inject constructor(
     fun setShowCardSunriseSunset(enabled: Boolean) = updateBoolean(KEY_SHOW_CARD_SUNRISE_SUNSET, enabled)
     fun setShowCardMinutely(enabled: Boolean) = updateBoolean(KEY_SHOW_CARD_MINUTELY, enabled)
     fun setShowCardTyphoon(enabled: Boolean) = updateBoolean(KEY_SHOW_CARD_TYPHOON, enabled)
+    fun setPreciseLocationEnabled(enabled: Boolean) = updateBoolean(KEY_PRECISE_LOCATION_ENABLED, enabled)
+    fun preciseLocationEnabled(): Boolean = _settings.value.preciseLocationEnabled
     fun setCapsuleEnabled(enabled: Boolean) = updateBoolean(KEY_CAPSULE_ENABLED, enabled)
     fun setWindCapsuleEnabled(enabled: Boolean) = updateBoolean(KEY_WIND_CAPSULE_ENABLED, enabled)
     fun setWindCapsuleMinLevel(level: Int) {
@@ -142,6 +145,7 @@ class SettingsRepository @Inject constructor(
         showCardSunriseSunset = prefs.getBoolean(KEY_SHOW_CARD_SUNRISE_SUNSET, true),
         showCardMinutely = prefs.getBoolean(KEY_SHOW_CARD_MINUTELY, true),
         showCardTyphoon = prefs.getBoolean(KEY_SHOW_CARD_TYPHOON, true),
+        preciseLocationEnabled = prefs.getBoolean(KEY_PRECISE_LOCATION_ENABLED, true),
         capsuleEnabled = prefs.getBoolean(KEY_CAPSULE_ENABLED, true),
         windCapsuleEnabled = prefs.getBoolean(KEY_WIND_CAPSULE_ENABLED, true),
         windCapsuleMinLevel = prefs.getInt(KEY_WIND_CAPSULE_MIN_LEVEL, 6),
@@ -149,7 +153,11 @@ class SettingsRepository @Inject constructor(
             ThemeMode.valueOf(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name)
         } catch (_: Exception) { ThemeMode.SYSTEM },
         weatherDataSource = try {
-            WeatherDataSource.valueOf(prefs.getString(KEY_WEATHER_DATA_SOURCE, WeatherDataSource.AUTO.name) ?: WeatherDataSource.AUTO.name)
+            // 旧版独立「彩云」入口已删，存量 CAIYUN 偏好迁到 AUTO（否则跳过中国天气补多日）
+            when (val s = WeatherDataSource.valueOf(prefs.getString(KEY_WEATHER_DATA_SOURCE, WeatherDataSource.AUTO.name) ?: WeatherDataSource.AUTO.name)) {
+                WeatherDataSource.CAIYUN -> WeatherDataSource.AUTO
+                else -> s
+            }
         } catch (_: Exception) { WeatherDataSource.AUTO },
         developerModeEnabled = prefs.getBoolean(KEY_DEVELOPER_MODE_ENABLED, false),
         debugWeatherPreset = DebugWeatherPreset.fromName(prefs.getString(KEY_DEBUG_WEATHER_PRESET, null))
@@ -175,6 +183,7 @@ class SettingsRepository @Inject constructor(
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_WEATHER_DATA_SOURCE = "weather_data_source"
         private const val KEY_WEATHER_DATA_SOURCE_CHANGED_AT = "weather_data_source_changed_at"
+        private const val KEY_PRECISE_LOCATION_ENABLED = "precise_location_enabled"
         private const val KEY_CAPSULE_ENABLED = "capsule_enabled"
         private const val KEY_WIND_CAPSULE_ENABLED = "wind_capsule_enabled"
         private const val KEY_WIND_CAPSULE_MIN_LEVEL = "wind_capsule_min_level"
