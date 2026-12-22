@@ -60,7 +60,7 @@ object DailyGapFiller {
     private fun stationId(c: okhttp3.OkHttpClient, names: List<String>): String {
         for (name in names) {
             val q = URLEncoder.encode(name.removeSuffix("市").removeSuffix("区").removeSuffix("县"), "UTF-8")
-            val body = getText(c, "http://toy1.weather.com.cn/search?cityname=$q")
+            val body = getText(c, "https://toy1.weather.com.cn/search?cityname=$q")
             val refs = Regex(""""ref":"([^"]+)"""").findAll(body).map { it.groupValues[1] }.toList()
             val parsed = refs.map { it.split("~") }
                 .filter { it.size >= 3 && it[0].length == 9 && it[0].all(Char::isDigit) }
