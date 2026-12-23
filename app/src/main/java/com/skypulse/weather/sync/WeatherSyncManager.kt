@@ -47,7 +47,7 @@ class WeatherSyncManager @Inject constructor(
         private const val LOCATING_NAME = "定位中..."
         private const val UNKNOWN_LOCATION = "未知位置"
         private const val MAX_RETRIES = 2
-        private const val WEATHER_FETCH_ATTEMPT_TIMEOUT_MS = 12_000L
+        private const val WEATHER_FETCH_ATTEMPT_TIMEOUT_MS = 20_000L
         private const val WEATHER_FETCH_TOTAL_TIMEOUT_MS = 40_000L
         private const val WIDGET_WEATHER_FETCH_MAX_RETRIES = 0
         private const val WIDGET_WEATHER_FETCH_ATTEMPT_TIMEOUT_MS = 6_000L
