@@ -6,6 +6,9 @@ import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
+import kotlinx.coroutines.async
+import kotlinx.coroutines.selects.onAwait
+import kotlinx.coroutines.selects.select
 
 /**
  * 彩云逐日数据不足（免费 Token 只有 3 天）时，用中国天气网（weather.com.cn）
@@ -131,15 +134,7 @@ object DailyGapFiller {
         val windMax: Double?, val gust: Double?, val dir: Double?
     )
 
-    private fun fetchOpenMeteoDaily(c: okhttp3.OkHttpClient, lon: Double, lat: Double): Map<String, OmDay> {
-        val url = String.format(
-            Locale.US,
-            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" +
-                "&timezone=Asia%%2FShanghai&forecast_days=16&wind_speed_unit=kmh" +
-                "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
-                "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant",
-            lat, lon
-        )
+    private fun fetchOpenMeteoDaily(c: okhttp3.OkHttpClient, url: String): Map<String, OmDay> {
         val daily = org.json.JSONObject(getText(c, url)).optJSONObject("daily")
             ?: throw RuntimeException("Open-Meteo 无逐日数据")
         fun arr(k: String) = daily.optJSONArray(k)
@@ -157,17 +152,58 @@ object DailyGapFiller {
         }.toMap()
     }
 
+    /**
+     * Open-Meteo 逐日阵风双路竞速：自有域名代理（om.win10.ccwu.cc，国内可达）
+     * 与 api.open-meteo.com 直连并行，谁先成功用谁。3.6.4 只直连且串行在
+     * 中国天气之后，手机网络慢时整次刷新超 12 秒被取消、旧缓存不更新，
+     * 后几天阵风第二行一直空。整体上限 9 秒，失败返回空不拖垮主刷新。
+     */
     private suspend fun openMeteoDaily(
         client: okhttp3.OkHttpClient, lon: Double, lat: Double
-    ): Map<String, OmDay> = try {
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val c = client.newBuilder().connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
-                .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build()
-            fetchOpenMeteoDaily(c, lon, lat)
+    ): Map<String, OmDay> {
+        val urls = listOf(
+            String.format(Locale.US, "https://om.win10.ccwu.cc/?lat=%.4f&lon=%.4f", lat, lon),
+            String.format(
+                Locale.US,
+                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" +
+                    "&timezone=Asia%%2FShanghai&forecast_days=16&wind_speed_unit=kmh" +
+                    "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
+                    "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant",
+                lat, lon
+            )
+        )
+        return try {
+            kotlinx.coroutines.withTimeoutOrNull(9_000) {
+                kotlinx.coroutines.supervisorScope {
+                    val jobs = urls.map { url ->
+                        async(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching {
+                                val c = client.newBuilder()
+                                    .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+                                    .readTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
+                                fetchOpenMeteoDaily(c, url)
+                            }.onFailure {
+                                FileLogger.w(TAG, "Open-Meteo 逐日阵风失败 $url: ${it.message}")
+                            }.getOrDefault(emptyMap())
+                        }
+                    }
+                    var result: Map<String, OmDay> = emptyMap()
+                    val pending = jobs.toMutableList()
+                    while (pending.isNotEmpty() && result.isEmpty()) {
+                        val done = select {
+                            pending.forEach { j -> j.onAwait { j to it } }
+                        }
+                        pending.remove(done.first)
+                        result = done.second
+                    }
+                    pending.forEach { it.cancel() }
+                    result
+                }
+            } ?: emptyMap()
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Throwable) {
+            FileLogger.w(TAG, "Open-Meteo 逐日阵风失败: ${e.message}"); emptyMap()
         }
-    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-    catch (e: Throwable) {
-        FileLogger.w(TAG, "Open-Meteo 逐日阵风失败: ${e.message}"); emptyMap()
     }
 
     /** 给逐日风力补阵风（已有阵风或逐小时阵风覆盖的日期不动显示优先级） */
@@ -202,7 +238,10 @@ object DailyGapFiller {
         return resp.copy(result = result.copy(daily = applyGust(d, om)))
     }
 
-    suspend fun fill(resp: WeatherResponse, client: okhttp3.OkHttpClient, lon: Double, lat: Double, want: Int): WeatherResponse {
+    suspend fun fill(resp: WeatherResponse, client: okhttp3.OkHttpClient, lon: Double, lat: Double, want: Int): WeatherResponse =
+        kotlinx.coroutines.coroutineScope { fillInner(resp, client, lon, lat, want) }
+
+    private suspend fun kotlinx.coroutines.CoroutineScope.fillInner(resp: WeatherResponse, client: okhttp3.OkHttpClient, lon: Double, lat: Double, want: Int): WeatherResponse {
         val result = resp.result ?: return resp
         val d = result.daily ?: return resp
         val have = d.temperature.orEmpty()
@@ -211,6 +250,8 @@ object DailyGapFiller {
             lastError = null
             return enrichGust(resp, client, lon, lat)
         }
+        // 阵风与中国天气并行拉，不串行叠加耗时
+        val omDeferred = async { openMeteoDaily(client, lon, lat) }
         var err: String? = null
         var fetched: List<Day>? = null
         for (attempt in 1..2) {
@@ -222,6 +263,7 @@ object DailyGapFiller {
         }
         if (fetched == null) {
             lastError = "后续天数获取失败（$err）"
+            omDeferred.cancel()
             return enrichGust(resp, client, lon, lat)
         }
         lastError = null
@@ -232,12 +274,13 @@ object DailyGapFiller {
             .take((want - have.size).coerceAtLeast(0))
         if (add.isEmpty()) {
             lastError = "后续天数获取失败（中国天气 ${fetched.size} 天，彩云已有至 $lastHave，无可补日期）"
+            omDeferred.cancel()
             return enrichGust(resp, client, lon, lat)
         }
         FileLogger.i(TAG, "彩云 ${have.size} 天，中国天气补 ${add.size} 天")
 
         // 阵风 + 缺字段兜底（Open-Meteo 逐日，失败不影响中国天气补天）
-        val om = openMeteoDaily(client, lon, lat)
+        val om = omDeferred.await()
 
         fun date(day: Day) = day.date.toString() + "T00:00" + tz
         val temps = add.map { day ->
