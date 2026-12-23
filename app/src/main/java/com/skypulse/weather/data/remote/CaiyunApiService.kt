@@ -38,19 +38,26 @@ class CaiyunApiService @Inject constructor(
             return OpenMeteoWeather.fetch(okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.XIAOMI) {
-            return DomesticWeather.fetchXiaomi(okHttpClient, longitude, latitude)
+            return DailyGapFiller.enrichGust(
+                DomesticWeather.fetchXiaomi(okHttpClient, longitude, latitude),
+                okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.NMC) {
-            return DomesticWeather.fetchNmc(okHttpClient, longitude, latitude)
+            return DailyGapFiller.enrichGust(
+                DomesticWeather.fetchNmc(okHttpClient, longitude, latitude),
+                okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.TENCENT) {
-            return DomesticWeather.fetchTencent(okHttpClient, longitude, latitude)
+            return DailyGapFiller.enrichGust(
+                DomesticWeather.fetchTencent(okHttpClient, longitude, latitude),
+                okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.QWEATHER) {
-            return QWeatherWeather.fetch(
-                okHttpClient, longitude, latitude,
-                settingsRepository.qweatherApiKey(), settingsRepository.qweatherApiHost()
-            )
+            return DailyGapFiller.enrichGust(
+                QWeatherWeather.fetch(
+                    okHttpClient, longitude, latitude,
+                    settingsRepository.qweatherApiKey(), settingsRepository.qweatherApiHost()
+                ), okHttpClient, longitude, latitude)
         }
         val userToken = settingsRepository.caiyunToken()
         // 用户自填的开发者 Token 小时数据有条数上限，带 dailystart=-1 时小时数据会从昨天 0 点算起，
