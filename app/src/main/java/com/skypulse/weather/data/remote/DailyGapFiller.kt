@@ -11,6 +11,10 @@ import java.util.Locale
  * 彩云逐日数据不足（免费 Token 只有 3 天）时，用中国天气网（weather.com.cn）
  * 把后面缺的天补到 [want] 天。只追加彩云没有的日期，前面保持原源；
  * 补数据失败就原样返回。
+ *
+ * 中国天气没有阵风数据，逐小时阵风又只覆盖前面几天，所以后几天的阵风
+ * （以及中国天气个别天缺失的天气/温度/风向/风力）用 Open-Meteo 逐日数据
+ * 补齐，全部字段一次查完，不估算编造。
  */
 object DailyGapFiller {
     private const val TAG = "DailyGapFiller"
@@ -121,11 +125,92 @@ object DailyGapFiller {
         return days
     }
 
+    /** Open-Meteo 逐日一天：阵风来源 + 中国天气缺字段时的兜底 */
+    private data class OmDay(
+        val code: Int?, val max: Double?, val min: Double?,
+        val windMax: Double?, val gust: Double?, val dir: Double?
+    )
+
+    private fun fetchOpenMeteoDaily(c: okhttp3.OkHttpClient, lon: Double, lat: Double): Map<String, OmDay> {
+        val url = String.format(
+            Locale.US,
+            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" +
+                "&timezone=Asia%%2FShanghai&forecast_days=16&wind_speed_unit=kmh" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
+                "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant",
+            lat, lon
+        )
+        val daily = org.json.JSONObject(getText(c, url)).optJSONObject("daily")
+            ?: throw RuntimeException("Open-Meteo 无逐日数据")
+        fun arr(k: String) = daily.optJSONArray(k)
+        fun num(k: String, i: Int): Double? =
+            arr(k)?.takeIf { !it.isNull(i) }?.optDouble(i)
+        val times = arr("time") ?: return emptyMap()
+        return (0 until times.length()).mapNotNull { i ->
+            val date = times.optString(i).takeIf { it.length >= 10 } ?: return@mapNotNull null
+            date to OmDay(
+                code = num("weather_code", i)?.toInt(),
+                max = num("temperature_2m_max", i), min = num("temperature_2m_min", i),
+                windMax = num("wind_speed_10m_max", i), gust = num("wind_gusts_10m_max", i),
+                dir = num("wind_direction_10m_dominant", i)
+            )
+        }.toMap()
+    }
+
+    private suspend fun openMeteoDaily(
+        client: okhttp3.OkHttpClient, lon: Double, lat: Double
+    ): Map<String, OmDay> = try {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val c = client.newBuilder().connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build()
+            fetchOpenMeteoDaily(c, lon, lat)
+        }
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+    catch (e: Throwable) {
+        FileLogger.w(TAG, "Open-Meteo 逐日阵风失败: ${e.message}"); emptyMap()
+    }
+
+    /** 给逐日风力补阵风（已有阵风或逐小时阵风覆盖的日期不动显示优先级） */
+    private fun applyGust(d: DailyForecast, om: Map<String, OmDay>): DailyForecast {
+        if (om.isEmpty()) return d
+        fun mapWinds(list: List<DailyWind>?) = list?.map { w ->
+            if (w.gust != null) w else w.copy(gust = w.date?.take(10)?.let { om[it]?.gust })
+        }
+        return d.copy(
+            wind = mapWinds(d.wind),
+            wind_08h_20h = mapWinds(d.wind_08h_20h),
+            wind_20h_32h = mapWinds(d.wind_20h_32h)
+        )
+    }
+
+    /**
+     * 其他数据源（小米/中央气象台/腾讯/和风）逐日也没有阵风，
+     * 逐小时阵风覆盖不到的日期统一用 Open-Meteo 逐日阵风补。
+     */
+    suspend fun enrichGust(
+        resp: WeatherResponse, client: okhttp3.OkHttpClient, lon: Double, lat: Double
+    ): WeatherResponse {
+        val result = resp.result ?: return resp
+        val d = result.daily ?: return resp
+        val winds = d.wind.orEmpty()
+        if (winds.isEmpty() || winds.all { it.gust != null }) return resp
+        val hourlyGustDates = result.hourly?.gust.orEmpty()
+            .filter { it.value != null }.mapNotNull { it.datetime?.take(10) }.toSet()
+        if (winds.all { it.gust != null || it.date?.take(10) in hourlyGustDates }) return resp
+        val om = openMeteoDaily(client, lon, lat)
+        if (om.isEmpty()) return resp
+        return resp.copy(result = result.copy(daily = applyGust(d, om)))
+    }
+
     suspend fun fill(resp: WeatherResponse, client: okhttp3.OkHttpClient, lon: Double, lat: Double, want: Int): WeatherResponse {
         val result = resp.result ?: return resp
         val d = result.daily ?: return resp
         val have = d.temperature.orEmpty()
-        if (have.size >= want.coerceAtMost(15)) { lastError = null; return resp }
+        // 天数够也要补阵风（自填 Token 逐日 16 天但逐小时阵风只覆盖前面几天）
+        if (have.size >= want.coerceAtMost(15)) {
+            lastError = null
+            return enrichGust(resp, client, lon, lat)
+        }
         var err: String? = null
         var fetched: List<Day>? = null
         for (attempt in 1..2) {
@@ -135,7 +220,10 @@ object DailyGapFiller {
             catch (e: Throwable) { err = "${e.javaClass.simpleName}: ${e.message}"; FileLogger.w(TAG, "中国天气失败($attempt): $err"); null }
             if (fetched != null) break
         }
-        if (fetched == null) { lastError = "后续天数获取失败（$err）"; return resp }
+        if (fetched == null) {
+            lastError = "后续天数获取失败（$err）"
+            return enrichGust(resp, client, lon, lat)
+        }
         lastError = null
         val haveDates = have.mapNotNull { it.date?.take(10) }.toSet()
         val lastHave = haveDates.maxOrNull() ?: ""
@@ -144,37 +232,53 @@ object DailyGapFiller {
             .take((want - have.size).coerceAtLeast(0))
         if (add.isEmpty()) {
             lastError = "后续天数获取失败（中国天气 ${fetched.size} 天，彩云已有至 $lastHave，无可补日期）"
-            return resp
+            return enrichGust(resp, client, lon, lat)
         }
         FileLogger.i(TAG, "彩云 ${have.size} 天，中国天气补 ${add.size} 天")
 
+        // 阵风 + 缺字段兜底（Open-Meteo 逐日，失败不影响中国天气补天）
+        val om = openMeteoDaily(client, lon, lat)
+
         fun date(day: Day) = day.date.toString() + "T00:00" + tz
-        val temps = add.map { DailyTemperature(date(it), it.max, it.min, avgOf(it.max, it.min)) }
-        val winds = add.map { day ->
-            val dir = windDirDegree(day.windDir)
-            val speed = windPowerSpeed(day.windPower)
-            DailyWind(date(day), Wind(speed, dir), null, Wind(speed, dir))
+        val temps = add.map { day ->
+            val o = om[day.date.toString()]
+            val mx = day.max ?: o?.max
+            val mn = day.min ?: o?.min
+            DailyTemperature(date(day), mx, mn, avgOf(mx, mn))
         }
-        val skycons = add.map { DailySkycon(date(it), chinaSkycon(it.code)) }
+        val winds = add.map { day ->
+            val o = om[day.date.toString()]
+            val dir = windDirDegree(day.windDir) ?: o?.dir
+            val speed = windPowerSpeed(day.windPower) ?: o?.windMax
+            DailyWind(date(day), Wind(speed, dir), null, Wind(speed, dir), gust = o?.gust)
+        }
+        val skycons = add.map { day ->
+            DailySkycon(
+                date(day),
+                if (day.code != null) chinaSkycon(day.code)
+                else wmoToSkycon(om[day.date.toString()]?.code)
+            )
+        }
         val precs = add.map { DailyPrecipitation(date(it), null, null, null, null) }
         val astro = add.map { DailyAstro(date(it), null, null) }
         val hum = add.map { DailyValue(date(it), null, null, null) }
 
         fun <T> plus(a: List<T>?, b: List<T>) = if (a == null) null else a + b
-        val newDaily = d.copy(
+        // wind/skycon 原源为 null 时也不能丢补的天（否则后几天没风没天气图标）
+        val newDaily = applyGust(d.copy(
             temperature = have + temps,
             temperature_08h_20h = plus(d.temperature_08h_20h, temps),
             temperature_20h_32h = plus(d.temperature_20h_32h, temps),
-            wind = plus(d.wind, winds),
+            wind = d.wind.orEmpty() + winds,
             wind_08h_20h = plus(d.wind_08h_20h, winds),
             wind_20h_32h = plus(d.wind_20h_32h, winds),
-            skycon = plus(d.skycon, skycons),
+            skycon = d.skycon.orEmpty() + skycons,
             skycon_08h_20h = plus(d.skycon_08h_20h, skycons),
             skycon_20h_32h = plus(d.skycon_20h_32h, skycons),
             precipitation = plus(d.precipitation, precs),
             astro = plus(d.astro, astro),
             humidity = plus(d.humidity, hum)
-        )
+        ), om)
         return resp.copy(result = result.copy(daily = newDaily))
     }
 
