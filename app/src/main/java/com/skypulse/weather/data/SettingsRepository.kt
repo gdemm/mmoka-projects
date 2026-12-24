@@ -55,6 +55,14 @@ class SettingsRepository @Inject constructor(
     }
 
     init {
+        // 旧版独立「彩云」入口已删，存量 CAIYUN 偏好迁移到 AUTO 并失效旧缓存
+        if (prefs.getString(KEY_WEATHER_DATA_SOURCE, null) == WeatherDataSource.CAIYUN.name) {
+            prefs.edit()
+                .putString(KEY_WEATHER_DATA_SOURCE, WeatherDataSource.AUTO.name)
+                .putLong(KEY_WEATHER_DATA_SOURCE_CHANGED_AT, System.currentTimeMillis())
+                .apply()
+            _settings.value = readSettings()
+        }
         prefs.registerOnSharedPreferenceChangeListener(listener)
     }
 

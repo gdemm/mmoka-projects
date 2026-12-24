@@ -105,15 +105,17 @@ object DailyGapFiller {
             astro = plus(d.astro, astro),
             humidity = plus(d.humidity, hum)
         )
-        // 多日预报的阵风按日期从逐小时阵风取最大值；补的日子没有逐小时，追加每天一条中午阵风。
+        // 多日预报的阵风按日期从逐小时阵风取最大值；没有有效阵风的日期追加每天一条中午阵风。
+        // 注意彩云逐小时阵风列表可能延伸到后几天但 value 为空，只看日期存在会误判已补。
         val hourly = result.hourly
-        val newHourly = hourly?.gust?.let { g ->
-            val gDates = g.mapNotNull { it.datetime?.take(10) }.toSet()
-            val extra = idx.filter { days[it] !in gDates }.mapNotNull { i ->
+        val g = hourly?.gust.orEmpty()
+        val gDates = g.filter { it.value != null }.mapNotNull { it.datetime?.take(10) }.toSet()
+        val extra = days.indices
+            .filter { days[it] !in gDates && days[it] <= days[idx.last()] }
+            .mapNotNull { i ->
                 at(o.wind_gusts_10m_max, i)?.let { HourlyValue(days[i] + "T12:00" + tz, it) }
             }
-            hourly.copy(gust = g + extra)
-        } ?: hourly
+        val newHourly = hourly?.copy(gust = g + extra)
         return resp.copy(result = result.copy(daily = newDaily, hourly = newHourly))
     }
 
