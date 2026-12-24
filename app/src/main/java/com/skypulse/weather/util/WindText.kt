@@ -42,8 +42,7 @@ object WindText {
     }
 
     fun gust(speedKmh: Double?): String {
-        // 阵风源都拿不到时留空占位，不显示 —（后几天由 Open-Meteo 逐日阵风补）
-        val level = level(speedKmh) ?: return " "
+        val level = level(speedKmh) ?: return "—"
         return "阵风${level}级"
     }
 }

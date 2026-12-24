@@ -88,7 +88,6 @@ object OpenMeteoWeather {
         val dMax = dd("temperature_2m_max"); val dMin = dd("temperature_2m_min")
         val dCode = dd("weather_code"); val dPrecip = dd("precipitation_sum")
         val dProb = dd("precipitation_probability_max"); val dWindMax = dd("wind_speed_10m_max")
-        val dGustMax = dd("wind_gusts_10m_max")
         val dWindMean = dd("wind_speed_10m_mean"); val dDir = dd("wind_direction_10m_dominant")
         val dHum = dd("relative_humidity_2m_mean"); val dUv = dd("uv_index_max")
         val sunrise = d.optJSONArray("sunrise").strings(); val sunset = d.optJSONArray("sunset").strings()
@@ -100,8 +99,7 @@ object OpenMeteoWeather {
         }
         val winds = days.map { i ->
             DailyWind(date(i), Wind(dWindMax.getOrNull(i), dDir.getOrNull(i)), null,
-                Wind(dWindMean.getOrNull(i) ?: dWindMax.getOrNull(i), dDir.getOrNull(i)),
-                gust = dGustMax.getOrNull(i))
+                Wind(dWindMean.getOrNull(i) ?: dWindMax.getOrNull(i), dDir.getOrNull(i)))
         }
         val skycons = days.map { DailySkycon(date(it), skycon(dCode.getOrNull(it)?.toInt(), true)) }
         val daily = DailyForecast(

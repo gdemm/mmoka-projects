@@ -274,9 +274,7 @@ data class DailyWind(
     val date: String? = null,
     val max: Wind? = null,
     val min: Wind? = null,
-    val avg: Wind? = null,
-    // 当日最大阵风 km/h（逐小时阵风覆盖不到的后几天由 Open-Meteo 逐日阵风补，存进响应走缓存）
-    val gust: Double? = null
+    val avg: Wind? = null
 )
 
 @JsonClass(generateAdapter = true)

@@ -38,26 +38,19 @@ class CaiyunApiService @Inject constructor(
             return OpenMeteoWeather.fetch(okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.XIAOMI) {
-            return DailyGapFiller.enrichGust(
-                DomesticWeather.fetchXiaomi(okHttpClient, longitude, latitude),
-                okHttpClient, longitude, latitude)
+            return DomesticWeather.fetchXiaomi(okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.NMC) {
-            return DailyGapFiller.enrichGust(
-                DomesticWeather.fetchNmc(okHttpClient, longitude, latitude),
-                okHttpClient, longitude, latitude)
+            return DomesticWeather.fetchNmc(okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.TENCENT) {
-            return DailyGapFiller.enrichGust(
-                DomesticWeather.fetchTencent(okHttpClient, longitude, latitude),
-                okHttpClient, longitude, latitude)
+            return DomesticWeather.fetchTencent(okHttpClient, longitude, latitude)
         }
         if (source == WeatherDataSource.QWEATHER) {
-            return DailyGapFiller.enrichGust(
-                QWeatherWeather.fetch(
-                    okHttpClient, longitude, latitude,
-                    settingsRepository.qweatherApiKey(), settingsRepository.qweatherApiHost()
-                ), okHttpClient, longitude, latitude)
+            return QWeatherWeather.fetch(
+                okHttpClient, longitude, latitude,
+                settingsRepository.qweatherApiKey(), settingsRepository.qweatherApiHost()
+            )
         }
         val userToken = settingsRepository.caiyunToken()
         // 用户自填的开发者 Token 小时数据有条数上限，带 dailystart=-1 时小时数据会从昨天 0 点算起，
@@ -87,7 +80,8 @@ class CaiyunApiService @Inject constructor(
             if (source == WeatherDataSource.CAIYUN) return resp
             return OpenMeteoWeather.fetch(okHttpClient, longitude, latitude)
         }
-        // 免费 Token 逐日只有 3 天，后面缺的天用中国天气补齐（CAIYUN 旧偏好也补）
+        if (source == WeatherDataSource.CAIYUN) return resp
+        // 免费 Token 逐日只有 3 天，缺的天用 Open-Meteo 补齐
         return DailyGapFiller.fill(resp, okHttpClient, longitude, latitude, if (span >= 16) 15 else span)
     }
 }

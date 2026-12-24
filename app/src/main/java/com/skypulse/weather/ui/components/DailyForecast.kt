@@ -134,10 +134,7 @@ fun DailyForecastCard(
                         isPast = isPast,
                         itemWidth = itemWidth,
                         wind = temp.date?.let { windByDate[it.take(10)] },
-                        // 阵风：逐小时最大值优先；后几天逐小时覆盖不到，用逐日阵风（Open-Meteo 补）
-                        gustSpeed = temp.date?.let {
-                            gustByDate[it.take(10)] ?: windByDate[it.take(10)]?.gust
-                        }
+                        gustSpeed = temp.date?.let { gustByDate[it.take(10)] }
                     )
                 }
 
