@@ -379,10 +379,15 @@ object WeatherWidgetUpdater {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val density = context.resources.displayMetrics.density
-        val radius = 18f * density
+        val radius = 24f * density
         val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
         val isRain = isRainSkycon(skycon)
-        val gradientColors = weatherWidgetGradient(skycon, isDay)
+        // Xiaomi-style translucent dark frosted card
+        val gradientColors = intArrayOf(
+            Color.argb(205, 40, 44, 52),
+            Color.argb(192, 26, 29, 35),
+            Color.argb(180, 17, 19, 24)
+        )
 
         // Layer 1: Radial gradient base
         val cx = width * 0.48f
