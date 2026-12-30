@@ -465,8 +465,6 @@ object WeatherWidgetUpdater {
         val color = if (isDarkWeatherBg(skycon, isDay)) Color.WHITE else Color.parseColor("#123524")
         ids.forEach { views.setTextColor(it, color) }
     }
-        return out.toIntArray()
-    }
 
     private fun drawStaticRainStreaks(canvas: Canvas, rect: RectF, radius: Float, density: Float, isDay: Boolean) {
         val width = rect.width()
