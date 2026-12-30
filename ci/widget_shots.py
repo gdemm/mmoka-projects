@@ -37,13 +37,15 @@ if not hit:
     print("no Widgets entry"); sys.exit(0)
 tap(hit[0],hit[1]); shot("widget-03-picker")
 # find medium widget by its description, tap preview above the label
-for i in range(10):
+expanded=False
+for i in range(14):
     xml=dump()
     hit=find(xml, {"温度、风力阵风与5天预报"})
     if hit:
         tap(hit[0], max(200, hit[1]-420)); break
     hit=find(xml, {"天气"})
-    if hit and i==0:
+    if hit and not expanded:
+        expanded=True
         tap(hit[0],hit[1]); shot("widget-04-app-widgets"); continue
     swipe(540,1800,540,700)
 else:
