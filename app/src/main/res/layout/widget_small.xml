@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textColor="@android:color/white"
-                android:textSize="42sp"
+                android:textSize="48sp"
                 android:fontFamily="sans-serif-medium"
                 android:textStyle="bold"
                 android:letterSpacing="0.02"
