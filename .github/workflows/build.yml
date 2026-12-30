@@ -62,7 +62,7 @@ jobs:
             timeout 1500 bash ci/fx-shots.sh || true
             timeout 1500 bash ci/old-shots.sh || true
             adb shell ping -c 2 wrapper.cyapi.cn > shots-out/net.txt 2>&1; adb logcat -d > shots-out/logcat.txt 2>&1; true
-            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 05-menu 06-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
+            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 04b-home-detail 04c-home-detail2 05-menu 06-settings 07-settings-scrolled 08-settings-home-display; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
       - name: Upload emulator screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -573,11 +573,13 @@ fun WeatherScreen(
                     onShowHourlyWindChange = { settingsViewModel.setShowHourlyWind(it) },
                     onShowHourlyWindGustChange = { settingsViewModel.setShowHourlyWindGust(it) },
                     onShowCardDetailChange = { settingsViewModel.setShowCardDetail(it) },
+                    onShowClothingIndexChange = { settingsViewModel.setShowClothingIndex(it) },
                     onShowCardSunriseSunsetChange = { settingsViewModel.setShowCardSunriseSunset(it) },
                     onShowCardMinutelyChange = { settingsViewModel.setShowCardMinutely(it) },
                     onShowCardTyphoonChange = { settingsViewModel.setShowCardTyphoon(it) },
                     onThemeModeChange = { settingsViewModel.setThemeMode(it) },
                     onWeatherDataSourceChange = { settingsViewModel.setWeatherDataSource(it) },
+                    onPreciseLocationEnabledChange = { settingsViewModel.setPreciseLocationEnabled(it) },
                     onCapsuleEnabledChange = { settingsViewModel.setCapsuleEnabled(it) },
                     onWindCapsuleEnabledChange = { settingsViewModel.setWindCapsuleEnabled(it) },
                     onWindCapsuleMinLevelChange = { settingsViewModel.setWindCapsuleMinLevel(it) },
@@ -990,7 +992,8 @@ private fun WeatherContentBody(
             if (isPremium && settings.showCardDetail) {
                 WeatherDetailCards(
                     realtime = realtime,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    showClothingIndex = settings.showClothingIndex
                 )
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }

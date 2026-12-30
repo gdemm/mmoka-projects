@@ -26,7 +26,8 @@ private data class DetailItem(
 @Composable
 fun WeatherDetailCards(
     realtime: RealtimeWeather?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showClothingIndex: Boolean = true
 ) {
     val feelsLike = WeatherUtils.formatTemperature(realtime?.apparent_temperature)
     val windSpeedLevel = WeatherUtils.formatWindSpeed(realtime?.wind?.speed)
@@ -92,8 +93,10 @@ fun WeatherDetailCards(
             }
         }
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        ClothingCard(realtime = realtime)
+        if (showClothingIndex) {
+            Spacer(modifier = Modifier.height(8.dp))
+            ClothingCard(realtime = realtime)
+        }
     }
 }
 
