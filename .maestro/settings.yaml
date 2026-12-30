@@ -1,0 +1,43 @@
+appId: com.skypulse.weather.windtest
+name: SkyPulse settings
+---
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 8000
+- tapOn:
+    text: "开启权限并继续"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- tapOn:
+    point: "91%, 8%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/05-menu
+- tapOn:
+    text: "设置"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/06-settings
+- swipe:
+    start: 50%, 75%
+    end: 50%, 35%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/07-settings-scrolled
+- swipe:
+    start: 50%, 75%
+    end: 50%, 35%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/08-settings-home-display
+- swipe:
+    start: 50%, 75%
+    end: 50%, 35%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/09-settings-home-display2
