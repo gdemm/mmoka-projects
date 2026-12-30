@@ -1,5 +1,5 @@
 name: SkyPulse widget shots
-on: { workflow_dispatch: {} }
+on: { push: { branches: [skypulse], paths: ['ci/widget_shots.py'] }, workflow_dispatch: {} }
 jobs:
   shots:
     runs-on: ubuntu-24.04

@@ -57,3 +57,5 @@ time.sleep(3); shot("widget-06-home-widget")
 # wait for data refresh then final
 time.sleep(15); shot("widget-07-home-widget-data")
 print("done")
+
+# trigger
