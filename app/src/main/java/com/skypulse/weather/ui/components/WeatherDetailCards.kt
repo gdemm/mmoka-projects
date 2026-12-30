@@ -93,58 +93,31 @@ fun WeatherDetailCards(
             }
         }
         if (showClothingIndex) {
-            Spacer(modifier = Modifier.height(8.dp))
-            ClothingCard(realtime = realtime)
-        }
-    }
-}
-
-@Composable
-private fun ClothingCard(realtime: RealtimeWeather?) {
-    val feels = realtime?.apparent_temperature ?: realtime?.temperature
-    val advice = when {
-        feels == null -> "--"
-        feels <= 5 -> "适宜羽绒服"
-        feels <= 10 -> "适宜棉衣"
-        feels <= 14 -> "适宜大衣"
-        feels <= 18 -> "适宜毛衣"
-        feels <= 22 -> "适宜长袖"
-        feels <= 27 -> "适宜短袖"
-        else -> "适宜短袖短裤"
-    }
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LucideIcon(
-                name = "shirt",
-                contentDescription = "穿衣指数",
-                tint = TextSecondary,
-                size = 28.dp
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = "穿衣指数",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = advice,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                    color = TextPrimary
-                )
+            val feels = realtime?.apparent_temperature ?: realtime?.temperature
+            val advice = when {
+                feels == null -> "--"
+                feels <= 5 -> "适宜羽绒服"
+                feels <= 10 -> "适宜棉衣"
+                feels <= 14 -> "适宜大衣"
+                feels <= 18 -> "适宜毛衣"
+                feels <= 22 -> "适宜长袖"
+                feels <= 27 -> "适宜短袖"
+                else -> "适宜短袖短裤"
             }
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = if (feels != null) "体感 ${WeatherUtils.formatTemperature(feels)}" else "",
-                style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary
-            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DetailSquareCard(
+                    iconName = "shirt",
+                    label = "穿衣指数",
+                    value = advice,
+                    unit = if (feels != null) "体感${WeatherUtils.formatTemperature(feels)}" else "",
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.weight(2f))
+            }
         }
     }
 }
