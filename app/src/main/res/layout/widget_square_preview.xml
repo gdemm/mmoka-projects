@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Square card (bf reference photo): blue gradient, temp+location top-left, icon top-right, date+clock bottom-right -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:padding="@dimen/widget_margin" android:clipChildren="true" android:clipToPadding="false">
+<FrameLayout android:id="@+id/widget_container" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_rounded_bg" android:clipToOutline="true" android:clipChildren="true">
+<ImageView android:id="@+id/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:scaleType="centerCrop" android:src="@drawable/widget_square_preview_bg" android:contentDescription="@null"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="18dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView android:id="@+id/widget_temp" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:text="28°" android:textColor="#FFFFFF" android:textSize="44sp" android:textStyle="bold"
+    android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:singleLine="true"/>
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal" android:gravity="center_vertical">
+<ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_widget_location" android:contentDescription="@null"/>
+<TextView android:id="@+id/widget_city" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp"
+    android:text="润州区" android:textColor="#EAF3FC" android:textSize="15sp" android:fontFamily="sans-serif-medium"
+    android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"/>
+</LinearLayout>
+</LinearLayout>
+<ImageView android:src="@drawable/ic_widget_preview_sun" android:id="@+id/widget_weather_icon" android:layout_width="54dp" android:layout_height="54dp" android:contentDescription="@null"/>
+</LinearLayout>
+<Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+<TextClock android:id="@+id/widget_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:format24Hour="M月d日, EEE" android:format12Hour="M月d日, EEE" android:textColor="#DCECF9" android:textSize="13sp"
+    android:fontFamily="sans-serif-medium" android:maxLines="1" android:includeFontPadding="false"/>
+<TextClock android:id="@+id/widget_clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:format24Hour="H:mm" android:format12Hour="h:mm" android:textColor="#FFFFFF" android:textSize="40sp" android:textStyle="bold"
+    android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:singleLine="true"/>
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>
+</FrameLayout>

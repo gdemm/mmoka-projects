@@ -855,5 +855,91 @@ object WeatherWidgetUpdater {
         }
     }
 
-}
+    // ===== Square card widget (bf reference photo): blue gradient, temp+location TL, icon TR, date+clock BR =====
 
+    fun updateSquareLoading(context: Context, cityName: String? = null) {
+        try {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, WeatherWidgetSquareProvider::class.java))
+            if (ids.isEmpty()) return
+            val cityText = shortenLocation(cityName ?: "定位中...")
+            ids.forEach { widgetId ->
+                val views = RemoteViews(context.packageName, R.layout.widget_square)
+                views.setTextViewText(R.id.widget_city, cityText)
+                views.setTextViewText(R.id.widget_temp, "--")
+                renderIcon(context, "partly-cloudy-day")?.let { views.setImageViewBitmap(R.id.widget_weather_icon, it) }
+                val (w, h) = getWidgetSizePx(context, widgetId)
+                views.setImageViewBitmap(R.id.widget_bg, buildSquareGradientBitmap(context, null, w, h))
+                views.setBoolean(R.id.widget_container, "setClipToOutline", true)
+                views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg)
+                val intent = Intent(context, MainActivity::class.java)
+                val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                views.setOnClickPendingIntent(R.id.widget_container, pending)
+                manager.updateAppWidget(widgetId, views)
+            }
+        } catch (e: Exception) {
+            FileLogger.e(TAG, "updateSquareLoading: 渲染异常", e)
+        }
+    }
+
+    fun updateSquareAll(context: Context, weather: WeatherResponse?, cityName: String?) {
+        try {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, WeatherWidgetSquareProvider::class.java))
+            if (ids.isEmpty()) return
+            val realtime = weather?.result?.realtime
+            val daily = weather?.result?.daily
+            val skycon = realtime?.skycon
+            val isDay = WeatherUtils.isCurrentlyDay(daily)
+            val info = WeatherUtils.getWeatherInfo(skycon)
+            val tempText = WeatherUtils.formatTemperature(realtime?.temperature)
+            val cityText = shortenLocation(cityName ?: "--")
+            val iconBitmap = renderIcon(context, info.icon, Color.WHITE)
+            ids.forEach { widgetId ->
+                try {
+                    val views = RemoteViews(context.packageName, R.layout.widget_square)
+                    views.setTextViewText(R.id.widget_temp, tempText)
+                    views.setTextViewText(R.id.widget_city, cityText)
+                    if (iconBitmap != null) views.setImageViewBitmap(R.id.widget_weather_icon, iconBitmap)
+                    val (w, h) = getWidgetSizePx(context, widgetId)
+                    views.setImageViewBitmap(R.id.widget_bg, buildSquareGradientBitmap(context, skycon, w, h, isDay))
+                    views.setBoolean(R.id.widget_container, "setClipToOutline", true)
+                    views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg)
+                    val intent = Intent(context, MainActivity::class.java)
+                    val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    views.setOnClickPendingIntent(R.id.widget_container, pending)
+                    manager.updateAppWidget(widgetId, views)
+                } catch (_: Exception) {}
+            }
+            FileLogger.i(TAG, "updateSquareAll: 渲染完成, widgetCount=${ids.size}")
+        } catch (e: Exception) {
+            FileLogger.e(TAG, "updateSquareAll: 渲染异常", e)
+        }
+    }
+
+    /** Blue-base vertical gradient shifting by weather / day-night; white text stays readable. */
+    private fun buildSquareGradientBitmap(context: Context, skycon: String?, width: Int, height: Int, isDay: Boolean = true): Bitmap {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val density = context.resources.displayMetrics.density
+        val radius = 24f * density
+        val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
+        val colors = when {
+            skycon == null -> intArrayOf(0x5B9BD5, 0x6FA8DC, 0x9DC3E6)
+            skycon.contains("SNOW") -> intArrayOf(0x7FA8C9, 0x9DBFD9, 0xBDD3E6)
+            isRainSkycon(skycon) -> intArrayOf(0x4A6B8A, 0x5D7F9E, 0x7E9DB8)
+            skycon.contains("OVERCAST") || skycon.contains("FOG") || skycon.contains("HAZE") || skycon.contains("DUST") || skycon.contains("SAND") ->
+                intArrayOf(0x5E7186, 0x72869C, 0x8CA0B4)
+            !isDay -> intArrayOf(0x1E3A5F, 0x2C4E7A, 0x3E6396)
+            skycon.contains("CLEAR") -> intArrayOf(0x3E8EDD, 0x5BA3E6, 0x8FC3F0)
+            else -> intArrayOf(0x5B9BD5, 0x6FA8DC, 0x9DC3E6)
+        }.map { Color.rgb(Color.red(it), Color.green(it), Color.blue(it)) }.toIntArray()
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, 0f, height.toFloat(), colors, null, Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(rect, radius, radius, this)
+        }
+        if (isRainSkycon(skycon)) drawStaticRainStreaks(canvas, rect, radius, density, isDay)
+        return bitmap
+    }
+
+}
