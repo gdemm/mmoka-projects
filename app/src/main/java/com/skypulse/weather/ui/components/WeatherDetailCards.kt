@@ -104,12 +104,12 @@ private fun ClothingCard(realtime: RealtimeWeather?) {
     val feels = realtime?.apparent_temperature ?: realtime?.temperature
     val advice = when {
         feels == null -> "--"
-        feels <= 0 -> "适宜羽绒服"
-        feels <= 5 -> "适宜棉衣"
-        feels <= 10 -> "适宜大衣"
-        feels <= 15 -> "适宜毛衣"
-        feels <= 20 -> "适宜长袖"
-        feels <= 26 -> "适宜短袖"
+        feels <= 5 -> "适宜羽绒服"
+        feels <= 10 -> "适宜棉衣"
+        feels <= 14 -> "适宜大衣"
+        feels <= 18 -> "适宜毛衣"
+        feels <= 22 -> "适宜长袖"
+        feels <= 27 -> "适宜短袖"
         else -> "适宜短袖短裤"
     }
     GlassCard(modifier = Modifier.fillMaxWidth()) {
