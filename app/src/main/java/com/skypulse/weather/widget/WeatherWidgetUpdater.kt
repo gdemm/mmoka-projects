@@ -159,7 +159,6 @@ object WeatherWidgetUpdater {
                 }
                 views.setTextViewText(R.id.widget_temp_2h, WeatherUtils.formatTemperature(temp2h))
 
-                applyBgTextColors(views, skycon, isDay, R.id.widget_time_now, R.id.widget_temp_now, R.id.widget_time_1h, R.id.widget_temp_1h, R.id.widget_time_2h, R.id.widget_temp_2h)
                 val (w, h) = getWidgetSizePx(context, widgetId)
                 val sizedBg = buildGradientBitmap(context, skycon, w, h, isDay)
                 views.setImageViewBitmap(R.id.widget_bg, sizedBg)
@@ -540,13 +539,6 @@ object WeatherWidgetUpdater {
                 // Set placeholder for weather
                 views.setTextViewText(R.id.widget_weather_desc, "")
 
-                // Set placeholder for daily forecast items
-                for (i in 1..5) {
-                    val dayNameId = context.resources.getIdentifier("widget_day_name_$i", "id", context.packageName)
-                    val dayTempId = context.resources.getIdentifier("widget_day_temp_$i", "id", context.packageName)
-                    views.setTextViewText(dayNameId, "--")
-                    views.setTextViewText(dayTempId, "--")
-                }
 
                 val (w, h) = getWidgetSizePx(context, widgetId)
                 val sizedBg = buildGradientBitmap(context, null, w, h)
@@ -730,7 +722,7 @@ object WeatherWidgetUpdater {
                         views.setTextViewText(dayTempId, tempStr)
                     }
 
-                    applyBgTextColors(views, skycon, isDay, R.id.widget_humidity, R.id.widget_aqi, R.id.widget_uv, *dayTextIds(context, 5))
+                    applyBgTextColors(views, skycon, isDay, *dayTextIds(context, 5))
                     val (w, h) = getWidgetSizePx(context, widgetId)
                     val sizedBg = buildGradientBitmap(context, skycon, w, h, isDay)
                     views.setImageViewBitmap(R.id.widget_bg, sizedBg)
@@ -803,13 +795,6 @@ object WeatherWidgetUpdater {
                 views.setTextViewText(R.id.widget_temp_range, "--")
                 views.setTextViewText(R.id.widget_wind, "--")
 
-                // Set placeholder for daily forecast items
-                for (i in 1..3) {
-                    val dayNameId = context.resources.getIdentifier("widget_day_name_$i", "id", context.packageName)
-                    val dayTempId = context.resources.getIdentifier("widget_day_temp_$i", "id", context.packageName)
-                    views.setTextViewText(dayNameId, "--")
-                    views.setTextViewText(dayTempId, "--")
-                }
 
                 run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, null, bw, bh)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
 
@@ -919,25 +904,7 @@ object WeatherWidgetUpdater {
                     views.setTextViewText(R.id.widget_weather_desc, weatherDesc)
                     views.setTextViewText(R.id.widget_temp_range, tempRangeText)
                     views.setTextViewText(R.id.widget_wind, windText.ifBlank { "--" })
-                    applyBgTextColors(views, skycon, isDay, R.id.widget_city, R.id.widget_temp, R.id.widget_weather_desc, R.id.widget_temp_range, *dayTextIds(context, 3))
 
-                    // Bottom: 3-day forecast
-                    val calendar = java.util.Calendar.getInstance()
-                    val today = calendar.get(java.util.Calendar.DAY_OF_WEEK)
-
-                    for (i in 0 until minOf(3, dailyTemps?.size ?: 0)) {
-                        val dayIndex = i + 1
-                        val dayNameId = context.resources.getIdentifier("widget_day_name_$dayIndex", "id", context.packageName)
-                        val dayIconId = context.resources.getIdentifier("widget_day_icon_$dayIndex", "id", context.packageName)
-                        val dayTempId = context.resources.getIdentifier("widget_day_temp_$dayIndex", "id", context.packageName)
-
-                        // Get day name
-                        val dayName = if (i == 0) {
-                            "今天"
-                        } else {
-                            val dayOfWeekIndex = (today + i - 1) % 7
-                            dayNames[dayOfWeekIndex]
-                        }
 
                         // Get icon
                         val daySkycon = dailySkycons?.getOrNull(todaySkyconIndex + i)?.value
