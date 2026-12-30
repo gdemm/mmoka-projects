@@ -1,0 +1,39 @@
+name: SkyPulse widget shots
+on: { workflow_dispatch: {} }
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: skypulse }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: echo "sdk.dir=$ANDROID_HOME" > local.properties && chmod +x gradlew && ./gradlew :app:assembleDebug -PCAIYUN_TOKEN=${{ secrets.CAIYUN_TOKEN }} --no-daemon
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Boot emulator, install APK, widget + pages screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_FINE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant com.skypulse.weather.windtest android.permission.POST_NOTIFICATIONS; adb shell pm grant com.skypulse.weather.windtest android.permission.ACCESS_BACKGROUND_LOCATION; true
+            adb emu geo fix 112.3864 34.6221; true
+            timeout 600 python3 ci/widget_shots.py || true
+            timeout 900 "$HOME/.maestro/bin/maestro" test .maestro/skypulse.yaml || true
+            mkdir -p shots-out
+            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 04b-home-detail 04c-home-detail2 05-menu 06-settings 07-settings-scrolled 08-settings-home-display; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: widget-screenshots, path: shots-out/, if-no-files-found: warn }
