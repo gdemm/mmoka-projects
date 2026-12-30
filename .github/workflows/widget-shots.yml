@@ -32,7 +32,7 @@ jobs:
             timeout 900 "$HOME/.maestro/bin/maestro" test .maestro/settings.yaml || true
             timeout 600 python3 ci/widget_shots.py || true
             mkdir -p shots-out
-            for f in 01-first-screen 02-home 03-home-scrolled 04-home-scrolled2 04b-home-detail 04c-home-detail2 05-menu 06-settings 07-settings-scrolled 08-settings-home-display 09-settings-home-display2; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
+            for f in 02-home 03-home-scrolled 04-home-detail 04b-home-detail2 05-menu 06-settings; do find "$HOME/.maestro" . -name "$f.png" -exec cp {} shots-out/ \; ; done; ls -la shots-out/
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
