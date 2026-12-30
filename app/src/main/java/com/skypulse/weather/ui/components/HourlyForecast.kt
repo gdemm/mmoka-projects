@@ -154,9 +154,13 @@ fun HourlyForecastCard(
     ) {
         Column(modifier = Modifier.padding(vertical = 14.dp)) {
             // 天气要点摘要在逐小时卡顶部居中显示（用户 2026-12-14 定）
-            if (!keypoint.isNullOrBlank()) {
+            // 彩云源自带 forecast_keypoint；其他源用逐小时数据本地生成，保证每源都有
+            val summary = keypoint?.takeIf { it.isNotBlank() }
+                ?: data.description?.takeIf { it.isNotBlank() }
+                ?: generateHourlySummary(data)
+            if (!summary.isNullOrBlank()) {
                 Text(
-                    text = keypoint,
+                    text = summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                     textAlign = TextAlign.Center,
@@ -176,6 +180,30 @@ fun HourlyForecastCard(
                 showWindGust = showWindGust
             )
         }
+    }
+}
+
+/** 无源自带摘要时，用未来24小时 skycon/降水概率本地生成一句摘要。 */
+private fun generateHourlySummary(data: HourlyForecast): String? {
+    val descs = data.skycon?.take(24)
+        ?.map { WeatherUtils.getWeatherInfo(it.value).description }
+        ?.filter { it != "未知" }
+        ?: return null
+    if (descs.isEmpty()) return null
+    val dominant = descs.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: return null
+    val first = descs.first()
+    val later = descs.drop(6).groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+    val base = if (later != null && later != first && descs.count { it == later } >= 5) {
+        "未来24小时${first}转${later}"
+    } else {
+        "未来24小时${dominant}"
+    }
+    val maxProb = data.precipitation?.take(24)?.mapNotNull { it.probability }?.maxOrNull() ?: 0.0
+    val rainHours = descs.count { it.contains("雨") || it.contains("雪") }
+    return when {
+        rainHours >= 3 -> "$base，有降水时段"
+        maxProb >= 50.0 && rainHours == 0 -> "$base，局部可能有降水"
+        else -> base
     }
 }
 
