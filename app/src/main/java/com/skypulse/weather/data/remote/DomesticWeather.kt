@@ -96,8 +96,9 @@ object DomesticWeather {
     private fun windPowerSpeed(text: String?): Double? = when {
         text.isNullOrBlank() -> null
         text.contains("微风") -> 8.0
+        // 晚间昼段风力为 9999 占位，不能当风级
         else -> Regex("""\d+""").findAll(text).mapNotNull { it.value.toDoubleOrNull() }
-            .toList().maxOrNull()?.times(5.0)
+            .filter { it in 0.0..12.0 }.toList().maxOrNull()?.times(5.0)
     }
 
     private fun aqiLevel(aqi: Double?): String? = aqi?.toInt()?.let {

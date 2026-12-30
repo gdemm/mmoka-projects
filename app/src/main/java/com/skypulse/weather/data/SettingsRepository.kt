@@ -34,6 +34,7 @@ data class WeatherSettings(
     val windCapsuleMinLevel: Int = 6,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val weatherDataSource: WeatherDataSource = WeatherDataSource.AUTO,
+    val preciseLocationEnabled: Boolean = true,
     val developerModeEnabled: Boolean = false,
     val debugWeatherPreset: DebugWeatherPreset? = null
 )
@@ -111,6 +112,8 @@ class SettingsRepository @Inject constructor(
 
     fun caiyunToken(): String = prefs.getString(KEY_CAIYUN_TOKEN, "")?.trim().orEmpty()
 
+    fun preciseLocationEnabled(): Boolean = _settings.value.preciseLocationEnabled
+    fun setPreciseLocationEnabled(enabled: Boolean) = updateBoolean(KEY_PRECISE_LOCATION, enabled)
     fun setDeveloperModeEnabled(enabled: Boolean) = updateBoolean(KEY_DEVELOPER_MODE_ENABLED, enabled)
 
     fun setDebugWeatherPreset(preset: DebugWeatherPreset?) {
@@ -159,6 +162,7 @@ class SettingsRepository @Inject constructor(
         weatherDataSource = try {
             WeatherDataSource.valueOf(prefs.getString(KEY_WEATHER_DATA_SOURCE, WeatherDataSource.AUTO.name) ?: WeatherDataSource.AUTO.name)
         } catch (_: Exception) { WeatherDataSource.AUTO },
+        preciseLocationEnabled = prefs.getBoolean(KEY_PRECISE_LOCATION, true),
         developerModeEnabled = prefs.getBoolean(KEY_DEVELOPER_MODE_ENABLED, false),
         debugWeatherPreset = DebugWeatherPreset.fromName(prefs.getString(KEY_DEBUG_WEATHER_PRESET, null))
     )
@@ -186,6 +190,7 @@ class SettingsRepository @Inject constructor(
         private const val KEY_CAPSULE_ENABLED = "capsule_enabled"
         private const val KEY_WIND_CAPSULE_ENABLED = "wind_capsule_enabled"
         private const val KEY_WIND_CAPSULE_MIN_LEVEL = "wind_capsule_min_level"
+        private const val KEY_PRECISE_LOCATION = "precise_location_enabled"
         private const val KEY_DEVELOPER_MODE_ENABLED = "developer_mode_enabled"
         private const val KEY_DEBUG_WEATHER_PRESET = "debug_weather_preset"
     }
