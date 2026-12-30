@@ -40,7 +40,7 @@ tap(hit[0],hit[1]); shot("widget-03-picker")
 expanded=False
 for i in range(14):
     xml=dump()
-    hit=find(xml, {"温度、风力阵风与5天预报"})
+    hit=find(xml, {"时钟、日期与3天预报","温度、风力阵风与5天预报"})
     if hit:
         tap(hit[0], max(200, hit[1]-420)); break
     hit=find(xml, {"天气"})
@@ -64,3 +64,5 @@ print("done")
 # trigger
 # rerun
 # rerun2
+
+# google split widget

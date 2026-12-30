@@ -159,6 +159,7 @@ object WeatherWidgetUpdater {
                 }
                 views.setTextViewText(R.id.widget_temp_2h, WeatherUtils.formatTemperature(temp2h))
 
+                applyBgTextColors(views, skycon, isDay, R.id.widget_time_now, R.id.widget_temp_now, R.id.widget_time_1h, R.id.widget_temp_1h, R.id.widget_time_2h, R.id.widget_temp_2h)
                 val (w, h) = getWidgetSizePx(context, widgetId)
                 val sizedBg = buildGradientBitmap(context, skycon, w, h, isDay)
                 views.setImageViewBitmap(R.id.widget_bg, sizedBg)
@@ -382,12 +383,8 @@ object WeatherWidgetUpdater {
         val radius = 24f * density
         val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
         val isRain = isRainSkycon(skycon)
-        // Xiaomi-style translucent dark frosted card
-        val gradientColors = intArrayOf(
-            Color.argb(205, 40, 44, 52),
-            Color.argb(192, 26, 29, 35),
-            Color.argb(180, 17, 19, 24)
-        )
+        // Google/Material split: background tint follows the weather
+        val gradientColors = weatherBgColors(skycon, isDay)
 
         // Layer 1: Radial gradient base
         val cx = width * 0.48f
@@ -399,7 +396,7 @@ object WeatherWidgetUpdater {
         }
 
         // Layer 2: Top highlight
-        val highlightAlpha = if (isDay) 48 else 22
+        val highlightAlpha = if (isDay) 36 else 22
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, 0f, height * 0.38f,
@@ -411,7 +408,7 @@ object WeatherWidgetUpdater {
         }
 
         // Layer 3: Bottom shadow
-        val shadowAlpha = if (isDay) 38 else 56
+        val shadowAlpha = if (isDay) 22 else 48
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, height * 0.55f, 0f, height.toFloat(),
@@ -437,6 +434,45 @@ object WeatherWidgetUpdater {
 
     private fun weatherWidgetGradient(skycon: String?, isDay: Boolean): IntArray {
         return WeatherUtils.getWeatherGradient(skycon, isDay).map { it.toArgb() }.toIntArray()
+    }
+
+    /** Weather-tinted background (bf 分栏样式3): 晴暖黄天蓝/多云灰蓝/阴深灰/雨蓝灰/雪浅蓝白/夜深蓝紫. */
+    private fun weatherBgColors(skycon: String?, isDay: Boolean): IntArray {
+        val c = when {
+            skycon == null -> intArrayOf(0xCDE8D2, 0xB9DCC4, 0xA8CFB6) // no cache: shallow green (style 3 base)
+            skycon.contains("SNOW") -> intArrayOf(0xE8F2FA, 0xD6E8F5, 0xC2DCEF)
+            isRainSkycon(skycon) -> intArrayOf(0x7E97AD, 0x647E96, 0x4E657C)
+            skycon.contains("OVERCAST") || skycon.contains("FOG") || skycon.contains("HAZE") || skycon.contains("DUST") || skycon.contains("SAND") ->
+                intArrayOf(0x6B7280, 0x565D68, 0x434A54)
+            !isDay -> intArrayOf(0x3B3F6B, 0x2C3054, 0x1F2242) // night
+            skycon.contains("CLEAR") -> intArrayOf(0xF7D98B, 0xA8D4F0, 0x7FBCE8)
+            else -> intArrayOf(0xB9CBD8, 0x9DB4C6, 0x87A2B8) // cloudy / partly
+        }
+        return c.map { Color.rgb(Color.red(it), Color.green(it), Color.blue(it)) }.toIntArray()
+    }
+
+    private fun isDarkWeatherBg(skycon: String?, isDay: Boolean): Boolean = when {
+        skycon == null -> false
+        skycon.contains("SNOW") -> false
+        isRainSkycon(skycon) -> true
+        skycon.contains("OVERCAST") || skycon.contains("FOG") || skycon.contains("HAZE") || skycon.contains("DUST") || skycon.contains("SAND") -> true
+        !isDay -> true
+        else -> false
+    }
+
+    /** Text sitting directly on the tinted bg flips to white on dark tints; white-card text stays ink. */
+    private fun applyBgTextColors(views: RemoteViews, skycon: String?, isDay: Boolean, vararg ids: Int) {
+        val color = if (isDarkWeatherBg(skycon, isDay)) Color.WHITE else Color.parseColor("#123524")
+        ids.forEach { views.setTextColor(it, color) }
+    }
+
+    private fun dayTextIds(context: Context, count: Int): IntArray {
+        val out = mutableListOf<Int>()
+        for (i in 1..count) {
+            out += context.resources.getIdentifier("widget_day_name_$i", "id", context.packageName)
+            out += context.resources.getIdentifier("widget_day_temp_$i", "id", context.packageName)
+        }
+        return out.toIntArray()
     }
 
     private fun drawStaticRainStreaks(canvas: Canvas, rect: RectF, radius: Float, density: Float, isDay: Boolean) {
@@ -630,7 +666,7 @@ object WeatherWidgetUpdater {
             FileLogger.i(TAG, "updateMediumAll: todayDate=$todayDate, todayTempIndex=$todayTempIndex, todaySkyconIndex=$todaySkyconIndex, firstTempDate=${dailyTemps?.firstOrNull()?.date}")
 
             // White color for rain icons
-            val whitePrecipColor = android.graphics.Color.WHITE
+            val whitePrecipColor = if (isDarkWeatherBg(skycon, isDay)) android.graphics.Color.WHITE else null
 
             ids.forEach { widgetId ->
                 try {
@@ -694,6 +730,7 @@ object WeatherWidgetUpdater {
                         views.setTextViewText(dayTempId, tempStr)
                     }
 
+                    applyBgTextColors(views, skycon, isDay, R.id.widget_humidity, R.id.widget_aqi, R.id.widget_uv, *dayTextIds(context, 5))
                     val (w, h) = getWidgetSizePx(context, widgetId)
                     val sizedBg = buildGradientBitmap(context, skycon, w, h, isDay)
                     views.setImageViewBitmap(R.id.widget_bg, sizedBg)
@@ -761,8 +798,10 @@ object WeatherWidgetUpdater {
             ids.forEach { widgetId ->
                 val views = RemoteViews(context.packageName, R.layout.widget_4x2)
                 views.setTextViewText(R.id.widget_city, cityText)
+                views.setTextViewText(R.id.widget_temp, "--")
                 views.setTextViewText(R.id.widget_weather_desc, "")
                 views.setTextViewText(R.id.widget_temp_range, "--")
+                views.setTextViewText(R.id.widget_wind, "--")
 
                 // Set placeholder for daily forecast items
                 for (i in 1..3) {
@@ -807,8 +846,10 @@ object WeatherWidgetUpdater {
                     try {
                         val views = RemoteViews(context.packageName, R.layout.widget_4x2)
                         views.setTextViewText(R.id.widget_city, "需要付费解锁")
+                        views.setTextViewText(R.id.widget_temp, "--")
                         views.setTextViewText(R.id.widget_weather_desc, "此功能需要付费解锁")
                         views.setTextViewText(R.id.widget_temp_range, "")
+                        views.setTextViewText(R.id.widget_wind, "--")
                         run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, null, bw, bh)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
                         
                         val intent = Intent(context, MainActivity::class.java)
@@ -843,11 +884,19 @@ object WeatherWidgetUpdater {
             val todayMinTemp = dailyTemps?.getOrNull(todayTempIndex)?.min
             val todayMaxTemp = dailyTemps?.getOrNull(todayTempIndex)?.max
             val tempRangeText = if (todayMinTemp != null && todayMaxTemp != null) {
-                "${WeatherUtils.formatTemperature(todayMinTemp)} ${WeatherUtils.formatTemperature(todayMaxTemp)}"
+                "高${WeatherUtils.formatTemperature(todayMaxTemp)} 低${WeatherUtils.formatTemperature(todayMinTemp)}"
             } else "--"
+            val isDay = WeatherUtils.isCurrentlyDay(daily)
+            val todayDateForGust = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
+            val gustSpeed = weather?.result?.hourly?.gust
+                ?.filter { it.datetime?.startsWith(todayDateForGust) == true }
+                ?.mapNotNull { it.value }?.maxOrNull()
+                ?: weather?.result?.hourly?.gust?.mapNotNull { it.value }?.maxOrNull()
+            val gustLevel = com.skypulse.weather.util.WindText.level(gustSpeed)
+            val windText = getWindDirectionText(realtime?.wind?.direction, realtime?.wind?.speed) +
+                if (gustLevel != null) " 阵风${gustLevel}级" else ""
 
-            // White color for rain icons
-            val whitePrecipColor = android.graphics.Color.WHITE
+            val whitePrecipColor = if (isDarkWeatherBg(skycon, isDay)) android.graphics.Color.WHITE else null
 
             // Day names for forecast
             val dayNames = arrayOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
@@ -866,8 +915,11 @@ object WeatherWidgetUpdater {
                     if (weatherIconBitmap != null) {
                         views.setImageViewBitmap(R.id.widget_weather_icon, weatherIconBitmap)
                     }
+                    views.setTextViewText(R.id.widget_temp, WeatherUtils.formatTemperature(realtime?.temperature))
                     views.setTextViewText(R.id.widget_weather_desc, weatherDesc)
                     views.setTextViewText(R.id.widget_temp_range, tempRangeText)
+                    views.setTextViewText(R.id.widget_wind, windText.ifBlank { "--" })
+                    applyBgTextColors(views, skycon, isDay, R.id.widget_city, R.id.widget_temp, R.id.widget_weather_desc, R.id.widget_temp_range, *dayTextIds(context, 3))
 
                     // Bottom: 3-day forecast
                     val calendar = java.util.Calendar.getInstance()
@@ -909,7 +961,7 @@ object WeatherWidgetUpdater {
                         views.setTextViewText(dayTempId, tempStr)
                     }
 
-                    run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, null, bw, bh)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
+                    run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, skycon, bw, bh, isDay)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
 
                     val intent = Intent(context, MainActivity::class.java)
                     val pending = PendingIntent.getActivity(
