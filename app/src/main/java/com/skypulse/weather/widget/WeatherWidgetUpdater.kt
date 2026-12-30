@@ -580,9 +580,16 @@ object WeatherWidgetUpdater {
             val weatherDesc = weatherInfo.description
 
             // Get wind direction and level ("南风 2级" format)
+            val todayDateForGust = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
             val windSpeed = realtime?.wind?.speed
             val windDirection = realtime?.wind?.direction
-            val windText = getWindDirectionText(windDirection, windSpeed)
+            val gustSpeed = weather?.result?.hourly?.gust
+                ?.filter { it.datetime?.startsWith(todayDateForGust) == true }
+                ?.mapNotNull { it.value }?.maxOrNull()
+                ?: weather?.result?.hourly?.gust?.mapNotNull { it.value }?.maxOrNull()
+            val gustLevel = com.skypulse.weather.util.WindText.level(gustSpeed)
+            val windText = getWindDirectionText(windDirection, windSpeed) +
+                if (gustLevel != null) " 阵风${gustLevel}级" else ""
 
             // Get humidity
             val humidity = realtime?.humidity
@@ -760,7 +767,7 @@ object WeatherWidgetUpdater {
                     views.setTextViewText(dayTempId, "--")
                 }
 
-                views.setInt(R.id.widget_container, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+                run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, null, bw, bh)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
 
                 val intent = Intent(context, MainActivity::class.java)
                 val pending = PendingIntent.getActivity(
@@ -797,7 +804,7 @@ object WeatherWidgetUpdater {
                         views.setTextViewText(R.id.widget_city, "需要付费解锁")
                         views.setTextViewText(R.id.widget_weather_desc, "此功能需要付费解锁")
                         views.setTextViewText(R.id.widget_temp_range, "")
-                        views.setInt(R.id.widget_container, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+                        run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, null, bw, bh)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
                         
                         val intent = Intent(context, MainActivity::class.java)
                         val pending = PendingIntent.getActivity(
@@ -897,7 +904,7 @@ object WeatherWidgetUpdater {
                         views.setTextViewText(dayTempId, tempStr)
                     }
 
-                    views.setInt(R.id.widget_container, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+                    run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, null, bw, bh)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
 
                     val intent = Intent(context, MainActivity::class.java)
                     val pending = PendingIntent.getActivity(

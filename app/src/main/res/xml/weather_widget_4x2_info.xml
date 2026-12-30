@@ -11,4 +11,5 @@
     android:updatePeriodMillis="1800000"
     android:previewImage="@drawable/widget_4x2_preview_image"
     android:previewLayout="@layout/widget_4x2_preview"
+    android:description="@string/widget_4x2_desc"
     android:widgetCategory="home_screen" />
