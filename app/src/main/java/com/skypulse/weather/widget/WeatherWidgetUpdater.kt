@@ -613,7 +613,7 @@ object WeatherWidgetUpdater {
                 ?: weather?.result?.hourly?.gust?.mapNotNull { it.value }?.maxOrNull()
             val gustLevel = com.skypulse.weather.util.WindText.level(gustSpeed)
             val windText = getWindDirectionText(windDirection, windSpeed) +
-                if (gustLevel != null) " 阵风${gustLevel}级" else ""
+                if (gustLevel != null) " 阵风${gustLevel}" else ""
 
             // Get humidity
             val humidity = realtime?.humidity
@@ -709,7 +709,7 @@ object WeatherWidgetUpdater {
                 speed < 117 -> "11"
                 else -> "12"
             }
-            " ${l}级"
+            "${l}级"
         } else ""
         return "$dir$level"
     }
@@ -814,7 +814,7 @@ object WeatherWidgetUpdater {
                 ?: weather?.result?.hourly?.gust?.mapNotNull { it.value }?.maxOrNull()
             val gustLevel = com.skypulse.weather.util.WindText.level(gustSpeed)
             val windText = getWindDirectionText(realtime?.wind?.direction, realtime?.wind?.speed) +
-                if (gustLevel != null) " 阵风${gustLevel}级" else ""
+                if (gustLevel != null) " 阵风${gustLevel}" else ""
 
             val whitePrecipColor = if (isDarkWeatherBg(skycon, isDay)) android.graphics.Color.WHITE else null
 
