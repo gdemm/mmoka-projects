@@ -113,7 +113,8 @@ fun WeatherDetailCards(
                     iconName = "shirt",
                     label = "穿衣指数",
                     value = advice,
-                    unit = if (feels != null) "体感${WeatherUtils.formatTemperature(feels)}" else "",
+                    unit = if (feels != null) "体感 ${WeatherUtils.formatTemperature(feels)}" else "",
+                    unitOnNewLine = true,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.weight(2f))
@@ -122,12 +123,26 @@ fun WeatherDetailCards(
     }
 }
 
+/** Rough advance width of [text] in ems: CJK glyphs are full-width, digits/° narrower. */
+private fun textWidthEms(text: String): Float = text.sumOf { ch ->
+    when {
+        ch.code >= 0x2E80 -> 1.0
+        ch.isDigit() -> 0.56
+        ch == '°' -> 0.45
+        ch == '.' -> 0.30
+        ch == '-' -> 0.36
+        ch == ' ' -> 0.30
+        else -> 0.60
+    }
+}.toFloat()
+
 @Composable
 private fun DetailSquareCard(
     iconName: String,
     label: String,
     value: String,
     unit: String = "",
+    unitOnNewLine: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     GlassCard(
@@ -149,39 +164,64 @@ private fun DetailSquareCard(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary
+                color = TextSecondary,
+                maxLines = 1,
+                softWrap = false
             )
             Spacer(modifier = Modifier.height(4.dp))
-            if (unit.isNotBlank()) {
-                Row(
-                    verticalAlignment = Alignment.Bottom,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = TextPrimary,
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        text = unit,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontSize = 12.sp
-                        ),
-                        color = TextSecondary,
-                        modifier = Modifier.padding(bottom = 2.dp)
-                    )
+            // Value must always stay on one line: shrink the font to fit the
+            // card width instead of letting Compose squeeze/wrap the unit
+            // character by character (穿衣指数 "适宜羽绒服" + "体感" bug).
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val unitWidthDp = if (unit.isNotBlank() && !unitOnNewLine) {
+                    textWidthEms(unit) * 12f * fontScale + 3f
+                } else 0f
+                val valueEms = textWidthEms(value).coerceAtLeast(0.1f)
+                val fitSp = (maxWidth.value - 2f - unitWidthDp) / valueEms / fontScale
+                val valueSp = fitSp.coerceIn(10f, 16f)
+                Column {
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Medium,
+                                fontSize = valueSp.sp,
+                                lineHeight = if (valueSp >= 16f) 24.sp else (valueSp * 1.3f).sp
+                            ),
+                            color = TextPrimary,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        if (unit.isNotBlank() && !unitOnNewLine) {
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Text(
+                                text = unit,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontSize = 12.sp
+                                ),
+                                color = TextSecondary,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(bottom = 2.dp)
+                            )
+                        }
+                    }
+                    if (unit.isNotBlank() && unitOnNewLine) {
+                        Text(
+                            text = unit,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontSize = 12.sp
+                            ),
+                            color = TextSecondary,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
-            } else {
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Medium
-                    ),
-                    color = TextPrimary
-                )
             }
         }
     }
