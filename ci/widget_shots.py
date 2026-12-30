@@ -36,26 +36,27 @@ hit=find(xml, {"Widgets","小部件","Widget"})
 if not hit:
     print("no Widgets entry"); sys.exit(0)
 tap(hit[0],hit[1]); shot("widget-03-picker")
-# find app 天气 in picker list, scroll if needed
-for i in range(8):
+# find medium widget by its description, tap preview above the label
+for i in range(10):
     xml=dump()
-    hit=find(xml, {"天气·4×2","天气·时钟","天气·小"})
-    if hit: break
-    hit=find(xml, {"天气"})
+    hit=find(xml, {"温度、风力阵风与5天预报"})
     if hit:
+        tap(hit[0], max(200, hit[1]-420)); break
+    hit=find(xml, {"天气"})
+    if hit and i==0:
         tap(hit[0],hit[1]); shot("widget-04-app-widgets"); continue
     swipe(540,1800,540,700)
 else:
-    print("widget entry not found"); shot("widget-04-notfound"); sys.exit(0)
-print("tapping", hit)
-tap(hit[0],hit[1]); shot("widget-05-placement")
+    print("medium widget not found"); shot("widget-04-notfound"); sys.exit(0)
+shot("widget-05-placement")
 xml=dump()
 hit=find(xml, {"Add","添加","ADD"})
 if hit:
     tap(hit[0],hit[1])
-time.sleep(3); shot("widget-06-home-widget")
-# wait for data refresh then final
-time.sleep(15); shot("widget-07-home-widget-data")
+time.sleep(3)
+tap(540,1900)  # dismiss resize handles
+time.sleep(2); shot("widget-06-home-widget")
+time.sleep(20); shot("widget-07-home-widget-data")
 print("done")
 
 # trigger

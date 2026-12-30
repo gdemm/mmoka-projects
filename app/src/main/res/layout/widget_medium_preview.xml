@@ -108,7 +108,8 @@
                         android:layout_height="wrap_content"
                         android:text="西风3级 阵风6级"
                         android:textColor="#DDFFFFFF"
-                        android:textSize="12sp"
+                        android:textSize="11sp"
+                        android:maxLines="1"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false" />
 
