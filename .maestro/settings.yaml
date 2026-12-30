@@ -8,7 +8,43 @@ name: SkyPulse settings
     text: "开启权限并继续"
     optional: true
 - waitForAnimationToEnd:
-    timeout: 20000
+    timeout: 30000
+- takeScreenshot: shots/02-home
+- swipe:
+    start: 50%, 80%
+    end: 50%, 30%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/03-home-scrolled
+- swipe:
+    start: 50%, 80%
+    end: 50%, 30%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/04-home-detail
+- swipe:
+    start: 50%, 80%
+    end: 50%, 30%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: shots/04b-home-detail2
+- swipe:
+    start: 50%, 30%
+    end: 50%, 85%
+    duration: 600
+- swipe:
+    start: 50%, 30%
+    end: 50%, 85%
+    duration: 600
+- swipe:
+    start: 50%, 30%
+    end: 50%, 85%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     point: "91%, 8%"
 - waitForAnimationToEnd:
@@ -20,24 +56,3 @@ name: SkyPulse settings
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: shots/06-settings
-- swipe:
-    start: 50%, 75%
-    end: 50%, 35%
-    duration: 600
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: shots/07-settings-scrolled
-- swipe:
-    start: 50%, 75%
-    end: 50%, 35%
-    duration: 600
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: shots/08-settings-home-display
-- swipe:
-    start: 50%, 75%
-    end: 50%, 35%
-    duration: 600
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: shots/09-settings-home-display2
