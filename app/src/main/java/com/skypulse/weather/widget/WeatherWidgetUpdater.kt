@@ -159,6 +159,7 @@ object WeatherWidgetUpdater {
                 }
                 views.setTextViewText(R.id.widget_temp_2h, WeatherUtils.formatTemperature(temp2h))
 
+                applyBgTextColors(views, skycon, isDay, R.id.widget_time_now, R.id.widget_temp_now, R.id.widget_time_1h, R.id.widget_temp_1h, R.id.widget_time_2h, R.id.widget_temp_2h)
                 val (w, h) = getWidgetSizePx(context, widgetId)
                 val sizedBg = buildGradientBitmap(context, skycon, w, h, isDay)
                 views.setImageViewBitmap(R.id.widget_bg, sizedBg)
@@ -464,13 +465,6 @@ object WeatherWidgetUpdater {
         val color = if (isDarkWeatherBg(skycon, isDay)) Color.WHITE else Color.parseColor("#123524")
         ids.forEach { views.setTextColor(it, color) }
     }
-
-    private fun dayTextIds(context: Context, count: Int): IntArray {
-        val out = mutableListOf<Int>()
-        for (i in 1..count) {
-            out += context.resources.getIdentifier("widget_day_name_$i", "id", context.packageName)
-            out += context.resources.getIdentifier("widget_day_temp_$i", "id", context.packageName)
-        }
         return out.toIntArray()
     }
 
@@ -538,7 +532,6 @@ object WeatherWidgetUpdater {
 
                 // Set placeholder for weather
                 views.setTextViewText(R.id.widget_weather_desc, "")
-
 
                 val (w, h) = getWidgetSizePx(context, widgetId)
                 val sizedBg = buildGradientBitmap(context, null, w, h)
@@ -646,17 +639,6 @@ object WeatherWidgetUpdater {
             val uvIndex = realtime?.life_index?.ultraviolet?.desc
             val uvText = if (!uvIndex.isNullOrBlank()) "紫外线 $uvIndex" else "紫外线 --"
 
-            // Get daily forecast
-            val dailyTemps = daily?.temperature
-            val dailySkycons = daily?.skycon
-
-            // Find today's index in the daily data
-            // API returns dates like "2026-07-19T00:00+08:00", so we need to match by prefix
-            val todayDate = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
-            val todayTempIndex = dailyTemps?.indexOfFirst { it.date?.startsWith(todayDate) == true }?.coerceAtLeast(0) ?: 0
-            val todaySkyconIndex = dailySkycons?.indexOfFirst { it.date?.startsWith(todayDate) == true }?.coerceAtLeast(0) ?: 0
-            FileLogger.i(TAG, "updateMediumAll: todayDate=$todayDate, todayTempIndex=$todayTempIndex, todaySkyconIndex=$todaySkyconIndex, firstTempDate=${dailyTemps?.firstOrNull()?.date}")
-
             // White color for rain icons
             val whitePrecipColor = if (isDarkWeatherBg(skycon, isDay)) android.graphics.Color.WHITE else null
 
@@ -680,49 +662,7 @@ object WeatherWidgetUpdater {
                         views.setImageViewBitmap(R.id.widget_weather_icon, weatherIconBitmap)
                     }
                     views.setTextViewText(R.id.widget_weather_desc, weatherDesc)
-
-                    // Bottom: 5-day forecast with min/max temperature
-                    val calendar = Calendar.getInstance()
-                    val today = calendar.get(Calendar.DAY_OF_WEEK)
-                    val dayNames = arrayOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
-
-                    for (i in 0 until minOf(5, dailyTemps?.size ?: 0)) {
-                        val dayIndex = i + 1
-                        val dayNameId = context.resources.getIdentifier("widget_day_name_$dayIndex", "id", context.packageName)
-                        val dayIconId = context.resources.getIdentifier("widget_day_icon_$dayIndex", "id", context.packageName)
-                        val dayTempId = context.resources.getIdentifier("widget_day_temp_$dayIndex", "id", context.packageName)
-
-                        // Get day name
-                        val dayName = if (i == 0) {
-                            "今天"
-                        } else {
-                            val dayOfWeek = (today + i - 1) % 7
-                            dayNames[dayOfWeek]
-                        }
-
-                        // Get icon (convert skycon to icon name, with white rain)
-                        val daySkycon = dailySkycons?.getOrNull(todaySkyconIndex + i)?.value
-                        val dayWeatherInfo = if (daySkycon != null) WeatherUtils.getWeatherInfo(daySkycon) else null
-                        val dayIcon = dayWeatherInfo?.icon ?: "overcast"
-                        val iconBitmap = renderIcon(context, dayIcon, whitePrecipColor)
-
-                        // Get temperature (min/max for the day)
-                        val minTemp = dailyTemps?.getOrNull(todayTempIndex + i)?.min
-                        val maxTemp = dailyTemps?.getOrNull(todayTempIndex + i)?.max
-                        val tempStr = if (minTemp != null && maxTemp != null) {
-                            "${WeatherUtils.formatTemperature(minTemp)} ${WeatherUtils.formatTemperature(maxTemp)}"
-                        } else {
-                            WeatherUtils.formatTemperature(maxTemp)
-                        }
-
-                        views.setTextViewText(dayNameId, dayName)
-                        if (iconBitmap != null) {
-                            views.setImageViewBitmap(dayIconId, iconBitmap)
-                        }
-                        views.setTextViewText(dayTempId, tempStr)
-                    }
-
-                    applyBgTextColors(views, skycon, isDay, *dayTextIds(context, 5))
+                    applyBgTextColors(views, skycon, isDay, R.id.widget_humidity, R.id.widget_aqi, R.id.widget_uv)
                     val (w, h) = getWidgetSizePx(context, widgetId)
                     val sizedBg = buildGradientBitmap(context, skycon, w, h, isDay)
                     views.setImageViewBitmap(R.id.widget_bg, sizedBg)
@@ -795,7 +735,6 @@ object WeatherWidgetUpdater {
                 views.setTextViewText(R.id.widget_temp_range, "--")
                 views.setTextViewText(R.id.widget_wind, "--")
 
-
                 run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, null, bw, bh)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
 
                 val intent = Intent(context, MainActivity::class.java)
@@ -861,10 +800,8 @@ object WeatherWidgetUpdater {
 
             // Get daily temperature range for today
             val dailyTemps = daily?.temperature
-            val dailySkycons = daily?.skycon
             val todayDate = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
             val todayTempIndex = dailyTemps?.indexOfFirst { it.date?.startsWith(todayDate) == true }?.coerceAtLeast(0) ?: 0
-            val todaySkyconIndex = dailySkycons?.indexOfFirst { it.date?.startsWith(todayDate) == true }?.coerceAtLeast(0) ?: 0
 
             val todayMinTemp = dailyTemps?.getOrNull(todayTempIndex)?.min
             val todayMaxTemp = dailyTemps?.getOrNull(todayTempIndex)?.max
@@ -882,9 +819,6 @@ object WeatherWidgetUpdater {
                 if (gustLevel != null) " 阵风${gustLevel}级" else ""
 
             val whitePrecipColor = if (isDarkWeatherBg(skycon, isDay)) android.graphics.Color.WHITE else null
-
-            // Day names for forecast
-            val dayNames = arrayOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
 
             FileLogger.i(TAG, "update4x2All: 渲染数据 — city=$cityText, weather=$weatherDesc, tempRange=$tempRangeText")
 
@@ -904,29 +838,8 @@ object WeatherWidgetUpdater {
                     views.setTextViewText(R.id.widget_weather_desc, weatherDesc)
                     views.setTextViewText(R.id.widget_temp_range, tempRangeText)
                     views.setTextViewText(R.id.widget_wind, windText.ifBlank { "--" })
+                    applyBgTextColors(views, skycon, isDay, R.id.widget_city, R.id.widget_temp, R.id.widget_weather_desc, R.id.widget_temp_range)
 
-
-                        // Get icon
-                        val daySkycon = dailySkycons?.getOrNull(todaySkyconIndex + i)?.value
-                        val dayWeatherInfo = if (daySkycon != null) WeatherUtils.getWeatherInfo(daySkycon) else null
-                        val dayIcon = dayWeatherInfo?.icon ?: "overcast"
-                        val iconBitmap = renderIcon(context, dayIcon, whitePrecipColor)
-
-                        // Get temperature
-                        val minTemp = dailyTemps?.getOrNull(todayTempIndex + i)?.min
-                        val maxTemp = dailyTemps?.getOrNull(todayTempIndex + i)?.max
-                        val tempStr = if (minTemp != null && maxTemp != null) {
-                            "${WeatherUtils.formatTemperature(minTemp)} ${WeatherUtils.formatTemperature(maxTemp)}"
-                        } else {
-                            WeatherUtils.formatTemperature(maxTemp)
-                        }
-
-                        views.setTextViewText(dayNameId, dayName)
-                        if (iconBitmap != null) {
-                            views.setImageViewBitmap(dayIconId, iconBitmap)
-                        }
-                        views.setTextViewText(dayTempId, tempStr)
-                    }
 
                     run { val (bw, bh) = getWidgetSizePx(context, widgetId); views.setImageViewBitmap(R.id.widget_bg, buildGradientBitmap(context, skycon, bw, bh, isDay)); views.setBoolean(R.id.widget_container, "setClipToOutline", true); views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg) }
 
