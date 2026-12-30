@@ -80,7 +80,7 @@
                     android:layout_marginTop="-2dp"
                     android:translationY="6dp"
                     android:textColor="@android:color/white"
-                    android:textSize="42sp"
+                    android:textSize="48sp"
                     android:fontFamily="sans-serif-medium"
                     android:textStyle="bold"
                     android:letterSpacing="0.02"
