@@ -113,8 +113,11 @@ fun WeatherDetailCards(
                     iconName = "shirt",
                     label = "穿衣指数",
                     value = advice,
-                    unit = if (feels != null) "体感 ${WeatherUtils.formatTemperature(feels)}" else "",
-                    unitOnNewLine = true,
+                    // No 体感 line (bf 2026-12-31). Chinese glyphs fill the
+                    // em square, so at the other cards' 16sp the advice looks
+                    // bigger than their digit values; cap it at 14sp (same
+                    // Medium weight) so it visually matches, never larger.
+                    maxValueSp = 14f,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.weight(2f))
@@ -142,7 +145,7 @@ private fun DetailSquareCard(
     label: String,
     value: String,
     unit: String = "",
-    unitOnNewLine: Boolean = false,
+    maxValueSp: Float = 16f,
     modifier: Modifier = Modifier
 ) {
     GlassCard(
@@ -174,43 +177,29 @@ private fun DetailSquareCard(
             // character by character (穿衣指数 "适宜羽绒服" + "体感" bug).
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val unitWidthDp = if (unit.isNotBlank() && !unitOnNewLine) {
+                val unitWidthDp = if (unit.isNotBlank()) {
                     textWidthEms(unit) * 12f * fontScale + 3f
                 } else 0f
                 val valueEms = textWidthEms(value).coerceAtLeast(0.1f)
                 val fitSp = (maxWidth.value - 2f - unitWidthDp) / valueEms / fontScale
-                val valueSp = fitSp.coerceIn(10f, 16f)
-                Column {
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = value,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Medium,
-                                fontSize = valueSp.sp,
-                                lineHeight = if (valueSp >= 16f) 24.sp else (valueSp * 1.3f).sp
-                            ),
-                            color = TextPrimary,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        if (unit.isNotBlank() && !unitOnNewLine) {
-                            Spacer(modifier = Modifier.width(3.dp))
-                            Text(
-                                text = unit,
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontSize = 12.sp
-                                ),
-                                color = TextSecondary,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(bottom = 2.dp)
-                            )
-                        }
-                    }
-                    if (unit.isNotBlank() && unitOnNewLine) {
+                val valueSp = fitSp.coerceIn(10f, maxValueSp)
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Medium,
+                            fontSize = valueSp.sp,
+                            lineHeight = if (valueSp >= 16f) 24.sp else (valueSp * 1.3f).sp
+                        ),
+                        color = TextPrimary,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    if (unit.isNotBlank()) {
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = unit,
                             style = MaterialTheme.typography.labelMedium.copy(
@@ -218,7 +207,8 @@ private fun DetailSquareCard(
                             ),
                             color = TextSecondary,
                             maxLines = 1,
-                            softWrap = false
+                            softWrap = false,
+                            modifier = Modifier.padding(bottom = 2.dp)
                         )
                     }
                 }
