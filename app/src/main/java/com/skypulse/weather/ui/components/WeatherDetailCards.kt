@@ -20,7 +20,8 @@ private data class DetailItem(
     val label: String,
     val value: String,
     val unit: String,
-    val iconName: String
+    val iconName: String,
+    val maxValueSp: Float = 16f
 )
 
 @Composable
@@ -52,7 +53,23 @@ fun WeatherDetailCards(
 
     val windLevelNum = windSpeedLevel.replace("\u7ea7", "")
 
-    // 核心四方块归气象详情开关；气压/能见度各自独立开关（bf 2026-12-31），关了真隐藏
+    val clothingAdvice = if (showClothingIndex) {
+        val feels = realtime?.apparent_temperature ?: realtime?.temperature
+        when {
+            feels == null -> "--"
+            feels <= 5 -> "适宜羽绒服"
+            feels <= 10 -> "适宜棉衣"
+            feels <= 14 -> "适宜大衣"
+            feels <= 18 -> "适宜毛衣"
+            feels <= 22 -> "适宜长袖"
+            feels <= 27 -> "适宜短袖"
+            else -> "适宜短袖短裤"
+        }
+    } else null
+
+    // 核心四方块归气象详情开关；气压/能见度/穿衣各自独立开关（bf 2026-12-31），
+    // 关了真隐藏。全部方块进同一个流式网格（3 列 chunked）：关任意一张，
+    // 后面的自动往前补位，不留空洞（穿衣曾单独一行，气压关后它独占一行右边空两格）。
     val items = buildList {
         if (showDetailCards) {
             add(DetailItem("\u7d2b\u5916\u7ebf", uvIndex, uvDesc, "sun"))
@@ -62,6 +79,12 @@ fun WeatherDetailCards(
         }
         if (showPressure) add(DetailItem("\u6c14\u538b", pressureValue, pressureUnit, "gauge"))
         if (showVisibility) add(DetailItem("\u80fd\u89c1\u5ea6", visValue, visUnit, "eye"))
+        if (clothingAdvice != null) {
+            // No 体感 line (bf 2026-12-31). Chinese glyphs fill the em square,
+            // so at the other cards' 16sp the advice looks bigger than their
+            // digit values; cap it at 14sp (same Medium weight), never larger.
+            add(DetailItem("穿衣指数", clothingAdvice, "", "shirt", maxValueSp = 14f))
+        }
     }
 
     Column(
@@ -81,42 +104,13 @@ fun WeatherDetailCards(
                         label = item.label,
                         value = item.value,
                         unit = item.unit,
+                        maxValueSp = item.maxValueSp,
                         modifier = Modifier.weight(1f)
                     )
                 }
-                // 藏掉气压/能见度后不足三张时补空位，方块尺寸不变
+                // 仅最后一行总数不是 3 的倍数时补尾空位保方块尺寸，
+                // 行内不再有空洞（后续卡已自动补位到前面各行）
                 if (rowItems.size < 3) Spacer(modifier = Modifier.weight((3 - rowItems.size).toFloat()))
-            }
-        }
-        if (showClothingIndex) {
-            val feels = realtime?.apparent_temperature ?: realtime?.temperature
-            val advice = when {
-                feels == null -> "--"
-                feels <= 5 -> "适宜羽绒服"
-                feels <= 10 -> "适宜棉衣"
-                feels <= 14 -> "适宜大衣"
-                feels <= 18 -> "适宜毛衣"
-                feels <= 22 -> "适宜长袖"
-                feels <= 27 -> "适宜短袖"
-                else -> "适宜短袖短裤"
-            }
-            if (items.isNotEmpty()) Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                DetailSquareCard(
-                    iconName = "shirt",
-                    label = "穿衣指数",
-                    value = advice,
-                    // No 体感 line (bf 2026-12-31). Chinese glyphs fill the
-                    // em square, so at the other cards' 16sp the advice looks
-                    // bigger than their digit values; cap it at 14sp (same
-                    // Medium weight) so it visually matches, never larger.
-                    maxValueSp = 14f,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.weight(2f))
             }
         }
     }
