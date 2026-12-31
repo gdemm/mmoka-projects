@@ -24,8 +24,8 @@ jobs:
               try:
                   with urllib.request.urlopen(req) as r:
                       raw = r.read() or b"{}"
-                    try: return r.status, json.loads(raw)
-                    except Exception: return r.status, {"success": True, "non_json_bytes": len(raw)}
+                      try: return r.status, json.loads(raw)
+                      except Exception: return r.status, {"success": True, "non_json_bytes": len(raw)}
               except urllib.error.HTTPError as e:
                   try: body = json.loads(e.read() or b"{}")
                   except Exception: body = {}
