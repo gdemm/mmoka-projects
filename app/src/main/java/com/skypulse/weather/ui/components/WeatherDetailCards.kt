@@ -27,7 +27,10 @@ private data class DetailItem(
 fun WeatherDetailCards(
     realtime: RealtimeWeather?,
     modifier: Modifier = Modifier,
-    showClothingIndex: Boolean = true
+    showDetailCards: Boolean = true,
+    showClothingIndex: Boolean = true,
+    showPressure: Boolean = true,
+    showVisibility: Boolean = true
 ) {
     val feelsLike = WeatherUtils.formatTemperature(realtime?.apparent_temperature)
     val windSpeedLevel = WeatherUtils.formatWindSpeed(realtime?.wind?.speed)
@@ -49,47 +52,40 @@ fun WeatherDetailCards(
 
     val windLevelNum = windSpeedLevel.replace("\u7ea7", "")
 
-    val items = listOf(
-        DetailItem("\u7d2b\u5916\u7ebf", uvIndex, uvDesc, "sun"),
-        DetailItem("\u4f53\u611f\u6e29\u5ea6", feelsLike, "", "thermometer"),
-        DetailItem("\u6e7f\u5ea6", humidity, "", "droplet"),
-        DetailItem(windDir, windLevelNum, "\u7ea7", "wind"),
-        DetailItem("\u6c14\u538b", pressureValue, pressureUnit, "gauge"),
-        DetailItem("\u80fd\u89c1\u5ea6", visValue, visUnit, "eye")
-    )
+    // 核心四方块归气象详情开关；气压/能见度各自独立开关（bf 2026-12-31），关了真隐藏
+    val items = buildList {
+        if (showDetailCards) {
+            add(DetailItem("\u7d2b\u5916\u7ebf", uvIndex, uvDesc, "sun"))
+            add(DetailItem("\u4f53\u611f\u6e29\u5ea6", feelsLike, "", "thermometer"))
+            add(DetailItem("\u6e7f\u5ea6", humidity, "", "droplet"))
+            add(DetailItem(windDir, windLevelNum, "\u7ea7", "wind"))
+        }
+        if (showPressure) add(DetailItem("\u6c14\u538b", pressureValue, pressureUnit, "gauge"))
+        if (showVisibility) add(DetailItem("\u80fd\u89c1\u5ea6", visValue, visUnit, "eye"))
+    }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items.take(3).forEach { item ->
-                DetailSquareCard(
-                    iconName = item.iconName,
-                    label = item.label,
-                    value = item.value,
-                    unit = item.unit,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items.drop(3).forEach { item ->
-                DetailSquareCard(
-                    iconName = item.iconName,
-                    label = item.label,
-                    value = item.value,
-                    unit = item.unit,
-                    modifier = Modifier.weight(1f)
-                )
+        items.chunked(3).forEachIndexed { rowIndex, rowItems ->
+            if (rowIndex > 0) Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                rowItems.forEach { item ->
+                    DetailSquareCard(
+                        iconName = item.iconName,
+                        label = item.label,
+                        value = item.value,
+                        unit = item.unit,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                // 藏掉气压/能见度后不足三张时补空位，方块尺寸不变
+                if (rowItems.size < 3) Spacer(modifier = Modifier.weight((3 - rowItems.size).toFloat()))
             }
         }
         if (showClothingIndex) {
@@ -104,7 +100,7 @@ fun WeatherDetailCards(
                 feels <= 27 -> "适宜短袖"
                 else -> "适宜短袖短裤"
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            if (items.isNotEmpty()) Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)

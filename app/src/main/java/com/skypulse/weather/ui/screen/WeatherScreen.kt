@@ -570,10 +570,10 @@ fun WeatherScreen(
                     onTyphoonAlertChange = { settingsViewModel.setTyphoonAlert(it) },
                     onShowHourlyAqiChange = { settingsViewModel.setShowHourlyAqi(it) },
                     onShowHourlyUvChange = { settingsViewModel.setShowHourlyUv(it) },
-                    onShowHourlyWindChange = { settingsViewModel.setShowHourlyWind(it) },
-                    onShowHourlyWindGustChange = { settingsViewModel.setShowHourlyWindGust(it) },
                     onShowCardDetailChange = { settingsViewModel.setShowCardDetail(it) },
                     onShowClothingIndexChange = { settingsViewModel.setShowClothingIndex(it) },
+                    onShowCardPressureChange = { settingsViewModel.setShowCardPressure(it) },
+                    onShowCardVisibilityChange = { settingsViewModel.setShowCardVisibility(it) },
                     onShowCardSunriseSunsetChange = { settingsViewModel.setShowCardSunriseSunset(it) },
                     onShowCardMinutelyChange = { settingsViewModel.setShowCardMinutely(it) },
                     onShowCardTyphoonChange = { settingsViewModel.setShowCardTyphoon(it) },
@@ -969,8 +969,9 @@ private fun WeatherContentBody(
                 frost = frostOn,
                 showAqi = isPremium && settings.showHourlyAqi,
                 showUv = isPremium && settings.showHourlyUv,
-                showWind = isPremium && settings.showHourlyWind,
-                showWindGust = isPremium && settings.showHourlyWindGust,
+                // 逐小时风力/阵风常显（bf 2026-12-31 去掉设置开关）
+                showWind = true,
+                showWindGust = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
@@ -989,11 +990,17 @@ private fun WeatherContentBody(
 
             Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
 
-            if (isPremium && settings.showCardDetail) {
+            // 穿衣/气压/能见度与气象详情各自独立：关详情只藏核心四方块，其余按各自开关显示
+            if (isPremium && (settings.showCardDetail || settings.showClothingIndex ||
+                    settings.showCardPressure || settings.showCardVisibility)
+            ) {
                 WeatherDetailCards(
                     realtime = realtime,
                     modifier = Modifier.fillMaxWidth(),
-                    showClothingIndex = settings.showClothingIndex
+                    showDetailCards = settings.showCardDetail,
+                    showClothingIndex = settings.showClothingIndex,
+                    showPressure = settings.showCardPressure,
+                    showVisibility = settings.showCardVisibility
                 )
                 Spacer(modifier = Modifier.height(SkyPulseDesignSystem.Spacing.sectionGap))
             }

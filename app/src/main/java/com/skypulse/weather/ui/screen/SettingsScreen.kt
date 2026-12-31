@@ -69,10 +69,10 @@ fun SettingsScreen(
     onTyphoonAlertChange: (Boolean) -> Unit,
     onShowHourlyAqiChange: (Boolean) -> Unit,
     onShowHourlyUvChange: (Boolean) -> Unit,
-    onShowHourlyWindChange: (Boolean) -> Unit,
-    onShowHourlyWindGustChange: (Boolean) -> Unit,
     onShowCardDetailChange: (Boolean) -> Unit,
     onShowClothingIndexChange: (Boolean) -> Unit,
+    onShowCardPressureChange: (Boolean) -> Unit,
+    onShowCardVisibilityChange: (Boolean) -> Unit,
     onShowCardSunriseSunsetChange: (Boolean) -> Unit,
     onShowCardMinutelyChange: (Boolean) -> Unit,
     onShowCardTyphoonChange: (Boolean) -> Unit,
@@ -540,18 +540,6 @@ fun SettingsScreen(
                     )
                     IosDivider()
                     ToggleItem(
-                        title = "逐小时风力",
-                        checked = settings.showHourlyWind,
-                        onCheckedChange = onShowHourlyWindChange
-                    )
-                    IosDivider()
-                    ToggleItem(
-                        title = "逐小时阵风",
-                        checked = settings.showHourlyWindGust,
-                        onCheckedChange = onShowHourlyWindGustChange
-                    )
-                    IosDivider()
-                    ToggleItem(
                         title = "分钟级降水",
                         checked = settings.showCardMinutely,
                         onCheckedChange = onShowCardMinutelyChange
@@ -567,6 +555,18 @@ fun SettingsScreen(
                         title = "穿衣指数",
                         checked = settings.showClothingIndex,
                         onCheckedChange = onShowClothingIndexChange
+                    )
+                    IosDivider()
+                    ToggleItem(
+                        title = "气压",
+                        checked = settings.showCardPressure,
+                        onCheckedChange = onShowCardPressureChange
+                    )
+                    IosDivider()
+                    ToggleItem(
+                        title = "能见度",
+                        checked = settings.showCardVisibility,
+                        onCheckedChange = onShowCardVisibilityChange
                     )
                     IosDivider()
                     ToggleItem(

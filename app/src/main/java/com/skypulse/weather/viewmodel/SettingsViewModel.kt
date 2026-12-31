@@ -47,10 +47,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setShowHourlyAqi(enabled: Boolean) = settingsRepository.setShowHourlyAqi(enabled)
     fun setShowHourlyUv(enabled: Boolean) = settingsRepository.setShowHourlyUv(enabled)
-    fun setShowHourlyWind(enabled: Boolean) = settingsRepository.setShowHourlyWind(enabled)
-    fun setShowHourlyWindGust(enabled: Boolean) = settingsRepository.setShowHourlyWindGust(enabled)
     fun setShowCardDetail(enabled: Boolean) = settingsRepository.setShowCardDetail(enabled)
     fun setShowClothingIndex(enabled: Boolean) = settingsRepository.setShowClothingIndex(enabled)
+    fun setShowCardPressure(enabled: Boolean) = settingsRepository.setShowCardPressure(enabled)
+    fun setShowCardVisibility(enabled: Boolean) = settingsRepository.setShowCardVisibility(enabled)
     fun setShowCardSunriseSunset(enabled: Boolean) = settingsRepository.setShowCardSunriseSunset(enabled)
     fun setShowCardMinutely(enabled: Boolean) = settingsRepository.setShowCardMinutely(enabled)
     fun setShowCardTyphoon(enabled: Boolean) = settingsRepository.setShowCardTyphoon(enabled)
