@@ -9,7 +9,11 @@ import androidx.core.content.ContextCompat
 import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -28,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import com.skypulse.weather.ui.components.LucideIcon
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -174,7 +179,7 @@ fun SettingsScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // 彩云 Token（自编译版用）
                 run {
@@ -196,7 +201,6 @@ fun SettingsScreen(
                     var qKeySaved by remember {
                         mutableStateOf(tokenPrefs.getString(com.skypulse.weather.data.SettingsRepository.KEY_QWEATHER_API_KEY, "").orEmpty())
                     }
-                    SectionHeader("数据源")
                     var sourceExpanded by remember { mutableStateOf(false) }
                     val sourceOptions = listOf(
                         WeatherDataSource.AUTO to "彩云天气",
@@ -207,7 +211,7 @@ fun SettingsScreen(
                         WeatherDataSource.QWEATHER to "和风天气"
                     )
                     val currentSourceLabel = sourceOptions.firstOrNull { it.first == settings.weatherDataSource }?.second ?: "彩云天气"
-                    IosCard {
+                    FoldSection(title = "数据源", summary = currentSourceLabel) {
                         SimpleItem(
                             title = "天气源",
                             subtitle = buildAnnotatedString { append(currentSourceLabel) },
@@ -347,13 +351,16 @@ fun SettingsScreen(
                             }
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                 }
 
                 // Developer options（彩蛋开启，点击会员卡片 7 次）
                 if (settings.developerModeEnabled) {
-                    SectionHeader("开发者选项")
-                    IosCard {
+                    FoldSection(
+                        title = "开发者选项",
+                        summary = settings.debugWeatherPreset?.displayName ?: "自动（跟随实际天气）",
+                        defaultExpanded = false
+                    ) {
                         SimpleItem(
                             title = "天气背景调试",
                             subtitle = buildAnnotatedString {
@@ -406,11 +413,17 @@ fun SettingsScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // 精确定位：GPS 精确坐标取天气（默认开）
-                SectionHeader("定位")
-                IosCard {
+                FoldSection(
+                    title = "定位",
+                    summary = when {
+                        !settings.preciseLocationEnabled -> "精确定位已关"
+                        hasFineLocation -> "精确定位已开"
+                        else -> "精确定位已开 · 未授予精确权限"
+                    }
+                ) {
                     ToggleItem(
                         title = "精确定位",
                         subtitle = if (hasFineLocation) "GPS 精确坐标取天气" else "未授予精确位置权限",
@@ -448,11 +461,17 @@ fun SettingsScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Appearance settings（仅城市管理/预警详情/设置三页生效，主页与小组件不变）
-                SectionHeader("外观")
-                IosCard {
+                FoldSection(
+                    title = "外观",
+                    summary = when (settings.themeMode) {
+                        ThemeMode.LIGHT -> "浅色"
+                        ThemeMode.DARK -> "深色"
+                        ThemeMode.SYSTEM -> "跟随系统"
+                    }
+                ) {
                     RadioItem(
                         title = "浅色",
                         selected = settings.themeMode == ThemeMode.LIGHT,
@@ -472,11 +491,13 @@ fun SettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Notification settings
-                SectionHeader("通知设置")
-                IosCard {
+                FoldSection(
+                    title = "通知设置",
+                    summary = "${listOf(settings.rainAlert, settings.warningAlert, settings.tempChangeAlert, settings.windAlert, settings.typhoonAlert).count { it }} / 5 已开启"
+                ) {
                     ToggleItem(
                         title = "短临降水提醒",
                         checked = settings.rainAlert,
@@ -500,11 +521,17 @@ fun SettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // 状态胶囊：总开关控制整体显隐，风力为分开关（参与轮换）
-                SectionHeader("胶囊")
-                IosCard {
+                FoldSection(
+                    title = "胶囊",
+                    summary = when {
+                        !settings.capsuleEnabled -> "已关闭"
+                        settings.windCapsuleEnabled -> "已开 · 明天${settings.windCapsuleMinLevel}级及以上提醒"
+                        else -> "已开 · 风力关"
+                    }
+                ) {
                     ToggleItem("胶囊", settings.capsuleEnabled, onCapsuleEnabledChange)
                     if (settings.capsuleEnabled) {
                         IosDivider()
@@ -522,11 +549,14 @@ fun SettingsScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Home display settings（逐小时 + 卡片，合并为一张卡）
-                SectionHeader("首页显示")
-                IosCard {
+                FoldSection(
+                    title = "首页显示",
+                    summary = "${listOf(settings.showHourlyAqi, settings.showHourlyUv, settings.showCardMinutely, settings.showCardDetail, settings.showClothingIndex, settings.showCardPressure, settings.showCardVisibility, settings.showCardSunriseSunset, settings.showCardTyphoon).count { it }} / 9 已开启",
+                    defaultExpanded = false
+                ) {
                     ToggleItem(
                         title = "逐小时空气质量",
                         checked = settings.showHourlyAqi,
@@ -583,11 +613,13 @@ fun SettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // About section
-                SectionHeader("关于")
-                IosCard {
+                FoldSection(
+                    title = "关于",
+                    summary = "检查更新 · v${BuildConfig.VERSION_NAME}"
+                ) {
                     SimpleItem(
                         title = "检查更新",
                         trailing = {
@@ -637,7 +669,7 @@ fun SettingsScreen(
 
                 // Update result
                 if (updateState is UpdateCheckResult.UpdateAvailable) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     IosCard {
                         Box(
                             modifier = Modifier
@@ -689,15 +721,87 @@ private fun IosDivider() {
         color = LocalSecondaryPageTheme.current.divider
     )
 }
+/**
+ * 折叠分组卡片：分组标题 + 摘要 + 圆角卡片 + 行。
+ * 点标题行展开/收起；收起时摘要保留，不用展开也知道当前状态。
+ * 展开状态按标题 rememberSaveable，旋转/重组不丢。
+ */
 @Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        color = LocalSecondaryPageTheme.current.textSecondary,
-        fontSize = 13.sp,
-        modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp)
+private fun FoldSection(
+    title: String,
+    summary: String,
+    defaultExpanded: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val page = LocalSecondaryPageTheme.current
+    var expanded by rememberSaveable(title) { mutableStateOf(defaultExpanded) }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "foldChevron"
     )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
+            .clip(RoundedCornerShape(20.dp))
+            .background(page.cardBackground)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = page.textPrimary,
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 12.sp,
+                    color = page.textSecondary,
+                    maxLines = 1
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(page.background),
+                contentAlignment = Alignment.Center
+            ) {
+                LucideIcon(
+                    name = "chevron-down",
+                    contentDescription = if (expanded) "收起$title" else "展开$title",
+                    size = 16.dp,
+                    tint = page.textSecondary,
+                    modifier = Modifier.rotate(chevronRotation)
+                )
+            }
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(animationSpec = tween(durationMillis = 220)) +
+                fadeIn(animationSpec = tween(durationMillis = 180)),
+            exit = shrinkVertically(animationSpec = tween(durationMillis = 220)) +
+                fadeOut(animationSpec = tween(durationMillis = 150))
+        ) {
+            Column {
+                IosDivider()
+                content()
+            }
+        }
+    }
 }
 
 @Composable
