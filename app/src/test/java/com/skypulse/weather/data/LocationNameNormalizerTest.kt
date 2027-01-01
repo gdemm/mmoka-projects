@@ -39,6 +39,25 @@ class LocationNameNormalizerTest {
     }
 
     @Test
+    fun `main address keeps district plus street detail`() {
+        // bf 2027-01-01 定：主界面地址退回上一版详细地址，小部件才只显区
+        assertEquals(
+            "涧西区珠江路街道",
+            LocationNameNormalizer.normalizeMainAddress("河南省洛阳市涧西区珠江路街道")
+        )
+        assertEquals(
+            "涧西区 珠江路街道",
+            LocationNameNormalizer.normalizeMainAddress("涧西区 珠江路街道")
+        )
+        assertEquals(
+            "朝阳区建国路88号",
+            LocationNameNormalizer.normalizeMainAddress("北京市朝阳区建国路88号")
+        )
+        assertEquals("洛阳市", LocationNameNormalizer.normalizeMainAddress("洛阳市"))
+        assertEquals("苏州工业园区", LocationNameNormalizer.normalizeMainAddress("江苏省苏州市苏州工业园区"))
+    }
+
+    @Test
     fun `address detail drops pure number addresses`() {
         assertNull(LocationNameNormalizer.normalizeAddressDetail("88号"))
         assertNull(LocationNameNormalizer.normalizePoiPart("12栋"))

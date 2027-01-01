@@ -120,7 +120,9 @@ class AmapGeocodingProvider @Inject constructor(
                     result
                 }
 
-                val normalizedResult = finalResult?.let { LocationNameNormalizer.normalizeAddressDetail(it) ?: it }
+                // 主界面地址退回上一版详细地址（区+街道，bf 2027-01-01 定）；
+                // 小部件只显区在 WidgetLocationText 单独处理，不影响这里的完整地址名。
+                val normalizedResult = finalResult?.let { LocationNameNormalizer.normalizeMainAddress(it) ?: it }
 
                 val details = "province=$province, city=$city, district=$district, township=$township, aoi=$aoiName, street=$street"
                 FileLogger.i(TAG, "reverseGeocode[amap_regeo]: coord=${latitude},${longitude}, result=$normalizedResult, $details")

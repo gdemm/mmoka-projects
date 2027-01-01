@@ -103,15 +103,14 @@ fun WeatherScreen(
     val onboardingReady by viewModel.onboardingReady.collectAsStateWithLifecycle()
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val isPremium by settingsViewModel.isPremium.collectAsStateWithLifecycle()
-    // 免费用户定位名称截断到区/县级（取空格前第一段）
+    // 主界面地址退回上一版：显示完整详细地址（区+街道），不截断到区/县级
+    // （bf 2027-01-01 定；小部件只显区是 WidgetLocationText 的单独规则）
     val effectiveLocationName by remember {
         derivedStateOf {
-            val fullName = when (val s = uiState) {
+            when (val s = uiState) {
                 is WeatherUiState.Success -> s.locationName
                 else -> ""
             }
-            if (isPremium || fullName.isBlank()) fullName
-            else fullName.split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() } ?: fullName
         }
     }
 

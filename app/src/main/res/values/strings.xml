@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">天气</string>
-    <string name="widget_small_label">天气·小</string>
-    <string name="widget_medium_label">天气·4×2</string>
     <string name="widget_4x2_label">天气·时钟</string>
-    <string name="widget_small_desc">当前温度与未来2小时</string>
-    <string name="widget_medium_desc">温度、风力阵风与5天预报</string>
     <string name="widget_4x2_desc">时钟、日期与3天预报</string>
     <string name="widget_square_label">天气·方卡</string>
     <string name="widget_square_desc">温度、地点与时钟</string>
-    <string name="widget_mag_label">天气·杂志</string>
-    <string name="widget_mag_desc">杂志版式，底色跟随天气</string>
 </resources>

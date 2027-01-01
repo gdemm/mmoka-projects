@@ -5,10 +5,8 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.skypulse.weather.notification.WeatherNotificationScheduler
 import com.skypulse.weather.util.FileLogger
-import com.skypulse.weather.widget.WeatherWidgetProvider
-import com.skypulse.weather.widget.WeatherWidgetMediumProvider
 import com.skypulse.weather.widget.WeatherWidget4x2Provider
-import com.skypulse.weather.widget.WeatherWidgetMagProvider
+import com.skypulse.weather.widget.WeatherWidgetSquareProvider
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -35,9 +33,7 @@ class SkyPulseApp : Application(), Configuration.Provider {
         } catch (_: Exception) {}
 
         WeatherNotificationScheduler.scheduleIfNeeded(this)
-        WeatherWidgetProvider.enqueueWorker(this)
-        WeatherWidgetMediumProvider.enqueueWorker(this)
         WeatherWidget4x2Provider.enqueueWorker(this)
-        WeatherWidgetMagProvider.enqueueWorker(this)
+        WeatherWidgetSquareProvider.enqueueWorker(this)
     }
 }

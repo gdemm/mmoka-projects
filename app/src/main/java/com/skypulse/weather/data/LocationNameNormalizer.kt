@@ -25,6 +25,35 @@ object LocationNameNormalizer {
         return cleaned.takeUnless { isInvalidDisplayName(it) }
     }
 
+    /**
+     * 主界面地址（bf 2027-01-01 定：退回上一版详细地址）。
+     *
+     * 只剥国家/省/市前缀，保留「区/县 + 街道/AOI」详细地址，
+     * 如「河南省洛阳市涧西区珠江路街道」->「涧西区珠江路街道」、
+     * 「涧西区 珠江路街道」原样保留。
+     * 小部件只显区是另一条规则，见 widget/WidgetLocationText，不要混用。
+     */
+    fun normalizeMainAddress(value: String?): String? {
+        var result = value
+            ?.replace(Regex("\\s+"), " ")
+            ?.replace("附近", "")
+            ?.trim()
+            ?.takeIf { it.isNotBlank() && it != "null" }
+            ?: return null
+        result = result.removePrefix("中国").removePrefix("中华人民共和国").trim()
+        // 剥省/市前缀，但剥完为空时不剥（只剩「洛阳市」本身时保留）
+        for (prefix in listOf(
+            Regex("^[^\\s]*?(?:省|自治区|特别行政区)"),
+            Regex("^[^\\s]*?(?:市|自治州|地区|盟)")
+        )) {
+            val match = prefix.find(result) ?: continue
+            val stripped = result.substring(match.range.last + 1).trim()
+            if (stripped.isNotBlank()) result = stripped
+        }
+        return result.takeIf { it.isNotBlank() }
+            ?.takeUnless { isInvalidDisplayName(it.replace(" ", "")) }
+    }
+
     fun isInvalidDisplayName(value: String?): Boolean {
         val name = value?.trim()?.takeIf { it.isNotBlank() } ?: return true
         return name == "null" ||

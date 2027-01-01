@@ -602,7 +602,7 @@ class LocationManager @Inject constructor(
             return@withContext amapResult
         }
 
-        // 2. OpenStreetMap 逆地理（免 key），区县 + 街道/乡镇
+        // 2. OpenStreetMap 逆地理（免 key），区县 + 街道/乡镇；主界面地址退回详细地址（bf 2027-01-01），走 normalizeMainAddress
         val osmResult = runCatching { nominatimReverse(lat, lon) }.getOrNull()
         locI("reverse_geocode_osm_done: result=${osmResult.safeLogValue()}")
         if (!osmResult.isNullOrBlank()) {
@@ -646,7 +646,7 @@ class LocationManager @Inject constructor(
             val area = a("county") ?: a("city_district") ?: a("district") ?: a("city") ?: a("state")
             val detail = a("suburb") ?: a("town") ?: a("village") ?: a("quarter")
             val name = listOfNotNull(area, detail?.takeIf { it != area }).joinToString(" ")
-            return name.takeIf { it.isNotBlank() }?.let { LocationNameNormalizer.normalizeAddressDetail(it) ?: it }
+            return name.takeIf { it.isNotBlank() }?.let { LocationNameNormalizer.normalizeMainAddress(it) ?: it }
         }
     }
 
