@@ -722,8 +722,8 @@ private fun IosDivider() {
     )
 }
 /**
- * 折叠分组卡片：分组标题 + 摘要 + 圆角卡片 + 行。
- * 点标题行展开/收起；收起时摘要保留，不用展开也知道当前状态。
+ * 折叠分组：分组标题（含摘要、箭头）在卡片外，卡片内只放行。
+ * 点标题行展开/收起；收起时只剩卡外标题行，不留空卡，摘要保留。
  * 展开状态按标题 rememberSaveable，旋转/重组不丢。
  */
 @Composable
@@ -744,14 +744,14 @@ private fun FoldSection(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
-            .clip(RoundedCornerShape(20.dp))
-            .background(page.cardBackground)
     ) {
+        // 分组标题行在卡片外：标题 + 摘要 + 折叠箭头
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
                 .clickable { expanded = !expanded }
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -777,7 +777,7 @@ private fun FoldSection(
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
-                    .background(page.background),
+                    .background(page.cardBackground),
                 contentAlignment = Alignment.Center
             ) {
                 LucideIcon(
@@ -796,10 +796,15 @@ private fun FoldSection(
             exit = shrinkVertically(animationSpec = tween(durationMillis = 220)) +
                 fadeOut(animationSpec = tween(durationMillis = 150))
         ) {
-            Column {
-                IosDivider()
-                content()
-            }
+            // 卡片内只放行：无标题、无首条分割线
+            Column(
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(page.cardBackground),
+                content = content
+            )
         }
     }
 }
