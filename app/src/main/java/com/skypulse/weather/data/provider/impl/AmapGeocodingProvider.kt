@@ -98,6 +98,7 @@ class AmapGeocodingProvider @Inject constructor(
                 val cleanStreet = street?.takeIf { it.isNotBlank() }
                 val cleanStreetNum = streetNum?.takeIf { it.isNotBlank() }
 
+                val cleanTownship = township?.takeIf { it.isNotBlank() && it != cleanDistrict }
                 val result = buildString {
                     when {
                         cleanDistrict != null -> append(cleanDistrict)
@@ -110,12 +111,23 @@ class AmapGeocodingProvider @Inject constructor(
                             append(cleanStreet)
                             cleanStreetNum?.let { append(it) }
                         }
+                        // AOI/街道都为空时用乡镇/街道办补细节，别只剩区名
+                        cleanTownship != null -> {
+                            if (isNotEmpty()) append(" ")
+                            append(cleanTownship)
+                        }
                     }
                 }.trim()
 
                 val finalResult = if (result.isBlank()) {
                     val formatted = regeocode.optString("formatted_address")
                     formatted.takeIf { it.isNotBlank() } ?: cleanCity
+                } else if (LocationNameNormalizer.isCoarseAdminName(result)) {
+                    // 只剩区/市粗名时从 formatted_address 补回街道细节
+                    val formatted = regeocode.optString("formatted_address")
+                        .takeIf { it.isNotBlank() }
+                        ?.let { LocationNameNormalizer.normalizeMainAddress(it) }
+                    LocationNameNormalizer.preferMoreDetailed(formatted, result) ?: result
                 } else {
                     result
                 }

@@ -156,16 +156,27 @@ class LocationManager @Inject constructor(
 
         val displayName: String
         if (isReliableName) {
-            // 高德 SDK 返回了有效的城市/区/街道字段，视为可靠结果，更新缓存
-            displayName = normalizedName
-            saveLastGoodName(normalizedName)
-            locI("save_cached_location: reliable, display=${displayName.safeLogValue()}")
+            // 高德 SDK 返回了有效的城市/区/街道字段，视为可靠结果，更新缓存。
+            // 但本次只有区名（AOI/街道为空）时不能把已缓存的同区详细名降级成粗名，
+            // 否则主界面地址永远停在「涧西区」（bf 2027-01-01）。
+            val kept = LocationNameNormalizer.preferMoreDetailed(
+                normalizedName,
+                getCachedLocation()?.name ?: getLastGoodName()
+            ) ?: normalizedName
+            displayName = kept
+            saveLastGoodName(kept)
+            locI("save_cached_location: reliable, display=${displayName.safeLogValue()}, raw=${normalizedName.safeLogValue()}")
         } else {
-            // 高德 SDK 返回全 null，逆地理编码结果可能不完整，沿用上一次正常名称
+            // 高德 SDK 返回全 null，逆地理编码结果可能不完整，沿用上一次正常名称；
+            // 但新名已是同区详细名、旧名只是粗名时用新名，旧粗名不能一直压住详细地址。
             val lastGood = getLastGoodName()
             if (lastGood != null) {
-                displayName = lastGood
-                locI("save_cached_location: unreliable, reused_last_good=${displayName.safeLogValue()}, raw=${normalizedName.safeLogValue()}")
+                displayName = LocationNameNormalizer.preferMoreDetailed(normalizedName, lastGood)
+                    ?: lastGood
+                if (displayName == normalizedName && displayName != lastGood) {
+                    saveLastGoodName(displayName)
+                }
+                locI("save_cached_location: unreliable, display=${displayName.safeLogValue()}, last_good=${lastGood.safeLogValue()}, raw=${normalizedName.safeLogValue()}")
             } else {
                 displayName = normalizedName
                 locI("save_cached_location: unreliable, no_last_good, fallback_raw=${displayName.safeLogValue()}")
@@ -326,8 +337,10 @@ class LocationManager @Inject constructor(
                 return CachedLocation(latitude = lat, longitude = lon, name = name, time = time, accuracy = accuracy, isReliableName = isReliableName)
             }
 
-            // 3. 常规微小防抖动
-            if (!isCacheExpired && dist < 200f && (accuracy >= cached.accuracy || accuracy > 100f)) {
+            // 3. 常规微小防抖动（新名是缓存粗名的同区详细版时放行，不然详细地址永远进不了缓存）
+            val isDetailUpgrade = name.replace(" ", "").startsWith(cached.name.replace(" ", "")) &&
+                name.replace(" ", "").length > cached.name.replace(" ", "").length
+            if (!isDetailUpgrade && !isCacheExpired && dist < 200f && (accuracy >= cached.accuracy || accuracy > 100f)) {
                 Log.i(TAG, "防跳变机制触发：新位置距离上次缓存仅 ${dist}米（< 200m），复用旧坐标与地名: (${cached.latitude}, ${cached.longitude}) - ${cached.name}")
                 return cached
             }
@@ -574,7 +587,10 @@ class LocationManager @Inject constructor(
         val startMs = android.os.SystemClock.elapsedRealtime()
         locI("reverse_geocode_start: lat=${lat.fullCoord()}, lon=${lon.fullCoord()}, forceRefresh=$forceRefresh, accuracy=${accuracy}m")
         val cached = getCachedLocation()
-        if (!forceRefresh && cached != null && cached.name.isNotBlank() && cached.name != "未知位置") {
+        // 缓存名只有区/市粗名时不命中，重新逆地理补街道细节（旧版粗名缓存不能一直沿用）
+        if (!forceRefresh && cached != null && cached.name.isNotBlank() && cached.name != "未知位置" &&
+            !LocationNameNormalizer.isCoarseAdminName(cached.name)
+        ) {
             val dist = distanceBetween(lat, lon, cached.latitude, cached.longitude)
             val timeDiff = System.currentTimeMillis() - cached.time
 
@@ -681,7 +697,12 @@ class LocationManager @Inject constructor(
             return "未知位置"
         }
 
-        return result
+        // 区/市有了但 AOI/街道为空时，result 只剩区名（如「涧西区」），
+        // 完整 address 里的街道细节不能丢：用它补回详细地址
+        // （bf 2027-01-01「主界面地址没变」根因之一）。
+        if (!LocationNameNormalizer.isCoarseAdminName(result)) return result
+        val fromAddress = address?.let { LocationNameNormalizer.normalizeMainAddress(it) }
+        return LocationNameNormalizer.preferMoreDetailed(fromAddress, result) ?: result
     }
 
     private fun String?.safeLogValue(maxLength: Int = 80): String {

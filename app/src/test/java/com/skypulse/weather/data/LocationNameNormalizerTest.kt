@@ -58,6 +58,40 @@ class LocationNameNormalizerTest {
     }
 
     @Test
+    fun `coarse admin name detection`() {
+        // bf 2027-01-01 主界面地址没变：旧缓存只有区名
+        org.junit.Assert.assertTrue(LocationNameNormalizer.isCoarseAdminName("涧西区"))
+        org.junit.Assert.assertTrue(LocationNameNormalizer.isCoarseAdminName("洛阳市"))
+        org.junit.Assert.assertTrue(LocationNameNormalizer.isCoarseAdminName("洛宁县"))
+        org.junit.Assert.assertFalse(LocationNameNormalizer.isCoarseAdminName("涧西区 珠江路街道"))
+        org.junit.Assert.assertFalse(LocationNameNormalizer.isCoarseAdminName("涧西区珠江路街道"))
+        org.junit.Assert.assertFalse(LocationNameNormalizer.isCoarseAdminName(null))
+    }
+
+    @Test
+    fun `prefer more detailed same district name`() {
+        // 新详细名覆盖旧粗名缓存
+        assertEquals(
+            "涧西区 珠江路街道",
+            LocationNameNormalizer.preferMoreDetailed("涧西区 珠江路街道", "涧西区")
+        )
+        // 本次只有区名时不降级已缓存的详细名
+        assertEquals(
+            "涧西区 珠江路街道",
+            LocationNameNormalizer.preferMoreDetailed("涧西区", "涧西区 珠江路街道")
+        )
+        // 换了区以新定位为准
+        assertEquals(
+            "西工区",
+            LocationNameNormalizer.preferMoreDetailed("西工区", "涧西区 珠江路街道")
+        )
+        assertEquals(
+            "西工区 王城大道",
+            LocationNameNormalizer.preferMoreDetailed("西工区 王城大道", "涧西区")
+        )
+    }
+
+    @Test
     fun `address detail drops pure number addresses`() {
         assertNull(LocationNameNormalizer.normalizeAddressDetail("88号"))
         assertNull(LocationNameNormalizer.normalizePoiPart("12栋"))

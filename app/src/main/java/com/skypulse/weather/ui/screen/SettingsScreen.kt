@@ -32,7 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import com.skypulse.weather.ui.components.LucideIcon
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -724,17 +723,18 @@ private fun IosDivider() {
 /**
  * 折叠分组：分组标题（含摘要、箭头）在卡片外，卡片内只放行。
  * 点标题行展开/收起；收起时只剩卡外标题行，不留空卡，摘要保留。
- * 展开状态按标题 rememberSaveable，旋转/重组不丢。
+ * 默认全折叠（bf 2027-01-01）：展开状态只用 remember，
+ * 每次进入设置页都从全折叠开始，不恢复上次展开状态。
  */
 @Composable
 private fun FoldSection(
     title: String,
     summary: String,
-    defaultExpanded: Boolean = true,
+    defaultExpanded: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val page = LocalSecondaryPageTheme.current
-    var expanded by rememberSaveable(title) { mutableStateOf(defaultExpanded) }
+    var expanded by remember(title) { mutableStateOf(defaultExpanded) }
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(durationMillis = 220),

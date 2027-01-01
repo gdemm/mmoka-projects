@@ -54,6 +54,34 @@ object LocationNameNormalizer {
             ?.takeUnless { isInvalidDisplayName(it.replace(" ", "")) }
     }
 
+    /**
+     * 只有区/县/市一级的粗名（如「涧西区」「洛阳市」），没有街道/AOI 细节。
+     * 旧版缓存里存的就是这种粗名；新结果若是同区详细名，必须能覆盖它，
+     * 粗名也不能反过来覆盖已缓存的详细名（bf 2027-01-01「主界面地址没变」）。
+     */
+    fun isCoarseAdminName(value: String?): Boolean {
+        val name = value?.replace(Regex("\\s+"), "")?.trim()
+            ?.takeIf { it.isNotBlank() } ?: return false
+        return Regex("^[^\\s]{1,12}?(?:自治县|自治旗|区|县|旗|市)$").matches(name)
+    }
+
+    /**
+     * 在粗名与详细名之间选详细名：candidate 是 fallback 同区/县的详细版
+     * （去掉空格后以 fallback 开头且更长）时选 candidate；
+     * 反过来 candidate 是粗名、fallback 是它的详细版时保留 fallback。
+     * 两者无关（换了区）时选 candidate（新定位为准）。
+     */
+    fun preferMoreDetailed(candidate: String?, fallback: String?): String? {
+        val cand = candidate?.trim()?.takeIf { it.isNotBlank() } ?: return fallback
+        val fall = fallback?.trim()?.takeIf { it.isNotBlank() } ?: return cand
+        if (cand == fall) return cand
+        val candKey = cand.replace(" ", "")
+        val fallKey = fall.replace(" ", "")
+        if (candKey.startsWith(fallKey) && candKey.length > fallKey.length) return cand
+        if (fallKey.startsWith(candKey) && fallKey.length > candKey.length) return fall
+        return cand
+    }
+
     fun isInvalidDisplayName(value: String?): Boolean {
         val name = value?.trim()?.takeIf { it.isNotBlank() } ?: return true
         return name == "null" ||
