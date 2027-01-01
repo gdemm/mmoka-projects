@@ -200,7 +200,6 @@ fun SettingsScreen(
                     var qKeySaved by remember {
                         mutableStateOf(tokenPrefs.getString(com.skypulse.weather.data.SettingsRepository.KEY_QWEATHER_API_KEY, "").orEmpty())
                     }
-                    var sourceExpanded by remember { mutableStateOf(false) }
                     val sourceOptions = listOf(
                         WeatherDataSource.AUTO to "彩云天气",
                         WeatherDataSource.XIAOMI to "小米天气",
@@ -210,63 +209,48 @@ fun SettingsScreen(
                         WeatherDataSource.QWEATHER to "和风天气"
                     )
                     val currentSourceLabel = sourceOptions.firstOrNull { it.first == settings.weatherDataSource }?.second ?: "彩云天气"
+                    // 展开直接出选项，不再套一层与摘要重复的「天气源」行（bf 2027-01-01）
                     FoldSection(title = "数据源", summary = currentSourceLabel) {
-                        SimpleItem(
-                            title = "天气源",
-                            subtitle = buildAnnotatedString { append(currentSourceLabel) },
-                            trailing = {
-                                LucideIcon(
-                                    name = "chevron-down",
-                                    contentDescription = if (sourceExpanded) "收起" else "展开",
-                                    tint = page.textSecondary,
-                                    modifier = Modifier.rotate(if (sourceExpanded) 180f else 0f)
-                                )
-                            },
-                            onClick = { sourceExpanded = !sourceExpanded }
-                        )
-                        if (sourceExpanded) {
-                            sourceOptions.forEach { (source, label) ->
-                                IosDivider()
-                                RadioItem(
-                                    title = label,
-                                    selected = settings.weatherDataSource == source,
-                                    onClick = {
-                                        onWeatherDataSourceChange(source)
-                                        sourceExpanded = source == WeatherDataSource.QWEATHER || source == WeatherDataSource.AUTO
-                                        Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show()
-                                    }
-                                )
-                            }
-                            if (settings.weatherDataSource == WeatherDataSource.AUTO ||
-                                settings.weatherDataSource == WeatherDataSource.CAIYUN
-                            ) {
-                                IosDivider()
-                                SimpleItem(
-                                    title = "彩云 Token",
-                                    subtitle = buildAnnotatedString {
-                                        append(if (tokenSaved.isBlank()) "未填写（可选）" else "已填写（" + tokenSaved.take(4) + "…）")
-                                    },
-                                    onClick = { showTokenDialog = true }
-                                )
-                            }
-                            if (settings.weatherDataSource == WeatherDataSource.QWEATHER) {
-                                IosDivider()
-                                SimpleItem(
-                                    title = "和风 API Host",
-                                    subtitle = buildAnnotatedString {
-                                        append(if (qHostSaved.isBlank()) "未填写，点此填写" else qHostSaved)
-                                    },
-                                    onClick = { showQHostDialog = true }
-                                )
-                                IosDivider()
-                                SimpleItem(
-                                    title = "和风 API Key",
-                                    subtitle = buildAnnotatedString {
-                                        append(if (qKeySaved.isBlank()) "未填写，点此填写" else "已填写（" + qKeySaved.take(4) + "…）")
-                                    },
-                                    onClick = { showQKeyDialog = true }
-                                )
-                            }
+                        sourceOptions.forEachIndexed { index, (source, label) ->
+                            if (index > 0) IosDivider()
+                            RadioItem(
+                                title = label,
+                                selected = settings.weatherDataSource == source,
+                                onClick = {
+                                    onWeatherDataSourceChange(source)
+                                    Toast.makeText(context, "已切换，下拉刷新生效", Toast.LENGTH_SHORT).show()
+                                }
+                            )
+                        }
+                        if (settings.weatherDataSource == WeatherDataSource.AUTO ||
+                            settings.weatherDataSource == WeatherDataSource.CAIYUN
+                        ) {
+                            IosDivider()
+                            SimpleItem(
+                                title = "彩云 Token",
+                                subtitle = buildAnnotatedString {
+                                    append(if (tokenSaved.isBlank()) "未填写（可选）" else "已填写（" + tokenSaved.take(4) + "…）")
+                                },
+                                onClick = { showTokenDialog = true }
+                            )
+                        }
+                        if (settings.weatherDataSource == WeatherDataSource.QWEATHER) {
+                            IosDivider()
+                            SimpleItem(
+                                title = "和风 API Host",
+                                subtitle = buildAnnotatedString {
+                                    append(if (qHostSaved.isBlank()) "未填写，点此填写" else qHostSaved)
+                                },
+                                onClick = { showQHostDialog = true }
+                            )
+                            IosDivider()
+                            SimpleItem(
+                                title = "和风 API Key",
+                                subtitle = buildAnnotatedString {
+                                    append(if (qKeySaved.isBlank()) "未填写，点此填写" else "已填写（" + qKeySaved.take(4) + "…）")
+                                },
+                                onClick = { showQKeyDialog = true }
+                            )
                         }
                     }
                     if (showQHostDialog) {
@@ -614,55 +598,66 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // About section
-                FoldSection(
-                    title = "关于",
-                    summary = "检查更新 · v${BuildConfig.VERSION_NAME}"
+                // 关于：不展开，点击直接检查更新（bf 2027-01-01）
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = SkyPulseDesignSystem.Spacing.screenHorizontal)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { if (!isChecking) onCheckUpdate() }
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SimpleItem(
-                        title = "检查更新",
-                        trailing = {
-                            if (isChecking) {
-                                // 检查更新期间：版本号位置换成旋转图标
-                                LucideIcon(
-                                    name = "refresh-cw",
-                                    contentDescription = "正在检查更新",
-                                    size = 20.dp,
-                                    tint = page.textSecondary,
-                                    modifier = Modifier.rotate(rotation)
-                                )
-                            } else {
-                                Text(
-                                    text = "v${BuildConfig.VERSION_NAME}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = page.textSecondary,
-                                    modifier = Modifier.pointerInput(Unit) {
-                                        // 开发者选项彩蛋：三连击版本号开启（防止误触）
-                                        detectTapGestures(
-                                            onTap = {
-                                                val now = System.currentTimeMillis()
-                                                if (now - lastVersionTapTime > 500L) {
-                                                    versionTapCount = 1
-                                                } else {
-                                                    versionTapCount++
-                                                }
-                                                lastVersionTapTime = now
-                                                if (versionTapCount >= 3) {
-                                                    versionTapCount = 0
-                                                    lastVersionTapTime = 0L
-                                                    if (onVersionDoubleTap()) {
-                                                        Toast.makeText(context, "已开启开发者选项", Toast.LENGTH_SHORT).show()
-                                                    } else {
-                                                        Toast.makeText(context, "开发者选项已开启", Toast.LENGTH_SHORT).show()
-                                                    }
-                                                }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "关于",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = page.textPrimary,
+                            maxLines = 1
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "检查更新 · v${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 12.sp,
+                            color = page.textSecondary,
+                            maxLines = 1,
+                            modifier = Modifier.pointerInput(Unit) {
+                                // 开发者选项彩蛋：三连击版本号开启（防止误触）
+                                detectTapGestures(
+                                    onTap = {
+                                        val now = System.currentTimeMillis()
+                                        if (now - lastVersionTapTime > 500L) {
+                                            versionTapCount = 1
+                                        } else {
+                                            versionTapCount++
+                                        }
+                                        lastVersionTapTime = now
+                                        if (versionTapCount >= 3) {
+                                            versionTapCount = 0
+                                            lastVersionTapTime = 0L
+                                            if (onVersionDoubleTap()) {
+                                                Toast.makeText(context, "已开启开发者选项", Toast.LENGTH_SHORT).show()
+                                            } else {
+                                                Toast.makeText(context, "开发者选项已开启", Toast.LENGTH_SHORT).show()
                                             }
-                                        )
+                                        }
                                     }
                                 )
                             }
-                        },
-                        onClick = { if (!isChecking) onCheckUpdate() }
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    LucideIcon(
+                        name = "refresh-cw",
+                        contentDescription = if (isChecking) "正在检查更新" else "检查更新",
+                        size = 18.dp,
+                        tint = page.textSecondary,
+                        modifier = Modifier
+                            .padding(end = 6.dp)
+                            .rotate(if (isChecking) rotation else 0f)
                     )
                 }
 
