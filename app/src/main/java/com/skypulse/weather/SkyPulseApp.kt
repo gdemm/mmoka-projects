@@ -8,6 +8,7 @@ import com.skypulse.weather.util.FileLogger
 import com.skypulse.weather.widget.WeatherWidgetProvider
 import com.skypulse.weather.widget.WeatherWidgetMediumProvider
 import com.skypulse.weather.widget.WeatherWidget4x2Provider
+import com.skypulse.weather.widget.WeatherWidgetMagProvider
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -37,5 +38,6 @@ class SkyPulseApp : Application(), Configuration.Provider {
         WeatherWidgetProvider.enqueueWorker(this)
         WeatherWidgetMediumProvider.enqueueWorker(this)
         WeatherWidget4x2Provider.enqueueWorker(this)
+        WeatherWidgetMagProvider.enqueueWorker(this)
     }
 }

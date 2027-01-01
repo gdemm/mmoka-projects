@@ -196,6 +196,19 @@
                 android:resource="@xml/weather_widget_square_info" />
         </receiver>
 
+        <receiver
+            android:name=".widget.WeatherWidgetMagProvider"
+            android:label="@string/widget_mag_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_widget_mag_info" />
+        </receiver>
+
         <!-- Disable default WorkManager initializer; SkyPulseApp provides custom Configuration -->
         <provider
             android:name="androidx.startup.InitializationProvider"

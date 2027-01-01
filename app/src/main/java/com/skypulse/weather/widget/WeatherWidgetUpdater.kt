@@ -942,4 +942,189 @@ object WeatherWidgetUpdater {
         return bitmap
     }
 
+    // ===== Magazine widget, NO clock (bf 2027-01-01): paper tint + ink follow weather =====
+
+    private data class MagPalette(
+        val bg: IntArray, val ink: Int, val muted: Int, val accent: Int, val hairline: Int, val divider: Int
+    )
+
+    private fun magPalette(skycon: String?, isDay: Boolean): MagPalette {
+        fun p(bg: IntArray, ink: Int, muted: Int, accent: Int, hair: Int, div: Int) = MagPalette(
+            bg.map { Color.rgb(Color.red(it), Color.green(it), Color.blue(it)) }.toIntArray(),
+            Color.rgb(Color.red(ink), Color.green(ink), Color.blue(ink)),
+            Color.rgb(Color.red(muted), Color.green(muted), Color.blue(muted)),
+            Color.rgb(Color.red(accent), Color.green(accent), Color.blue(accent)),
+            Color.rgb(Color.red(hair), Color.green(hair), Color.blue(hair)),
+            Color.rgb(Color.red(div), Color.green(div), Color.blue(div))
+        )
+        return when {
+            !isDay && isRainSkycon(skycon) ->
+                p(intArrayOf(0x1B2A3C, 0x16222F, 0x101A26), 0xE8EEF4, 0x93A7BC, 0x60A5FA, 0x3D5269, 0x33475E)
+            !isDay && skycon?.contains("SNOW") == true ->
+                p(intArrayOf(0x2A3B4D, 0x223242, 0x1A2836), 0xF0F6FB, 0xA8BFD2, 0x7DD3FC, 0x4A6076, 0x3D5269)
+            !isDay ->
+                p(intArrayOf(0x262B38, 0x1D212C, 0x151922), 0xF5EFE2, 0x9AA3B5, 0xF59E0B, 0x454C5E, 0x3A4152)
+            skycon?.contains("SNOW") == true || skycon == "SLEET" ->
+                p(intArrayOf(0xF4F9FC, 0xE9F2F8, 0xDCEAF3), 0x23405A, 0x6E8CA3, 0x0284C7, 0x23405A, 0xB9CFDE)
+            isRainSkycon(skycon) ->
+                p(intArrayOf(0xE3ECF4, 0xD6E4F0, 0xC7D9EA), 0x16324A, 0x5B7A94, 0x2563EB, 0x16324A, 0xAEC6DA)
+            skycon == "CLOUDY" || skycon == "FOG" || skycon?.contains("HAZE") == true ||
+                skycon == "DUST" || skycon == "SAND" ->
+                p(intArrayOf(0xE9EAEB, 0xDEE0E2, 0xD2D5D8), 0x2B2F33, 0x6E757B, 0x64748B, 0x2B2F33, 0xBFC4C9)
+            skycon?.contains("CLEAR") == true ->
+                p(intArrayOf(0xFFF3DC, 0xFBE7BC, 0xF7D89B), 0x3A2A14, 0x8A6F45, 0xE86A17, 0x3A2A14, 0xDEC493)
+            else -> // 多云 / 无数据: 奶白杂志原版
+                p(intArrayOf(0xF7F1E3, 0xF3EBD8, 0xEFE6D2), 0x26221C, 0x7A7264, 0xD9481F, 0x26221C, 0xB9AE97)
+        }
+    }
+
+    private fun buildMagBgBitmap(context: Context, palette: MagPalette, width: Int, height: Int): Bitmap {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val radius = 24f * context.resources.displayMetrics.density
+        val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), palette.bg, null, Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(rect, radius, radius, this)
+        }
+        return bitmap
+    }
+
+    private fun applyMagColors(views: RemoteViews, palette: MagPalette) {
+        listOf(
+            R.id.widget_city, R.id.widget_date, R.id.widget_temp,
+            R.id.widget_weather_desc, R.id.widget_mag_clothing, R.id.widget_wind,
+            R.id.widget_mag_aqi, R.id.widget_mag_humid_uv
+        ).forEach { views.setTextColor(it, palette.ink) }
+        listOf(
+            R.id.widget_mag_top_desc, R.id.widget_temp_range,
+            R.id.widget_mag_label_clothing, R.id.widget_mag_label_wind,
+            R.id.widget_mag_label_aqi, R.id.widget_mag_label_hu
+        ).forEach { views.setTextColor(it, palette.muted) }
+        views.setTextColor(R.id.widget_mag_dot, palette.accent)
+        views.setInt(R.id.widget_mag_hairline, "setBackgroundColor", palette.hairline)
+        views.setInt(R.id.widget_mag_divider, "setBackgroundColor", palette.divider)
+    }
+
+    private fun magClothingText(feels: Double?): String = when {
+        feels == null -> "--"
+        feels <= 5 -> "羽绒服"
+        feels <= 10 -> "棉衣"
+        feels <= 14 -> "大衣"
+        feels <= 18 -> "毛衣"
+        feels <= 22 -> "长袖"
+        feels <= 27 -> "短袖"
+        else -> "短袖短裤"
+    }
+
+    fun updateMagLoading(context: Context, cityName: String? = null) {
+        try {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, WeatherWidgetMagProvider::class.java))
+            if (ids.isEmpty()) return
+            val palette = magPalette(null, WeatherUtils.isCurrentlyDay())
+            val cityText = shortenLocation(cityName ?: "定位中...")
+            ids.forEach { widgetId ->
+                val views = RemoteViews(context.packageName, R.layout.widget_mag)
+                views.setTextViewText(R.id.widget_city, cityText)
+                views.setTextViewText(R.id.widget_mag_top_desc, "")
+                views.setTextViewText(R.id.widget_temp, "--")
+                views.setTextViewText(R.id.widget_weather_desc, "")
+                views.setTextViewText(R.id.widget_temp_range, "--")
+                views.setTextViewText(R.id.widget_mag_clothing, "--")
+                views.setTextViewText(R.id.widget_wind, "--")
+                views.setTextViewText(R.id.widget_mag_aqi, "--")
+                views.setTextViewText(R.id.widget_mag_humid_uv, "--")
+                applyMagColors(views, palette)
+                val (w, h) = getWidgetSizePx(context, widgetId)
+                views.setImageViewBitmap(R.id.widget_bg, buildMagBgBitmap(context, palette, w, h))
+                views.setBoolean(R.id.widget_container, "setClipToOutline", true)
+                views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg)
+                val intent = Intent(context, MainActivity::class.java)
+                val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                views.setOnClickPendingIntent(R.id.widget_container, pending)
+                manager.updateAppWidget(widgetId, views)
+            }
+        } catch (e: Exception) {
+            FileLogger.e(TAG, "updateMagLoading: 渲染异常", e)
+        }
+    }
+
+    fun updateMagAll(context: Context, weather: WeatherResponse?, cityName: String?) {
+        try {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, WeatherWidgetMagProvider::class.java))
+            if (ids.isEmpty()) return
+            val realtime = weather?.result?.realtime
+            val daily = weather?.result?.daily
+            val skycon = realtime?.skycon
+            val isDay = WeatherUtils.isCurrentlyDay(daily)
+            val palette = magPalette(skycon, isDay)
+            val info = WeatherUtils.getWeatherInfo(skycon)
+            val cityText = shortenLocation(cityName ?: "--")
+            val descText = if (weather == null) "" else info.description
+            val topDescText = if (descText.isBlank()) "" else " · $descText"
+
+            val todayDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+            val dailyTemps = daily?.temperature
+            val todayIdx = dailyTemps?.indexOfFirst { it.date?.startsWith(todayDate) == true }
+                ?.takeIf { it >= 0 } ?: 0
+            val feels = realtime?.apparent_temperature ?: realtime?.temperature
+            val rangeParts = mutableListOf<String>()
+            dailyTemps?.getOrNull(todayIdx)?.max?.let { rangeParts.add("高${WeatherUtils.formatTemperature(it)}") }
+            dailyTemps?.getOrNull(todayIdx)?.min?.let { rangeParts.add("低${WeatherUtils.formatTemperature(it)}") }
+            feels?.let { rangeParts.add("体感${WeatherUtils.formatTemperature(it)}") }
+            val rangeText = if (rangeParts.isEmpty()) "--" else rangeParts.joinToString(" · ")
+
+            val gustSpeed = weather?.result?.hourly?.gust
+                ?.filter { it.datetime?.startsWith(todayDate) == true }
+                ?.mapNotNull { it.value }?.maxOrNull()
+                ?: weather?.result?.hourly?.gust?.mapNotNull { it.value }?.maxOrNull()
+            val gustLevel = com.skypulse.weather.util.WindText.level(gustSpeed)
+            val windText = (getWindDirectionText(realtime?.wind?.direction, realtime?.wind?.speed) +
+                if (gustLevel != null) " 阵风${gustLevel}" else "").ifBlank { "--" }
+
+            val aqi = realtime?.air_quality?.aqi?.chn
+            val aqiText = when {
+                aqi == null -> "--"
+                aqi <= 50 -> "优"
+                aqi <= 100 -> "良"
+                aqi <= 150 -> "轻度"
+                aqi <= 200 -> "中度"
+                aqi <= 300 -> "重度"
+                else -> "严重"
+            }
+            val huParts = mutableListOf<String>()
+            realtime?.humidity?.let { huParts.add("${(it * 100).toInt()}%") }
+            realtime?.life_index?.ultraviolet?.desc?.takeIf { it.isNotBlank() }?.let { huParts.add(it) }
+            val huText = if (huParts.isEmpty()) "--" else huParts.joinToString(" · ")
+
+            ids.forEach { widgetId ->
+                try {
+                    val views = RemoteViews(context.packageName, R.layout.widget_mag)
+                    views.setTextViewText(R.id.widget_city, cityText)
+                    views.setTextViewText(R.id.widget_mag_top_desc, topDescText)
+                    views.setTextViewText(R.id.widget_temp, WeatherUtils.formatTemperature(realtime?.temperature))
+                    views.setTextViewText(R.id.widget_weather_desc, descText)
+                    views.setTextViewText(R.id.widget_temp_range, rangeText)
+                    views.setTextViewText(R.id.widget_mag_clothing, magClothingText(feels))
+                    views.setTextViewText(R.id.widget_wind, windText)
+                    views.setTextViewText(R.id.widget_mag_aqi, aqiText)
+                    views.setTextViewText(R.id.widget_mag_humid_uv, huText)
+                    applyMagColors(views, palette)
+                    val (w, h) = getWidgetSizePx(context, widgetId)
+                    views.setImageViewBitmap(R.id.widget_bg, buildMagBgBitmap(context, palette, w, h))
+                    views.setBoolean(R.id.widget_container, "setClipToOutline", true)
+                    views.setInt(R.id.widget_container, "setBackgroundResource", R.drawable.widget_rounded_bg)
+                    val intent = Intent(context, MainActivity::class.java)
+                    val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    views.setOnClickPendingIntent(R.id.widget_container, pending)
+                    manager.updateAppWidget(widgetId, views)
+                } catch (_: Exception) {}
+            }
+            FileLogger.i(TAG, "updateMagAll: 渲染完成, widgetCount=${ids.size}, skycon=$skycon, isDay=$isDay")
+        } catch (e: Exception) {
+            FileLogger.e(TAG, "updateMagAll: 渲染异常", e)
+        }
+    }
 }

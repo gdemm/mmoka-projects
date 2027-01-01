@@ -291,6 +291,7 @@ class WeatherViewModel @Inject constructor(
                         com.skypulse.weather.widget.WeatherWidgetMediumProvider.refresh(appContext, weather, firstCity.name)
                         com.skypulse.weather.widget.WeatherWidget4x2Provider.refresh(appContext, weather, firstCity.name)
                         com.skypulse.weather.widget.WeatherWidgetSquareProvider.refresh(appContext, weather, firstCity.name)
+                        com.skypulse.weather.widget.WeatherWidgetMagProvider.refresh(appContext, weather, firstCity.name)
                     }
                 } catch (_: Exception) {}
             }
