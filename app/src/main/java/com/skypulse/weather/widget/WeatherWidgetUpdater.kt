@@ -229,7 +229,7 @@ object WeatherWidgetUpdater {
         return String.format("%02d:00", h)
     }
 
-    // 地址字优化见 WidgetLocationText：按街道/道路后缀取整词，不再硬截 4 字（珠江路街道≠珠江路街）
+    // 地址字见 WidgetLocationText：只显示区/县（bf 2027-01-01 定），无区县才回退原名
     private fun shortenLocation(raw: String): String = WidgetLocationText.shorten(raw)
 
     private fun getWidgetSizePx(context: Context, widgetId: Int): Pair<Int, Int> {
