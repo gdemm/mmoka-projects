@@ -229,20 +229,8 @@ object WeatherWidgetUpdater {
         return String.format("%02d:00", h)
     }
 
-    private fun shortenLocation(raw: String): String {
-        val value = raw.trim()
-        if (value.isEmpty()) return "--"
-        if (value == "\u5b9a\u4f4d\u4e2d...") return value
-
-        val districtMatch = Regex("([\u5e02\u533a\u53bf]+[\u533a\u53bf])").find(value)
-        if (districtMatch != null) return districtMatch.groupValues[1]
-
-        val cityMatch = Regex("([\u5e02]+[\u5e02])").find(value)
-        if (cityMatch != null) return cityMatch.groupValues[1]
-
-        val segment = value.split(Regex("[\u3001\u3002\uff0c]")).firstOrNull { it.length >= 2 } ?: value
-        return if (segment.length > 4) segment.substring(0, 4) else segment
-    }
+    // 地址字优化见 WidgetLocationText：按街道/道路后缀取整词，不再硬截 4 字（珠江路街道≠珠江路街）
+    private fun shortenLocation(raw: String): String = WidgetLocationText.shorten(raw)
 
     private fun getWidgetSizePx(context: Context, widgetId: Int): Pair<Int, Int> {
         val manager = AppWidgetManager.getInstance(context)
