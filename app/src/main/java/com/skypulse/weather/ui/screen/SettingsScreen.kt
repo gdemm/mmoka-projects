@@ -773,21 +773,16 @@ private fun FoldSection(
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Box(
+            // 只留小箭头，不套白圆底（bf 2027-01-01「折叠白点丑，改小箭头」）
+            LucideIcon(
+                name = "chevron-down",
+                contentDescription = if (expanded) "收起$title" else "展开$title",
+                size = 18.dp,
+                tint = page.textSecondary,
                 modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(page.cardBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                LucideIcon(
-                    name = "chevron-down",
-                    contentDescription = if (expanded) "收起$title" else "展开$title",
-                    size = 16.dp,
-                    tint = page.textSecondary,
-                    modifier = Modifier.rotate(chevronRotation)
-                )
-            }
+                    .padding(end = 6.dp)
+                    .rotate(chevronRotation)
+            )
         }
         AnimatedVisibility(
             visible = expanded,
