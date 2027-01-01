@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X滤
 // @namespace    https://github.com/realchendahuang/feedsieve
-// @version      0.5.0
+// @version      0.5.1
 // @description  X/Twitter 增强：可疑评论黄框+一键原生拉黑、帖子流速/破圈/爆款倍数、热帖、博主主页分析、发帖节奏与草稿队列、文章 Markdown 粘贴、本地 AI 味检测、隐藏广告、折叠引流评论、折叠疑似 AI 评论。只读页面已加载的数据，不上传。
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -1275,7 +1275,7 @@ const XS_DATA = {"packVersion":"2026.11.08.1","packs":[{"id":"adult_gray_traffic
       text: o.note_tweet?.note_tweet_results?.result?.text || L.full_text,
       created: Date.parse(L.created_at) || snowflakeMs(o.rest_id), views, likes: L.favorite_count, rts: L.retweet_count,
       replies: L.reply_count, quotes: L.quote_count, bms: L.bookmark_count,
-      isRT: !!L.retweeted_status_result, inReplyTo: L.in_reply_to_status_id_str || null, inReplyToSn: L.in_reply_to_screen_name || null,
+      isRT: !!(L.retweeted_status_result || L.retweeted_status_results || o.retweeted_status_results), inReplyTo: L.in_reply_to_status_id_str || null, inReplyToSn: L.in_reply_to_screen_name || null,
       kind: L.in_reply_to_status_id_str ? 'reply' : (L.is_quote_status ? 'quote' : 'original'),
       media: mediaKind(L), pinned: !!(pinned || prev?.pinned), sensitive: !!L.possibly_sensitive, lastSeenAt: at,
     });

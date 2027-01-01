@@ -211,7 +211,7 @@
       text: o.note_tweet?.note_tweet_results?.result?.text || L.full_text,
       created: Date.parse(L.created_at) || snowflakeMs(o.rest_id), views, likes: L.favorite_count, rts: L.retweet_count,
       replies: L.reply_count, quotes: L.quote_count, bms: L.bookmark_count,
-      isRT: !!L.retweeted_status_result, inReplyTo: L.in_reply_to_status_id_str || null, inReplyToSn: L.in_reply_to_screen_name || null,
+      isRT: !!(L.retweeted_status_result || L.retweeted_status_results || o.retweeted_status_results), inReplyTo: L.in_reply_to_status_id_str || null, inReplyToSn: L.in_reply_to_screen_name || null,
       kind: L.in_reply_to_status_id_str ? 'reply' : (L.is_quote_status ? 'quote' : 'original'),
       media: mediaKind(L), pinned: !!(pinned || prev?.pinned), sensitive: !!L.possibly_sensitive, lastSeenAt: at,
     });
