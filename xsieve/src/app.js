@@ -24,7 +24,7 @@
   const OLD_DEFAULT_KW = ['看我主页', '主页有惊喜', '点我头像', '私信我', '加V', '加微', '约吗', '同城', '裸聊', '福利姬', '资源群', '空投', '带单', '稳赚', '翻倍', '上车', 'tg群', 'telegram', '日结', '兼职'];
   const cfg = Object.assign({
     packs: { adult_gray_traffic: true, crypto_giveaway_scams: true }, community: true, deepClean: false,
-    skipFollowing: true, badges: true, hideAds: true, foldSpam: true, foldAi: true, aiThreshold: 0.6, articleHelper: true, fillOnly: false, hotSort: 'heat',
+    skipFollowing: true, badges: true, hideAds: true, hideMarketing: true, foldSpam: true, foldAi: true, aiThreshold: 0.6, articleHelper: true, fillOnly: false, hotSort: 'heat',
   }, LS.get('cfg', {}));
   const saveCfg = () => { LS.set('cfg', cfg); bumpRev(); };
   // 0.1.x 的词库迁移成「自定义关键词」；原默认词误伤较多（上车/翻倍/兼职…），没改过的不再沿用
@@ -956,7 +956,7 @@ article.xs-fold [data-testid="tweetText"],article.xs-fold [data-testid="tweetPho
     pan = el('div'); pan.id = 'xs-pan';
     const pos = LS.get('pos', { left: 60, top: 80 });
     pan.style.left = Math.min(pos.left, innerWidth - 120) + 'px'; pan.style.top = Math.min(pos.top, innerHeight - 80) + 'px';
-    pan.innerHTML = `<div class="xs-hd"><b>X滤</b><span class="xs-sm">v0.2.3</span><button class="xs-x" title="关闭">✕</button></div><div class="xs-tabs">${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}</div><div class="xs-bd"></div>`;
+    pan.innerHTML = `<div class="xs-hd"><b>X滤</b><span class="xs-sm">v1.6.0</span><button class="xs-x" title="关闭">✕</button></div><div class="xs-tabs">${TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}</div><div class="xs-bd"></div>`;
     document.body.appendChild(pan);
     pan.querySelector('.xs-x').onclick = () => { pan.remove(); pan = null; };
     pan.querySelectorAll('.xs-tabs button').forEach(b => { b.onclick = () => { tab = b.dataset.t; LS.set('tab', tab); refreshPanel(); }; });
@@ -1149,6 +1149,7 @@ ${gmOk ? '' : '<div class="xs-warn">当前脚本管理器没提供 GM_xmlhttpReq
 <label><input type="checkbox" id="xs-sf" ${cfg.skipFollowing ? 'checked' : ''}> 不给我关注的人打框</label><br>
 <label><input type="checkbox" id="xs-bg" ${cfg.badges ? 'checked' : ''}> 在帖子上显示量级 / 流速 / 破圈 / 倍数</label><br>
 <label><input type="checkbox" id="xs-ad" ${cfg.hideAds ? 'checked' : ''}> 隐藏时间线和评论区的官方广告（推广帖）</label> <span class="xs-sm">本次已隐藏 ${adHidden} 条</span><br>
+<label><input type="checkbox" id="xs-mk" ${cfg.hideMarketing ? 'checked' : ''}> 隐藏营销号引流帖（加微信 / 刷单兼职 / 博彩 / 带单 / 卖号等，组合判定防误伤）</label><br>
 <label><input type="checkbox" id="xs-fs" ${cfg.foldSpam ? 'checked' : ''}> 折叠评论区里打黄框的引流 / 广告回复（保留黄条，可点展开）</label><br>
 <label><input type="checkbox" id="xs-fa" ${cfg.foldAi ? 'checked' : ''}> 折叠评论区里疑似 AI 生成的回复（本地规则判断，可展开 / 标误报）</label> <span class="xs-sm">本次已折叠 ${aiFoldedIds.size} 条</span><br>
 <label class="xs-sm">AI 评论判定 <select id="xs-at"><option value="0.5" ${cfg.aiThreshold == 0.5 ? 'selected' : ''}>宽松（折得多）</option><option value="0.6" ${cfg.aiThreshold == 0.6 ? 'selected' : ''}>默认</option><option value="0.75" ${cfg.aiThreshold == 0.75 ? 'selected' : ''}>严格（只折很像的）</option></select></label><br>
@@ -1164,6 +1165,7 @@ ${gmOk ? '' : '<div class="xs-warn">当前脚本管理器没提供 GM_xmlhttpReq
     bd.querySelector('#xs-sf').onchange = e => { cfg.skipFollowing = e.target.checked; saveCfg(); };
     bd.querySelector('#xs-bg').onchange = e => { cfg.badges = e.target.checked; saveCfg(); };
     bd.querySelector('#xs-ad').onchange = e => { cfg.hideAds = e.target.checked; saveCfg(); };
+    bd.querySelector('#xs-mk').onchange = e => { cfg.hideMarketing = e.target.checked; saveCfg(); };
     bd.querySelector('#xs-fs').onchange = e => { cfg.foldSpam = e.target.checked; saveCfg(); };
     bd.querySelector('#xs-fa').onchange = e => { cfg.foldAi = e.target.checked; saveCfg(); };
     bd.querySelector('#xs-at').onchange = e => { cfg.aiThreshold = +e.target.value; saveCfg(); };
@@ -1186,3 +1188,310 @@ ${gmOk ? '' : '<div class="xs-warn">当前脚本管理器没提供 GM_xmlhttpReq
     render();
   }
   if (document.body) ui(); else document.addEventListener('DOMContentLoaded', ui);
+
+  // ======================================================================
+  // 合并模块：X广告过滤 1.1.0（2027-01-02 并入 X滤 1.6.0，独立版 xads 仍在线）。
+  // 广告信号与上面时间线广告互为兜底（接口推广标记 / 标签 / 披露行 / 蛮力扫描），
+  // 新增营销号引流帖组合判定与矩阵复制文案判定。独立 IIFE 隔离同名函数。
+  // ======================================================================
+  try {
+(() => {
+  'use strict';
+  // 1.0.3 防御重写：1.0.2 在用户手机上完全不拦。怀疑 @inject-into page + @sandbox 在手机脚本
+  // 管理器下整段不跑、GM 持久化开关被存成「关」、document-start 时 head/documentElement 为空
+  // 抛错中断。这一版：去掉 inject-into/sandbox、开关不持久化（每次加载默认开）、所有 GM/unsafeWindow
+  // 用法包 try、初始化可重试、隐藏同时写内联样式、再加一层不依赖 article 选择器的蛮力文本扫描。
+  // 开关接 X滤 设置：cfg.hideAds / cfg.hideMarketing（设置面板改，1 秒内生效；关掉会放出已隐藏的）
+  const adOn = () => cfg.hideAds !== false;
+  const mktOn = () => cfg.hideMarketing !== false;
+  function unhide(sel) {
+    document.querySelectorAll(sel).forEach(e => {
+      e.classList.remove('xab-hide');
+      try { e.removeAttribute('data-xab-reason'); } catch {}
+      try { e.style.removeProperty('display'); } catch {}
+    });
+  }
+
+  function ensureStyle() {
+    try {
+      if (document.querySelector('style[data-xab]')) return;
+      const host = document.head || document.documentElement || document.body;
+      if (!host) return;
+      const st = document.createElement('style');
+      st.setAttribute('data-xab', '1');
+      st.textContent = '.xab-hide{display:none!important}';
+      host.appendChild(st);
+    } catch {}
+  }
+  function hide(el, reason) {
+    if (!el || el === document.body || el === document.documentElement) return;
+    try { el.classList.add('xab-hide'); } catch {}
+    try { el.setAttribute('data-xab-reason', reason || 'ad'); } catch {}
+    try { el.style.setProperty('display', 'none', 'important'); } catch {}
+  }
+  // 版本标记：每页只出现一次、显示 3 秒自动消失（确认脚本在跑+跑的是哪版，不常驻挡页面）
+  let markerDone = false;
+  function ensureMarker() {
+    if (markerDone || !document.body) return;
+    markerDone = true;
+    try {
+      const m = document.createElement('div');
+      m.setAttribute('data-xab-marker', '1.6.0');
+      m.textContent = 'X滤 v1.6.0';
+      m.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483647;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:4px 8px;border-radius:8px;pointer-events:none';
+      document.body.appendChild(m);
+      setTimeout(() => { try { m.remove(); } catch {} }, 3000);
+    } catch {}
+  }
+
+  // ---------- 信号 1：接口数据里的推广标记（钩子失败不影响 DOM 扫描） ----------
+  const adIds = new Set();
+  function markAd(o, d) {
+    if (!o || typeof o !== 'object' || d > 30) return;
+    if (o.rest_id && o.legacy && typeof o.legacy.full_text === 'string') {
+      adIds.add(o.rest_id);
+      if (adIds.size > 3000) adIds.delete(adIds.values().next().value);
+    }
+    for (const k in o) markAd(o[k], d + 1);
+  }
+  function walk(o, depth) {
+    if (!o || typeof o !== 'object' || depth > 80) return;
+    if (Array.isArray(o)) { for (const x of o) walk(x, depth + 1); return; }
+    if (o.promotedMetadata || o.promoted_metadata || o.promotedContent ||
+        (typeof o.entryId === 'string' && /promoted|-ad-|^ad-/i.test(o.entryId)) ||
+        (typeof o.__typename === 'string' && /Promoted/i.test(o.__typename))) markAd(o, 0);
+    for (const k in o) walk(o[k], depth + 1);
+  }
+  function onData(url, data) {
+    if (!/\/graphql\//.test(url)) return;
+    try { walk(typeof data === 'string' ? JSON.parse(data) : data, 0); scan(); } catch {}
+  }
+  try {
+    const W = (typeof unsafeWindow !== 'undefined' && unsafeWindow) ? unsafeWindow : window;
+    const XO = W.XMLHttpRequest.prototype.open;
+    W.XMLHttpRequest.prototype.open = function (m, u) {
+      try {
+        this.addEventListener('load', () => {
+          try {
+            if (this.responseType === '' || this.responseType === 'text') onData(String(u), this.responseText);
+            else if (this.responseType === 'json') onData(String(u), this.response);
+          } catch {}
+        });
+      } catch {}
+      return XO.apply(this, arguments);
+    };
+    const F = W.fetch;
+    W.fetch = function (...a) {
+      const p = F.apply(this, a);
+      try {
+        const u = String((a[0] && a[0].url) || a[0]);
+        if (/\/graphql\//.test(u)) p.then(r => { try { r.clone().text().then(t => onData(u, t)).catch(() => {}); } catch {} }).catch(() => {});
+      } catch {}
+      return p;
+    };
+  } catch {}
+
+  // ---------- 信号 2/3：广告标签与披露行 ----------
+  const AD_LABEL = /^(Ad|Ads|Promoted|広告|プロモーション|广告|推广|已推广|廣告|推廣|已推廣|광고)$/;
+  const DOMAIN = String.raw`(?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+`;
+  const AD_FROM = new RegExp(String.raw`(?:来自|來自)\s*${DOMAIN}\s*的(?:广告|廣告)|\bAd from\s+${DOMAIN}`, 'i');
+  const AD_FROM_EXACT = new RegExp(String.raw`^(?:来自|來自)\s*${DOMAIN}\s*的(?:广告|廣告)$|^Ad from\s+${DOMAIN}$`, 'i');
+  const stripZW = s => (s || '').replace(/[​-‏⁠﻿]/g, '');
+  function adLabelIn(a) {
+    const tw = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+      const tx = stripZW(t.nodeValue).replace(/[·•]/g, '').trim();
+      if (!tx || tx.length > 6 || !AD_LABEL.test(tx)) continue;
+      const el = t.parentElement; if (!el) continue;
+      if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"]')) continue;
+      return true;
+    }
+    return false;
+  }
+  function textOutsideBody(a) {
+    const tw = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let s = '';
+    for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+      const el = t.parentElement; if (!el) continue;
+      if (el.closest('[data-testid="tweetText"], [data-testid="UserDescription"]')) continue;
+      s += t.nodeValue;
+    }
+    return stripZW(s);
+  }
+  function adFromIn(a) {
+    if (AD_FROM.test(textOutsideBody(a))) return true;
+    for (const el of a.querySelectorAll('*')) {
+      const tx = stripZW(el.textContent || '').trim();
+      if (tx.length <= 80 && AD_FROM_EXACT.test(tx)) return true;
+    }
+    return false;
+  }
+  function isAdArticle(a) {
+    for (const l of a.querySelectorAll('a[href*="/status/"]')) {
+      const m = (l.getAttribute('href') || '').match(/status\/(\d+)/);
+      if (m && adIds.has(m[1])) return true;
+    }
+    if (adLabelIn(a)) return true;
+    if (adFromIn(a)) return true;
+    if (a.querySelector('time')) return false;
+    if (AD_FROM.test(stripZW(a.textContent)) && a.querySelector('[data-testid="User-Name"]')) return true;
+    if (a.querySelector('[data-testid="placementTracking"]') && a.querySelector('[data-testid="User-Name"]')) return true;
+    return !!a.querySelector('[data-testid="User-Name"]') && !!a.querySelector('[data-testid="caret"]') && (a.textContent || '').length > 20;
+  }
+
+  // ---------- 信号 4：营销号引流帖（组合打分，单个弱词不隐藏，防误伤正常讨论） ----------
+  // 强信号 3 分（任一命中即隐藏，长文/反诈讨论除外）；中信号 2 分；弱信号各 1 分；满 3 分隐藏。
+  const MKT_STRONG = [
+    /(?:加|私信|联系|扫码|添加).{0,6}(?:微信|vx|v信|qq|电报|telegram|whatsapp)/i,
+    /(?:微信号|vx|v信|qq群|电报群|飞机群)\s*[:：]/i,
+    /(?:t\.me|wa\.me)\//i,
+    /日赚|月入过万|躺赚|稳赚不赔|刷单|兼职.{0,8}(?:日结|赚钱|招人|在家做)|招代理|代理加盟|招商加盟/,
+    /带单|喊单|跟单赚钱|保证收益|保本高息|合约跟单/,
+    /(?:免费领取|点击.{0,6}领取|私信领取).{0,10}(?:红包|现金|空投|福利|资料|课程)?/,
+    /博彩|网赌|赌场优惠|上分下分|菠菜平台/,
+    /约炮|同城约|附近妹妹|福利姬|裸聊/,
+    /(?:出售|出).{0,6}(?:飞机号|电报号|推特号|老号|账号)|卖号|接码平台|代刷|刷粉|买粉|涨粉服务|代投广告/,
+    /连接钱包.{0,6}领取|空投领取|claim\s+(?:your\s+)?(?:airdrop|free)|connect\s+(?:your\s+)?wallet\s+to\s+claim|guaranteed\s+profit|dm\s+me\s+to\s+earn/i,
+  ];
+  const MKT_MID = [
+    /私信我|评论区扣\s*1|扣\s*1\s*领取|进群领取|扫码加入|名额有限.{0,10}(?:报名|私信|抢)/,
+    /限时优惠.{0,12}(?:私信|点击|链接|下单)|副业赚钱|创业项目.{0,8}(?:加盟|代理|私信)/,
+  ];
+  const MKT_NAME = /营销|推广|赚钱|兼职|博彩|代理加盟|引流|带单|空投领取|刷单|卖号/;
+  const MKT_WEAK_WORD = /优惠|折扣|限时|免费|赚钱|副业|课程报名|名额有限/;
+  // 反诈/新闻/讨论语境：没有联系方式引流时不隐藏，避免误伤曝光帖
+  const MKT_GUARD = /警惕|防范|诈骗曝光|被骗|警方|揭秘|套路曝光|不要相信|谨防/;
+  // 矩阵号复制文案：同一正文被 >=3 条不同帖子、>=2 个账号发过，视为营销矩阵
+  const copySeen = new Map();
+  function authorOf(a) {
+    try {
+      const u = a.querySelector('[data-testid="User-Name"] a[href^="/"]');
+      const h = u && (u.getAttribute('href') || '').split('/')[1];
+      return h || '';
+    } catch { return ''; }
+  }
+  function statusOf(a) {
+    for (const l of a.querySelectorAll('a[href*="/status/"]')) {
+      const m = (l.getAttribute('href') || '').match(/status\/(\d+)/);
+      if (m) return m[1];
+    }
+    return '';
+  }
+  function isCopyMatrix(a, body) {
+    const fp = body.replace(/\s+/g, '').slice(0, 200);
+    if (fp.length < 20) return false;
+    const sid = statusOf(a); if (!sid) return false;
+    let m = copySeen.get(fp);
+    if (!m) { m = new Map(); copySeen.set(fp, m); if (copySeen.size > 500) copySeen.delete(copySeen.keys().next().value); }
+    m.set(sid, authorOf(a));
+    if (m.size < 3) return false;
+    return new Set(m.values()).size >= 2;
+  }
+  function isMarketingArticle(a) {
+    const bodyEl = a.querySelector('[data-testid="tweetText"]');
+    if (!bodyEl) return false;
+    const body = stripZW(bodyEl.textContent || '').trim();
+    if (body.length < 4) return false;
+    const nameEl = a.querySelector('[data-testid="User-Name"]');
+    const name = nameEl ? stripZW(nameEl.textContent || '') : '';
+    let strong = 0;
+    for (const re of MKT_STRONG) if (re.test(body)) strong++;
+    const hasContact = MKT_STRONG[0].test(body) || MKT_STRONG[1].test(body) || MKT_STRONG[2].test(body);
+    if (MKT_GUARD.test(body) && !hasContact) return false;
+    if (body.length > 800 && strong < 2) return false; // 长文讨论不因单个词误伤
+    let score = strong * 3;
+    for (const re of MKT_MID) if (re.test(body)) score += 2;
+    if (MKT_NAME.test(name)) score += 1;
+    if (/https?:\/\/|t\.co\/|[a-z0-9-]+\.(?:com|cn|net|io|xyz|top|vip|cc|me)\b/i.test(body)) score += 1;
+    if ((body.match(/#/g) || []).length >= 4) score += 1;
+    if ((body.match(/@/g) || []).length >= 3) score += 1;
+    if (MKT_WEAK_WORD.test(body)) score += 1;
+    const copy = isCopyMatrix(a, body);
+    return score >= 3 || copy;
+  }
+
+  // ---------- 蛮力兜底：不依赖 article/cell 选择器 ----------
+  // 遍历全部文本节点，凡「的广告/Ad from」字样，向上找整体文本恰为披露行的祖先元素，
+  // 再向上找帖子容器隐藏。防误伤：披露行在正文容器内且容器有 time（普通帖引用）则跳过。
+  function containerOf(el) {
+    try {
+      const c = el.closest('article, [data-testid="cellInnerDiv"]');
+      if (c) return c;
+    } catch {}
+    let cur = el.parentElement, best = null;
+    for (let i = 0; i < 14 && cur && cur !== document.body; i++) {
+      const len = (cur.textContent || '').length;
+      if (len > 6000) break;
+      if (cur.querySelector && cur.querySelector('[data-testid="User-Name"], [data-testid="caret"]')) { best = cur; break; }
+      cur = cur.parentElement;
+    }
+    return best || (el.parentElement && el.parentElement.parentElement) || el.parentElement;
+  }
+  function bruteScan() {
+    if (!document.body) return;
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+      const tx = stripZW(t.nodeValue || '');
+      if (!/(?:的(?:广告|廣告)|Ad from)/.test(tx)) continue;
+      let el = t.parentElement, found = null;
+      for (let i = 0; i < 8 && el; i++) {
+        const et = stripZW(el.textContent || '').trim();
+        if (et.length <= 80 && AD_FROM_EXACT.test(et)) { found = el; break; }
+        if (et.length > 160) break;
+        el = el.parentElement;
+      }
+      if (found) hits.push(found);
+    }
+    for (const found of hits) {
+      const cell = containerOf(found);
+      if (!cell || cell.classList.contains('xab-hide')) continue;
+      const inBody = found.closest && found.closest('[data-testid="tweetText"], [data-testid="UserDescription"]');
+      if (inBody && cell.querySelector && cell.querySelector('time')) continue; // 普通帖正文引用
+      hide(cell);
+    }
+  }
+
+  // ---------- 扫描 ----------
+  function scan() {
+    if (!document.body) return;
+    ensureStyle();
+    ensureMarker();
+    if (!adOn()) unhide('[data-xab-reason="ad"]');
+    if (!mktOn()) unhide('[data-xab-reason="mkt"]');
+    if (!adOn() && !mktOn()) return;
+    try {
+      const arts = document.querySelectorAll('article, [data-testid="cellInnerDiv"]');
+      for (const a of arts) {
+        if (a.classList.contains('xab-hide')) continue;
+        try {
+          const isCellOnly = a.getAttribute('data-testid') === 'cellInnerDiv' && !a.querySelector('article');
+          const ad = adOn() && (isCellOnly ? (adLabelIn(a) || adFromIn(a)) : isAdArticle(a));
+          if (ad) { hide(a.closest('[data-testid="cellInnerDiv"]') || a, 'ad'); continue; }
+          if (mktOn() && !isCellOnly && a.tagName === 'ARTICLE' && isMarketingArticle(a)) {
+            hide(a.closest('[data-testid="cellInnerDiv"]') || a, 'mkt');
+          }
+        } catch {}
+      }
+    } catch {}
+    if (adOn()) { try { bruteScan(); } catch {} }
+  }
+  let timer = 0;
+  function schedule() { if (timer) return; timer = setTimeout(() => { timer = 0; scan(); }, 200); }
+  function init() {
+    ensureStyle();
+    try {
+      const root = document.documentElement || document.body;
+      if (root) new MutationObserver(schedule).observe(root, { childList: true, subtree: true });
+    } catch {}
+    scan();
+  }
+  try { setInterval(scan, 1000); } catch {}
+  if (document.readyState === 'loading') {
+    try { document.addEventListener('DOMContentLoaded', init); } catch {}
+    // document-start 时 DOM 还没长出来，轮询等 body 出现再初始化（observer 挂不上也不怕，有 1 秒定时扫描）
+    const wait = setInterval(() => { if (document.body) { clearInterval(wait); init(); } }, 200);
+    setTimeout(() => clearInterval(wait), 30000);
+  } else init();
+})();
+  } catch (e) { try { console.warn('[X滤] 广告/营销过滤模块启动失败', e); } catch {} }
